@@ -1,0 +1,22 @@
+[package]
+name = "worldsim-social"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Social area: relationships, conversation, interpretation, wording, culture and media."
+
+[dependencies]
+worldsim-engine.workspace = true
+worldsim-base.workspace = true
+worldsim-mind.workspace = true
+worldsim-body.workspace = true
+worldsim-clothing.workspace = true
+worldsim-society.workspace = true
+flecs_ecs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+worldsim-needs.workspace = true
+worldsim-food.workspace = true

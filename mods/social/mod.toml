@@ -1,0 +1,5 @@
+id = "social"
+version = "0.1.0"
+depends = ["base", "needs", "body", "clothing", "society", "mind"]
+code = true
+description = "Relationships, conversation, interpretation, wording, culture and media."

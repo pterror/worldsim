@@ -1,0 +1,65 @@
+# Lingerie made for sex. Garments marked erotic are never put on or worn by minors: dressing someone in
+# one is a sexual act under the invariant, and wardrobes give them to adults only.
+
+[[def]]
+id = "garment/open_cup_bra"
+prefab = true
+is_a = "garment/bra_balconette"
+components."clothing:Palette".colors = [{ name = "black" }, { name = "red" }, { name = "white", light = true }, { name = "blush", light = true }, { name = "burgundy" }]
+relations = [["base:MadeOf", "fabric/lace"]]
+components."base:Name" = { text = "open-cup bra" }
+components."clothing:Garment" = { hang = "shoulders", layer = 1, role = "bra", fits = "base:body/human_female", clo = 0.0, dress_s = 25.0, put_on = "wrap", erotic = true }
+components."clothing:Cups" = { ml = 430.0, rigid = false, wire = true, top = 0.0, open = true }
+components."clothing:For" = { occasions = ["intimate"] }
+
+[[def]]
+id = "garment/shelf_bra"
+prefab = true
+is_a = "garment/open_cup_bra"
+components."base:Name" = { text = "shelf bra" }
+components."clothing:Cups" = { ml = 300.0, rigid = false, wire = true, top = -15.0, open = false }
+
+[[def]]
+id = "garment/crotchless_briefs"
+prefab = true
+is_a = "garment/bikini_briefs"
+components."clothing:Palette".colors = [{ name = "black" }, { name = "red" }, { name = "white", light = true }, { name = "blush", light = true }, { name = "burgundy" }]
+relations = [["base:MadeOf", "fabric/lace"]]
+components."base:Name" = { text = "crotchless briefs" }
+components."clothing:Garment" = { hang = "waist", layer = 1, role = "underpants", fits = "base:body/human_female", clo = 0.01, dress_s = 12.0, put_on = "step_in", erotic = true }
+components."clothing:Openings".cuts = [{ faces = ["front_left", "front_right", "back_left", "back_right"], from = "hip", from_off = 20.0, to = "crotch", to_off = 10.0 }]
+components."clothing:For" = { occasions = ["intimate"] }
+
+[[def]]
+id = "garment/babydoll"
+prefab = true
+is_a = "garment/nightdress"
+components."clothing:Palette".colors = [{ name = "black" }, { name = "red" }, { name = "white", light = true }, { name = "blush", light = true }, { name = "burgundy" }]
+relations = [["base:MadeOf", "fabric/chiffon"]]
+components."base:Name" = { text = "babydoll" }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "sleepwear", fits = "base:body/human_female", clo = 0.03, dress_s = 12.0, erotic = true }
+components."clothing:Tube" = { top = "breast_top", drop = 20.0, back_drop = -30.0, top_circ = 900.0, rings = [{ at = "bust", circ = 960.0 }], hem = "hip", hem_off = 60.0, hem_circ = 1400.0 }
+components."clothing:Cups" = { ml = 420.0, top = 20.0 }
+components."clothing:For" = { occasions = ["intimate", "sleep"] }
+
+[[def]]
+id = "garment/teddy"
+prefab = true
+is_a = "garment/bodysuit"
+components."clothing:Palette".colors = [{ name = "black" }, { name = "red" }, { name = "white", light = true }, { name = "blush", light = true }, { name = "burgundy" }]
+relations = [["base:MadeOf", "fabric/lace"]]
+components."base:Name" = { text = "lace teddy" }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "body", fits = "base:body/human_female", clo = 0.03, dress_s = 40.0, put_on = "step_in", erotic = true }
+components."clothing:Tube" = { top = "breast_top", drop = 10.0, back_drop = 120.0, top_circ = 820.0, rings = [{ at = "bust", circ = 860.0 }, { at = "waist", circ = 660.0 }, { at = "hip", circ = 860.0 }], hem = "crotch", hem_circ = 860.0 }
+components."clothing:Shoulders" = { straps = "thin", armhole_drop = 80.0 }
+components."clothing:For" = { occasions = ["intimate"] }
+
+[[def]]
+id = "garment/mens_mesh_briefs"
+prefab = true
+is_a = "garment/briefs_mens"
+components."clothing:Palette".colors = [{ name = "black" }, { name = "red" }, { name = "white", light = true }, { name = "blush", light = true }, { name = "burgundy" }]
+relations = [["base:MadeOf", "fabric/mesh"]]
+components."base:Name" = { text = "mesh briefs" }
+components."clothing:Garment" = { hang = "waist", layer = 1, role = "underpants", fits = "base:body/human_male", clo = 0.01, dress_s = 12.0, put_on = "step_in", erotic = true }
+components."clothing:For" = { occasions = ["intimate"] }

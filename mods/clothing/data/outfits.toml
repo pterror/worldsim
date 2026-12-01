@@ -1,0 +1,217 @@
+# Ways people dress, by occasion, body plan, age and weather. Each slot lists garment kinds to choose
+# from; `optional` gives slots that may be left out and how often.
+
+[[def]]
+id = "outfit/f_casual"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_female"], min_age = 16, max_age = 120, celsius = [8, 28], weight = 3, slots = [["garment/briefs", "garment/bikini_briefs", "garment/thong", "garment/boyshorts", "garment/high_waist_briefs"], ["garment/bra_tshirt", "garment/bra_balconette", "garment/bra_plunge", "garment/bralette", "garment/bra_cotton_soft"], ["garment/tee", "garment/tee_fitted", "garment/tank_top", "garment/long_sleeve_tee", "garment/blouse", "garment/tee_boatneck", "garment/wrap_top", "garment/off_shoulder_top", "garment/chiffon_blouse"], ["garment/jeans", "garment/jeans_skinny", "garment/jeans_high_waist", "garment/jeans_low_rise", "garment/leggings", "garment/skirt_aline", "garment/trousers_womens", "garment/skirt_pencil"], ["garment/socks_ankle"], ["garment/sneakers", "garment/boots", "garment/sandals"]], optional = [[1, 0.12], [4, 0.4]] }
+
+[[def]]
+id = "outfit/f_summer"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_female"], min_age = 14, max_age = 120, celsius = [20, 45], weight = 3, slots = [["garment/briefs", "garment/bikini_briefs", "garment/thong", "garment/boyshorts", "garment/high_waist_briefs"], ["garment/bra_tshirt", "garment/bra_balconette", "garment/bra_plunge", "garment/bralette", "garment/bra_cotton_soft"], ["garment/crop_top", "garment/tank_top", "garment/camisole", "garment/tee", "garment/tube_top", "garment/halter_top", "garment/baby_tee", "garment/tank_loose", "garment/crop_tee_boxy", "garment/bandeau"], ["garment/shorts_denim", "garment/skirt_mini", "garment/skirt_aline", "garment/bike_shorts", "garment/skirt_maxi"], ["garment/sandals", "garment/sneakers"]], optional = [[1, 0.3]] }
+
+[[def]]
+id = "outfit/f_dress"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_female"], min_age = 14, max_age = 120, celsius = [17, 45], weight = 2, slots = [["garment/briefs", "garment/bikini_briefs", "garment/thong", "garment/boyshorts", "garment/high_waist_briefs"], ["garment/bra_tshirt", "garment/bra_strapless", "garment/bra_plunge", "garment/bralette"], ["garment/sundress", "garment/tshirt_dress", "garment/maxi_dress", "garment/wrap_dress", "garment/shirt_dress", "garment/bodycon_dress", "garment/off_shoulder_dress", "garment/tube_dress", "garment/slip_dress"], ["garment/sandals", "garment/sneakers", "garment/heels"]], optional = [[1, 0.25]] }
+
+[[def]]
+id = "outfit/f_mild"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_female"], min_age = 14, max_age = 120, celsius = [10, 21], weight = 2, slots = [["garment/briefs", "garment/bikini_briefs", "garment/thong", "garment/boyshorts", "garment/high_waist_briefs"], ["garment/bra_tshirt", "garment/bra_balconette", "garment/bra_plunge", "garment/bralette", "garment/bra_cotton_soft"], ["garment/tee", "garment/tank_top", "garment/blouse", "garment/long_sleeve_tee"], ["garment/jeans", "garment/jeans_skinny", "garment/leggings", "garment/trousers_womens"], ["garment/socks_ankle"], ["garment/sneakers", "garment/boots"], ["garment/denim_jacket", "garment/cardigan", "garment/zip_hoodie", "garment/blazer_womens"]], optional = [[1, 0.1]] }
+
+[[def]]
+id = "outfit/f_cold"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_female"], min_age = 14, max_age = 120, celsius = [-25, 13], weight = 2, slots = [["garment/briefs", "garment/bikini_briefs", "garment/thong", "garment/boyshorts", "garment/high_waist_briefs"], ["garment/bra_tshirt", "garment/bra_balconette", "garment/bra_plunge", "garment/bralette", "garment/bra_cotton_soft"], ["garment/long_sleeve_tee", "garment/turtleneck", "garment/tee"], ["garment/sweater", "garment/hoodie", "garment/sweatshirt", "garment/crop_hoodie"], ["garment/jeans", "garment/jeans_skinny", "garment/leggings", "garment/trousers_womens"], ["garment/socks_ankle"], ["garment/boots", "garment/sneakers"], ["garment/wool_coat", "garment/puffer_womens", "garment/trench"], ["garment/beanie"], ["garment/scarf"], ["garment/gloves"]], optional = [[8, 0.6], [9, 0.6], [10, 0.7]] }
+
+[[def]]
+id = "outfit/f_maternity"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_female"], min_age = 16, max_age = 60, celsius = [5, 35], weight = 4, slots = [["garment/maternity_briefs"], ["garment/bra_nursing"], ["garment/tunic_maternity"], ["garment/jeans_maternity", "garment/leggings_maternity"], ["garment/socks_ankle"], ["garment/sneakers"]], optional = [] }
+
+[[def]]
+id = "outfit/f_maternity_dress"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_female"], min_age = 16, max_age = 60, celsius = [15, 40], weight = 3, slots = [["garment/maternity_briefs"], ["garment/bra_nursing"], ["garment/maternity_dress"], ["garment/sandals", "garment/sneakers"]], optional = [] }
+
+[[def]]
+id = "outfit/f_work"
+prefab = true
+components."clothing:Outfit" = { occasion = "work", plans = ["base:body/human_female"], min_age = 18, max_age = 70, celsius = [5, 35], weight = 2, slots = [["garment/briefs", "garment/bikini_briefs", "garment/thong", "garment/boyshorts", "garment/high_waist_briefs"], ["garment/bra_tshirt", "garment/bra_balconette", "garment/bra_plunge", "garment/bralette", "garment/bra_cotton_soft"], ["garment/blouse", "garment/blouse_silk", "garment/turtleneck", "garment/tee_fitted"], ["garment/trousers_womens", "garment/skirt_pencil"], ["garment/tights_sheer"], ["garment/heels", "garment/boots"], ["garment/blazer_womens", "garment/cardigan"]], optional = [[4, 0.5], [6, 0.5]] }
+
+[[def]]
+id = "outfit/f_pyjamas"
+prefab = true
+components."clothing:Outfit" = { occasion = "sleep", plans = ["base:body/human_female"], min_age = 12, max_age = 120, celsius = [-40, 50], weight = 2, slots = [["garment/pyjama_top"], ["garment/pyjama_bottoms"], ["garment/briefs", "garment/bikini_briefs", "garment/thong", "garment/boyshorts", "garment/high_waist_briefs"], ["garment/bathrobe"]], optional = [[2, 0.6], [3, 0.6]] }
+
+[[def]]
+id = "outfit/f_nightie"
+prefab = true
+components."clothing:Outfit" = { occasion = "sleep", plans = ["base:body/human_female"], min_age = 12, max_age = 120, celsius = [-40, 50], weight = 2, slots = [["garment/nightdress", "garment/sleep_tee"], ["garment/briefs", "garment/bikini_briefs", "garment/thong", "garment/boyshorts", "garment/high_waist_briefs"]], optional = [[1, 0.5]] }
+
+[[def]]
+id = "outfit/f_cami"
+prefab = true
+components."clothing:Outfit" = { occasion = "sleep", plans = ["base:body/human_female"], min_age = 12, max_age = 120, celsius = [15, 50], weight = 1, slots = [["garment/sleep_cami"], ["garment/sleep_shorts"], ["garment/briefs", "garment/bikini_briefs", "garment/thong", "garment/boyshorts", "garment/high_waist_briefs"]], optional = [[2, 0.6]] }
+
+[[def]]
+id = "outfit/f_sport"
+prefab = true
+components."clothing:Outfit" = { occasion = "sport", plans = ["base:body/human_female"], min_age = 12, max_age = 120, celsius = [-40, 50], weight = 1, slots = [["garment/briefs", "garment/boyshorts"], ["garment/sports_bra"], ["garment/sports_tank", "garment/tank_top", "garment/tee_fitted"], ["garment/sports_leggings", "garment/running_shorts", "garment/bike_shorts"], ["garment/socks_ankle"], ["garment/sneakers"]], optional = [] }
+
+[[def]]
+id = "outfit/f_swimsuit"
+prefab = true
+components."clothing:Outfit" = { occasion = "swim", plans = ["base:body/human_female"], min_age = 3, max_age = 120, celsius = [-40, 50], weight = 1, slots = [["garment/swimsuit"]], optional = [] }
+
+[[def]]
+id = "outfit/f_bikini"
+prefab = true
+components."clothing:Outfit" = { occasion = "swim", plans = ["base:body/human_female"], min_age = 12, max_age = 120, celsius = [-40, 50], weight = 1, slots = [["garment/bikini_top"], ["garment/bikini_bottoms"]], optional = [] }
+
+[[def]]
+id = "outfit/f_formal"
+prefab = true
+components."clothing:Outfit" = { occasion = "formal", plans = ["base:body/human_female"], min_age = 16, max_age = 120, celsius = [-40, 50], weight = 1, slots = [["garment/thong", "garment/briefs"], ["garment/bra_strapless", "garment/bra_plunge"], ["garment/evening_dress", "garment/bodycon_dress", "garment/slip_dress", "garment/tube_dress"], ["garment/heels"], ["garment/stockings", "garment/tights_sheer"]], optional = [[1, 0.3], [4, 0.5]] }
+
+[[def]]
+id = "outfit/f_lingerie"
+prefab = true
+components."clothing:Outfit" = { occasion = "intimate", plans = ["base:body/human_female"], min_age = 18, max_age = 120, celsius = [-40, 50], weight = 1, slots = [["garment/open_cup_bra", "garment/shelf_bra", "garment/bralette"], ["garment/crotchless_briefs", "garment/thong"], ["garment/stockings"]], optional = [[2, 0.5]] }
+
+[[def]]
+id = "outfit/f_babydoll"
+prefab = true
+components."clothing:Outfit" = { occasion = "intimate", plans = ["base:body/human_female"], min_age = 18, max_age = 120, celsius = [-40, 50], weight = 1, slots = [["garment/babydoll"], ["garment/thong", "garment/crotchless_briefs"]], optional = [[1, 0.4]] }
+
+[[def]]
+id = "outfit/f_teddy"
+prefab = true
+components."clothing:Outfit" = { occasion = "intimate", plans = ["base:body/human_female"], min_age = 18, max_age = 120, celsius = [-40, 50], weight = 1, slots = [["garment/teddy"], ["garment/stockings"]], optional = [[1, 0.5]] }
+
+[[def]]
+id = "outfit/g_baby"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_female"], min_age = 0, max_age = 3, celsius = [-40, 50], weight = 1, slots = [["garment/nappy"], ["garment/onesie", "garment/sleepsuit"], ["garment/kids_shorts", "garment/leggings"]], optional = [[2, 0.5]] }
+
+[[def]]
+id = "outfit/b_baby"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_male"], min_age = 0, max_age = 3, celsius = [-40, 50], weight = 1, slots = [["garment/nappy"], ["garment/onesie", "garment/sleepsuit"], ["garment/kids_shorts", "garment/sweatpants"]], optional = [[2, 0.5]] }
+
+[[def]]
+id = "outfit/g_baby_sleep"
+prefab = true
+components."clothing:Outfit" = { occasion = "sleep", plans = ["base:body/human_female"], min_age = 0, max_age = 3, celsius = [-40, 50], weight = 1, slots = [["garment/nappy"], ["garment/sleepsuit"]], optional = [] }
+
+[[def]]
+id = "outfit/b_baby_sleep"
+prefab = true
+components."clothing:Outfit" = { occasion = "sleep", plans = ["base:body/human_male"], min_age = 0, max_age = 3, celsius = [-40, 50], weight = 1, slots = [["garment/nappy"], ["garment/sleepsuit"]], optional = [] }
+
+[[def]]
+id = "outfit/g_kid"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_female"], min_age = 3, max_age = 12, celsius = [-40, 50], weight = 3, slots = [["garment/briefs"], ["garment/kids_tee", "garment/long_sleeve_tee"], ["garment/kids_shorts", "garment/leggings", "garment/jeans_skinny", "garment/skirt_aline"], ["garment/socks_ankle"], ["garment/sneakers", "garment/sandals"], ["garment/hoodie"]], optional = [[5, 0.6]] }
+
+[[def]]
+id = "outfit/g_kid_dress"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_female"], min_age = 3, max_age = 12, celsius = [15, 50], weight = 2, slots = [["garment/briefs"], ["garment/kids_dress"], ["garment/sandals", "garment/sneakers"]], optional = [] }
+
+[[def]]
+id = "outfit/b_kid"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_male"], min_age = 3, max_age = 12, celsius = [-40, 50], weight = 3, slots = [["garment/briefs_mens", "garment/boxer_briefs"], ["garment/kids_tee", "garment/long_sleeve_tee"], ["garment/kids_shorts", "garment/sweatpants", "garment/jeans_skinny"], ["garment/socks_crew"], ["garment/sneakers"], ["garment/hoodie"]], optional = [[5, 0.6]] }
+
+[[def]]
+id = "outfit/g_kid_sleep"
+prefab = true
+components."clothing:Outfit" = { occasion = "sleep", plans = ["base:body/human_female"], min_age = 3, max_age = 12, celsius = [-40, 50], weight = 1, slots = [["garment/kids_pyjamas_top"], ["garment/kids_pyjamas_bottoms"], ["garment/briefs"]], optional = [[2, 0.4]] }
+
+[[def]]
+id = "outfit/b_kid_sleep"
+prefab = true
+components."clothing:Outfit" = { occasion = "sleep", plans = ["base:body/human_male"], min_age = 3, max_age = 12, celsius = [-40, 50], weight = 1, slots = [["garment/kids_pyjamas_top"], ["garment/kids_pyjamas_bottoms"], ["garment/briefs_mens"]], optional = [[2, 0.4]] }
+
+[[def]]
+id = "outfit/g_teen"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_female"], min_age = 12, max_age = 16, celsius = [-40, 50], weight = 3, slots = [["garment/briefs", "garment/boyshorts", "garment/bikini_briefs"], ["garment/bralette", "garment/bra_cotton_soft", "garment/sports_bra", "garment/bra_tshirt"], ["garment/tee", "garment/crop_top", "garment/hoodie", "garment/tee_oversized", "garment/tank_top"], ["garment/jeans", "garment/leggings", "garment/shorts_denim", "garment/jeans_skinny"], ["garment/socks_ankle"], ["garment/sneakers"]], optional = [[1, 0.15]] }
+
+[[def]]
+id = "outfit/g_teen_sleep"
+prefab = true
+components."clothing:Outfit" = { occasion = "sleep", plans = ["base:body/human_female"], min_age = 12, max_age = 16, celsius = [-40, 50], weight = 1, slots = [["garment/sleep_tee", "garment/pyjama_top"], ["garment/sleep_shorts", "garment/pyjama_bottoms"], ["garment/briefs"]], optional = [[2, 0.4]] }
+
+[[def]]
+id = "outfit/g_school"
+prefab = true
+components."clothing:Outfit" = { occasion = "school", plans = ["base:body/human_female"], min_age = 4, max_age = 12, celsius = [-40, 50], weight = 2, slots = [["garment/briefs"], ["garment/school_polo", "garment/school_blouse"], ["garment/school_skirt", "garment/school_pinafore", "garment/school_trousers"], ["garment/socks_knee", "garment/tights_opaque", "garment/socks_ankle"], ["garment/school_shoes"], ["garment/school_jumper"]], optional = [[5, 0.4]] }
+
+[[def]]
+id = "outfit/g_school_teen"
+prefab = true
+components."clothing:Outfit" = { occasion = "school", plans = ["base:body/human_female"], min_age = 12, max_age = 19, celsius = [-40, 50], weight = 2, slots = [["garment/briefs", "garment/boyshorts"], ["garment/bra_cotton_soft", "garment/bra_tshirt", "garment/bralette"], ["garment/school_blouse", "garment/school_polo"], ["garment/school_skirt", "garment/school_trousers"], ["garment/tights_opaque", "garment/socks_knee", "garment/socks_ankle"], ["garment/school_shoes"], ["garment/school_jumper"]], optional = [[1, 0.1], [6, 0.4]] }
+
+[[def]]
+id = "outfit/b_school"
+prefab = true
+components."clothing:Outfit" = { occasion = "school", plans = ["base:body/human_male"], min_age = 4, max_age = 19, celsius = [-40, 50], weight = 2, slots = [["garment/briefs_mens", "garment/boxer_briefs"], ["garment/school_polo", "garment/school_shirt"], ["garment/school_trousers"], ["garment/socks_crew"], ["garment/school_shoes"], ["garment/school_jumper"]], optional = [[5, 0.4]] }
+
+[[def]]
+id = "outfit/b_teen"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_male"], min_age = 12, max_age = 16, celsius = [-40, 50], weight = 3, slots = [["garment/briefs_mens", "garment/boxer_briefs", "garment/boxers"], ["garment/tee_mens", "garment/hoodie_mens", "garment/polo"], ["garment/jeans_mens", "garment/sweatpants_mens", "garment/shorts_mens"], ["garment/socks_crew"], ["garment/sneakers_mens"]], optional = [] }
+
+[[def]]
+id = "outfit/m_casual"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_male"], min_age = 16, max_age = 120, celsius = [8, 30], weight = 3, slots = [["garment/briefs_mens", "garment/boxer_briefs", "garment/boxers"], ["garment/tee_mens", "garment/polo", "garment/shirt_mens", "garment/singlet_mens"], ["garment/jeans_mens", "garment/chinos", "garment/shorts_mens", "garment/sweatpants_mens"], ["garment/socks_crew"], ["garment/sneakers_mens", "garment/boots_mens"]], optional = [] }
+
+[[def]]
+id = "outfit/m_summer"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_male"], min_age = 14, max_age = 120, celsius = [20, 45], weight = 2, slots = [["garment/briefs_mens", "garment/boxer_briefs", "garment/boxers"], ["garment/tee_mens", "garment/singlet_mens", "garment/polo"], ["garment/shorts_mens", "garment/gym_shorts"], ["garment/sneakers_mens"], ["garment/cap"]], optional = [[4, 0.6]] }
+
+[[def]]
+id = "outfit/m_cold"
+prefab = true
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_male"], min_age = 14, max_age = 120, celsius = [-25, 13], weight = 2, slots = [["garment/briefs_mens", "garment/boxer_briefs", "garment/boxers"], ["garment/undershirt"], ["garment/tee_mens", "garment/shirt_mens"], ["garment/sweater_mens", "garment/hoodie_mens", "garment/zip_hoodie_mens", "garment/fleece_jacket"], ["garment/jeans_mens", "garment/chinos"], ["garment/socks_crew"], ["garment/boots_mens", "garment/sneakers_mens"], ["garment/puffer", "garment/rain_jacket"], ["garment/beanie"], ["garment/gloves"]], optional = [[1, 0.6], [8, 0.6], [9, 0.7]] }
+
+[[def]]
+id = "outfit/m_work"
+prefab = true
+components."clothing:Outfit" = { occasion = "work", plans = ["base:body/human_male"], min_age = 18, max_age = 70, celsius = [-40, 50], weight = 2, slots = [["garment/briefs_mens", "garment/boxer_briefs", "garment/boxers"], ["garment/undershirt"], ["garment/shirt_mens"], ["garment/suit_trousers", "garment/chinos"], ["garment/socks_crew"], ["garment/boots_mens"], ["garment/blazer"]], optional = [[1, 0.6], [6, 0.4]] }
+
+[[def]]
+id = "outfit/m_pyjamas"
+prefab = true
+components."clothing:Outfit" = { occasion = "sleep", plans = ["base:body/human_male"], min_age = 12, max_age = 120, celsius = [-40, 50], weight = 1, slots = [["garment/pyjama_top_mens"], ["garment/pyjama_bottoms_mens"]], optional = [] }
+
+[[def]]
+id = "outfit/m_tee_sleep"
+prefab = true
+components."clothing:Outfit" = { occasion = "sleep", plans = ["base:body/human_male"], min_age = 12, max_age = 120, celsius = [-40, 50], weight = 2, slots = [["garment/tee_mens"], ["garment/boxers", "garment/boxer_briefs"]], optional = [[0, 0.4]] }
+
+[[def]]
+id = "outfit/m_sport"
+prefab = true
+components."clothing:Outfit" = { occasion = "sport", plans = ["base:body/human_male"], min_age = 12, max_age = 120, celsius = [-40, 50], weight = 1, slots = [["garment/boxer_briefs"], ["garment/tee_mens", "garment/singlet_mens"], ["garment/gym_shorts"], ["garment/socks_crew"], ["garment/sneakers_mens"]], optional = [] }
+
+[[def]]
+id = "outfit/m_swim"
+prefab = true
+components."clothing:Outfit" = { occasion = "swim", plans = ["base:body/human_male"], min_age = 2, max_age = 120, celsius = [-40, 50], weight = 1, slots = [["garment/swim_trunks"], ["garment/rash_guard"]], optional = [[1, 0.7]] }
+
+[[def]]
+id = "outfit/m_formal"
+prefab = true
+components."clothing:Outfit" = { occasion = "formal", plans = ["base:body/human_male"], min_age = 16, max_age = 120, celsius = [-40, 50], weight = 1, slots = [["garment/briefs_mens", "garment/boxer_briefs"], ["garment/shirt_mens"], ["garment/suit_trousers"], ["garment/blazer"], ["garment/socks_crew"], ["garment/boots_mens"]], optional = [] }
+
+[[def]]
+id = "outfit/m_intimate"
+prefab = true
+components."clothing:Outfit" = { occasion = "intimate", plans = ["base:body/human_male"], min_age = 18, max_age = 120, celsius = [-40, 50], weight = 1, slots = [["garment/mens_mesh_briefs"]], optional = [] }

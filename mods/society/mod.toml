@@ -1,0 +1,5 @@
+id = "society"
+version = "0.1.0"
+depends = ["base", "needs", "body"]
+code = true
+description = "Society: money, ownership and access, businesses and shops, jobs, school, households and families, rent and bills, routines, norms and laws, with aggregate forms for coarse populations."

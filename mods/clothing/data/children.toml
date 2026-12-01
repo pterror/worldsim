@@ -1,0 +1,150 @@
+# Children's things. Sizes come from the child's own measurements when clothes are made, so children's
+# kinds differ from adults' only where the garment does: nappies, babygrows, school uniform.
+
+[[def]]
+id = "garment/nappy"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/absorbent"]]
+components."base:Name" = { text = "nappy" }
+components."base:Mass" = { mg = 40000 }
+components."clothing:Garment" = { hang = "waist", layer = 1, role = "nappy", fits = "base:body/human_female", clo = 0.04, dress_s = 60.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "belly", drop = 10.0, back_drop = 0.0, top_circ = 760.0, top_band = "moderate", rings = [{ at = "hip", circ = 1000.0 }], hem = "crotch", hem_circ = 1000.0 }
+components."clothing:Legs" = { inseam = 0.0, thigh = 560.0, hem = 560.0, hem_band = "high", cut = 40.0 }
+components."clothing:Closure" = { kind = "snaps", chain = "side", from = "belly", to = "crotch", full = true }
+components."clothing:Palette".colors = [{ name = "white", light = true }]
+
+[[def]]
+id = "garment/onesie"
+prefab = true
+is_a = "palette/kids"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/cotton_stretch_knit"]]
+components."base:Name" = { text = "baby bodysuit" }
+components."base:Mass" = { mg = 50000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "body", fits = "base:body/human_female", clo = 0.12, dress_s = 60.0 }
+components."clothing:Tube" = { top = "neck", drop = 20.0, back_drop = 10.0, top_circ = 560.0, top_band = "high", rings = [{ at = "bust", circ = 1000.0 }, { at = "waist", circ = 900.0 }], hem = "crotch", hem_circ = 1050.0 }
+components."clothing:Legs" = { inseam = 0.0, thigh = 600.0, hem = 600.0, cut = 50.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 30.0 }
+components."clothing:Sleeves" = { len = 170.0, bicep = 340.0, cuff = 300.0 }
+components."clothing:Closure" = { kind = "snaps", chain = "front", from = "crotch", to = "crotch" }
+
+[[def]]
+id = "garment/sleepsuit"
+prefab = true
+is_a = "garment/onesie"
+components."base:Name" = { text = "sleepsuit" }
+components."base:Mass" = { mg = 120000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "sleepwear", fits = "base:body/human_female", clo = 0.35, dress_s = 90.0, put_on = "wrap" }
+components."clothing:Legs" = { inseam = 760.0, thigh = 620.0, hem = 420.0 }
+components."clothing:Sleeves" = { len = 560.0, bicep = 340.0, cuff = 260.0 }
+components."clothing:Closure" = { kind = "snaps", chain = "front", from = "neck", to = "crotch", full = true }
+components."clothing:Covers" = { spots = ["feet"] }
+components."clothing:For" = { occasions = ["sleep", "day"] }
+
+[[def]]
+id = "garment/kids_tee"
+prefab = true
+is_a = "garment/tee"
+components."clothing:Palette".colors = [{ name = "red" }, { name = "yellow", light = true }, { name = "blue" }, { name = "green" }, { name = "pink", light = true }, { name = "purple" }, { name = "orange" }]
+components."base:Name" = { text = "T-shirt" }
+
+[[def]]
+id = "garment/kids_shorts"
+prefab = true
+is_a = "garment/sweatpants"
+components."clothing:Palette".colors = [{ name = "red" }, { name = "yellow", light = true }, { name = "blue" }, { name = "green" }, { name = "pink", light = true }, { name = "purple" }, { name = "orange" }]
+components."base:Name" = { text = "shorts" }
+components."base:Mass" = { mg = 150000 }
+components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_female", clo = 0.06, dress_s = 25.0, put_on = "step_in" }
+components."clothing:Legs" = { inseam = 180.0, thigh = 700.0, hem = 640.0 }
+
+[[def]]
+id = "garment/kids_dress"
+prefab = true
+is_a = "garment/tshirt_dress"
+components."clothing:Palette".colors = [{ name = "red" }, { name = "yellow", light = true }, { name = "blue" }, { name = "green" }, { name = "pink", light = true }, { name = "purple" }, { name = "orange" }]
+components."base:Name" = { text = "dress" }
+components."clothing:Tube" = { top = "neck", drop = 30.0, back_drop = 15.0, top_circ = 620.0, rings = [{ at = "bust", circ = 1050.0 }, { at = "waist", circ = 1050.0 }], hem = "knee", hem_off = -40.0, hem_circ = 1500.0 }
+
+[[def]]
+id = "garment/kids_pyjamas_top"
+prefab = true
+is_a = "garment/tee"
+components."clothing:Palette".colors = [{ name = "red" }, { name = "yellow", light = true }, { name = "blue" }, { name = "green" }, { name = "pink", light = true }, { name = "purple" }, { name = "orange" }]
+components."base:Name" = { text = "pyjama top" }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "sleepwear", fits = "base:body/human_female", clo = 0.15, dress_s = 25.0 }
+components."clothing:Sleeves" = { len = 560.0, bicep = 330.0, cuff = 250.0, cuff_band = "moderate" }
+components."clothing:For" = { occasions = ["sleep"] }
+
+[[def]]
+id = "garment/kids_pyjamas_bottoms"
+prefab = true
+is_a = "garment/sweatpants"
+components."clothing:Palette".colors = [{ name = "red" }, { name = "yellow", light = true }, { name = "blue" }, { name = "green" }, { name = "pink", light = true }, { name = "purple" }, { name = "orange" }]
+relations = [["base:MadeOf", "fabric/cotton_jersey"]]
+components."base:Name" = { text = "pyjama bottoms" }
+components."clothing:Garment" = { hang = "waist", layer = 2, role = "sleepwear", fits = "base:body/human_female", clo = 0.15, dress_s = 25.0, put_on = "step_in" }
+components."clothing:For" = { occasions = ["sleep"] }
+
+[[def]]
+id = "garment/school_polo"
+prefab = true
+is_a = "garment/polo"
+components."clothing:Palette".colors = [{ name = "white", light = true }, { name = "pale blue", light = true }]
+components."base:Name" = { text = "school polo shirt" }
+components."clothing:For" = { occasions = ["school"] }
+
+[[def]]
+id = "garment/school_shirt"
+prefab = true
+is_a = "garment/shirt_mens"
+components."clothing:Palette".colors = [{ name = "white", light = true }, { name = "pale blue", light = true }]
+components."base:Name" = { text = "school shirt" }
+components."clothing:For" = { occasions = ["school"] }
+
+[[def]]
+id = "garment/school_blouse"
+prefab = true
+is_a = "garment/blouse"
+components."clothing:Palette".colors = [{ name = "white", light = true }, { name = "pale blue", light = true }]
+components."base:Name" = { text = "school blouse" }
+components."clothing:Sleeves" = { len = 200.0, bicep = 320.0, cuff = 310.0 }
+components."clothing:For" = { occasions = ["school"] }
+
+[[def]]
+id = "garment/school_skirt"
+prefab = true
+is_a = "garment/skirt_aline"
+components."clothing:Palette".colors = [{ name = "navy" }, { name = "grey" }, { name = "bottle green" }, { name = "maroon" }]
+relations = [["base:MadeOf", "fabric/twill"]]
+components."base:Name" = { text = "pleated school skirt" }
+components."clothing:For" = { occasions = ["school"] }
+
+[[def]]
+id = "garment/school_trousers"
+prefab = true
+is_a = "garment/chinos"
+components."clothing:Palette".colors = [{ name = "navy" }, { name = "grey" }, { name = "bottle green" }, { name = "maroon" }]
+components."base:Name" = { text = "school trousers" }
+components."clothing:For" = { occasions = ["school"] }
+
+[[def]]
+id = "garment/school_pinafore"
+prefab = true
+is_a = "garment/sundress"
+components."clothing:Palette".colors = [{ name = "navy" }, { name = "grey" }, { name = "bottle green" }, { name = "maroon" }]
+relations = [["base:MadeOf", "fabric/twill"]]
+components."base:Name" = { text = "school pinafore" }
+components."clothing:Garment" = { hang = "shoulders", layer = 3, role = "dress", fits = "base:body/human_female", clo = 0.2, dress_s = 30.0, put_on = "either" }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 80.0 }
+components."clothing:For" = { occasions = ["school"] }
+
+[[def]]
+id = "garment/school_jumper"
+prefab = true
+is_a = "garment/sweater"
+components."clothing:Palette".colors = [{ name = "navy" }, { name = "grey" }, { name = "bottle green" }, { name = "maroon" }]
+relations = [["base:MadeOf", "fabric/acrylic_knit"]]
+components."base:Name" = { text = "school jumper" }
+components."clothing:For" = { occasions = ["school"] }

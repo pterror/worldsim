@@ -1,0 +1,286 @@
+# Pathogens. Loads are log10 units. Route strengths are at peak load: airborne and droplet in quanta per
+# hour, contact in units on the hands per hour, fecal-oral in units on the hands per toilet use; sexual,
+# blood and vertical as the probability of transmission per act or exposure. Prevalence is the fraction
+# infected (or carriers) when a world starts; r0 and importation drive coarse populations.
+
+[[def]]
+id = "pathogen/rhinovirus"
+components."base:Name" = { text = "common cold" }
+[def.components."body:Pathogen"]
+routes = [
+  { via = "airborne", strength = 4.0 },
+  { via = "droplet", strength = 40.0 },
+  { via = "contact", strength = 40.0 },
+]
+growth = 4.0
+peak = 6.5
+shed_from = 3.5
+onset_days = 4.0
+clearance = 5.0
+memory_days = 365.0
+protection = 0.5
+surface_half_life_h = 6.0
+r0 = 1.4
+importation_per_year = 1.0
+prevalence = [{ from = 0.0, to = 120.0, value = 0.02 }]
+symptoms = [
+  { name = "runny_nose", from = 3.5, full = 6.0, max = 0.8 },
+  { name = "sneezing", from = 4.0, full = 6.0, max = 0.6 },
+  { name = "sore_throat", from = 3.5, full = 5.5, max = 0.5 },
+  { name = "cough", from = 4.5, full = 6.5, max = 0.4 },
+  { name = "fatigue", from = 4.5, full = 6.5, max = 0.3, immune = 0.5 },
+  { name = "fever", from = 5.0, full = 6.5, max = 0.25, immune = 0.8, chance = 0.2 },
+]
+
+[[def]]
+id = "pathogen/influenza"
+components."base:Name" = { text = "influenza" }
+[def.components."body:Pathogen"]
+routes = [
+  { via = "airborne", strength = 25.0 },
+  { via = "droplet", strength = 60.0 },
+  { via = "contact", strength = 20.0 },
+]
+growth = 5.0
+peak = 7.0
+shed_from = 4.0
+onset_days = 4.0
+clearance = 6.5
+memory_days = 400.0
+protection = 0.7
+damage_per_day = 0.02
+surface_half_life_h = 8.0
+r0 = 1.3
+importation_per_year = 0.15
+prevalence = [{ from = 0.0, to = 120.0, value = 0.003 }]
+symptoms = [
+  { name = "fever", from = 4.5, full = 6.5, max = 0.8, immune = 0.6 },
+  { name = "muscle_aches", from = 4.5, full = 6.5, max = 0.7, immune = 0.5 },
+  { name = "cough", from = 4.5, full = 6.5, max = 0.7 },
+  { name = "fatigue", from = 4.5, full = 6.5, max = 0.8, immune = 0.4 },
+  { name = "headache", from = 4.5, full = 6.5, max = 0.5 },
+  { name = "sore_throat", from = 4.0, full = 6.0, max = 0.4 },
+  { name = "runny_nose", from = 4.5, full = 6.5, max = 0.3 },
+]
+
+[[def]]
+id = "pathogen/sars_cov_2"
+components."base:Name" = { text = "COVID-19" }
+[def.components."body:Pathogen"]
+routes = [
+  { via = "airborne", strength = 15.0 },
+  { via = "droplet", strength = 40.0 },
+  { via = "contact", strength = 5.0 },
+]
+growth = 2.2
+peak = 7.5
+shed_from = 4.5
+onset_days = 7.0
+clearance = 3.0
+memory_days = 180.0
+protection = 0.6
+damage_per_day = 0.02
+surface_half_life_h = 6.0
+r0 = 1.8
+importation_per_year = 0.3
+prevalence = [{ from = 0.0, to = 120.0, value = 0.005 }]
+symptoms = [
+  { name = "fever", from = 5.5, full = 7.0, max = 0.6, immune = 0.6, chance = 0.6 },
+  { name = "cough", from = 5.0, full = 7.0, max = 0.6, chance = 0.7 },
+  { name = "fatigue", from = 5.0, full = 7.0, max = 0.7, immune = 0.4 },
+  { name = "loss_of_smell", from = 5.5, full = 7.0, max = 1.0, chance = 0.4 },
+  { name = "sore_throat", from = 5.0, full = 6.5, max = 0.4 },
+  { name = "headache", from = 5.0, full = 7.0, max = 0.4 },
+  { name = "shortness_of_breath", from = 6.5, full = 7.5, max = 0.5, chance = 0.15 },
+]
+
+[[def]]
+id = "pathogen/norovirus"
+components."base:Name" = { text = "norovirus" }
+[def.components."body:Pathogen"]
+routes = [
+  { via = "fecal_oral", strength = 30.0 },
+  { via = "contact", strength = 3.0 },
+]
+growth = 8.0
+peak = 9.0
+shed_from = 5.0
+onset_days = 2.0
+clearance = 10.0
+memory_days = 180.0
+protection = 0.6
+surface_half_life_h = 72.0
+r0 = 2.0
+importation_per_year = 0.05
+prevalence = [{ from = 0.0, to = 120.0, value = 0.001 }]
+symptoms = [
+  { name = "nausea", from = 5.0, full = 7.0, max = 0.9 },
+  { name = "vomiting", from = 6.0, full = 8.0, max = 0.9, chance = 0.8 },
+  { name = "diarrhea", from = 6.0, full = 8.0, max = 0.9 },
+  { name = "abdominal_pain", from = 5.5, full = 7.5, max = 0.6 },
+  { name = "fever", from = 6.0, full = 8.0, max = 0.4, immune = 0.5, chance = 0.4 },
+]
+
+[[def]]
+id = "pathogen/strep_a"
+components."base:Name" = { text = "strep throat" }
+[def.components."body:Pathogen"]
+routes = [
+  { via = "droplet", strength = 20.0 },
+  { via = "airborne", strength = 1.5 },
+  { via = "contact", strength = 5.0 },
+]
+bacterial = true
+growth = 2.5
+peak = 7.0
+shed_from = 4.0
+onset_days = 6.0
+clearance = 3.2
+memory_days = 365.0
+protection = 0.3
+damage_per_day = 0.002
+r0 = 1.5
+importation_per_year = 0.1
+prevalence = [
+  { from = 5.0, to = 15.0, value = 0.02 },
+  { from = 15.0, to = 120.0, value = 0.005 },
+]
+symptoms = [
+  { name = "sore_throat", from = 4.5, full = 6.5, max = 0.9 },
+  { name = "fever", from = 5.0, full = 6.5, max = 0.7, immune = 0.5 },
+  { name = "headache", from = 5.0, full = 6.5, max = 0.4 },
+]
+
+[[def]]
+id = "pathogen/salmonella"
+components."base:Name" = { text = "salmonella" }
+[def.components."body:Pathogen"]
+routes = [{ via = "fecal_oral", strength = 5.0 }]
+bacterial = true
+growth = 3.0
+peak = 8.0
+shed_from = 5.0
+onset_days = 4.0
+clearance = 4.0
+memory_days = 200.0
+protection = 0.3
+damage_per_day = 0.01
+surface_half_life_h = 48.0
+importation_per_year = 0.01
+symptoms = [
+  { name = "diarrhea", from = 6.0, full = 8.0, max = 0.9 },
+  { name = "abdominal_pain", from = 5.5, full = 7.5, max = 0.7 },
+  { name = "fever", from = 6.0, full = 8.0, max = 0.6, immune = 0.5 },
+  { name = "nausea", from = 5.5, full = 7.0, max = 0.6 },
+  { name = "vomiting", from = 6.5, full = 8.0, max = 0.5, chance = 0.5 },
+]
+
+# Sexually transmitted. Mostly silent; long infections.
+
+[[def]]
+id = "pathogen/chlamydia"
+components."base:Name" = { text = "chlamydia" }
+[def.components."body:Pathogen"]
+routes = [
+  { via = "sexual", strength = 0.1, barrier = 0.9 },
+  { via = "vertical", strength = 0.5 },
+]
+bacterial = true
+growth = 1.2
+peak = 6.0
+shed_from = 3.5
+onset_days = 150.0
+clearance = 1.3
+memory_days = 200.0
+protection = 0.2
+r0 = 1.0
+importation_per_year = 0.002
+prevalence = [
+  { from = 18.0, to = 25.0, value = 0.04 },
+  { from = 25.0, to = 35.0, value = 0.015 },
+]
+symptoms = [
+  { name = "discharge", from = 5.0, full = 6.0, max = 0.4, chance = 0.3 },
+  { name = "painful_urination", from = 5.0, full = 6.0, max = 0.5, chance = 0.3 },
+  { name = "pelvic_pain", from = 5.5, full = 6.0, max = 0.4, chance = 0.1, only = "uterine" },
+]
+
+[[def]]
+id = "pathogen/gonorrhea"
+components."base:Name" = { text = "gonorrhea" }
+[def.components."body:Pathogen"]
+routes = [
+  { via = "sexual", strength = 0.3, barrier = 0.9 },
+  { via = "vertical", strength = 0.4 },
+]
+bacterial = true
+growth = 2.0
+peak = 7.0
+shed_from = 4.0
+onset_days = 60.0
+clearance = 2.6
+memory_days = 100.0
+protection = 0.1
+r0 = 1.0
+importation_per_year = 0.001
+prevalence = [{ from = 18.0, to = 30.0, value = 0.004 }]
+symptoms = [
+  { name = "discharge", from = 5.0, full = 6.5, max = 0.7, chance = 0.6 },
+  { name = "painful_urination", from = 5.0, full = 6.5, max = 0.7, chance = 0.6 },
+]
+
+[[def]]
+id = "pathogen/hsv2"
+components."base:Name" = { text = "genital herpes" }
+[def.components."body:Pathogen"]
+routes = [
+  { via = "sexual", strength = 0.05, barrier = 0.3 },
+  { via = "vertical", strength = 0.3 },
+]
+growth = 3.0
+peak = 6.0
+shed_from = 3.0
+onset_days = 5.0
+clearance = 3.6
+memory_days = 20000.0
+protection = 0.5
+latent = { reactivations_per_year = 4.0, flare = 3.5 }
+r0 = 1.0
+importation_per_year = 0.001
+prevalence = [
+  { from = 18.0, to = 30.0, value = 0.06 },
+  { from = 30.0, to = 50.0, value = 0.12 },
+  { from = 50.0, to = 120.0, value = 0.15 },
+]
+symptoms = [
+  { name = "genital_sores", from = 4.0, full = 5.5, max = 0.8, chance = 0.3 },
+  { name = "painful_urination", from = 4.5, full = 5.5, max = 0.3, chance = 0.2 },
+  { name = "fever", from = 5.0, full = 6.0, max = 0.3, immune = 0.5, chance = 0.1 },
+]
+
+[[def]]
+id = "pathogen/hiv"
+components."base:Name" = { text = "HIV" }
+[def.components."body:Pathogen"]
+routes = [
+  { via = "sexual", strength = 0.25, barrier = 0.9 },
+  { via = "blood", strength = 0.3 },
+  { via = "vertical", strength = 0.999 },
+]
+growth = 1.5
+peak = 7.0
+shed_from = 2.0
+onset_days = 20.0
+clearance = 2.0
+memory_days = 1.0
+protection = 0.0
+persistent = 4.5
+damage_per_day = 0.15
+r0 = 1.0
+importation_per_year = 0.0002
+prevalence = [{ from = 25.0, to = 65.0, value = 0.003 }]
+symptoms = [
+  { name = "fever", from = 6.0, full = 7.0, max = 0.5, immune = 0.5, chance = 0.6 },
+  { name = "fatigue", from = 6.0, full = 7.0, max = 0.5 },
+  { name = "rash", from = 6.0, full = 7.0, max = 0.4, chance = 0.4 },
+]

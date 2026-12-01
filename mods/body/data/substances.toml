@@ -1,0 +1,177 @@
+# Substances other than medicines, and the things that hold them. Amounts in mg, half-lives in hours, and
+# every half-effect amount (`ec50_mg`) is for a reference body holding 41 litres of water (a 70 kg man);
+# a body with less water feels the same amount more.
+#
+# Blood alcohol: in the reference body 1‰ (1 g per litre of blood) is about 51 g of ethanol in the body.
+# A standard drink in these items is 8-17 g.
+
+# ----- substances --------------------------------------------------------------------------------------
+
+# Ethanol: absorbed within the hour, cleared at a fixed rate (Widmark, about 0.1 g per kg per hour). Merry
+# around 0.5‰, clumsy and slurring past 1‰, sick past 2‰, unconscious near 3.5‰, dead near 5‰. What it is
+# broken down into is the hangover, which strong drinking leaves and light drinking barely does.
+[[def]]
+id = "substance/ethanol"
+components."base:Name" = { text = "alcohol" }
+components."body:Use" = { adults = 0.72, per_week = 6.0, from_hour = 17, to_hour = 24, sitting = 2.0 }
+[def.components."body:Drug"]
+clear_mg_kg_h = 100.0
+smell = "alcohol"
+absorb_h = 0.2
+after_half_life_h = 5.0
+effects = [
+  { kind = "euphoriant", ec50_mg = 26000.0, hill = 2.0, max = 0.8 },
+  { kind = "depressant", ec50_mg = 102000.0, hill = 2.5 },
+  { kind = "emetic", ec50_mg = 125000.0, hill = 4.0, max = 0.9 },
+  { kind = "symptom", symptom = "headache", ec50_mg = 40000.0, hill = 3.0, max = 0.8, after = true },
+  { kind = "symptom", symptom = "nausea", ec50_mg = 55000.0, hill = 3.0, max = 0.6, after = true },
+  { kind = "symptom", symptom = "fatigue", ec50_mg = 40000.0, hill = 3.0, max = 0.7, after = true },
+]
+dependence = { per_hour = 0.004, half_life_days = 20.0, withdrawal = [
+  { name = "tremor", intensity = 0.6 },
+  { name = "anxiety", intensity = 0.6 },
+  { name = "sweating", intensity = 0.4 },
+  { name = "craving", intensity = 0.8 },
+] }
+
+# Caffeine: peaks within the hour, half-life about five hours.
+[[def]]
+id = "substance/caffeine"
+components."base:Name" = { text = "caffeine" }
+components."body:Use" = { adults = 0.8, minors = 0.3, per_week = 14.0, from_hour = 6, to_hour = 17, sitting = 1.0 }
+[def.components."body:Drug"]
+half_life_h = 5.0
+absorb_h = 0.25
+effects = [
+  { kind = "stimulant", ec50_mg = 120.0, hill = 1.5, max = 0.6 },
+]
+dependence = { per_hour = 0.01, half_life_days = 3.0, withdrawal = [
+  { name = "headache", intensity = 0.4 },
+  { name = "fatigue", intensity = 0.4 },
+  { name = "craving", intensity = 0.4 },
+] }
+
+# Nicotine: inhaled, in the brain within seconds, half-life about two hours; strongly habit-forming.
+[[def]]
+id = "substance/nicotine"
+components."base:Name" = { text = "nicotine" }
+components."body:Use" = { adults = 0.13, per_week = 70.0, from_hour = 7, to_hour = 23, carried = "item/cigarettes", sitting = 1.0 }
+[def.components."body:Drug"]
+half_life_h = 2.0
+smell = "cigarette smoke"
+absorb_h = 0.02
+effects = [
+  { kind = "stimulant", ec50_mg = 1.0, max = 0.3 },
+  { kind = "euphoriant", ec50_mg = 1.5, max = 0.2 },
+]
+dependence = { per_hour = 0.03, half_life_days = 4.0, withdrawal = [
+  { name = "irritability", intensity = 0.6 },
+  { name = "anxiety", intensity = 0.4 },
+  { name = "craving", intensity = 0.9 },
+] }
+
+# THC, smoked: the felt effect lasts a few hours.
+[[def]]
+id = "substance/thc"
+components."base:Name" = { text = "cannabis" }
+components."body:Use" = { adults = 0.06, per_week = 3.0, from_hour = 18, to_hour = 2, carried = "item/cannabis", sitting = 1.0 }
+[def.components."body:Drug"]
+half_life_h = 2.0
+smell = "cannabis smoke"
+absorb_h = 0.05
+effects = [
+  { kind = "euphoriant", ec50_mg = 4.0, max = 0.8 },
+  { kind = "depressant", ec50_mg = 25.0, hill = 2.0, max = 0.6 },
+  { kind = "symptom", symptom = "dry_mouth", ec50_mg = 5.0, max = 0.6 },
+]
+dependence = { per_hour = 0.01, half_life_days = 7.0, withdrawal = [
+  { name = "irritability", intensity = 0.4 },
+  { name = "craving", intensity = 0.5 },
+] }
+
+# Preformed toxins of food poisoning, reported by whatever eats the food. Staphylococcal enterotoxin: a
+# microgram or less makes people sick one to six hours later, for about a day.
+[[def]]
+id = "substance/staph_enterotoxin"
+components."base:Name" = { text = "staphylococcal enterotoxin" }
+[def.components."body:Drug"]
+half_life_h = 6.0
+absorb_h = 1.5
+effects = [
+  { kind = "emetic", ec50_mg = 0.0005, hill = 2.0, max = 0.95 },
+  { kind = "symptom", symptom = "abdominal_cramps", ec50_mg = 0.0007, hill = 2.0, max = 0.7 },
+  { kind = "symptom", symptom = "diarrhea", ec50_mg = 0.001, hill = 2.0, max = 0.6 },
+]
+
+# Cereulide (Bacillus cereus): vomiting within a few hours of eating rice or pasta left warm.
+[[def]]
+id = "substance/cereulide"
+components."base:Name" = { text = "cereulide" }
+[def.components."body:Drug"]
+half_life_h = 8.0
+absorb_h = 0.4
+effects = [
+  { kind = "emetic", ec50_mg = 0.15, hill = 2.0, max = 0.95 },
+  { kind = "symptom", symptom = "abdominal_cramps", ec50_mg = 0.3, hill = 2.0, max = 0.5 },
+]
+
+# ----- things that hold them ---------------------------------------------------------------------------
+
+[[def]]
+id = "item/beer"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "bottle of beer" }
+components."base:Mass" = { mg = 550000 }
+components."base:Volume" = { ul = 360000 }
+components."body:Drug" = { of = "substance/ethanol", dose_mg = 13000.0, water_ml = 330.0, minutes = 20.0 }
+
+[[def]]
+id = "item/wine"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "bottle of wine" }
+components."base:Mass" = { mg = 1250000 }
+components."base:Volume" = { ul = 900000 }
+components."body:Uses" = { left = 4 }
+components."body:Drug" = { of = "substance/ethanol", dose_mg = 16500.0, water_ml = 175.0, minutes = 20.0 }
+
+[[def]]
+id = "item/spirits"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "bottle of vodka" }
+components."base:Mass" = { mg = 1100000 }
+components."base:Volume" = { ul = 800000 }
+components."body:Uses" = { left = 28 }
+components."body:Drug" = { of = "substance/ethanol", dose_mg = 8000.0, water_ml = 25.0, minutes = 2.0 }
+
+[[def]]
+id = "item/instant_coffee"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "jar of instant coffee" }
+components."base:Mass" = { mg = 300000 }
+components."base:Volume" = { ul = 500000 }
+components."body:Uses" = { left = 50 }
+components."body:Drug" = { of = "substance/caffeine", dose_mg = 70.0, water_ml = 250.0, minutes = 10.0 }
+
+[[def]]
+id = "item/cigarettes"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "pack of cigarettes" }
+components."base:Mass" = { mg = 25000 }
+components."base:Volume" = { ul = 90000 }
+components."body:Uses" = { left = 20 }
+components."body:Drug" = { of = "substance/nicotine", dose_mg = 1.2, minutes = 6.0 }
+
+[[def]]
+id = "item/cannabis"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "bag of cannabis" }
+components."base:Mass" = { mg = 3500 }
+components."base:Volume" = { ul = 20000 }
+components."body:Uses" = { left = 6 }
+components."body:Drug" = { of = "substance/thc", dose_mg = 7.0, minutes = 10.0 }

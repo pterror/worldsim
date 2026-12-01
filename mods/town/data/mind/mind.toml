@@ -1,0 +1,90 @@
+# What the mind needs to know about Millbrook: which places a generated past may use as which kind of
+# setting, and what the town's foods are like for liking.
+
+[[patch]]
+id = "place/park"
+components."mind:Setting" = { kinds = ["outdoors", "town_hangout"] }
+
+[[patch]]
+id = "place/cafe"
+components."mind:Setting" = { kinds = ["town_hangout", "workplace", "shop"] }
+
+[[patch]]
+id = "place/maple_street"
+components."mind:Setting" = { kinds = ["street", "road"] }
+
+[[patch]]
+id = "place/high_street"
+components."mind:Setting" = { kinds = ["street", "road", "shop"] }
+
+[[patch]]
+id = "place/school_yard"
+components."mind:Setting" = { kinds = ["school"] }
+
+[[patch]]
+id = "place/classroom"
+components."mind:Setting" = { kinds = ["school"] }
+
+[[patch]]
+id = "place/corner_market"
+components."mind:Setting" = { kinds = ["shop"] }
+
+[[patch]]
+id = "place/the_fox"
+components."mind:Setting" = { kinds = ["town_hangout", "venue"] }
+
+[[patch]]
+id = "place/st_marks_hall"
+components."mind:Setting" = { kinds = ["venue"] }
+
+[[patch]]
+id = "place/clinic"
+components."mind:Setting" = { kinds = ["hospital"] }
+
+[[patch]]
+id = "place/brightline_office"
+components."mind:Setting" = { kinds = ["workplace"] }
+
+[[patch]]
+id = "item/sandwich"
+components."mind:Features" = { list = ["mind:taste/savory", "mind:taste/salty"] }
+
+[[patch]]
+id = "item/leftovers"
+components."mind:Features" = { list = ["mind:taste/home_cooking", "mind:taste/savory"] }
+
+[[patch]]
+id = "item/apple"
+components."mind:Features" = { list = ["mind:taste/sweet", "mind:taste/fresh"] }
+
+[[patch]]
+id = "item/bread"
+components."mind:Features" = { list = ["mind:taste/savory"] }
+
+[[patch]]
+id = "item/bread_roll"
+components."mind:Features" = { list = ["mind:taste/savory"] }
+
+[[patch]]
+id = "item/pastry"
+components."mind:Features" = { list = ["mind:taste/sweet"] }
+
+[[patch]]
+id = "item/pasta"
+components."mind:Features" = { list = ["mind:taste/savory", "mind:taste/home_cooking"] }
+
+[[patch]]
+id = "item/cheese"
+components."mind:Features" = { list = ["mind:taste/salty", "mind:taste/savory"] }
+
+[[patch]]
+id = "item/frozen_meal"
+components."mind:Features" = { list = ["mind:taste/salty"] }
+
+[[patch]]
+id = "item/cereal"
+components."mind:Features" = { list = ["mind:taste/sweet"] }
+
+[[patch]]
+id = "item/pub_meal"
+components."mind:Features" = { list = ["mind:taste/salty", "mind:taste/savory"] }

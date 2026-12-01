@@ -1,0 +1,16 @@
+[package]
+name = "worldsim-clothing"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Clothing and appearance: garments on bodies, fit, exposure and visibility, dressing, laundry, wear, warmth."
+
+[dependencies]
+worldsim-engine.workspace = true
+worldsim-base.workspace = true
+worldsim-needs.workspace = true
+worldsim-body.workspace = true
+flecs_ecs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true

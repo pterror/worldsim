@@ -1,0 +1,4 @@
+id = "base"
+version = "0.1.0"
+code = true
+description = "Shared world substrate: people and bodies, places and containment, objects and materials, actions, decisions, speech acts, populations, and the minor/adult invariant."

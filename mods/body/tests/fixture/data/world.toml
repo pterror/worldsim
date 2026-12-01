@@ -1,0 +1,81 @@
+[singleton."base:WorldStart"]
+at = "2026-06-01T12:00"
+seed = 11
+
+[singleton."base:NamePool"]
+family = ["Smith"]
+given = [
+  { plan = "base:body/human_female", names = ["Ava"] },
+  { plan = "base:body/human_male", names = ["Noah"] },
+]
+
+[[def]]
+id = "home"
+tags = ["base:Place"]
+components."base:Exits".list = [{ to = "bath", distance_m = 5.0 }, { to = "pop", distance_m = 200.0 }]
+
+[[def]]
+id = "bath"
+tags = ["base:Place"]
+
+[[def]]
+id = "pop"
+tags = ["base:Place", "base:Populated"]
+components."base:Population".cohorts = [
+  { plan = "base:body/human_female", born_year = 1995, count = 24 },
+  { plan = "base:body/human_male", born_year = 1994, count = 10 },
+  { plan = "base:body/human_female", born_year = 2015, count = 4 },
+  { plan = "base:body/human_male", born_year = 1950, count = 10 },
+]
+
+[[def]]
+id = "toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "bath"]]
+
+[[def]]
+id = "shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "bath"]]
+
+[[def]]
+id = "kit"
+is_a = "body:item/first_aid_kit"
+relations = [["base:In", "home"]]
+
+[[def]]
+id = "condoms"
+is_a = "body:item/condoms"
+relations = [["base:In", "home"]]
+
+[[def]]
+id = "ann"
+tags = ["base:Person"]
+relations = [["base:In", "home"]]
+components."base:PersonName" = { given = "Ann" }
+components."base:Born" = { at = "1996-03-01" }
+components."base:Body" = { plan = "base:body/human_female" }
+
+[[def]]
+id = "bob"
+tags = ["base:Person"]
+relations = [["base:In", "home"]]
+components."base:PersonName" = { given = "Bob" }
+components."base:Born" = { at = "1994-07-01" }
+components."base:Body" = { plan = "base:body/human_male" }
+
+[[def]]
+id = "cal"
+tags = ["base:Person"]
+relations = [["base:In", "home"]]
+components."base:PersonName" = { given = "Cal" }
+components."base:Born" = { at = "1990-01-01" }
+components."base:Body" = { plan = "base:body/human_male" }
+
+[[def]]
+id = "kid"
+tags = ["base:Person"]
+relations = [["base:In", "bath"]]
+components."base:PersonName" = { given = "Kid" }
+components."base:Born" = { at = "2016-05-05" }
+components."base:Body" = { plan = "base:body/human_female" }

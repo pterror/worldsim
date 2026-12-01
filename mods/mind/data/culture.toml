@@ -1,0 +1,79 @@
+# Cultural items of their time, for generated pasts: who picked them up depends on how old they were when
+# the item appeared (`ages`), how far it reached and how fast it spread. All fictional.
+
+[[def]]
+id = "culture/cool_beans"
+components."mind:CulturalItem" = { kind = "mind:culture/slang", form = "cool beans", year = 1989, reach = 0.6, spread_years = 2.0, ages = [10.0, 30.0], valence = 0.1, meaning = ["mind:concept/agreement"] }
+
+[[def]]
+id = "culture/lmao"
+components."mind:CulturalItem" = { kind = "mind:culture/slang", form = "lmao", year = 2006, reach = 0.9, spread_years = 3.0, ages = [10.0, 40.0], valence = 0.2, meaning = ["mind:concept/laughter"] }
+
+[[def]]
+id = "culture/on_fleek"
+components."mind:CulturalItem" = { kind = "mind:culture/slang", form = "on fleek", year = 2014, reach = 0.6, spread_years = 0.7, ages = [12.0, 28.0], valence = 0.05, meaning = ["mind:concept/looking_good"] }
+
+[[def]]
+id = "culture/rizz"
+components."mind:CulturalItem" = { kind = "mind:culture/slang", form = "rizz", year = 2022, reach = 0.75, spread_years = 0.8, ages = [10.0, 26.0], valence = 0.15, meaning = ["mind:concept/charm"] }
+
+[[def]]
+id = "culture/dancing_baby"
+components."mind:CulturalItem" = { kind = "mind:culture/meme", form = "the dancing baby", year = 1997, reach = 0.5, spread_years = 1.0, ages = [12.0, 50.0], valence = 0.2, meaning = ["mind:concept/internet"] }
+
+[[def]]
+id = "culture/the_dress"
+components."mind:CulturalItem" = { kind = "mind:culture/meme", form = "the dress (blue or gold?)", year = 2015, reach = 0.7, spread_years = 0.1, ages = [12.0, 70.0], valence = 0.1, meaning = ["mind:concept/argument", "mind:concept/internet"] }
+
+[[def]]
+id = "culture/goose_meme"
+components."mind:CulturalItem" = { kind = "mind:culture/meme", form = "honk", year = 2019, reach = 0.55, spread_years = 0.5, ages = [10.0, 35.0], valence = 0.3, meaning = ["mind:concept/mischief", "mind:thing/goose"] }
+
+[[def]]
+id = "culture/song_neon_summer"
+components."mind:CulturalItem" = { kind = "mind:culture/song", form = "Neon Summer", year = 1986, reach = 0.65, spread_years = 0.5, ages = [10.0, 30.0], valence = 0.5, meaning = ["mind:concept/summer"], features = ["mind:genre/pop"] }
+
+[[def]]
+id = "culture/song_broken_radio"
+components."mind:CulturalItem" = { kind = "mind:culture/song", form = "Broken Radio", year = 1994, reach = 0.55, spread_years = 0.6, ages = [12.0, 30.0], valence = 0.5, meaning = ["mind:concept/rain"], features = ["mind:genre/rock"] }
+
+[[def]]
+id = "culture/song_paper_planes"
+components."mind:CulturalItem" = { kind = "mind:culture/song", form = "Paper Planes Over Town", year = 2003, reach = 0.6, spread_years = 0.5, ages = [10.0, 30.0], valence = 0.5, meaning = ["mind:concept/summer"], features = ["mind:genre/pop"] }
+
+[[def]]
+id = "culture/song_static_hearts"
+components."mind:CulturalItem" = { kind = "mind:culture/song", form = "Static Hearts", year = 2011, reach = 0.7, spread_years = 0.4, ages = [10.0, 30.0], valence = 0.5, meaning = ["mind:concept/heartbreak"], features = ["mind:genre/pop"] }
+
+[[def]]
+id = "culture/song_block_by_block"
+components."mind:CulturalItem" = { kind = "mind:culture/song", form = "Block by Block", year = 2017, reach = 0.6, spread_years = 0.4, ages = [10.0, 30.0], valence = 0.5, meaning = ["mind:concept/street"], features = ["mind:genre/hiphop"] }
+
+[[def]]
+id = "culture/song_slow_tide"
+components."mind:CulturalItem" = { kind = "mind:culture/song", form = "Slow Tide", year = 2023, reach = 0.6, spread_years = 0.3, ages = [10.0, 30.0], valence = 0.5, meaning = ["mind:concept/sea"], features = ["mind:genre/pop"] }
+
+[[def]]
+id = "culture/nocturne_in_grey"
+components."mind:CulturalItem" = { kind = "mind:culture/song", form = "Nocturne in Grey", year = 1952, reach = 0.3, spread_years = 5.0, ages = [15.0, 80.0], valence = 0.4, meaning = ["mind:concept/night"], features = ["mind:genre/classical"] }
+
+# A television drama with characters and content: its statements hold in its fiction frame. Characters
+# carry a birth date so every age-dependent rule reaches them.
+
+[[def]]
+id = "character/nora_vale"
+components."base:Name" = { text = "Nora Vale" }
+components."base:Born" = { at = "1981-05-02" }
+
+[[def]]
+id = "character/theo_marsh"
+components."base:Name" = { text = "Theo Marsh" }
+components."base:Born" = { at = "1979-11-20" }
+
+[[def]]
+id = "character/the_lighthouse"
+components."base:Name" = { text = "the lighthouse" }
+
+[[def]]
+id = "culture/harbor_lights"
+components."mind:CulturalItem" = { kind = "mind:culture/work", form = "Harbor Lights", year = 2016, reach = 0.45, spread_years = 1.0, ages = [16.0, 70.0], valence = 0.4, meaning = ["mind:concept/sea", "mind:concept/secrets"], features = ["mind:genre/drama"], content = [["mind:character/nora_vale", "mind:rel/keeps_secret_from", "mind:character/theo_marsh"], ["mind:character/theo_marsh", "mind:rel/runs", "mind:character/the_lighthouse"], ["mind:character/nora_vale", "mind:life/left_town", ""]] }

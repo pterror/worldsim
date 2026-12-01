@@ -1,0 +1,51 @@
+# Colours garments come in. Garment kinds inherit one of these.
+
+[[def]]
+id = "palette/basics"
+prefab = true
+components."clothing:Palette".colors = [{ name = "white", light = true }, { name = "black" }, { name = "grey" }, { name = "navy" }, { name = "heather grey", light = true }, { name = "olive" }, { name = "burgundy" }, { name = "cream", light = true }]
+
+[[def]]
+id = "palette/bright"
+prefab = true
+components."clothing:Palette".colors = [{ name = "red" }, { name = "yellow", light = true }, { name = "pink", light = true }, { name = "sky blue", light = true }, { name = "green" }, { name = "orange" }, { name = "purple" }, { name = "white", light = true }]
+
+[[def]]
+id = "palette/denim"
+prefab = true
+components."clothing:Palette".colors = [{ name = "indigo" }, { name = "light wash", light = true }, { name = "black" }, { name = "grey" }]
+
+[[def]]
+id = "palette/neutral"
+prefab = true
+components."clothing:Palette".colors = [{ name = "beige", light = true }, { name = "camel" }, { name = "black" }, { name = "navy" }, { name = "charcoal" }, { name = "white", light = true }]
+
+[[def]]
+id = "palette/underwear"
+prefab = true
+components."clothing:Palette".colors = [{ name = "white", light = true }, { name = "black" }, { name = "nude", light = true }, { name = "pink", light = true }, { name = "grey" }, { name = "navy" }]
+
+[[def]]
+id = "palette/lingerie"
+prefab = true
+components."clothing:Palette".colors = [{ name = "black" }, { name = "red" }, { name = "white", light = true }, { name = "blush", light = true }, { name = "burgundy" }]
+
+[[def]]
+id = "palette/kids"
+prefab = true
+components."clothing:Palette".colors = [{ name = "red" }, { name = "yellow", light = true }, { name = "blue" }, { name = "green" }, { name = "pink", light = true }, { name = "purple" }, { name = "orange" }]
+
+[[def]]
+id = "palette/school"
+prefab = true
+components."clothing:Palette".colors = [{ name = "navy" }, { name = "grey" }, { name = "bottle green" }, { name = "maroon" }]
+
+[[def]]
+id = "palette/school_shirt"
+prefab = true
+components."clothing:Palette".colors = [{ name = "white", light = true }, { name = "pale blue", light = true }]
+
+[[def]]
+id = "palette/outdoor"
+prefab = true
+components."clothing:Palette".colors = [{ name = "black" }, { name = "navy" }, { name = "olive" }, { name = "red" }, { name = "khaki" }]

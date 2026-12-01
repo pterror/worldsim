@@ -1,0 +1,5 @@
+id = "food"
+version = "0.1.0"
+depends = ["base", "needs", "society", "body"]
+code = true
+description = "Food: ingredients whose state changes over time, spoilage by storage, household stocks and shopping, multi-step recipes, improvised cooking, eating and tastes."

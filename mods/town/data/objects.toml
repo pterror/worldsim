@@ -1,0 +1,129 @@
+# Food and household objects. `needs:Food` and `needs:Bed` come from the needs mod.
+
+[[def]]
+id = "item/sandwich"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "sandwich" }
+components."base:Mass" = { mg = 220000 }
+components."base:Volume" = { ul = 400000 }
+components."needs:Food" = { kcal = 450.0 }
+
+[[def]]
+id = "item/leftovers"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "container of leftovers" }
+components."base:Mass" = { mg = 400000 }
+components."base:Volume" = { ul = 600000 }
+components."needs:Food" = { kcal = 600.0 }
+
+[[def]]
+id = "item/apple"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "apple" }
+components."base:Mass" = { mg = 180000 }
+components."base:Volume" = { ul = 220000 }
+components."needs:Food" = { kcal = 95.0 }
+
+[[def]]
+id = "item/bed"
+prefab = true
+is_a = "base:item/bed"
+tags = ["needs:Bed"]
+
+[[def]]
+id = "object/ortiz_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/ortiz_kitchen"]]
+components."base:Stock".items = [{ kind = "item/leftovers", count = 20 }, { kind = "item/sandwich", count = 12 }, { kind = "item/apple", count = 10 }]
+
+[[def]]
+id = "object/ortiz_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/ortiz_bedroom"]]
+
+[[def]]
+id = "object/sofia_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/ortiz_kids_room"]]
+
+[[def]]
+id = "object/leo_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/ortiz_kids_room"]]
+
+[[def]]
+id = "object/flat_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/flat_4b"]]
+components."base:Stock".items = [{ kind = "item/leftovers", count = 10 }, { kind = "item/sandwich", count = 6 }]
+
+[[def]]
+id = "object/wei_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/flat_4b_room_wei"]]
+
+[[def]]
+id = "object/priya_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/flat_4b_room_priya"]]
+
+[[def]]
+id = "object/berg_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/berg_house"]]
+components."base:Stock".items = [{ kind = "item/leftovers", count = 14 }, { kind = "item/apple", count = 6 }]
+
+[[def]]
+id = "object/hannah_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/berg_bedroom"]]
+
+[[def]]
+id = "object/jordan_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/jordan_room"]]
+
+[[def]]
+id = "object/cafe_counter"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/cafe"]]
+components."base:Name" = { text = "café display fridge" }
+components."base:Stock".items = [{ kind = "item/sandwich", count = 60 }]
+
+[[def]]
+id = "object/cafe_cot"
+is_a = "item/bed"
+relations = [["base:In", "place/cafe"]]
+components."base:Name" = { text = "folding cot in the back room" }
+
+[[def]]
+id = "object/elm_pantries"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/elm_estates"]]
+components."base:Name" = { text = "the estates' kitchens" }
+components."base:Stock".items = [{ kind = "item/leftovers", count = 150 }]
+
+[[def]]
+id = "object/elm_beds"
+is_a = "item/bed"
+relations = [["base:In", "place/elm_estates"]]
+components."base:Name" = { text = "the estates' bedrooms" }
+
+[[def]]
+id = "object/classroom_desk"
+is_a = "base:item/desk"
+relations = [["base:In", "place/classroom"]]
+
+[[def]]
+id = "object/textbook"
+is_a = "base:item/book"
+relations = [["base:In", "place/classroom"]]
+components."base:Name" = { text = "maths textbook" }
+
+[[def]]
+id = "object/maria_phone"
+is_a = "base:item/phone"
+relations = [["base:In", "person/maria"]]

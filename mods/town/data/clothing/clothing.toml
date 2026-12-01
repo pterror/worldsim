@@ -1,0 +1,355 @@
+# Clothing in Millbrook: where clothes are kept and washed, how warm places are, and what people are
+# expected to wear where.
+
+# Early June: mild days, cool nights outdoors; indoors stays near 21 °C.
+[[patch]]
+id = "place/town"
+components."clothing:Ambient" = { celsius = 17.0, swing = 5.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/ortiz_hall"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/ortiz_kitchen"
+components."clothing:Ambient" = { celsius = 22.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/ortiz_living"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/ortiz_bedroom"
+components."clothing:Ambient" = { celsius = 20.0 }
+components."clothing:DressCode" = { tolerance = 5, occasion = "sleep", private = true }
+
+[[patch]]
+id = "place/ortiz_kids_room"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "sleep", private = true }
+
+[[patch]]
+id = "place/flat_4b"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/flat_4b_room_wei"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 5, occasion = "sleep", private = true }
+
+[[patch]]
+id = "place/flat_4b_room_priya"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 5, occasion = "sleep", private = true }
+
+[[patch]]
+id = "place/berg_house"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/berg_bedroom"
+components."clothing:Ambient" = { celsius = 20.0 }
+components."clothing:DressCode" = { tolerance = 5, occasion = "sleep", private = true }
+
+[[patch]]
+id = "place/jordan_room"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 5, occasion = "sleep", private = true }
+
+[[patch]]
+id = "place/cafe"
+components."clothing:Ambient" = { celsius = 22.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/classroom"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 1, occasion = "school" }
+
+[[patch]]
+id = "place/school_yard"
+components."clothing:DressCode" = { tolerance = 1, occasion = "school" }
+
+[[def]]
+id = "object/ortiz_wardrobe"
+is_a = "clothing:item/wardrobe"
+relations = [["base:In", "place/ortiz_bedroom"]]
+
+[[def]]
+id = "object/ortiz_kids_drawers"
+is_a = "clothing:item/chest_of_drawers"
+relations = [["base:In", "place/ortiz_kids_room"]]
+
+[[def]]
+id = "object/ortiz_hamper"
+is_a = "clothing:item/hamper"
+relations = [["base:In", "place/ortiz_bedroom"]]
+
+[[def]]
+id = "object/ortiz_washer"
+is_a = "clothing:item/washing_machine"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "object/ortiz_dryer"
+is_a = "clothing:item/tumble_dryer"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "object/ortiz_sewing_kit"
+is_a = "clothing:item/sewing_kit"
+relations = [["base:In", "place/ortiz_living"]]
+
+[[def]]
+id = "object/wei_drawers"
+is_a = "clothing:item/chest_of_drawers"
+relations = [["base:In", "place/flat_4b_room_wei"]]
+
+[[def]]
+id = "object/priya_wardrobe"
+is_a = "clothing:item/wardrobe"
+relations = [["base:In", "place/flat_4b_room_priya"]]
+
+[[def]]
+id = "object/flat_hamper_wei"
+is_a = "clothing:item/hamper"
+relations = [["base:In", "place/flat_4b_room_wei"]]
+
+[[def]]
+id = "object/flat_hamper_priya"
+is_a = "clothing:item/hamper"
+relations = [["base:In", "place/flat_4b_room_priya"]]
+
+[[def]]
+id = "object/flat_washer"
+is_a = "clothing:item/washing_machine"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "object/flat_rack"
+is_a = "clothing:item/drying_rack"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "object/hannah_wardrobe"
+is_a = "clothing:item/wardrobe"
+relations = [["base:In", "place/berg_bedroom"]]
+
+[[def]]
+id = "object/jordan_drawers"
+is_a = "clothing:item/chest_of_drawers"
+relations = [["base:In", "place/jordan_room"]]
+
+[[def]]
+id = "object/berg_hamper"
+is_a = "clothing:item/hamper"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "object/berg_washer"
+is_a = "clothing:item/washing_machine"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "object/berg_rack"
+is_a = "clothing:item/drying_rack"
+relations = [["base:In", "place/berg_house"]]
+
+# The other homes: private, kept warm, with somewhere for clothes and for dirty laundry; houses have a
+# washing machine, flats a drying rack as well.
+
+[[patch]]
+id = "place/cafe_flat"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/novak_house"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/novak_bedroom"
+components."clothing:Ambient" = { celsius = 20.0 }
+components."clothing:DressCode" = { tolerance = 5, occasion = "sleep", private = true }
+
+[[patch]]
+id = "place/adeyemi_house"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/adeyemi_bedroom"
+components."clothing:Ambient" = { celsius = 20.0 }
+components."clothing:DressCode" = { tolerance = 5, occasion = "sleep", private = true }
+
+[[patch]]
+id = "place/adeyemi_kids_room"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 5, occasion = "sleep", private = true }
+
+[[patch]]
+id = "place/kowalski_flat"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/flat_2a"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/flat_1a"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/linden_cottage"
+components."clothing:Ambient" = { celsius = 20.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/flat_2b"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/bakery_flat"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[def]]
+id = "object/cafe_flat_wardrobe"
+is_a = "clothing:item/wardrobe"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "object/cafe_flat_hamper"
+is_a = "clothing:item/hamper"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "object/cafe_flat_rack"
+is_a = "clothing:item/drying_rack"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "object/novak_wardrobe"
+is_a = "clothing:item/wardrobe"
+relations = [["base:In", "place/novak_bedroom"]]
+
+[[def]]
+id = "object/novak_hamper"
+is_a = "clothing:item/hamper"
+relations = [["base:In", "place/novak_bedroom"]]
+
+[[def]]
+id = "object/novak_washer"
+is_a = "clothing:item/washing_machine"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "object/novak_rack"
+is_a = "clothing:item/drying_rack"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "object/adeyemi_wardrobe"
+is_a = "clothing:item/wardrobe"
+relations = [["base:In", "place/adeyemi_bedroom"]]
+
+[[def]]
+id = "object/adeyemi_kids_drawers"
+is_a = "clothing:item/chest_of_drawers"
+relations = [["base:In", "place/adeyemi_kids_room"]]
+
+[[def]]
+id = "object/adeyemi_hamper"
+is_a = "clothing:item/hamper"
+relations = [["base:In", "place/adeyemi_bedroom"]]
+
+[[def]]
+id = "object/adeyemi_washer"
+is_a = "clothing:item/washing_machine"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "object/adeyemi_dryer"
+is_a = "clothing:item/tumble_dryer"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "object/kowalski_wardrobe"
+is_a = "clothing:item/wardrobe"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "object/kowalski_hamper"
+is_a = "clothing:item/hamper"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "object/kowalski_washer"
+is_a = "clothing:item/washing_machine"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "object/kowalski_rack"
+is_a = "clothing:item/drying_rack"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "object/flat_2a_wardrobe"
+is_a = "clothing:item/wardrobe"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "object/flat_2a_hamper"
+is_a = "clothing:item/hamper"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "object/flat_2a_rack"
+is_a = "clothing:item/drying_rack"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "object/flat_1a_wardrobe"
+is_a = "clothing:item/wardrobe"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "object/flat_1a_hamper"
+is_a = "clothing:item/hamper"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "object/flat_1a_rack"
+is_a = "clothing:item/drying_rack"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "object/haddad_wardrobe"
+is_a = "clothing:item/wardrobe"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "object/haddad_hamper"
+is_a = "clothing:item/hamper"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "object/haddad_washer"
+is_a = "clothing:item/washing_machine"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "object/haddad_rack"
+is_a = "clothing:item/drying_rack"
+relations = [["base:In", "place/linden_cottage"]]

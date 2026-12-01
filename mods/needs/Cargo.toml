@@ -1,0 +1,14 @@
+[package]
+name = "worldsim-needs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Seed of the needs area: hunger and fatigue, with eating and sleeping."
+
+[dependencies]
+worldsim-engine.workspace = true
+worldsim-base.workspace = true
+flecs_ecs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true

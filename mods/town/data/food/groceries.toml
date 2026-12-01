@@ -1,0 +1,242 @@
+# The town's groceries as food: each is a kind of the food mod's, so it has nutrients, spoils, and goes
+# into recipes. Eating it goes through `food:eat` (portions, taste, what comes in with it) rather than the
+# needs mod's whole-item `needs:eat`.
+
+[[patch]]
+id = "item/bread"
+is_a = "food:ingredient/bread"
+remove = ["needs:Food"]
+
+[[patch]]
+id = "item/bread_roll"
+is_a = "food:ingredient/burger_buns"
+remove = ["needs:Food"]
+
+[[patch]]
+id = "item/pastry"
+is_a = "food:ingredient/croissant"
+remove = ["needs:Food"]
+
+[[patch]]
+id = "item/pasta"
+is_a = "food:ingredient/spaghetti"
+remove = ["needs:Food"]
+
+[[patch]]
+id = "item/rice"
+is_a = "food:ingredient/rice"
+remove = ["needs:Food"]
+
+[[patch]]
+id = "item/eggs"
+is_a = "food:ingredient/egg"
+remove = ["needs:Food"]
+
+[[patch]]
+id = "item/milk"
+is_a = "food:ingredient/milk"
+remove = ["needs:Food"]
+
+[[patch]]
+id = "item/cheese"
+is_a = "food:ingredient/cheddar"
+remove = ["needs:Food"]
+
+[[patch]]
+id = "item/frozen_meal"
+is_a = "food:ingredient/ready_meal"
+remove = ["needs:Food"]
+
+[[patch]]
+id = "item/beans"
+is_a = "food:ingredient/baked_beans"
+remove = ["needs:Food"]
+
+[[patch]]
+id = "item/cereal"
+is_a = "food:ingredient/cereal"
+remove = ["needs:Food"]
+
+[[patch]]
+id = "item/pub_meal"
+is_a = "food:ingredient/pub_meal"
+remove = ["needs:Food"]
+
+[[patch]]
+id = "item/sandwich"
+is_a = "food:ingredient/sandwich"
+remove = ["needs:Food"]
+
+[[patch]]
+id = "item/leftovers"
+is_a = "food:ingredient/leftovers"
+remove = ["needs:Food"]
+
+[[patch]]
+id = "item/apple"
+is_a = "food:ingredient/apple"
+remove = ["needs:Food"]
+
+# ----- Millbrook Fresh: greengrocer and butcher on the High Street ------------------------------------
+
+[[def]]
+id = "place/greengrocer"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Millbrook Fresh" }
+components."base:Exits".list = [{ to = "place/high_street", distance_m = 35.0 }]
+
+[[def]]
+id = "object/greengrocer_cabinets"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/greengrocer"], ["society:OwnedBy", "biz/greengrocer"]]
+components."base:Name" = { text = "the greengrocer's shelves and chilled cabinets" }
+components."base:Container" = { capacity_ul = 3000000000 }
+
+[[def]]
+id = "biz/greengrocer"
+relations = [["society:OwnedBy", "society:org/outside"]]
+components."society:Business" = { name = "Millbrook Fresh", premises = ["place/greengrocer"], hours = [{ days = "mon-sat", start = "08:00", end = "19:00" }, { days = "sun", start = "09:00", end = "16:00" }], draw_permille = 500, reserve_cents = 800000 }
+components."society:Funds" = { cents = 1500000 }
+components."society:Shop".shelf = "object/greengrocer_cabinets"
+components."society:Shop".lines = [
+  { kind = "food:ingredient/basmati_rice", price_cents = 400, cost_cents = 220, target = 10 },
+  { kind = "food:ingredient/arborio_rice", price_cents = 300, cost_cents = 165, target = 10 },
+  { kind = "food:ingredient/flour", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/spaghetti", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/egg_noodles", price_cents = 188, cost_cents = 103, target = 10 },
+  { kind = "food:ingredient/rice_noodles", price_cents = 225, cost_cents = 124, target = 10 },
+  { kind = "food:ingredient/instant_noodles", price_cents = 77, cost_cents = 42, target = 10 },
+  { kind = "food:ingredient/oats", price_cents = 250, cost_cents = 138, target = 10 },
+  { kind = "food:ingredient/bulgur", price_cents = 250, cost_cents = 138, target = 10 },
+  { kind = "food:ingredient/breadcrumbs", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/cornflour", price_cents = 100, cost_cents = 55, target = 10 },
+  { kind = "food:ingredient/tortilla_corn", price_cents = 300, cost_cents = 165, target = 10 },
+  { kind = "food:ingredient/tortilla_flour", price_cents = 300, cost_cents = 165, target = 10 },
+  { kind = "food:ingredient/pita", price_cents = 180, cost_cents = 99, target = 10 },
+  { kind = "food:ingredient/baguette", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/burger_buns", price_cents = 180, cost_cents = 99, target = 10 },
+  { kind = "food:ingredient/onion", price_cents = 200, cost_cents = 110, target = 10 },
+  { kind = "food:ingredient/red_onion", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/spring_onion", price_cents = 80, cost_cents = 44, target = 10 },
+  { kind = "food:ingredient/garlic", price_cents = 90, cost_cents = 50, target = 10 },
+  { kind = "food:ingredient/ginger", price_cents = 100, cost_cents = 55, target = 10 },
+  { kind = "food:ingredient/carrot", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/celery", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/potato", price_cents = 300, cost_cents = 165, target = 10 },
+  { kind = "food:ingredient/sweet_potato", price_cents = 250, cost_cents = 138, target = 10 },
+  { kind = "food:ingredient/tomato", price_cents = 200, cost_cents = 110, target = 10 },
+  { kind = "food:ingredient/canned_tomatoes", price_cents = 120, cost_cents = 66, target = 10 },
+  { kind = "food:ingredient/tomato_paste", price_cents = 120, cost_cents = 66, target = 10 },
+  { kind = "food:ingredient/bell_pepper", price_cents = 250, cost_cents = 138, target = 10 },
+  { kind = "food:ingredient/chili", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/zucchini", price_cents = 200, cost_cents = 110, target = 10 },
+  { kind = "food:ingredient/eggplant", price_cents = 250, cost_cents = 138, target = 10 },
+  { kind = "food:ingredient/cabbage", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/napa_cabbage", price_cents = 300, cost_cents = 165, target = 10 },
+  { kind = "food:ingredient/cauliflower", price_cents = 210, cost_cents = 116, target = 10 },
+  { kind = "food:ingredient/spinach", price_cents = 225, cost_cents = 124, target = 10 },
+  { kind = "food:ingredient/lettuce", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/cucumber", price_cents = 140, cost_cents = 77, target = 10 },
+  { kind = "food:ingredient/mushrooms", price_cents = 200, cost_cents = 110, target = 10 },
+  { kind = "food:ingredient/bean_sprouts", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/peas", price_cents = 225, cost_cents = 124, target = 10 },
+  { kind = "food:ingredient/avocado", price_cents = 340, cost_cents = 187, target = 10 },
+  { kind = "food:ingredient/kimchi", price_cents = 500, cost_cents = 275, target = 10 },
+  { kind = "food:ingredient/olives", price_cents = 240, cost_cents = 132, target = 10 },
+  { kind = "food:ingredient/banana", price_cents = 144, cost_cents = 79, target = 10 },
+  { kind = "food:ingredient/lemon", price_cents = 200, cost_cents = 110, target = 10 },
+  { kind = "food:ingredient/lime", price_cents = 210, cost_cents = 116, target = 10 },
+  { kind = "food:ingredient/strawberries", price_cents = 400, cost_cents = 220, target = 10 },
+  { kind = "food:ingredient/orange", price_cents = 250, cost_cents = 138, target = 10 },
+  { kind = "food:ingredient/chicken_thigh", price_cents = 450, cost_cents = 248, target = 10 },
+  { kind = "food:ingredient/chicken_breast", price_cents = 550, cost_cents = 303, target = 10 },
+  { kind = "food:ingredient/chicken_whole", price_cents = 960, cost_cents = 528, target = 5 },
+  { kind = "food:ingredient/chicken_wings", price_cents = 700, cost_cents = 385, target = 10 },
+  { kind = "food:ingredient/beef_mince", price_cents = 450, cost_cents = 248, target = 10 },
+  { kind = "food:ingredient/beef_chuck", price_cents = 975, cost_cents = 536, target = 5 },
+  { kind = "food:ingredient/beef_steak", price_cents = 1000, cost_cents = 550, target = 5 },
+  { kind = "food:ingredient/pork_mince", price_cents = 400, cost_cents = 220, target = 10 },
+  { kind = "food:ingredient/pork_loin", price_cents = 500, cost_cents = 275, target = 10 },
+  { kind = "food:ingredient/pork_belly", price_cents = 450, cost_cents = 248, target = 10 },
+  { kind = "food:ingredient/bacon", price_cents = 325, cost_cents = 179, target = 10 },
+  { kind = "food:ingredient/sausages", price_cents = 320, cost_cents = 176, target = 10 },
+  { kind = "food:ingredient/chorizo", price_cents = 338, cost_cents = 186, target = 10 },
+  { kind = "food:ingredient/ham", price_cents = 300, cost_cents = 165, target = 10 },
+  { kind = "food:ingredient/lamb_mince", price_cents = 600, cost_cents = 330, target = 10 },
+  { kind = "food:ingredient/shrimp", price_cents = 600, cost_cents = 330, target = 10 },
+  { kind = "food:ingredient/white_fish", price_cents = 720, cost_cents = 396, target = 10 },
+  { kind = "food:ingredient/salmon", price_cents = 720, cost_cents = 396, target = 10 },
+  { kind = "food:ingredient/canned_tuna", price_cents = 176, cost_cents = 97, target = 10 },
+  { kind = "food:ingredient/fish_sauce", price_cents = 200, cost_cents = 110, target = 10 },
+  { kind = "food:ingredient/oyster_sauce", price_cents = 225, cost_cents = 124, target = 10 },
+  { kind = "food:ingredient/butter", price_cents = 225, cost_cents = 124, target = 10 },
+  { kind = "food:ingredient/cream", price_cents = 180, cost_cents = 99, target = 10 },
+  { kind = "food:ingredient/yogurt", price_cents = 200, cost_cents = 110, target = 10 },
+  { kind = "food:ingredient/parmesan", price_cents = 500, cost_cents = 275, target = 10 },
+  { kind = "food:ingredient/mozzarella", price_cents = 275, cost_cents = 151, target = 10 },
+  { kind = "food:ingredient/feta", price_cents = 240, cost_cents = 132, target = 10 },
+  { kind = "food:ingredient/mascarpone", price_cents = 350, cost_cents = 193, target = 10 },
+  { kind = "food:ingredient/tofu", price_cents = 240, cost_cents = 132, target = 10 },
+  { kind = "food:ingredient/chickpeas_canned", price_cents = 120, cost_cents = 66, target = 10 },
+  { kind = "food:ingredient/red_lentils", price_cents = 200, cost_cents = 110, target = 10 },
+  { kind = "food:ingredient/kidney_beans", price_cents = 120, cost_cents = 66, target = 10 },
+  { kind = "food:ingredient/black_beans", price_cents = 120, cost_cents = 66, target = 10 },
+  { kind = "food:ingredient/cannellini", price_cents = 120, cost_cents = 66, target = 10 },
+  { kind = "food:ingredient/peanut_butter", price_cents = 238, cost_cents = 131, target = 10 },
+  { kind = "food:ingredient/peanuts", price_cents = 120, cost_cents = 66, target = 10 },
+  { kind = "food:ingredient/tahini", price_cents = 270, cost_cents = 149, target = 10 },
+  { kind = "food:ingredient/coconut_milk", price_cents = 200, cost_cents = 110, target = 10 },
+  { kind = "food:ingredient/oil", price_cents = 250, cost_cents = 138, target = 10 },
+  { kind = "food:ingredient/olive_oil", price_cents = 450, cost_cents = 248, target = 10 },
+  { kind = "food:ingredient/sesame_oil", price_cents = 400, cost_cents = 220, target = 10 },
+  { kind = "food:ingredient/salt", price_cents = 75, cost_cents = 41, target = 10 },
+  { kind = "food:ingredient/sugar", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/brown_sugar", price_cents = 125, cost_cents = 69, target = 10 },
+  { kind = "food:ingredient/honey", price_cents = 408, cost_cents = 224, target = 10 },
+  { kind = "food:ingredient/soy_sauce", price_cents = 300, cost_cents = 165, target = 10 },
+  { kind = "food:ingredient/vinegar", price_cents = 100, cost_cents = 55, target = 10 },
+  { kind = "food:ingredient/rice_vinegar", price_cents = 210, cost_cents = 116, target = 10 },
+  { kind = "food:ingredient/mirin", price_cents = 300, cost_cents = 165, target = 10 },
+  { kind = "food:ingredient/miso", price_cents = 480, cost_cents = 264, target = 10 },
+  { kind = "food:ingredient/gochujang", price_cents = 600, cost_cents = 330, target = 10 },
+  { kind = "food:ingredient/doubanjiang", price_cents = 300, cost_cents = 165, target = 10 },
+  { kind = "food:ingredient/hoisin", price_cents = 225, cost_cents = 124, target = 10 },
+  { kind = "food:ingredient/worcestershire", price_cents = 195, cost_cents = 107, target = 10 },
+  { kind = "food:ingredient/ketchup", price_cents = 200, cost_cents = 110, target = 10 },
+  { kind = "food:ingredient/mayonnaise", price_cents = 280, cost_cents = 154, target = 10 },
+  { kind = "food:ingredient/mustard", price_cents = 160, cost_cents = 88, target = 10 },
+  { kind = "food:ingredient/green_curry_paste", price_cents = 300, cost_cents = 165, target = 10 },
+  { kind = "food:ingredient/stock", price_cents = 400, cost_cents = 220, target = 10 },
+  { kind = "food:ingredient/beef_stock", price_cents = 500, cost_cents = 275, target = 10 },
+  { kind = "food:ingredient/black_pepper", price_cents = 200, cost_cents = 110, target = 10 },
+  { kind = "food:ingredient/cumin", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/coriander_ground", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/turmeric", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/garam_masala", price_cents = 200, cost_cents = 110, target = 10 },
+  { kind = "food:ingredient/curry_powder", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/paprika", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/chili_powder", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/dried_chili", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/cinnamon", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/oregano", price_cents = 160, cost_cents = 88, target = 10 },
+  { kind = "food:ingredient/thyme", price_cents = 160, cost_cents = 88, target = 10 },
+  { kind = "food:ingredient/baking_powder", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/yeast", price_cents = 200, cost_cents = 110, target = 10 },
+  { kind = "food:ingredient/cocoa", price_cents = 500, cost_cents = 275, target = 10 },
+  { kind = "food:ingredient/basil", price_cents = 120, cost_cents = 66, target = 10 },
+  { kind = "food:ingredient/coriander", price_cents = 120, cost_cents = 66, target = 10 },
+  { kind = "food:ingredient/parsley", price_cents = 120, cost_cents = 66, target = 10 },
+  { kind = "food:ingredient/mint", price_cents = 120, cost_cents = 66, target = 10 },
+  { kind = "food:ingredient/chocolate", price_cents = 150, cost_cents = 83, target = 10 },
+  { kind = "food:ingredient/crisps", price_cents = 180, cost_cents = 99, target = 10 },
+  { kind = "food:ingredient/coffee", price_cents = 400, cost_cents = 220, target = 10 },
+]
+
+[[def]]
+id = "job/greengrocer_morning"
+components."society:Position" = { employer = "biz/greengrocer", title = "shop assistant", workplace = "place/greengrocer", wage_cents_per_hour = 1200, duty = "sell", openings = 1, shifts = [{ days = "mon-sat", start = "08:00", end = "13:30" }, { days = "sun", start = "09:00", end = "16:00" }] }
+
+[[def]]
+id = "job/greengrocer_afternoon"
+components."society:Position" = { employer = "biz/greengrocer", title = "shop assistant", workplace = "place/greengrocer", wage_cents_per_hour = 1200, duty = "sell", openings = 1, shifts = [{ days = "mon-sat", start = "13:30", end = "19:00" }] }

@@ -1,0 +1,189 @@
+# Works and how their content is generated. Each work's content is both authored (title, cast, beats,
+# lines given here) and generated (the rest, from its plot grammar, keyed by the work). Characters carry
+# birth dates, so the minor/adult invariant reaches them.
+
+# ----- plot grammars --------------------------------------------------------------------------------------
+
+[[def]]
+id = "plot/drama"
+components."social:PlotGrammar" = { roles = ["lead", "love", "rival", "mentor"], ages = [22, 60], beats = [
+  { pred = "social:pred/keep_secret_from", subj = "lead", obj = "love", valence = -0.3, twist = 0.2, at = 0.15 },
+  { pred = "social:pred/fall_for", subj = "lead", obj = "love", valence = 0.6, at = 0.25 },
+  { pred = "social:pred/lie_to", subj = "rival", obj = "lead", valence = -0.5, twist = 0.3, at = 0.4 },
+  { pred = "social:pred/discover", subj = "love", obj = "social:noun/secret", valence = -0.4, twist = 0.5, at = 0.55 },
+  { pred = "social:pred/betray", subj = "mentor", obj = "lead", valence = -0.8, twist = 0.7, at = 0.65 },
+  { pred = "social:pred/leave_town", subj = "love", valence = -0.6, at = 0.7 },
+  { pred = "social:pred/return_to", subj = "love", obj = "lead", valence = 0.6, at = 0.85 },
+  { pred = "social:pred/forgive", subj = "lead", obj = "rival", valence = 0.5, at = 0.9 },
+  { pred = "social:pred/die", subj = "mentor", valence = -0.9, twist = 0.6, at = 0.8 },
+  { pred = "social:pred/marry", subj = "lead", obj = "love", valence = 0.8, at = 0.97 },
+], lines = ["{lead}, you never could lie to me.", "Some secrets keep you alive.", "It was always you, {love}."] }
+
+[[def]]
+id = "plot/thriller"
+components."social:PlotGrammar" = { roles = ["detective", "killer", "witness", "partner"], ages = [25, 60], beats = [
+  { pred = "social:pred/die", subj = "witness", valence = -0.7, at = 0.1 },
+  { pred = "social:pred/discover", subj = "detective", obj = "social:noun/letter", valence = 0.2, at = 0.3 },
+  { pred = "social:pred/lie_to", subj = "partner", obj = "detective", valence = -0.5, twist = 0.6, at = 0.5 },
+  { pred = "social:pred/threaten", subj = "killer", obj = "detective", valence = -0.6, at = 0.6 },
+  { pred = "social:pred/betray", subj = "partner", obj = "detective", valence = -0.9, twist = 0.8, at = 0.75 },
+  { pred = "social:pred/save", subj = "detective", obj = "witness", valence = 0.7, twist = 0.4, at = 0.85 },
+  { pred = "social:pred/win", subj = "detective", valence = 0.6, at = 0.95 },
+], lines = ["Nobody leaves this town clean.", "Trust no one, {detective}.", "You're asking the wrong questions."] }
+
+[[def]]
+id = "plot/comedy"
+components."social:PlotGrammar" = { roles = ["fool", "straight", "boss", "crush"], ages = [20, 55], beats = [
+  { pred = "social:pred/get_fired", subj = "fool", valence = -0.2, at = 0.1 },
+  { pred = "social:pred/fall_for", subj = "fool", obj = "crush", valence = 0.4, at = 0.25 },
+  { pred = "social:pred/lie_to", subj = "fool", obj = "boss", valence = 0.2, at = 0.4 },
+  { pred = "social:pred/fall", subj = "fool", valence = 0.3, at = 0.5 },
+  { pred = "social:pred/help", subj = "straight", obj = "fool", valence = 0.4, at = 0.6 },
+  { pred = "social:pred/get_promoted", subj = "fool", valence = 0.6, twist = 0.5, at = 0.85 },
+  { pred = "social:pred/date", subj = "fool", obj = "crush", valence = 0.7, at = 0.95 },
+], lines = ["This is fine. Everything is fine.", "{fool}, what did you do?", "Not again!"] }
+
+[[def]]
+id = "plot/fantasy"
+components."social:PlotGrammar" = { roles = ["hero", "villain", "guide", "friend"], ages = [16, 300], beats = [
+  { pred = "social:pred/leave_town", subj = "hero", valence = 0.2, at = 0.1 },
+  { pred = "social:pred/help", subj = "guide", obj = "hero", valence = 0.5, at = 0.2 },
+  { pred = "social:pred/discover", subj = "hero", obj = "social:noun/secret", valence = 0.3, at = 0.35 },
+  { pred = "social:pred/die", subj = "guide", valence = -0.9, twist = 0.6, at = 0.6 },
+  { pred = "social:pred/betray", subj = "friend", obj = "hero", valence = -0.7, twist = 0.4, at = 0.7 },
+  { pred = "social:pred/fight", subj = "hero", obj = "villain", valence = 0.2, at = 0.85 },
+  { pred = "social:pred/win", subj = "hero", valence = 0.8, at = 0.95 },
+], lines = ["Even the smallest light carries far.", "{villain} will not stop.", "We go together or not at all."] }
+
+[[def]]
+id = "plot/kids"
+components."social:PlotGrammar" = { roles = ["kid", "pet", "friend", "grown_up"], ages = [8, 12], beats = [
+  { pred = "social:pred/lose", subj = "kid", obj = "social:noun/dog", valence = -0.4, at = 0.2 },
+  { pred = "social:pred/help", subj = "friend", obj = "kid", valence = 0.5, at = 0.4 },
+  { pred = "social:pred/discover", subj = "kid", obj = "social:noun/secret", valence = 0.4, twist = 0.4, at = 0.6 },
+  { pred = "social:pred/save", subj = "kid", obj = "pet", valence = 0.8, at = 0.85 },
+  { pred = "social:pred/return_to", subj = "pet", obj = "kid", valence = 0.8, at = 0.95 },
+], lines = ["Friends find a way!", "{pet}, come home!"] }
+
+[[def]]
+id = "plot/song"
+components."social:PlotGrammar" = { roles = ["singer", "lover"], ages = [20, 40], beats = [
+  { pred = "social:pred/miss", subj = "singer", obj = "lover", valence = -0.3, at = 0.3 },
+  { pred = "social:pred/love", subj = "singer", obj = "lover", valence = 0.5, at = 0.6 },
+  { pred = "social:pred/break_up_with", subj = "lover", obj = "singer", valence = -0.6, at = 0.8 },
+], lines = ["I still hear you in the static.", "Hold on to me, {lover}."] }
+
+# ----- works ----------------------------------------------------------------------------------------------
+
+[[patch]]
+id = "mind:culture/harbor_lights"
+components."social:Work" = { title = "Harbor Lights", medium = "show", genres = ["drama"], minutes = 450.0, quality = 0.75, year = 2016, virality = 0.5, grammar = "plot/drama", length = 9, characters = ["mind:character/nora_vale", "mind:character/theo_marsh"], cast = [
+  { given = "Nora", family = "Vale", born_year = 1981, role = "lead", pronouns = "she" },
+  { given = "Theo", family = "Marsh", born_year = 1979, role = "love", pronouns = "he" },
+], beats = [
+  { pred = "social:pred/keep_secret_from", subj = 0, obj = { cast = 1 }, valence = -0.3, at = 0.15 },
+], lines = ["The light only lies to those who look away."] }
+components."mind:Features" = { list = ["mind:genre/drama"] }
+
+[[def]]
+id = "work/the_quiet_ledger"
+components."social:Work" = { title = "The Quiet Ledger", medium = "book", genres = ["thriller"], minutes = 540.0, quality = 0.7, year = 2021, virality = 0.4, grammar = "plot/thriller", length = 7, cast = [
+  { given = "Ines", family = "Calder", born_year = 1979, role = "detective", pronouns = "she" },
+], lines = ["Every town keeps two sets of books."] }
+components."mind:CulturalItem" = { kind = "mind:culture/work", form = "The Quiet Ledger", year = 2021, reach = 0.25, spread_years = 1.5, ages = [18.0, 80.0], valence = 0.3, features = ["mind:genre/thriller"] }
+components."mind:Features" = { list = ["mind:genre/thriller"] }
+
+[[def]]
+id = "work/office_hours"
+components."social:Work" = { title = "Office Hours", medium = "show", genres = ["comedy"], minutes = 300.0, quality = 0.6, year = 2024, virality = 0.7, grammar = "plot/comedy", length = 7, lines = ["This is fine. Everything is fine."] }
+components."mind:CulturalItem" = { kind = "mind:culture/work", form = "Office Hours", year = 2024, reach = 0.5, spread_years = 0.8, ages = [12.0, 60.0], valence = 0.4, features = ["mind:genre/comedy"] }
+components."mind:Features" = { list = ["mind:genre/comedy"] }
+
+[[def]]
+id = "work/emberfall"
+components."social:Work" = { title = "Emberfall", medium = "book", genres = ["fantasy"], minutes = 720.0, quality = 0.8, year = 2012, virality = 0.5, grammar = "plot/fantasy", length = 7, cast = [
+  { given = "Wren", family = "", born_year = 1996, role = "hero", pronouns = "she" },
+] }
+components."mind:CulturalItem" = { kind = "mind:culture/work", form = "Emberfall", year = 2012, reach = 0.4, spread_years = 2.0, ages = [10.0, 45.0], valence = 0.4, features = ["mind:genre/fantasy"] }
+components."mind:Features" = { list = ["mind:genre/fantasy"] }
+
+[[def]]
+id = "work/biscuit_finds_home"
+components."social:Work" = { title = "Biscuit Finds His Way Home", medium = "film", genres = ["kids"], minutes = 85.0, quality = 0.6, year = 2022, virality = 0.5, grammar = "plot/kids", length = 5 }
+components."mind:CulturalItem" = { kind = "mind:culture/work", form = "Biscuit Finds His Way Home", year = 2022, reach = 0.5, spread_years = 0.5, ages = [3.0, 12.0], valence = 0.5, features = ["mind:genre/kids"] }
+components."mind:Features" = { list = ["mind:genre/kids"] }
+
+[[patch]]
+id = "mind:culture/song_static_hearts"
+components."social:Work" = { title = "Static Hearts", medium = "song", genres = ["pop"], minutes = 3.5, quality = 0.6, year = 2011, virality = 0.7, grammar = "plot/song", length = 3, lines = ["I still hear you in the static."] }
+components."mind:Features" = { list = ["mind:genre/pop"] }
+
+[[patch]]
+id = "mind:culture/song_slow_tide"
+components."social:Work" = { title = "Slow Tide", medium = "song", genres = ["pop"], minutes = 4.0, quality = 0.65, year = 2023, virality = 0.7, grammar = "plot/song", length = 3 }
+components."mind:Features" = { list = ["mind:genre/pop"] }
+
+[[patch]]
+id = "mind:culture/song_block_by_block"
+components."social:Work" = { title = "Block by Block", medium = "song", genres = ["hiphop"], minutes = 3.2, quality = 0.6, year = 2017, virality = 0.6, grammar = "plot/song", length = 3 }
+components."mind:Features" = { list = ["mind:genre/hiphop"] }
+
+[[patch]]
+id = "mind:culture/song_broken_radio"
+components."social:Work" = { title = "Broken Radio", medium = "song", genres = ["rock"], minutes = 4.5, quality = 0.6, year = 1994, virality = 0.5, grammar = "plot/song", length = 3 }
+components."mind:Features" = { list = ["mind:genre/rock"] }
+
+[[patch]]
+id = "mind:culture/the_dress"
+components."social:Work" = { title = "the dress", medium = "meme", genres = ["internet"], quality = 0.5, year = 2015, virality = 0.8, lines = ["is it blue or gold?"] }
+
+[[patch]]
+id = "mind:culture/goose_meme"
+components."social:Work" = { title = "the goose", medium = "meme", genres = ["internet"], quality = 0.6, year = 2019, virality = 0.7, lines = ["honk"] }
+
+[[def]]
+id = "work/this_is_fine"
+components."social:Work" = { title = "the burning room dog", medium = "meme", genres = ["internet"], quality = 0.7, year = 2013, virality = 0.85, lines = ["this is fine"] }
+components."mind:CulturalItem" = { kind = "mind:culture/meme", form = "this is fine", year = 2013, reach = 0.75, spread_years = 1.0, ages = [12.0, 60.0], valence = 0.2, meaning = ["mind:concept/internet"] }
+
+# ----- carriers -------------------------------------------------------------------------------------------
+
+[[patch]]
+id = "base:item/phone"
+components."social:Device" = { media = ["meme", "post", "song", "show", "film", "game"] }
+
+[[def]]
+id = "item/tv"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "TV" }
+components."base:Mass" = { mg = 9000000 }
+components."base:Volume" = { ul = 60000000 }
+components."social:Device" = { media = ["show", "film", "game"] }
+
+[[def]]
+id = "item/radio"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "radio" }
+components."base:Mass" = { mg = 900000 }
+components."base:Volume" = { ul = 2000000 }
+components."social:Device" = { media = ["song"] }
+
+# ----- who is attracted to whom ---------------------------------------------------------------------------
+
+[singleton."social:Orientations"]
+list = [
+  { plan = "base:body/human_female", shares = [
+    { to = ["base:body/human_male"], share = 0.84 },
+    { to = ["base:body/human_female"], share = 0.04 },
+    { to = ["base:body/human_male", "base:body/human_female"], share = 0.1 },
+    { to = [], share = 0.02 },
+  ] },
+  { plan = "base:body/human_male", shares = [
+    { to = ["base:body/human_female"], share = 0.88 },
+    { to = ["base:body/human_male"], share = 0.05 },
+    { to = ["base:body/human_male", "base:body/human_female"], share = 0.05 },
+    { to = [], share = 0.02 },
+  ] },
+]

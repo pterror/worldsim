@@ -1,0 +1,320 @@
+# Techniques, kitchen equipment, storage and the templates for made food.
+
+[singleton."food:Climate"]
+indoor_c = 21.0
+tau_min = 60.0
+
+# Techniques: difficulty 0..1, burn risk for the inexperienced, how far short of the target core
+# temperature an unskilled cook falls, and how the work hurts the cook (injuries per hour for a novice).
+[[def]]
+id = "technique/chop"
+components."base:Name" = { text = "chopping" }
+components."food:Technique" = { difficulty = 0.15, hazards = [{ kind = "cut", per_hour = 0.12, parts = ["left_hand"] }] }
+[[def]]
+id = "technique/mix"
+components."base:Name" = { text = "mixing" }
+components."food:Technique" = { difficulty = 0.05 }
+[[def]]
+id = "technique/assemble"
+components."base:Name" = { text = "assembling" }
+components."food:Technique" = { difficulty = 0.1 }
+[[def]]
+id = "technique/marinate"
+components."base:Name" = { text = "marinating" }
+components."food:Technique" = { difficulty = 0.05 }
+[[def]]
+id = "technique/ferment"
+components."base:Name" = { text = "fermenting" }
+components."food:Technique" = { difficulty = 0.35 }
+[[def]]
+id = "technique/knead"
+components."base:Name" = { text = "kneading" }
+components."food:Technique" = { difficulty = 0.35 }
+[[def]]
+id = "technique/wrap"
+components."base:Name" = { text = "wrapping and folding" }
+components."food:Technique" = { difficulty = 0.45, hazards = [{ kind = "cut", per_hour = 0.02, parts = ["left_hand"] }] }
+[[def]]
+id = "technique/whisk"
+components."base:Name" = { text = "whisking" }
+components."food:Technique" = { difficulty = 0.2 }
+[[def]]
+id = "technique/blend"
+components."base:Name" = { text = "blending" }
+components."food:Technique" = { difficulty = 0.05 }
+[[def]]
+id = "technique/boil"
+components."base:Name" = { text = "boiling" }
+components."food:Technique" = { difficulty = 0.1, burn_risk = 0.05, hazards = [{ kind = "burn", per_hour = 0.02, parts = ["right_hand", "left_hand", "right_forearm"] }] }
+[[def]]
+id = "technique/simmer"
+components."base:Name" = { text = "simmering" }
+components."food:Technique" = { difficulty = 0.25, burn_risk = 0.15, undercook_c = 5.0, hazards = [{ kind = "burn", per_hour = 0.02, parts = ["right_hand", "left_hand", "right_forearm"] }] }
+[[def]]
+id = "technique/steam"
+components."base:Name" = { text = "steaming" }
+components."food:Technique" = { difficulty = 0.2, burn_risk = 0.1, hazards = [{ kind = "burn", per_hour = 0.02, parts = ["right_hand", "left_hand", "right_forearm"] }] }
+[[def]]
+id = "technique/stir_fry"
+components."base:Name" = { text = "stir-frying" }
+components."food:Technique" = { difficulty = 0.4, burn_risk = 0.3, undercook_c = 15.0, hazards = [{ kind = "burn", per_hour = 0.1, parts = ["right_hand", "left_hand", "right_forearm"] }] }
+[[def]]
+id = "technique/fry"
+components."base:Name" = { text = "frying" }
+components."food:Technique" = { difficulty = 0.3, burn_risk = 0.3, undercook_c = 15.0, hazards = [{ kind = "burn", per_hour = 0.1, parts = ["right_hand", "left_hand", "right_forearm"] }] }
+[[def]]
+id = "technique/deep_fry"
+components."base:Name" = { text = "deep-frying" }
+components."food:Technique" = { difficulty = 0.55, burn_risk = 0.35, undercook_c = 20.0, hazards = [{ kind = "burn", per_hour = 0.2, parts = ["right_hand", "left_hand", "right_forearm"] }] }
+[[def]]
+id = "technique/scramble"
+components."base:Name" = { text = "scrambling" }
+components."food:Technique" = { difficulty = 0.2, burn_risk = 0.2, undercook_c = 10.0 }
+[[def]]
+id = "technique/saute"
+components."base:Name" = { text = "sautéing" }
+components."food:Technique" = { difficulty = 0.3, burn_risk = 0.25, undercook_c = 10.0, hazards = [{ kind = "burn", per_hour = 0.1, parts = ["right_hand", "left_hand", "right_forearm"] }] }
+[[def]]
+id = "technique/roast"
+components."base:Name" = { text = "roasting" }
+components."food:Technique" = { difficulty = 0.35, burn_risk = 0.2, undercook_c = 20.0, hazards = [{ kind = "burn", per_hour = 0.06, parts = ["right_hand", "left_hand", "right_forearm"] }] }
+[[def]]
+id = "technique/bake"
+components."base:Name" = { text = "baking" }
+components."food:Technique" = { difficulty = 0.45, burn_risk = 0.25, undercook_c = 10.0, hazards = [{ kind = "burn", per_hour = 0.06, parts = ["right_hand", "left_hand", "right_forearm"] }] }
+[[def]]
+id = "technique/grill"
+components."base:Name" = { text = "grilling" }
+components."food:Technique" = { difficulty = 0.4, burn_risk = 0.35, undercook_c = 20.0, hazards = [{ kind = "burn", per_hour = 0.06, parts = ["right_hand", "left_hand", "right_forearm"] }] }
+[[def]]
+id = "technique/braise"
+components."base:Name" = { text = "braising" }
+components."food:Technique" = { difficulty = 0.35, burn_risk = 0.1, undercook_c = 5.0 }
+[[def]]
+id = "technique/poach"
+components."base:Name" = { text = "poaching" }
+components."food:Technique" = { difficulty = 0.4, burn_risk = 0.05, undercook_c = 10.0, hazards = [{ kind = "burn", per_hour = 0.02, parts = ["right_hand", "left_hand", "right_forearm"] }] }
+[[def]]
+id = "technique/toast"
+components."base:Name" = { text = "toasting" }
+components."food:Technique" = { difficulty = 0.05, burn_risk = 0.2 }
+[[def]]
+id = "technique/caramelize"
+components."base:Name" = { text = "caramelising" }
+components."food:Technique" = { difficulty = 0.4, burn_risk = 0.4, hazards = [{ kind = "burn", per_hour = 0.08, parts = ["right_hand", "left_hand", "right_forearm"] }] }
+[[def]]
+id = "technique/risotto"
+components."base:Name" = { text = "risotto stirring" }
+components."food:Technique" = { difficulty = 0.5, burn_risk = 0.2 }
+[[def]]
+id = "technique/emulsify"
+components."base:Name" = { text = "emulsifying" }
+components."food:Technique" = { difficulty = 0.55, burn_risk = 0.3 }
+
+# Equipment. Capabilities: hob, oven, grill, pot, pan, wok, knife, board, bowl, tray, blender, water,
+# toaster, rice_cooker, steamer, grater, microwave, kettle. Storage provides chill, freeze, dry, warm.
+[[def]]
+id = "kitchen/cooker"
+prefab = true
+relations = [["base:MadeOf", "base:material/steel"]]
+components."base:Name" = { text = "cooker" }
+components."base:Mass" = { mg = 45000000 }
+components."food:Tool".provides = [{ cap = "hob" }, { cap = "oven" }, { cap = "grill", fit = 0.85 }]
+[[def]]
+id = "kitchen/hotplate"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "portable hotplate" }
+components."base:Mass" = { mg = 2500000 }
+components."food:Tool".provides = [{ cap = "hob", fit = 0.8 }]
+[[def]]
+id = "kitchen/microwave"
+prefab = true
+components."base:Name" = { text = "microwave" }
+components."base:Mass" = { mg = 12000000 }
+components."food:Tool".provides = [{ cap = "microwave" }, { cap = "steamer", fit = 0.5 }]
+[[def]]
+id = "kitchen/sink"
+prefab = true
+components."base:Name" = { text = "sink" }
+components."food:Tool".provides = [{ cap = "water" }]
+[[def]]
+id = "kitchen/kettle"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "kettle" }
+components."base:Mass" = { mg = 1200000 }
+components."food:Tool".provides = [{ cap = "kettle" }]
+[[def]]
+id = "kitchen/toaster"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "toaster" }
+components."base:Mass" = { mg = 1800000 }
+components."food:Tool".provides = [{ cap = "toaster" }]
+[[def]]
+id = "kitchen/rice_cooker"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "rice cooker" }
+components."base:Mass" = { mg = 3000000 }
+components."food:Tool".provides = [{ cap = "rice_cooker" }, { cap = "steamer", fit = 0.7 }]
+[[def]]
+id = "kitchen/pot"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "base:material/steel"]]
+components."base:Name" = { text = "saucepan" }
+components."base:Mass" = { mg = 1500000 }
+components."food:Tool".provides = [{ cap = "pot" }, { cap = "steamer", fit = 0.6 }, { cap = "rice_cooker", fit = 0.8 }]
+[[def]]
+id = "kitchen/stockpot"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "base:material/steel"]]
+components."base:Name" = { text = "stockpot" }
+components."base:Mass" = { mg = 3000000 }
+components."food:Tool".provides = [{ cap = "pot" }]
+[[def]]
+id = "kitchen/frying_pan"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "base:material/steel"]]
+components."base:Name" = { text = "frying pan" }
+components."base:Mass" = { mg = 1300000 }
+components."food:Tool".provides = [{ cap = "pan" }, { cap = "wok", fit = 0.7 }]
+[[def]]
+id = "kitchen/wok"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "base:material/steel"]]
+components."base:Name" = { text = "wok" }
+components."base:Mass" = { mg = 1600000 }
+components."food:Tool".provides = [{ cap = "wok" }, { cap = "pan", fit = 0.85 }, { cap = "pot", fit = 0.6 }]
+[[def]]
+id = "kitchen/knife"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "base:material/steel"]]
+components."base:Name" = { text = "kitchen knife" }
+components."base:Mass" = { mg = 180000 }
+components."food:Tool".provides = [{ cap = "knife" }]
+[[def]]
+id = "kitchen/board"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "base:material/wood"]]
+components."base:Name" = { text = "chopping board" }
+components."base:Mass" = { mg = 900000 }
+components."food:Tool".provides = [{ cap = "board" }]
+[[def]]
+id = "kitchen/bowl"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "base:material/glass"]]
+components."base:Name" = { text = "mixing bowl" }
+components."base:Mass" = { mg = 700000 }
+components."food:Tool".provides = [{ cap = "bowl" }]
+[[def]]
+id = "kitchen/tray"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "base:material/steel"]]
+components."base:Name" = { text = "baking tray" }
+components."base:Mass" = { mg = 600000 }
+components."food:Tool".provides = [{ cap = "tray" }]
+[[def]]
+id = "kitchen/blender"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "blender" }
+components."base:Mass" = { mg = 2000000 }
+components."food:Tool".provides = [{ cap = "blender" }]
+[[def]]
+id = "kitchen/grater"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "base:material/steel"]]
+components."base:Name" = { text = "grater" }
+components."base:Mass" = { mg = 200000 }
+components."food:Tool".provides = [{ cap = "grater" }, { cap = "knife", fit = 0.4 }]
+
+# Storage.
+[[patch]]
+id = "base:item/fridge"
+components."food:Storage" = { temp_c = 4.0, tau_min = 50.0, keeps = "chill" }
+[[def]]
+id = "kitchen/freezer"
+prefab = true
+relations = [["base:MadeOf", "base:material/steel"]]
+components."base:Name" = { text = "freezer" }
+components."base:Mass" = { mg = 40000000 }
+components."base:Volume" = { ul = 300000000 }
+components."base:Container" = { capacity_ul = 200000000 }
+components."food:Storage" = { temp_c = -18.0, tau_min = 40.0, keeps = "freeze" }
+[[def]]
+id = "kitchen/pantry"
+prefab = true
+relations = [["base:MadeOf", "base:material/wood"]]
+components."base:Name" = { text = "kitchen cupboard" }
+components."base:Mass" = { mg = 30000000 }
+components."base:Volume" = { ul = 500000000 }
+components."base:Container" = { capacity_ul = 400000000 }
+components."food:Storage" = { temp_c = 19.0, tau_min = 70.0, keeps = "dry" }
+[[def]]
+id = "kitchen/cool_bag"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "cool bag" }
+components."base:Mass" = { mg = 400000 }
+components."base:Volume" = { ul = 20000000 }
+components."base:Container" = { capacity_ul = 15000000 }
+components."food:Storage" = { temp_c = 8.0, tau_min = 90.0, keeps = "carry" }
+
+# Templates for made food. Recipes without a product of their own get a dish kind made from a form.
+[[def]]
+id = "form/dish"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "dish" }
+components."food:Food" = { category = "dish", density = 0.9, unit_g = 400, aw = 0.97, ph = 6.0, flora = "microbe/spoilage_cooked", flora_log = 2.0, spoil_log = 7.0, raw_ok = true, serve_hot = true, keep = "chill", snack = 1.0 }
+[[def]]
+id = "form/preparation"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "food in preparation" }
+components."food:Food" = { category = "prepared", density = 0.9, unit_g = 300, aw = 0.97, ph = 6.0, flora = "microbe/spoilage_cooked", flora_log = 2.5, spoil_log = 7.0, raw_ok = true, keep = "chill", snack = 0.3 }
+[[def]]
+id = "form/soup"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "soup" }
+components."food:Food" = { category = "dish", density = 1.0, unit_g = 500, aw = 0.99, ph = 6.0, flora = "microbe/spoilage_cooked", flora_log = 2.0, spoil_log = 7.0, raw_ok = true, serve_hot = true, keep = "chill", satiety = 1.3, snack = 1.0 }
+[[def]]
+id = "form/salad"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "salad" }
+components."food:Food" = { category = "dish", density = 0.5, unit_g = 300, aw = 0.98, ph = 5.0, flora = "microbe/pseudomonas", flora_log = 4.0, spoil_log = 7.5, raw_ok = true, keep = "chill", snack = 1.0 }
+[[def]]
+id = "form/baked"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "baked goods" }
+components."food:Food" = { category = "baked", density = 0.4, unit_g = 500, aw = 0.94, ph = 5.8, flora = "microbe/mould", flora_log = 1.5, spoil_log = 6.5, staling = 0.02, raw_ok = true, keep = "any", snack = 0.9 }
+[[def]]
+id = "form/dessert"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "dessert" }
+components."food:Food" = { category = "dish", density = 0.9, unit_g = 400, aw = 0.95, ph = 6.0, flora = "microbe/spoilage_cooked", flora_log = 2.0, spoil_log = 7.0, raw_ok = true, keep = "chill", snack = 1.0 }
+[[def]]
+id = "form/sandwich"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "sandwich" }
+components."food:Food" = { category = "dish", density = 0.5, unit_g = 250, aw = 0.96, ph = 5.8, flora = "microbe/spoilage_cooked", flora_log = 3.0, spoil_log = 7.0, staling = 0.02, raw_ok = true, keep = "chill", snack = 1.0 }
+[[def]]
+id = "technique/reheat"
+components."base:Name" = { text = "reheating" }
+components."food:Technique" = { difficulty = 0.05, burn_risk = 0.05, undercook_c = 15.0 }

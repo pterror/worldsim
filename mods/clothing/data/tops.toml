@@ -1,0 +1,393 @@
+# Tops. Circumferences in mm at the reference size, at landmarks of the reference body; `drop` is how far
+# below the base of the neck the neckline sits in front.
+
+[[def]]
+id = "garment/tee"
+prefab = true
+is_a = "palette/basics"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/cotton_jersey"]]
+components."base:Name" = { text = "T-shirt" }
+components."base:Mass" = { mg = 150000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "top", fits = "base:body/human_female", clo = 0.08, dress_s = 15.0 }
+components."clothing:Tube" = { top = "neck", drop = 25.0, back_drop = 15.0, top_circ = 580.0, rings = [{ at = "bust", circ = 960.0 }, { at = "waist", circ = 880.0 }], hem = "high_hip", hem_off = 20.0, hem_circ = 940.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 30.0 }
+components."clothing:Sleeves" = { len = 170.0, bicep = 320.0, cuff = 310.0 }
+
+[[def]]
+id = "garment/tee_fitted"
+prefab = true
+is_a = "garment/tee"
+relations = [["base:MadeOf", "fabric/stretch_jersey"]]
+components."base:Name" = { text = "fitted T-shirt" }
+components."clothing:Tube" = { top = "neck", drop = 35.0, back_drop = 15.0, top_circ = 560.0, rings = [{ at = "bust", circ = 900.0 }, { at = "waist", circ = 760.0 }], hem = "high_hip", hem_circ = 860.0 }
+components."clothing:Sleeves" = { len = 130.0, bicep = 280.0, cuff = 280.0 }
+
+[[def]]
+id = "garment/tee_oversized"
+prefab = true
+is_a = "garment/tee"
+components."base:Name" = { text = "oversized T-shirt" }
+components."base:Mass" = { mg = 210000 }
+components."clothing:Tube" = { top = "neck", drop = 30.0, back_drop = 20.0, top_circ = 620.0, rings = [{ at = "bust", circ = 1160.0 }, { at = "waist", circ = 1150.0 }], hem = "crotch", hem_off = -30.0, hem_circ = 1150.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 90.0 }
+components."clothing:Sleeves" = { len = 250.0, bicep = 400.0, cuff = 400.0 }
+
+[[def]]
+id = "garment/tee_boatneck"
+prefab = true
+is_a = "garment/tee"
+relations = [["base:MadeOf", "fabric/thin_jersey"]]
+components."base:Name" = { text = "slouchy boat-neck top" }
+components."clothing:Tube" = { top = "neck", drop = 40.0, back_drop = 40.0, top_circ = 820.0, rings = [{ at = "bust", circ = 1060.0 }, { at = "waist", circ = 1040.0 }], hem = "high_hip", hem_circ = 1000.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 70.0 }
+components."clothing:Sleeves" = { len = 300.0, bicep = 360.0, cuff = 300.0 }
+
+[[def]]
+id = "garment/tee_mens"
+prefab = true
+is_a = "garment/tee"
+components."base:Name" = { text = "T-shirt" }
+components."base:Mass" = { mg = 180000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "top", fits = "base:body/human_male", clo = 0.08, dress_s = 15.0 }
+components."clothing:Tube" = { top = "neck", drop = 30.0, back_drop = 15.0, top_circ = 620.0, rings = [{ at = "bust", circ = 1060.0 }, { at = "waist", circ = 1040.0 }], hem = "hip", hem_off = -10.0, hem_circ = 1060.0 }
+components."clothing:Sleeves" = { len = 200.0, bicep = 360.0, cuff = 350.0 }
+
+[[def]]
+id = "garment/crop_top"
+prefab = true
+is_a = "palette/bright"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/stretch_jersey"]]
+components."base:Name" = { text = "crop top" }
+components."base:Mass" = { mg = 90000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "top", fits = "base:body/human_female", clo = 0.05, dress_s = 15.0 }
+components."clothing:Tube" = { top = "neck", drop = 40.0, back_drop = 20.0, top_circ = 560.0, rings = [{ at = "bust", circ = 870.0 }], hem = "underbust", hem_off = -15.0, hem_circ = 820.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 20.0 }
+components."clothing:Sleeves" = { len = 110.0, bicep = 270.0, cuff = 270.0 }
+
+[[def]]
+id = "garment/crop_tee_boxy"
+prefab = true
+is_a = "garment/crop_top"
+relations = [["base:MadeOf", "fabric/cotton_jersey"]]
+components."base:Name" = { text = "boxy cropped T-shirt" }
+components."clothing:Tube" = { top = "neck", drop = 30.0, back_drop = 15.0, top_circ = 600.0, rings = [{ at = "bust", circ = 1020.0 }], hem = "waist", hem_off = -20.0, hem_circ = 1010.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 60.0 }
+components."clothing:Sleeves" = { len = 160.0, bicep = 340.0, cuff = 340.0 }
+
+[[def]]
+id = "garment/baby_tee"
+prefab = true
+is_a = "garment/crop_top"
+relations = [["base:MadeOf", "fabric/cotton_jersey"]]
+components."base:Name" = { text = "baby tee" }
+components."clothing:Tube" = { top = "neck", drop = 30.0, back_drop = 15.0, top_circ = 540.0, rings = [{ at = "bust", circ = 880.0 }], hem = "waist", hem_off = -10.0, hem_circ = 800.0 }
+
+[[def]]
+id = "garment/tank_top"
+prefab = true
+is_a = "palette/basics"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/rib_knit"]]
+components."base:Name" = { text = "tank top" }
+components."base:Mass" = { mg = 110000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "top", fits = "base:body/human_female", clo = 0.05, dress_s = 12.0 }
+components."clothing:Tube" = { top = "neck", drop = 110.0, back_drop = 60.0, top_circ = 760.0, rings = [{ at = "bust", circ = 860.0 }, { at = "waist", circ = 720.0 }], hem = "high_hip", hem_circ = 840.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 50.0 }
+
+[[def]]
+id = "garment/tank_loose"
+prefab = true
+is_a = "garment/tank_top"
+relations = [["base:MadeOf", "fabric/thin_jersey"]]
+components."base:Name" = { text = "loose tank with deep armholes" }
+components."clothing:Tube" = { top = "neck", drop = 120.0, back_drop = 80.0, top_circ = 820.0, rings = [{ at = "bust", circ = 1120.0 }, { at = "waist", circ = 1100.0 }], hem = "high_hip", hem_off = 30.0, hem_circ = 1100.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 130.0 }
+
+[[def]]
+id = "garment/singlet_mens"
+prefab = true
+is_a = "garment/tank_top"
+components."base:Name" = { text = "vest top" }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "top", fits = "base:body/human_male", clo = 0.05, dress_s = 12.0 }
+components."clothing:Tube" = { top = "neck", drop = 100.0, back_drop = 60.0, top_circ = 820.0, rings = [{ at = "bust", circ = 960.0 }, { at = "waist", circ = 900.0 }], hem = "hip", hem_circ = 980.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 110.0 }
+
+[[def]]
+id = "garment/undershirt"
+prefab = true
+is_a = "garment/singlet_mens"
+components."base:Name" = { text = "undershirt" }
+components."clothing:Garment" = { hang = "shoulders", layer = 1, role = "undershirt", fits = "base:body/human_male", clo = 0.06, dress_s = 10.0 }
+
+[[def]]
+id = "garment/camisole"
+prefab = true
+is_a = "palette/underwear"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/satin"]]
+components."base:Name" = { text = "camisole" }
+components."base:Mass" = { mg = 70000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "top", fits = "base:body/human_female", clo = 0.04, dress_s = 12.0 }
+components."clothing:Tube" = { top = "breast_top", drop = 10.0, back_drop = -40.0, side_drop = 20.0, top_circ = 900.0, rings = [{ at = "bust", circ = 1000.0 }], hem = "high_hip", hem_circ = 1040.0 }
+components."clothing:Shoulders" = { straps = "thin", armhole_drop = 60.0 }
+
+[[def]]
+id = "garment/tube_top"
+prefab = true
+is_a = "palette/bright"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/spandex"]]
+components."base:Name" = { text = "tube top" }
+components."base:Mass" = { mg = 80000 }
+components."clothing:Garment" = { hang = "chest", layer = 2, role = "top", fits = "base:body/human_female", clo = 0.03, dress_s = 12.0, put_on = "either" }
+components."clothing:Tube" = { top = "breast_top", drop = 15.0, back_drop = 10.0, side_drop = 10.0, top_circ = 760.0, top_band = "high", rings = [{ at = "bust", circ = 820.0 }], hem = "waist", hem_off = -20.0, hem_circ = 680.0 }
+components."clothing:Shoulders" = { straps = "none" }
+
+[[def]]
+id = "garment/bandeau"
+prefab = true
+is_a = "garment/tube_top"
+components."base:Name" = { text = "bandeau" }
+components."base:Mass" = { mg = 40000 }
+components."clothing:Tube" = { top = "breast_top", drop = 20.0, back_drop = 30.0, side_drop = 10.0, top_circ = 760.0, top_band = "high", hem = "underbust", hem_off = 15.0, hem_circ = 720.0, hem_band = "high" }
+
+[[def]]
+id = "garment/tube_top_loose"
+prefab = true
+is_a = "garment/tube_top"
+relations = [["base:MadeOf", "fabric/cotton_jersey"]]
+components."base:Name" = { text = "smocked strapless top" }
+components."clothing:Tube" = { top = "breast_top", drop = 10.0, back_drop = 10.0, side_drop = 10.0, top_circ = 860.0, top_band = "moderate", rings = [{ at = "bust", circ = 1000.0 }], hem = "waist", hem_circ = 1000.0 }
+
+[[def]]
+id = "garment/off_shoulder_top"
+prefab = true
+is_a = "palette/bright"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/poplin"]]
+components."base:Name" = { text = "peasant top with an elastic neckline" }
+components."base:Mass" = { mg = 130000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "top", fits = "base:body/human_female", clo = 0.07, dress_s = 15.0 }
+components."clothing:Tube" = { top = "neck", drop = 60.0, back_drop = 40.0, top_circ = 860.0, top_band = "high", rings = [{ at = "bust", circ = 1100.0 }], hem = "high_hip", hem_circ = 1150.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 60.0 }
+components."clothing:Sleeves" = { len = 200.0, bicep = 380.0, cuff = 330.0, cuff_band = "high" }
+
+[[def]]
+id = "garment/halter_top"
+prefab = true
+is_a = "palette/bright"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/stretch_jersey"]]
+components."base:Name" = { text = "halter top" }
+components."base:Mass" = { mg = 80000 }
+components."clothing:Garment" = { hang = "neck", layer = 2, role = "top", fits = "base:body/human_female", clo = 0.04, dress_s = 20.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = 90.0, back_drop = 300.0, side_drop = 0.0, top_circ = 820.0, rings = [{ at = "bust", circ = 900.0 }], hem = "waist", hem_circ = 760.0 }
+components."clothing:Shoulders" = { straps = "halter", armhole_drop = 60.0 }
+components."clothing:Closure" = { kind = "tie", chain = "back", from = "neck", to = "underbust", full = true }
+
+[[def]]
+id = "garment/blouse"
+prefab = true
+is_a = "palette/neutral"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/poplin"]]
+components."base:Name" = { text = "button-up blouse" }
+components."base:Mass" = { mg = 140000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "top", fits = "base:body/human_female", clo = 0.15, dress_s = 45.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = 50.0, back_drop = 10.0, top_circ = 600.0, rings = [{ at = "bust", circ = 980.0 }, { at = "waist", circ = 860.0 }], hem = "hip", hem_off = -30.0, back_hem_extra = 30.0, hem_circ = 1040.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 40.0 }
+components."clothing:Sleeves" = { len = 590.0, bicep = 320.0, cuff = 220.0 }
+components."clothing:Closure" = { kind = "buttons", chain = "front", from = "neck", to = "hip", full = true }
+
+[[def]]
+id = "garment/blouse_silk"
+prefab = true
+is_a = "garment/blouse"
+relations = [["base:MadeOf", "fabric/silk"]]
+components."base:Name" = { text = "silk blouse" }
+components."base:Mass" = { mg = 100000 }
+
+[[def]]
+id = "garment/chiffon_blouse"
+prefab = true
+is_a = "garment/blouse"
+relations = [["base:MadeOf", "fabric/chiffon"]]
+components."base:Name" = { text = "sheer chiffon blouse" }
+components."base:Mass" = { mg = 70000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 3, role = "top", fits = "base:body/human_female", clo = 0.08, dress_s = 45.0, put_on = "wrap" }
+
+[[def]]
+id = "garment/shirt_mens"
+prefab = true
+is_a = "palette/neutral"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/oxford"]]
+components."base:Name" = { text = "button-down shirt" }
+components."base:Mass" = { mg = 220000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "top", fits = "base:body/human_male", clo = 0.25, dress_s = 50.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = 15.0, back_drop = 0.0, top_circ = 400.0, rings = [{ at = "bust", circ = 1100.0 }, { at = "waist", circ = 1040.0 }], hem = "crotch", hem_off = -40.0, back_hem_extra = 40.0, hem_circ = 1100.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 50.0 }
+components."clothing:Sleeves" = { len = 640.0, bicep = 380.0, cuff = 250.0 }
+components."clothing:Closure" = { kind = "buttons", chain = "front", from = "neck", to = "crotch", full = true }
+
+[[def]]
+id = "garment/polo"
+prefab = true
+is_a = "palette/basics"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/cotton_jersey"]]
+components."base:Name" = { text = "polo shirt" }
+components."base:Mass" = { mg = 220000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "top", fits = "base:body/human_male", clo = 0.17, dress_s = 25.0 }
+components."clothing:Tube" = { top = "neck", drop = 10.0, back_drop = 0.0, top_circ = 560.0, rings = [{ at = "bust", circ = 1080.0 }, { at = "waist", circ = 1060.0 }], hem = "hip", hem_circ = 1080.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 40.0 }
+components."clothing:Sleeves" = { len = 220.0, bicep = 370.0, cuff = 360.0 }
+components."clothing:Closure" = { kind = "buttons", chain = "front", from = "neck", to = "armpit" }
+
+[[def]]
+id = "garment/long_sleeve_tee"
+prefab = true
+is_a = "garment/tee"
+components."base:Name" = { text = "long-sleeved T-shirt" }
+components."base:Mass" = { mg = 200000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "top", fits = "base:body/human_female", clo = 0.15, dress_s = 20.0 }
+components."clothing:Sleeves" = { len = 580.0, bicep = 300.0, cuff = 220.0, cuff_band = "moderate" }
+
+[[def]]
+id = "garment/turtleneck"
+prefab = true
+is_a = "palette/basics"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/rib_knit"]]
+components."base:Name" = { text = "turtleneck" }
+components."base:Mass" = { mg = 260000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "top", fits = "base:body/human_female", clo = 0.26, dress_s = 25.0 }
+components."clothing:Tube" = { top = "neck", drop = -50.0, back_drop = -50.0, top_circ = 360.0, rings = [{ at = "bust", circ = 900.0 }, { at = "waist", circ = 760.0 }], hem = "high_hip", hem_circ = 860.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 20.0 }
+components."clothing:Sleeves" = { len = 580.0, bicep = 270.0, cuff = 190.0 }
+
+[[def]]
+id = "garment/sweater"
+prefab = true
+is_a = "palette/neutral"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/wool_knit"]]
+components."base:Name" = { text = "wool jumper" }
+components."base:Mass" = { mg = 450000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 3, role = "top", fits = "base:body/human_female", clo = 0.36, dress_s = 25.0 }
+components."clothing:Tube" = { top = "neck", drop = 40.0, back_drop = 20.0, top_circ = 640.0, rings = [{ at = "bust", circ = 1060.0 }, { at = "waist", circ = 1000.0 }], hem = "hip", hem_off = -40.0, hem_circ = 900.0, hem_band = "moderate" }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 60.0 }
+components."clothing:Sleeves" = { len = 600.0, bicep = 360.0, cuff = 200.0, cuff_band = "moderate" }
+
+[[def]]
+id = "garment/sweater_mens"
+prefab = true
+is_a = "garment/sweater"
+components."base:Name" = { text = "crew-neck jumper" }
+components."base:Mass" = { mg = 550000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 3, role = "top", fits = "base:body/human_male", clo = 0.36, dress_s = 25.0 }
+components."clothing:Tube" = { top = "neck", drop = 40.0, back_drop = 20.0, top_circ = 680.0, rings = [{ at = "bust", circ = 1140.0 }, { at = "waist", circ = 1080.0 }], hem = "hip", hem_circ = 960.0, hem_band = "moderate" }
+components."clothing:Sleeves" = { len = 640.0, bicep = 400.0, cuff = 220.0, cuff_band = "moderate" }
+
+[[def]]
+id = "garment/hoodie"
+prefab = true
+is_a = "palette/basics"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/sweatshirt"]]
+components."base:Name" = { text = "hoodie" }
+components."base:Mass" = { mg = 550000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 3, role = "top", fits = "base:body/human_female", clo = 0.35, dress_s = 25.0 }
+components."clothing:Tube" = { top = "neck", drop = 30.0, back_drop = 0.0, top_circ = 620.0, rings = [{ at = "bust", circ = 1120.0 }, { at = "waist", circ = 1100.0 }], hem = "hip", hem_circ = 940.0, hem_band = "moderate" }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 70.0 }
+components."clothing:Sleeves" = { len = 620.0, bicep = 380.0, cuff = 200.0, cuff_band = "moderate" }
+components."clothing:Hood" = { clo = 0.06 }
+
+[[def]]
+id = "garment/hoodie_mens"
+prefab = true
+is_a = "garment/hoodie"
+components."base:Name" = { text = "hoodie" }
+components."base:Mass" = { mg = 650000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 3, role = "top", fits = "base:body/human_male", clo = 0.35, dress_s = 25.0 }
+components."clothing:Tube" = { top = "neck", drop = 30.0, back_drop = 0.0, top_circ = 660.0, rings = [{ at = "bust", circ = 1200.0 }, { at = "waist", circ = 1180.0 }], hem = "hip", hem_off = 20.0, hem_circ = 1000.0, hem_band = "moderate" }
+components."clothing:Sleeves" = { len = 660.0, bicep = 420.0, cuff = 220.0, cuff_band = "moderate" }
+
+[[def]]
+id = "garment/crop_hoodie"
+prefab = true
+is_a = "garment/hoodie"
+components."base:Name" = { text = "cropped hoodie" }
+components."base:Mass" = { mg = 400000 }
+components."clothing:Tube" = { top = "neck", drop = 30.0, back_drop = 0.0, top_circ = 620.0, rings = [{ at = "bust", circ = 1100.0 }], hem = "underbust", hem_off = 40.0, hem_circ = 1000.0, hem_band = "moderate" }
+
+[[def]]
+id = "garment/sweatshirt"
+prefab = true
+is_a = "palette/basics"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/sweatshirt"]]
+components."base:Name" = { text = "sweatshirt" }
+components."base:Mass" = { mg = 500000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 3, role = "top", fits = "base:body/human_female", clo = 0.34, dress_s = 22.0 }
+components."clothing:Tube" = { top = "neck", drop = 30.0, back_drop = 0.0, top_circ = 620.0, rings = [{ at = "bust", circ = 1120.0 }, { at = "waist", circ = 1100.0 }], hem = "hip", hem_circ = 940.0, hem_band = "moderate" }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 70.0 }
+components."clothing:Sleeves" = { len = 620.0, bicep = 380.0, cuff = 200.0, cuff_band = "moderate" }
+
+[[def]]
+id = "garment/wrap_top"
+prefab = true
+is_a = "palette/bright"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/stretch_jersey"]]
+components."base:Name" = { text = "wrap top" }
+components."base:Mass" = { mg = 150000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "top", fits = "base:body/human_female", clo = 0.12, dress_s = 30.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = 170.0, back_drop = 20.0, top_circ = 760.0, rings = [{ at = "bust", circ = 920.0 }, { at = "waist", circ = 740.0 }], hem = "high_hip", hem_circ = 900.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 30.0 }
+components."clothing:Sleeves" = { len = 400.0, bicep = 300.0, cuff = 260.0 }
+components."clothing:Closure" = { kind = "tie", chain = "front", from = "neck", to = "waist", full = true }
+
+[[def]]
+id = "garment/corset_top"
+prefab = true
+is_a = "palette/lingerie"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/satin"]]
+components."base:Name" = { text = "corset top" }
+components."base:Mass" = { mg = 300000 }
+components."clothing:Garment" = { hang = "chest", layer = 2, role = "top", fits = "base:body/human_female", clo = 0.08, dress_s = 90.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "underbust", top_circ = 760.0, rings = [{ at = "waist", circ = 680.0 }], hem = "belly", hem_circ = 740.0 }
+components."clothing:Shoulders" = { straps = "none" }
+components."clothing:Cups" = { ml = 420.0, rigid = true, wire = true, top = 20.0 }
+components."clothing:Closure" = { kind = "hooks", chain = "back", from = "underbust", to = "belly", full = true }
+
+[[def]]
+id = "garment/bodysuit"
+prefab = true
+is_a = "palette/basics"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/spandex"]]
+components."base:Name" = { text = "bodysuit" }
+components."base:Mass" = { mg = 160000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "body", fits = "base:body/human_female", clo = 0.12, dress_s = 40.0, put_on = "step_in" }
+components."clothing:Tube" = { top = "neck", drop = 120.0, back_drop = 60.0, top_circ = 700.0, rings = [{ at = "bust", circ = 820.0 }, { at = "waist", circ = 640.0 }, { at = "hip", circ = 860.0 }], hem = "crotch", hem_circ = 860.0 }
+components."clothing:Legs" = { inseam = 0.0, thigh = 470.0, hem = 470.0, hem_band = "high", cut = 90.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 30.0 }
+components."clothing:Sleeves" = { len = 580.0, bicep = 250.0, cuff = 180.0 }
+components."clothing:Closure" = { kind = "snaps", chain = "front", from = "crotch", to = "crotch" }
+
+[[def]]
+id = "garment/tunic_maternity"
+prefab = true
+is_a = "palette/neutral"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/stretch_jersey"]]
+components."base:Name" = { text = "maternity top" }
+components."base:Mass" = { mg = 200000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "top", fits = "base:body/human_female", clo = 0.1, dress_s = 18.0, maternity = true }
+components."clothing:Tube" = { top = "neck", drop = 40.0, back_drop = 15.0, top_circ = 600.0, rings = [{ at = "bust", circ = 1000.0 }, { at = "belly", circ = 1150.0 }], hem = "hip", hem_off = 40.0, hem_circ = 1150.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 40.0 }
+components."clothing:Sleeves" = { len = 200.0, bicep = 320.0, cuff = 310.0 }

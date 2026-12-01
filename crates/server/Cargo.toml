@@ -1,0 +1,22 @@
+[package]
+name = "worldsim-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Headless worldsim server: runs a world and serves it over the WebSocket + JSON protocol."
+
+[dependencies]
+worldsim-engine.workspace = true
+worldsim-base.workspace = true
+worldsim-needs.workspace = true
+worldsim-society.workspace = true
+worldsim-mind.workspace = true
+worldsim-social.workspace = true
+worldsim-body.workspace = true
+worldsim-food.workspace = true
+worldsim-clothing.workspace = true
+flecs_ecs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+tungstenite.workspace = true

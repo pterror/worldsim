@@ -1,0 +1,136 @@
+# Expressions: words and phrases that carry a reaction or a stance. Each is a cultural item, so minds know
+# who holds it; `cohort` is the birth year around which people tend to use it, `common` marks ones
+# everyone understands whether or not they use them.
+
+[[patch]]
+id = "mind:culture/lmao"
+components."social:Expression" = { form = "lmao", reaction = "laugh", intensity = 0.8, register = "online", cohort = 1996 }
+
+[[patch]]
+id = "mind:culture/cool_beans"
+components."social:Expression" = { form = "cool beans", reaction = "yes", intensity = 0.4, register = "casual", cohort = 1974 }
+
+[[patch]]
+id = "mind:culture/on_fleek"
+components."social:Expression" = { form = "on fleek", reaction = "wow", intensity = 0.5, register = "online", cohort = 1996 }
+
+[[patch]]
+id = "mind:culture/rizz"
+components."social:Expression" = { form = "rizz", reaction = "wow", intensity = 0.4, register = "online", cohort = 2007 }
+
+[[patch]]
+id = "mind:culture/goose_meme"
+components."social:Expression" = { form = "honk", intensity = 0.5, register = "online", cohort = 1998 }
+
+[[def]]
+id = "expr/haha"
+components."social:Expression" = { form = "haha", reaction = "laugh", intensity = 0.45, register = "neutral", common = true }
+
+[[def]]
+id = "expr/hahaha"
+components."social:Expression" = { form = "hahaha", reaction = "laugh", intensity = 0.7, register = "casual", common = true }
+
+[[def]]
+id = "expr/heh"
+components."social:Expression" = { form = "heh", reaction = "laugh", intensity = 0.2, register = "casual", common = true }
+
+[[def]]
+id = "expr/lol"
+components."social:Expression" = { form = "lol", reaction = "laugh", intensity = 0.4, register = "online", cohort = 1988 }
+components."mind:CulturalItem" = { kind = "mind:culture/slang", form = "lol", year = 1993, reach = 0.9, spread_years = 6.0, ages = [10.0, 50.0], valence = 0.2, meaning = ["mind:concept/laughter"] }
+
+[[def]]
+id = "expr/rofl"
+components."social:Expression" = { form = "rofl", reaction = "laugh", intensity = 0.9, register = "online", cohort = 1984 }
+components."mind:CulturalItem" = { kind = "mind:culture/slang", form = "rofl", year = 1995, reach = 0.6, spread_years = 3.0, ages = [10.0, 35.0], valence = 0.2, meaning = ["mind:concept/laughter"] }
+
+[[def]]
+id = "expr/dead"
+components."social:Expression" = { form = "i'm dead", reaction = "laugh", intensity = 0.95, register = "online", cohort = 2002 }
+components."mind:CulturalItem" = { kind = "mind:culture/slang", form = "i'm dead", year = 2015, reach = 0.6, spread_years = 2.0, ages = [10.0, 30.0], valence = 0.2, meaning = ["mind:concept/laughter"] }
+
+[[def]]
+id = "expr/omg"
+components."social:Expression" = { form = "omg", reaction = "gasp", intensity = 0.7, register = "online", cohort = 1992, common = true }
+
+[[def]]
+id = "expr/no_way"
+components."social:Expression" = { form = "no way", reaction = "gasp", intensity = 0.6, register = "casual", common = true }
+
+[[def]]
+id = "expr/oh_dear"
+components."social:Expression" = { form = "oh dear", reaction = "gasp", intensity = 0.4, register = "formal", cohort = 1955, common = true }
+
+[[def]]
+id = "expr/ugh"
+components."social:Expression" = { form = "ugh", reaction = "groan", intensity = 0.5, register = "casual", common = true }
+
+[[def]]
+id = "expr/groan"
+components."social:Expression" = { form = "oh no", reaction = "groan", intensity = 0.3, register = "neutral", common = true }
+
+[[def]]
+id = "expr/aww"
+components."social:Expression" = { form = "aww", reaction = "aww", intensity = 0.5, register = "casual", common = true }
+
+[[def]]
+id = "expr/wow"
+components."social:Expression" = { form = "wow", reaction = "wow", intensity = 0.5, register = "neutral", common = true }
+
+[[def]]
+id = "expr/huh"
+components."social:Expression" = { form = "huh", reaction = "huh", intensity = 0.3, register = "neutral", common = true }
+
+[[def]]
+id = "expr/pfft"
+components."social:Expression" = { form = "pfft", reaction = "scoff", intensity = 0.5, register = "casual", common = true }
+
+[[def]]
+id = "expr/sigh"
+components."social:Expression" = { form = "*sigh*", reaction = "sigh", intensity = 0.4, register = "casual", common = true }
+
+[[def]]
+id = "expr/yikes"
+components."social:Expression" = { form = "yikes", reaction = "cringe", intensity = 0.6, register = "online", cohort = 1995 }
+components."mind:CulturalItem" = { kind = "mind:culture/slang", form = "yikes", year = 2017, reach = 0.7, spread_years = 1.5, ages = [10.0, 40.0], valence = 0.0, meaning = ["mind:concept/embarrassment"] }
+
+[[def]]
+id = "expr/oof"
+components."social:Expression" = { form = "oof", reaction = "cringe", intensity = 0.5, register = "online", cohort = 2000 }
+components."mind:CulturalItem" = { kind = "mind:culture/slang", form = "oof", year = 2016, reach = 0.65, spread_years = 1.5, ages = [10.0, 35.0], valence = 0.0, meaning = ["mind:concept/pain"] }
+
+[[def]]
+id = "expr/bruh"
+components."social:Expression" = { form = "bruh", reaction = "scoff", intensity = 0.5, register = "online", cohort = 2003 }
+components."mind:CulturalItem" = { kind = "mind:culture/slang", form = "bruh", year = 2016, reach = 0.65, spread_years = 1.5, ages = [10.0, 30.0], valence = 0.0, meaning = ["mind:concept/disbelief"] }
+
+[[def]]
+id = "expr/same"
+components."social:Expression" = { form = "same", reaction = "same", intensity = 0.4, register = "online", cohort = 1998 }
+components."mind:CulturalItem" = { kind = "mind:culture/slang", form = "same", year = 2013, reach = 0.7, spread_years = 2.0, ages = [10.0, 40.0], valence = 0.1, meaning = ["mind:concept/agreement"] }
+
+[[def]]
+id = "expr/fr"
+components."social:Expression" = { form = "fr", reaction = "yes", intensity = 0.6, register = "online", cohort = 2005 }
+components."mind:CulturalItem" = { kind = "mind:culture/slang", form = "fr", year = 2019, reach = 0.6, spread_years = 1.0, ages = [10.0, 28.0], valence = 0.1, meaning = ["mind:concept/agreement"] }
+
+[[def]]
+id = "expr/slay"
+components."social:Expression" = { form = "slay", reaction = "wow", intensity = 0.7, register = "online", cohort = 2004 }
+components."mind:CulturalItem" = { kind = "mind:culture/slang", form = "slay", year = 2020, reach = 0.6, spread_years = 1.0, ages = [10.0, 30.0], valence = 0.3, meaning = ["mind:concept/looking_good"] }
+
+[[def]]
+id = "expr/indeed"
+components."social:Expression" = { form = "indeed", reaction = "yes", intensity = 0.4, register = "formal", cohort = 1950, common = true }
+
+[[def]]
+id = "expr/hell_yeah"
+components."social:Expression" = { form = "hell yeah", reaction = "yes", intensity = 0.8, register = "casual", vulgar = true, common = true }
+
+[[def]]
+id = "expr/wtf"
+components."social:Expression" = { form = "wtf", reaction = "gasp", intensity = 0.8, register = "online", vulgar = true, cohort = 1994, common = true }
+
+[[def]]
+id = "expr/nope"
+components."social:Expression" = { form = "nope", reaction = "no", intensity = 0.5, register = "casual", common = true }

@@ -1,0 +1,92 @@
+# What the base body plans mean to clothing: the reference body garments are cut for (a women's or
+# men's size M), and how much each spot showing matters (modesty classes: 0 face and hands .. 5 genitals).
+
+[[patch]]
+id = "base:body/human_female"
+components."clothing:SizeReference" = { height_mm = 1650, neck_mm = 330, shoulder_mm = 370, chest_mm = 930, underbust_mm = 790, waist_mm = 730, abdomen_mm = 780, hips_mm = 1000, thigh_mm = 560, upper_arm_mm = 285, wrist_mm = 155, head_mm = 550, arm_mm = 560, inseam_mm = 760, torso_mm = 410, foot_mm = 240, belly_projection_mm = 0, fundal_height_mm = 0, mass_g = 62000 }
+
+[patch.components."clothing:Modesty".classes]
+head = 0
+throat = 0
+chest = 1
+cleavage = 2
+upper_pole_left = 3
+upper_pole_right = 3
+areola_left = 4
+areola_right = 4
+lower_pole_left = 3
+lower_pole_right = 3
+side_breast_left = 3
+side_breast_right = 3
+midriff = 2
+navel = 2
+lower_belly = 2
+hips = 2
+pubic = 4
+genitals = 5
+upper_back = 1
+lower_back = 2
+cleft = 4
+buttock_left = 3
+buttock_right = 3
+thigh_left = 2
+thigh_right = 2
+knee_left = 1
+knee_right = 1
+shin_left = 0
+shin_right = 0
+feet = 0
+shoulder_left = 1
+shoulder_right = 1
+armpit_left = 1
+armpit_right = 1
+upper_arm_left = 0
+upper_arm_right = 0
+forearm_left = 0
+forearm_right = 0
+hands = 0
+
+[[patch]]
+id = "base:body/human_male"
+components."clothing:SizeReference" = { height_mm = 1770, neck_mm = 390, shoulder_mm = 410, chest_mm = 1000, underbust_mm = 980, waist_mm = 860, abdomen_mm = 900, hips_mm = 990, thigh_mm = 560, upper_arm_mm = 320, wrist_mm = 175, head_mm = 575, arm_mm = 610, inseam_mm = 820, torso_mm = 450, foot_mm = 265, belly_projection_mm = 0, fundal_height_mm = 0, mass_g = 78000 }
+
+[patch.components."clothing:Modesty".classes]
+head = 0
+throat = 0
+chest = 1
+cleavage = 1
+upper_pole_left = 2
+upper_pole_right = 2
+areola_left = 2
+areola_right = 2
+lower_pole_left = 2
+lower_pole_right = 2
+side_breast_left = 1
+side_breast_right = 1
+midriff = 2
+navel = 2
+lower_belly = 2
+hips = 2
+pubic = 4
+genitals = 5
+upper_back = 1
+lower_back = 2
+cleft = 4
+buttock_left = 3
+buttock_right = 3
+thigh_left = 2
+thigh_right = 2
+knee_left = 1
+knee_right = 1
+shin_left = 0
+shin_right = 0
+feet = 0
+shoulder_left = 1
+shoulder_right = 1
+armpit_left = 1
+armpit_right = 1
+upper_arm_left = 0
+upper_arm_right = 0
+forearm_left = 0
+forearm_right = 0
+hands = 0

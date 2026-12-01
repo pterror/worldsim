@@ -1,0 +1,75 @@
+# How tastes for features are spread among people. `mean` is the average liking (-1..1), `sd` the
+# spread between people, `openness` the shift per standard deviation of openness, `child` the shift for
+# children under 13. Things get features with `mind:Features` on their kind.
+
+[[def]]
+id = "taste/sweet"
+components."mind:Taste" = { feature = "mind:taste/sweet", mean = 0.4, sd = 0.35, child = 0.3 }
+
+[[def]]
+id = "taste/salty"
+components."mind:Taste" = { feature = "mind:taste/salty", mean = 0.3, sd = 0.3 }
+
+[[def]]
+id = "taste/savory"
+components."mind:Taste" = { feature = "mind:taste/savory", mean = 0.35, sd = 0.3 }
+
+[[def]]
+id = "taste/bitter"
+components."mind:Taste" = { feature = "mind:taste/bitter", mean = -0.2, sd = 0.4, openness = 0.1, child = -0.35 }
+
+[[def]]
+id = "taste/sour"
+components."mind:Taste" = { feature = "mind:taste/sour", mean = -0.05, sd = 0.4, child = 0.1 }
+
+[[def]]
+id = "taste/spicy"
+components."mind:Taste" = { feature = "mind:taste/spicy", mean = 0.0, sd = 0.5, openness = 0.2, child = -0.4 }
+
+[[def]]
+id = "taste/fresh"
+components."mind:Taste" = { feature = "mind:taste/fresh", mean = 0.2, sd = 0.3, child = -0.15 }
+
+[[def]]
+id = "taste/home_cooking"
+components."mind:Taste" = { feature = "mind:taste/home_cooking", mean = 0.3, sd = 0.25 }
+
+[[def]]
+id = "taste/coffee"
+components."mind:Taste" = { feature = "mind:taste/coffee", mean = 0.15, sd = 0.5, child = -0.5 }
+
+[[def]]
+id = "genre/pop"
+components."mind:Taste" = { feature = "mind:genre/pop", mean = 0.2, sd = 0.45, openness = -0.05 }
+
+[[def]]
+id = "genre/rock"
+components."mind:Taste" = { feature = "mind:genre/rock", mean = 0.05, sd = 0.5, openness = 0.1 }
+
+[[def]]
+id = "genre/hiphop"
+components."mind:Taste" = { feature = "mind:genre/hiphop", mean = 0.05, sd = 0.5 }
+
+[[def]]
+id = "genre/classical"
+components."mind:Taste" = { feature = "mind:genre/classical", mean = -0.05, sd = 0.45, openness = 0.2 }
+
+[[def]]
+id = "genre/drama"
+components."mind:Taste" = { feature = "mind:genre/drama", mean = 0.15, sd = 0.4, openness = 0.1 }
+
+[[def]]
+id = "activity/outdoors"
+components."mind:Taste" = { feature = "mind:activity/outdoors", mean = 0.2, sd = 0.4, openness = 0.1 }
+
+[[def]]
+id = "activity/reading"
+components."mind:Taste" = { feature = "mind:activity/reading", mean = 0.05, sd = 0.45, openness = 0.25 }
+
+[[def]]
+id = "activity/crowds"
+components."mind:Taste" = { feature = "mind:activity/crowds", mean = 0.0, sd = 0.45 }
+
+[[def]]
+id = "activity/quiet"
+components."mind:Taste" = { feature = "mind:activity/quiet", mean = 0.15, sd = 0.35 }

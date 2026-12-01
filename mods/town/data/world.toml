@@ -1,0 +1,12 @@
+[singleton."base:WorldStart"]
+at = "2026-06-01T07:00"
+seed = 20260601
+
+# Families and given names for people refined from the coarse population. The individual households' names
+# (Ortiz, Adeyemi, Kowalski, ...) are left out, so strangers are not mistaken for their relatives.
+[singleton."base:NamePool"]
+family = ["Garcia", "Nguyen", "Smith", "Johnson", "Park", "Mensah", "Murphy", "Sato", "Kaya", "Brennan", "Dubois", "Silva", "Ahmed", "Lindqvist", "Moreau", "Kim", "Osei", "Varga", "Patel", "Walsh", "Costa", "Ivanova", "Bauer", "Hughes"]
+given = [
+  { plan = "base:body/human_female", names = ["Ava", "Mia", "Zoe", "Nadia", "Grace", "Lena", "Rosa", "Hana", "Chloe", "Ines", "Tara", "Leila", "Freya", "Yuki", "Amara", "Lucia", "Elif", "Sara", "Maya", "Ruth", "Nora", "Clara", "Fatima", "Joy", "Ida", "Esme", "Beatriz", "Mei", "Olga", "Rania"] },
+  { plan = "base:body/human_male", names = ["Noah", "Omar", "Lucas", "Ethan", "Kenji", "Mateo", "Samuel", "Arjun", "Felix", "Isaac", "Ben", "Kwame", "Hugo", "Emil", "Rafael", "Yusuf", "Liam", "Theo", "Anton", "Jonah", "Ravi", "Dmitri", "Malik", "Oscar", "Pedro", "Finn", "Hiro", "Tariq", "Elias", "Victor"] },
+]

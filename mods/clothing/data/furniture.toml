@@ -1,0 +1,79 @@
+# Clothing furniture and tools.
+
+[[def]]
+id = "item/wardrobe"
+prefab = true
+tags = ["clothing:Wardrobe"]
+relations = [["base:MadeOf", "base:material/wood"]]
+components."base:Name" = { text = "wardrobe" }
+components."base:Mass" = { mg = 60000000 }
+components."base:Volume" = { ul = 1200000000 }
+components."base:Container" = { capacity_ul = 900000000 }
+
+[[def]]
+id = "item/chest_of_drawers"
+prefab = true
+tags = ["clothing:Wardrobe"]
+relations = [["base:MadeOf", "base:material/wood"]]
+components."base:Name" = { text = "chest of drawers" }
+components."base:Mass" = { mg = 40000000 }
+components."base:Volume" = { ul = 400000000 }
+components."base:Container" = { capacity_ul = 250000000 }
+
+[[def]]
+id = "item/hamper"
+prefab = true
+tags = ["base:Item", "clothing:Hamper"]
+relations = [["base:MadeOf", "base:material/plastic"]]
+components."base:Name" = { text = "laundry basket" }
+components."base:Mass" = { mg = 900000 }
+components."base:Volume" = { ul = 60000000 }
+components."base:Container" = { capacity_ul = 55000000 }
+
+[[def]]
+id = "item/washing_machine"
+prefab = true
+relations = [["base:MadeOf", "base:material/steel"]]
+components."base:Name" = { text = "washing machine" }
+components."base:Mass" = { mg = 70000000 }
+components."base:Volume" = { ul = 360000000 }
+components."base:Container" = { capacity_ul = 55000000 }
+components."clothing:Washer" = { minutes = 75.0 }
+
+[[def]]
+id = "item/tumble_dryer"
+prefab = true
+relations = [["base:MadeOf", "base:material/steel"]]
+components."base:Name" = { text = "tumble dryer" }
+components."base:Mass" = { mg = 40000000 }
+components."base:Volume" = { ul = 360000000 }
+components."base:Container" = { capacity_ul = 110000000 }
+components."clothing:Dryer" = { minutes = 60.0 }
+
+[[def]]
+id = "item/drying_rack"
+prefab = true
+tags = ["base:Item", "clothing:Rack"]
+relations = [["base:MadeOf", "base:material/steel"]]
+components."base:Name" = { text = "clothes airer" }
+components."base:Mass" = { mg = 3500000 }
+components."base:Volume" = { ul = 20000000 }
+components."base:Container" = { capacity_ul = 200000000 }
+
+[[def]]
+id = "item/sink"
+prefab = true
+tags = ["clothing:Basin"]
+relations = [["base:MadeOf", "base:material/ceramic"]]
+components."base:Name" = { text = "sink" }
+components."base:Mass" = { mg = 15000000 }
+components."base:Volume" = { ul = 60000000 }
+
+[[def]]
+id = "item/sewing_kit"
+prefab = true
+tags = ["base:Item", "clothing:SewingKit"]
+relations = [["base:MadeOf", "base:material/plastic"]]
+components."base:Name" = { text = "sewing kit" }
+components."base:Mass" = { mg = 150000 }
+components."base:Volume" = { ul = 300000 }

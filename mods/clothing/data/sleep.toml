@@ -1,0 +1,100 @@
+# Nightwear and loungewear.
+
+[[def]]
+id = "garment/pyjama_top"
+prefab = true
+is_a = "palette/bright"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/flannel"]]
+components."base:Name" = { text = "pyjama top" }
+components."base:Mass" = { mg = 220000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "sleepwear", fits = "base:body/human_female", clo = 0.2, dress_s = 40.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = 60.0, back_drop = 10.0, top_circ = 640.0, rings = [{ at = "bust", circ = 1100.0 }, { at = "waist", circ = 1080.0 }], hem = "hip", hem_circ = 1120.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 60.0 }
+components."clothing:Sleeves" = { len = 580.0, bicep = 360.0, cuff = 280.0 }
+components."clothing:Closure" = { kind = "buttons", chain = "front", from = "neck", to = "hip", full = true }
+components."clothing:For" = { occasions = ["sleep", "lounge"] }
+
+[[def]]
+id = "garment/pyjama_bottoms"
+prefab = true
+is_a = "palette/bright"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/flannel"]]
+components."base:Name" = { text = "pyjama bottoms" }
+components."base:Mass" = { mg = 220000 }
+components."clothing:Garment" = { hang = "waist", layer = 2, role = "sleepwear", fits = "base:body/human_female", clo = 0.2, dress_s = 25.0, put_on = "step_in" }
+components."clothing:Tube" = { top = "waist", drop = 30.0, back_drop = 20.0, top_circ = 700.0, top_band = "high", rings = [{ at = "hip", circ = 1150.0 }], hem = "crotch", hem_circ = 1150.0 }
+components."clothing:Legs" = { inseam = 760.0, thigh = 720.0, hem = 460.0 }
+components."clothing:For" = { occasions = ["sleep", "lounge"] }
+
+[[def]]
+id = "garment/pyjama_top_mens"
+prefab = true
+is_a = "garment/pyjama_top"
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "sleepwear", fits = "base:body/human_male", clo = 0.2, dress_s = 40.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = 60.0, back_drop = 10.0, top_circ = 680.0, rings = [{ at = "bust", circ = 1180.0 }, { at = "waist", circ = 1160.0 }], hem = "hip", hem_circ = 1180.0 }
+components."clothing:Sleeves" = { len = 630.0, bicep = 400.0, cuff = 300.0 }
+
+[[def]]
+id = "garment/pyjama_bottoms_mens"
+prefab = true
+is_a = "garment/pyjama_bottoms"
+components."clothing:Garment" = { hang = "waist", layer = 2, role = "sleepwear", fits = "base:body/human_male", clo = 0.2, dress_s = 25.0, put_on = "step_in" }
+components."clothing:Tube" = { top = "waist", drop = 40.0, back_drop = 30.0, top_circ = 800.0, top_band = "high", rings = [{ at = "hip", circ = 1160.0 }], hem = "crotch", hem_circ = 1160.0 }
+components."clothing:Legs" = { inseam = 820.0, thigh = 740.0, hem = 480.0 }
+
+[[def]]
+id = "garment/sleep_shorts"
+prefab = true
+is_a = "garment/pyjama_bottoms"
+relations = [["base:MadeOf", "fabric/modal"]]
+components."base:Name" = { text = "sleep shorts" }
+components."base:Mass" = { mg = 80000 }
+components."clothing:Garment" = { hang = "waist", layer = 2, role = "sleepwear", fits = "base:body/human_female", clo = 0.06, dress_s = 15.0, put_on = "step_in" }
+components."clothing:Legs" = { inseam = 70.0, thigh = 700.0, hem = 700.0 }
+
+[[def]]
+id = "garment/sleep_cami"
+prefab = true
+is_a = "garment/camisole"
+relations = [["base:MadeOf", "fabric/modal"]]
+components."base:Name" = { text = "sleep cami" }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "sleepwear", fits = "base:body/human_female", clo = 0.04, dress_s = 12.0 }
+components."clothing:For" = { occasions = ["sleep", "lounge"] }
+
+[[def]]
+id = "garment/nightdress"
+prefab = true
+is_a = "palette/underwear"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/modal"]]
+components."base:Name" = { text = "nightdress" }
+components."base:Mass" = { mg = 150000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "sleepwear", fits = "base:body/human_female", clo = 0.15, dress_s = 15.0 }
+components."clothing:Tube" = { top = "breast_top", drop = -10.0, back_drop = -30.0, top_circ = 920.0, rings = [{ at = "bust", circ = 1060.0 }, { at = "hip", circ = 1200.0 }], hem = "knee", hem_circ = 1300.0 }
+components."clothing:Shoulders" = { straps = "thin", armhole_drop = 80.0 }
+components."clothing:For" = { occasions = ["sleep"] }
+
+[[def]]
+id = "garment/sleep_tee"
+prefab = true
+is_a = "garment/tee_oversized"
+components."base:Name" = { text = "big sleep T-shirt" }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "sleepwear", fits = "base:body/human_female", clo = 0.1, dress_s = 15.0 }
+components."clothing:For" = { occasions = ["sleep", "lounge"] }
+
+[[def]]
+id = "garment/bathrobe"
+prefab = true
+is_a = "palette/basics"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/terry"]]
+components."base:Name" = { text = "bathrobe" }
+components."base:Mass" = { mg = 1100000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 4, role = "outer", fits = "base:body/human_female", clo = 0.5, dress_s = 15.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = 120.0, back_drop = 0.0, top_circ = 760.0, rings = [{ at = "bust", circ = 1250.0 }, { at = "hip", circ = 1300.0 }], hem = "knee", hem_circ = 1400.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 120.0 }
+components."clothing:Sleeves" = { len = 520.0, bicep = 460.0, cuff = 400.0 }
+components."clothing:Closure" = { kind = "tie", chain = "front", from = "neck", to = "knee", full = true }
+components."clothing:For" = { occasions = ["sleep", "lounge"] }

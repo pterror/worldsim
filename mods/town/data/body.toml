@@ -1,0 +1,925 @@
+# Bathrooms, medicine cabinets and first aid for the body mod, and how outdoor air is renewed.
+# Fixtures stand in each home's main place; a home without them sends people elsewhere to wash and use the toilet.
+
+[[def]]
+id = "object/body_ortiz_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/ortiz_hall"]]
+
+[[def]]
+id = "object/body_ortiz_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/ortiz_hall"]]
+
+[[def]]
+id = "object/body_ortiz_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/ortiz_hall"]]
+
+[[def]]
+id = "object/body_ortiz_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/ortiz_hall"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_flat_4b_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "object/body_flat_4b_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "object/body_flat_4b_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "object/body_flat_4b_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/flat_4b"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_berg_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "object/body_berg_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "object/body_berg_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "object/body_berg_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/berg_house"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_okafor_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "object/body_okafor_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "object/body_okafor_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "object/body_okafor_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/cafe_flat"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_novak_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "object/body_novak_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "object/body_novak_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "object/body_novak_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/novak_house"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_adeyemi_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "object/body_adeyemi_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "object/body_adeyemi_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "object/body_adeyemi_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/adeyemi_house"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_kowalski_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "object/body_kowalski_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "object/body_kowalski_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "object/body_kowalski_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/kowalski_flat"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_rossi_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "object/body_rossi_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "object/body_rossi_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "object/body_rossi_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/flat_2a"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_fischer_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "object/body_fischer_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "object/body_fischer_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "object/body_fischer_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/flat_1a"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_haddad_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "object/body_haddad_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "object/body_haddad_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "object/body_haddad_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/linden_cottage"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_elm1_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/elm_flat_1"]]
+
+[[def]]
+id = "object/body_elm1_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/elm_flat_1"]]
+
+[[def]]
+id = "object/body_elm1_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/elm_flat_1"]]
+
+[[def]]
+id = "object/body_elm1_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/elm_flat_1"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_elm2_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/elm_flat_2"]]
+
+[[def]]
+id = "object/body_elm2_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/elm_flat_2"]]
+
+[[def]]
+id = "object/body_elm2_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/elm_flat_2"]]
+
+[[def]]
+id = "object/body_elm2_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/elm_flat_2"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_elm3_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/elm_flat_3"]]
+
+[[def]]
+id = "object/body_elm3_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/elm_flat_3"]]
+
+[[def]]
+id = "object/body_elm3_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/elm_flat_3"]]
+
+[[def]]
+id = "object/body_elm3_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/elm_flat_3"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_elm4_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/elm_flat_4"]]
+
+[[def]]
+id = "object/body_elm4_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/elm_flat_4"]]
+
+[[def]]
+id = "object/body_elm4_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/elm_flat_4"]]
+
+[[def]]
+id = "object/body_elm4_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/elm_flat_4"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_elm5_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/elm_flat_5"]]
+
+[[def]]
+id = "object/body_elm5_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/elm_flat_5"]]
+
+[[def]]
+id = "object/body_elm5_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/elm_flat_5"]]
+
+[[def]]
+id = "object/body_elm5_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/elm_flat_5"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_elm6_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/elm_flat_6"]]
+
+[[def]]
+id = "object/body_elm6_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/elm_flat_6"]]
+
+[[def]]
+id = "object/body_elm6_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/elm_flat_6"]]
+
+[[def]]
+id = "object/body_elm6_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/elm_flat_6"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_elm7_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/elm_flat_7"]]
+
+[[def]]
+id = "object/body_elm7_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/elm_flat_7"]]
+
+[[def]]
+id = "object/body_elm7_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/elm_flat_7"]]
+
+[[def]]
+id = "object/body_elm7_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/elm_flat_7"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_elm8_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/elm_flat_8"]]
+
+[[def]]
+id = "object/body_elm8_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/elm_flat_8"]]
+
+[[def]]
+id = "object/body_elm8_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/elm_flat_8"]]
+
+[[def]]
+id = "object/body_elm8_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/elm_flat_8"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_elm9_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/elm_flat_9"]]
+
+[[def]]
+id = "object/body_elm9_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/elm_flat_9"]]
+
+[[def]]
+id = "object/body_elm9_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/elm_flat_9"]]
+
+[[def]]
+id = "object/body_elm9_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/elm_flat_9"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_elm10_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/elm_flat_10"]]
+
+[[def]]
+id = "object/body_elm10_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/elm_flat_10"]]
+
+[[def]]
+id = "object/body_elm10_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/elm_flat_10"]]
+
+[[def]]
+id = "object/body_elm10_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/elm_flat_10"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_elm11_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/elm_flat_11"]]
+
+[[def]]
+id = "object/body_elm11_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/elm_flat_11"]]
+
+[[def]]
+id = "object/body_elm11_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/elm_flat_11"]]
+
+[[def]]
+id = "object/body_elm11_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/elm_flat_11"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_elm12_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/elm_flat_12"]]
+
+[[def]]
+id = "object/body_elm12_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/elm_flat_12"]]
+
+[[def]]
+id = "object/body_elm12_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/elm_flat_12"]]
+
+[[def]]
+id = "object/body_elm12_cabinet"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/elm_flat_12"]]
+components."base:Stock".items = [
+  { kind = "body:item/ibuprofen", count = 1 },
+  { kind = "body:item/paracetamol", count = 1 },
+  { kind = "body:item/first_aid_kit", count = 1 },
+  { kind = "body:item/razor", count = 1 },
+  { kind = "body:item/scissors", count = 1 },
+  { kind = "body:item/pads", count = 1 },
+  { kind = "body:item/condoms", count = 1 },
+]
+
+[[def]]
+id = "object/body_cafe_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/cafe"]]
+
+[[def]]
+id = "object/body_cafe_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/cafe"]]
+
+[[def]]
+id = "object/body_fox_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/the_fox"]]
+
+[[def]]
+id = "object/body_fox_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/the_fox"]]
+
+[[def]]
+id = "object/body_clinic_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/clinic"]]
+
+[[def]]
+id = "object/body_clinic_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/clinic"]]
+
+[[def]]
+id = "object/body_school_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/school_yard"]]
+
+[[def]]
+id = "object/body_school_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/school_yard"]]
+
+[[def]]
+id = "object/body_park_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/park"]]
+
+[[def]]
+id = "object/body_park_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/park"]]
+
+[[def]]
+id = "object/body_library_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/library"]]
+
+[[def]]
+id = "object/body_library_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/library"]]
+
+[[def]]
+id = "object/body_office_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/brightline_office"]]
+
+[[def]]
+id = "object/body_office_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/brightline_office"]]
+
+[[def]]
+id = "object/body_shelter_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/st_marks_hall"]]
+
+[[def]]
+id = "object/body_shelter_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/st_marks_hall"]]
+
+[[def]]
+id = "object/body_shelter_shower"
+is_a = "body:fixture/shower"
+relations = [["base:In", "place/st_marks_hall"]]
+
+# The clinic's stores.
+[[def]]
+id = "object/body_clinic_stores"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/clinic"]]
+components."base:Stock".items = [
+  { kind = "body:item/first_aid_kit", count = 3 },
+  { kind = "body:item/suture_kit", count = 4 },
+  { kind = "body:item/splint", count = 3 },
+  { kind = "body:item/amoxicillin", count = 3 },
+  { kind = "body:item/doxycycline", count = 2 },
+  { kind = "body:item/ceftriaxone", count = 3 },
+  { kind = "body:item/oseltamivir", count = 3 },
+  { kind = "body:item/valacyclovir", count = 1 },
+  { kind = "body:item/antiretroviral", count = 1 },
+  { kind = "body:item/emergency_contraceptive", count = 4 },
+  { kind = "body:item/contraceptive_pill", count = 4 },
+  { kind = "body:item/flu_vaccine", count = 20 },
+  { kind = "body:item/ondansetron", count = 2 },
+  { kind = "body:item/loperamide", count = 2 },
+]
+
+# Outdoors, air is renewed fast and there is a lot of it.
+[[patch]]
+id = "place/maple_street"
+components."body:Ventilation" = { volume_m3 = 20000.0, air_changes_per_hour = 30.0 }
+
+[[patch]]
+id = "place/park"
+components."body:Ventilation" = { volume_m3 = 20000.0, air_changes_per_hour = 30.0 }
+
+[[patch]]
+id = "place/school_yard"
+components."body:Ventilation" = { volume_m3 = 20000.0, air_changes_per_hour = 30.0 }
+
+[[patch]]
+id = "place/high_street"
+components."body:Ventilation" = { volume_m3 = 20000.0, air_changes_per_hour = 30.0 }
+
+
+# Drinks and coffee at home, for the people whose habits call for them.
+
+[[def]]
+id = "object/body_ortiz_kitchen_drinks"
+is_a = "body:fixture/drinks_cupboard"
+relations = [["base:In", "place/ortiz_kitchen"]]
+components."base:Stock".items = [
+  { kind = "body:item/beer", count = 6 },
+  { kind = "body:item/wine", count = 2 },
+  { kind = "body:item/instant_coffee", count = 1 },
+]
+
+[[def]]
+id = "object/body_flat_4b_drinks"
+is_a = "body:fixture/drinks_cupboard"
+relations = [["base:In", "place/flat_4b"]]
+components."base:Stock".items = [
+  { kind = "body:item/beer", count = 4 },
+  { kind = "body:item/wine", count = 1 },
+  { kind = "body:item/instant_coffee", count = 2 },
+]
+
+[[def]]
+id = "object/body_berg_house_drinks"
+is_a = "body:fixture/drinks_cupboard"
+relations = [["base:In", "place/berg_house"]]
+components."base:Stock".items = [
+  { kind = "body:item/beer", count = 6 },
+  { kind = "body:item/spirits", count = 1 },
+  { kind = "body:item/instant_coffee", count = 1 },
+]
+
+[[def]]
+id = "object/body_cafe_flat_drinks"
+is_a = "body:fixture/drinks_cupboard"
+relations = [["base:In", "place/cafe_flat"]]
+components."base:Stock".items = [
+  { kind = "body:item/beer", count = 4 },
+  { kind = "body:item/instant_coffee", count = 1 },
+]
+
+[[def]]
+id = "object/body_novak_house_drinks"
+is_a = "body:fixture/drinks_cupboard"
+relations = [["base:In", "place/novak_house"]]
+components."base:Stock".items = [
+  { kind = "body:item/wine", count = 3 },
+  { kind = "body:item/spirits", count = 1 },
+  { kind = "body:item/instant_coffee", count = 1 },
+]
+
+[[def]]
+id = "object/body_adeyemi_house_drinks"
+is_a = "body:fixture/drinks_cupboard"
+relations = [["base:In", "place/adeyemi_house"]]
+components."base:Stock".items = [
+  { kind = "body:item/beer", count = 8 },
+  { kind = "body:item/instant_coffee", count = 1 },
+]
+
+[[def]]
+id = "object/body_kowalski_flat_drinks"
+is_a = "body:fixture/drinks_cupboard"
+relations = [["base:In", "place/kowalski_flat"]]
+components."base:Stock".items = [
+  { kind = "body:item/beer", count = 8 },
+  { kind = "body:item/spirits", count = 1 },
+  { kind = "body:item/instant_coffee", count = 1 },
+]
+
+[[def]]
+id = "object/body_flat_2a_drinks"
+is_a = "body:fixture/drinks_cupboard"
+relations = [["base:In", "place/flat_2a"]]
+components."base:Stock".items = [
+  { kind = "body:item/wine", count = 2 },
+  { kind = "body:item/instant_coffee", count = 1 },
+]
+
+[[def]]
+id = "object/body_flat_1a_drinks"
+is_a = "body:fixture/drinks_cupboard"
+relations = [["base:In", "place/flat_1a"]]
+components."base:Stock".items = [
+  { kind = "body:item/beer", count = 10 },
+  { kind = "body:item/spirits", count = 1 },
+  { kind = "body:item/instant_coffee", count = 1 },
+]
+
+[[def]]
+id = "object/body_linden_cottage_drinks"
+is_a = "body:fixture/drinks_cupboard"
+relations = [["base:In", "place/linden_cottage"]]
+components."base:Stock".items = [
+  { kind = "body:item/wine", count = 2 },
+  { kind = "body:item/instant_coffee", count = 1 },
+]
+
+# Every workplace has a toilet and a sink for its staff.
+
+[[def]]
+id = "object/body_bakery_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/bakery"]]
+
+[[def]]
+id = "object/body_bakery_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/bakery"]]
+
+[[def]]
+id = "object/body_bus_depot_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/bus_depot"]]
+
+[[def]]
+id = "object/body_bus_depot_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/bus_depot"]]
+
+[[def]]
+id = "object/body_corner_market_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/corner_market"]]
+
+[[def]]
+id = "object/body_corner_market_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/corner_market"]]
+
+[[def]]
+id = "object/body_greengrocer_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/greengrocer"]]
+
+[[def]]
+id = "object/body_greengrocer_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/greengrocer"]]
+
+[[def]]
+id = "object/body_police_post_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/police_post"]]
+
+[[def]]
+id = "object/body_police_post_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/police_post"]]
+
+[[def]]
+id = "object/body_nursery_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/nursery"]]
+
+[[def]]
+id = "object/body_nursery_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/nursery"]]

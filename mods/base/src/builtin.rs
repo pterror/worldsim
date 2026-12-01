@@ -1,0 +1,377 @@
+//! The actions every agent has from the base mod: waiting, walking, handling objects and speaking.
+
+use crate::agency::{ActionDef, ActionRequest, Step, define, rouse};
+use crate::form::{Form, ParamKind, Slot};
+use crate::life::is_person;
+use crate::matter::{CARRY_LIMIT_MG, Container, is_item, mass_mg, volume_ul};
+use crate::space::{self, Place, contents, place_of, put_in, route};
+use crate::{Refusal, life};
+use flecs_ecs::prelude::*;
+use serde::{Deserialize, Serialize};
+use worldsim_engine::{Duration, Ent, Sim, Time};
+
+/// Walking speed in metres per second.
+pub const WALK_SPEED_M_S: f64 = 1.4;
+
+fn one_target(req: &ActionRequest) -> Result<Ent, Refusal> {
+    match req.targets.as_slice() {
+        [t] => Ok(*t),
+        _ => Err(Refusal::new(
+            "base:bad_request",
+            "expects exactly one target",
+        )),
+    }
+}
+
+/// Moved from one place to another.
+#[derive(Serialize, Clone, Debug)]
+pub struct Moved {
+    pub who: Ent,
+    pub from: Option<Ent>,
+    pub to: Ent,
+    pub at: Time,
+}
+
+/// Something said. The act is what is real; wording is generated from it by whoever presents it.
+#[derive(Serialize, Clone, Debug)]
+pub struct Uttered {
+    pub speaker: Ent,
+    /// Def id of the speech act.
+    pub act: String,
+    /// Who it is addressed to.
+    pub to: Vec<Ent>,
+    /// What it is about.
+    pub about: Vec<Ent>,
+    /// The act's content beyond who and what it is about.
+    pub params: serde_json::Value,
+    pub place: Option<Ent>,
+    pub at: Time,
+}
+
+/// On a speech act def (`base:act/greet`). Speech acts are data; any mod can add more.
+#[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+pub struct SpeechAct {
+    /// Sexual in itself (flirting, propositioning). Content can also make an act sexual through a
+    /// classifier.
+    #[serde(default)]
+    pub sexual: bool,
+    /// Typical time taken, in seconds.
+    pub seconds: f32,
+}
+
+fn speech_act(sim: &Sim, req: &ActionRequest) -> Result<(String, SpeechAct), Refusal> {
+    let id = req
+        .params
+        .get("act")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| Refusal::new("base:bad_request", "speak needs params.act"))?;
+    let e = sim
+        .def(id)
+        .ok_or_else(|| Refusal::new("base:unknown_speech_act", id))?;
+    let act = e
+        .view(&sim.world)
+        .try_cloned::<&SpeechAct>()
+        .ok_or_else(|| Refusal::new("base:unknown_speech_act", id))?;
+    Ok((id.to_string(), act))
+}
+
+/// Checks that mods giving speech acts structured content add to `base:speak`'s validation: a request
+/// whose content one of them cannot read is refused.
+#[derive(Default)]
+pub struct SpeechValidators(pub Vec<crate::agency::Validate>);
+
+/// Adds a check on every `base:speak` request.
+pub fn add_speech_validator(
+    sim: &mut Sim,
+    f: impl Fn(&Sim, Ent, &ActionRequest) -> Result<(), Refusal> + 'static,
+) {
+    sim.res_mut::<SpeechValidators>()
+        .0
+        .push(std::rc::Rc::new(f));
+}
+
+pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
+    sim.component::<SpeechAct>("base:SpeechAct")?;
+    sim.insert_res(SpeechValidators::default());
+    sim.observable::<Moved>("base:Moved")?;
+    sim.observable::<Uttered>("base:Uttered")?;
+
+    define(
+        sim,
+        ActionDef::new("base:wait")
+            .form(Form::new().param(
+                "minutes",
+                ParamKind::Number {
+                    unit: "min".into(),
+                    min: Some(0.0),
+                    max: None,
+                    default: Some(30.0),
+                },
+                true,
+            ))
+            .wakeable()
+            .clock_bound()
+            .validate(|_, _, req| match req.params.get("minutes") {
+                None => Ok(()),
+                Some(m) if m.as_f64().is_some_and(|m| m > 0.0) => Ok(()),
+                Some(_) => Err(Refusal::new("base:bad_request", "minutes must be positive")),
+            })
+            .duration(|_, _, req, _| {
+                Duration::from_secs_f64(
+                    req.params
+                        .get("minutes")
+                        .and_then(|m| m.as_f64())
+                        .unwrap_or(30.0)
+                        * 60.0,
+                )
+            }),
+    )?;
+
+    // Walking goes place by place along the shortest route, so the walker is somewhere real at every
+    // moment and can meet people on the way. The route is recomputed at every leg.
+    define(
+        sim,
+        ActionDef::new("base:go")
+            .form(Form::new().target("to", &["base:Place"]))
+            .validate(|sim, actor, req| {
+                let to = one_target(req)?;
+                if !to.view(&sim.world).has(Place::id()) {
+                    return Err(Refusal::new(
+                        "base:not_a_place",
+                        life::display_name(sim, to),
+                    ));
+                }
+                let here = place_of(sim, actor)
+                    .ok_or_else(|| Refusal::new("base:nowhere", "actor is not in a place"))?;
+                if here == to {
+                    return Err(Refusal::new(
+                        "base:already_there",
+                        life::display_name(sim, to),
+                    ));
+                }
+                route(sim, here, to)
+                    .map(|_| ())
+                    .ok_or_else(|| Refusal::new("base:no_route", life::display_name(sim, to)))
+            })
+            .duration(|sim, actor, req, _| {
+                let leg = place_of(sim, actor)
+                    .zip(req.targets.first())
+                    .and_then(|(here, to)| route(sim, here, *to));
+                let metres = leg.and_then(|l| l.first().map(|(_, d)| *d)).unwrap_or(0.0);
+                Duration::from_secs_f64(metres as f64 / WALK_SPEED_M_S)
+            })
+            .effect(|sim, actor, req, _| {
+                let to = req.targets[0];
+                let Some(here) = place_of(sim, actor) else {
+                    return Step::Done;
+                };
+                let Some((next, _)) = route(sim, here, to).and_then(|r| r.first().copied()) else {
+                    return Step::Done;
+                };
+                put_in(sim, actor, next);
+                let at = sim.now();
+                sim.emit(Moved {
+                    who: actor,
+                    from: Some(here),
+                    to: next,
+                    at,
+                });
+                if next == to {
+                    Step::Done
+                } else {
+                    Step::Continue
+                }
+            }),
+    )?;
+
+    define(
+        sim,
+        ActionDef::new("base:take")
+            .form(Form::new().target("item", &["base:Item"]))
+            .validate(|sim, actor, req| {
+                let item = one_target(req)?;
+                if !is_item(sim, item) {
+                    return Err(Refusal::new(
+                        "base:not_an_item",
+                        life::display_name(sim, item),
+                    ));
+                }
+                if space::is_within(sim, item, actor) {
+                    return Err(Refusal::new(
+                        "base:already_held",
+                        life::display_name(sim, item),
+                    ));
+                }
+                if place_of(sim, item) != place_of(sim, actor) {
+                    return Err(Refusal::new(
+                        "base:out_of_reach",
+                        life::display_name(sim, item),
+                    ));
+                }
+                // Taking from someone is a social act between people, not this one.
+                let mut c = space::container(sim, item);
+                while let Some(holder) = c {
+                    if is_person(sim, holder) {
+                        return Err(Refusal::new(
+                            "base:held_by_someone",
+                            life::display_name(sim, holder),
+                        ));
+                    }
+                    if holder.view(&sim.world).has(Place::id()) {
+                        break;
+                    }
+                    c = space::container(sim, holder);
+                }
+                let carried: i64 = contents(sim, actor).iter().map(|e| mass_mg(sim, *e)).sum();
+                if carried + mass_mg(sim, item) > CARRY_LIMIT_MG {
+                    return Err(Refusal::new(
+                        "base:too_heavy",
+                        life::display_name(sim, item),
+                    ));
+                }
+                Ok(())
+            })
+            .duration(|_, _, _, _| Duration::secs(3))
+            .effect(|sim, actor, req, _| {
+                put_in(sim, req.targets[0], actor);
+                Step::Done
+            }),
+    )?;
+
+    define(
+        sim,
+        ActionDef::new("base:drop")
+            .form(Form::new().target("item", &["base:Item"]))
+            .validate(|sim, actor, req| {
+                let item = one_target(req)?;
+                if space::container(sim, item) != Some(actor) {
+                    return Err(Refusal::new("base:not_held", life::display_name(sim, item)));
+                }
+                place_of(sim, actor)
+                    .map(|_| ())
+                    .ok_or_else(|| Refusal::new("base:nowhere", "actor is not in a place"))
+            })
+            .duration(|_, _, _, _| Duration::secs(2))
+            .effect(|sim, actor, req, _| {
+                if let Some(here) = place_of(sim, actor) {
+                    put_in(sim, req.targets[0], here);
+                }
+                Step::Done
+            }),
+    )?;
+
+    define(
+        sim,
+        ActionDef::new("base:put")
+            .form(
+                Form::new()
+                    .target("item", &["base:Item"])
+                    .target("into", &["base:Container"]),
+            )
+            .validate(|sim, actor, req| {
+                let [item, into] = req.targets.as_slice() else {
+                    return Err(Refusal::new(
+                        "base:bad_request",
+                        "expects [item, container]",
+                    ));
+                };
+                if space::container(sim, *item) != Some(actor) {
+                    return Err(Refusal::new(
+                        "base:not_held",
+                        life::display_name(sim, *item),
+                    ));
+                }
+                let cap = into
+                    .view(&sim.world)
+                    .try_cloned::<&Container>()
+                    .ok_or_else(|| {
+                        Refusal::new("base:not_a_container", life::display_name(sim, *into))
+                    })?;
+                if place_of(sim, *into) != place_of(sim, actor) {
+                    return Err(Refusal::new(
+                        "base:out_of_reach",
+                        life::display_name(sim, *into),
+                    ));
+                }
+                let used: i64 = contents(sim, *into)
+                    .iter()
+                    .map(|e| volume_ul(sim, *e))
+                    .sum();
+                if used + volume_ul(sim, *item) > cap.capacity_ul {
+                    return Err(Refusal::new("base:no_room", life::display_name(sim, *into)));
+                }
+                Ok(())
+            })
+            .duration(|_, _, _, _| Duration::secs(3))
+            .effect(|sim, _, req, _| {
+                put_in(sim, req.targets[0], req.targets[1]);
+                Step::Done
+            }),
+    )?;
+
+    // Speaking: a structured speech act addressed to people present. Anyone addressed is woken, so they
+    // can respond.
+    define(
+        sim,
+        ActionDef::new("base:speak")
+            .form(
+                Form::new()
+                    .slot(Slot::new("to", &["base:Person"]).optional().many())
+                    .refs(Slot::new("about", &[]).optional().many())
+                    .param(
+                        "act",
+                        ParamKind::Def {
+                            with_any: vec!["base:SpeechAct".into()],
+                        },
+                        false,
+                    ),
+            )
+            .wakeable()
+            .validate(|sim, actor, req| {
+                speech_act(sim, req)?;
+                let here = place_of(sim, actor);
+                for &to in &req.targets {
+                    if to == actor || place_of(sim, to) != here {
+                        return Err(Refusal::new(
+                            "base:not_present",
+                            life::display_name(sim, to),
+                        ));
+                    }
+                }
+                for check in sim.res::<SpeechValidators>().0.clone() {
+                    check(sim, actor, req)?;
+                }
+                Ok(())
+            })
+            .duration(|sim, _, req, _| {
+                speech_act(sim, req)
+                    .map(|(_, a)| Duration::from_secs_f64(a.seconds as f64))
+                    .unwrap_or(Duration::secs(2))
+            })
+            .effect(|sim, actor, req, _| {
+                let Ok((act, _)) = speech_act(sim, req) else {
+                    return Step::Done;
+                };
+                let place = place_of(sim, actor);
+                let at = sim.now();
+                let params = req.params.clone();
+                sim.emit(Uttered {
+                    speaker: actor,
+                    act,
+                    to: req.targets.clone(),
+                    about: req.refs.clone(),
+                    params,
+                    place,
+                    at,
+                });
+                for &to in &req.targets {
+                    rouse(sim, to);
+                }
+                Step::Done
+            }),
+    )?;
+    crate::agency::add_sexual_classifier(sim, |sim, _, req| {
+        req.action == "base:speak" && speech_act(sim, req).is_ok_and(|(_, a)| a.sexual)
+    });
+    Ok(())
+}

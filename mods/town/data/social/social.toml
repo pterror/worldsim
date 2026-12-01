@@ -1,0 +1,126 @@
+# Millbrook's social fabric: who knows whom beyond kinship (which the society mod's households give),
+# the devices and books people have, and one in-joke from before the world starts.
+
+[[patch]]
+id = "person/wei"
+components."social:Ties".list = [
+  { other = "person/priya", familiarity = 0.8, affection = 0.6, trust = 0.75, respect = 0.4, banter = 0.8, knows_name = true, bonds = ["flatmate", "friend"], nick = "Pri", met = "2022-09-01" },
+  { other = "person/sam", familiarity = 0.35, affection = 0.25, trust = 0.55, knows_name = true, met = "2023-05-10" },
+  { other = "person/jordan", familiarity = 0.15, affection = 0.1, knows_name = true, bonds = ["neighbour"], met = "2024-01-01" },
+]
+
+[[patch]]
+id = "person/priya"
+components."social:Ties".list = [
+  { other = "person/wei", familiarity = 0.8, affection = 0.55, trust = 0.7, respect = 0.3, banter = 0.85, knows_name = true, bonds = ["flatmate", "friend"], met = "2022-09-01" },
+  { other = "person/maria", familiarity = 0.3, affection = 0.3, trust = 0.6, respect = 0.3, knows_name = true, bonds = ["neighbour"], met = "2023-02-11" },
+  { other = "person/sam", familiarity = 0.4, affection = 0.35, trust = 0.6, banter = 0.3, knows_name = true, met = "2022-10-03" },
+]
+
+[[patch]]
+id = "person/maria"
+components."social:Ties".list = [
+  { other = "person/hannah", familiarity = 0.6, affection = 0.5, trust = 0.7, respect = 0.5, banter = 0.3, knows_name = true, bonds = ["neighbour", "friend"], met = "2016-06-20" },
+  { other = "person/sam", familiarity = 0.45, affection = 0.3, trust = 0.6, knows_name = true, met = "2019-03-01" },
+]
+
+[[patch]]
+id = "person/david"
+components."social:Ties".list = [
+  { other = "person/sam", familiarity = 0.55, affection = 0.45, trust = 0.6, respect = 0.3, banter = 0.6, knows_name = true, bonds = ["friend"], nick = "Sammy", met = "2015-08-14" },
+  { other = "person/hannah", familiarity = 0.4, affection = 0.25, trust = 0.6, knows_name = true, bonds = ["neighbour"], met = "2016-06-20" },
+]
+
+[[patch]]
+id = "person/hannah"
+components."social:Ties".list = [
+  { other = "person/sofia", familiarity = 0.35, affection = 0.3, trust = 0.6, respect = 0.2, knows_name = true, met = "2025-09-02" },
+  { other = "person/sam", familiarity = 0.3, affection = 0.2, trust = 0.55, knows_name = true, met = "2020-01-15" },
+]
+
+[[patch]]
+id = "person/jordan"
+components."social:Ties".list = [
+  { other = "person/sofia", familiarity = 0.2, affection = 0.1, knows_name = true, bonds = ["neighbour"], met = "2016-06-20" },
+  { other = "person/sam", familiarity = 0.25, affection = 0.15, knows_name = true, met = "2023-07-01" },
+]
+
+[[patch]]
+id = "person/sofia"
+components."social:Ties".list = [
+  { other = "person/leo", familiarity = 0.9, affection = 0.5, trust = 0.7, banter = 0.7, knows_name = true, bonds = ["sibling"], met = "2019-02-08" },
+]
+
+# ----- devices and books ----------------------------------------------------------------------------------
+
+[[def]]
+id = "object/david_phone"
+is_a = "base:item/phone"
+relations = [["base:In", "person/david"]]
+
+[[def]]
+id = "object/wei_phone"
+is_a = "base:item/phone"
+relations = [["base:In", "person/wei"]]
+
+[[def]]
+id = "object/priya_phone"
+is_a = "base:item/phone"
+relations = [["base:In", "person/priya"]]
+
+[[def]]
+id = "object/hannah_phone"
+is_a = "base:item/phone"
+relations = [["base:In", "person/hannah"]]
+
+[[def]]
+id = "object/jordan_phone"
+is_a = "base:item/phone"
+relations = [["base:In", "person/jordan"]]
+
+[[def]]
+id = "object/sam_phone"
+is_a = "base:item/phone"
+relations = [["base:In", "person/sam"]]
+
+[[def]]
+id = "object/ortiz_tv"
+is_a = "social:item/tv"
+relations = [["base:In", "place/ortiz_living"]]
+
+[[def]]
+id = "object/flat_tv"
+is_a = "social:item/tv"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "object/berg_tv"
+is_a = "social:item/tv"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "object/cafe_radio"
+is_a = "social:item/radio"
+relations = [["base:In", "place/cafe"]]
+
+[[def]]
+id = "object/ledger_copy"
+is_a = "base:item/book"
+relations = [["base:In", "place/berg_house"]]
+components."base:Name" = { text = "copy of The Quiet Ledger" }
+components."social:CopyOf" = { work = "social:work/the_quiet_ledger" }
+
+[[def]]
+id = "object/emberfall_copy"
+is_a = "base:item/book"
+relations = [["base:In", "place/flat_4b_room_priya"]]
+components."base:Name" = { text = "copy of Emberfall" }
+components."social:CopyOf" = { work = "social:work/emberfall" }
+
+# ----- an in-joke from before ------------------------------------------------------------------------------
+
+[[def]]
+id = "in_joke/the_goose_incident"
+components."social:Work" = { title = "the goose incident", medium = "in_joke", private = true, virality = 0.3, about = ["place/park"], completed = true }
+components."social:Expression" = { form = "the goose incident", reaction = "laugh", intensity = 0.6, register = "casual" }
+components."social:InJoke" = { origin = "a goose chased Wei across the park and Priya filmed all of it", group = ["person/wei", "person/priya"], coined = "2023-04-02" }

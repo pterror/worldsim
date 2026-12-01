@@ -1,0 +1,398 @@
+# Medicines, first aid, hygiene and grooming things, and bathroom fixtures. Drug doses in mg, half-lives and
+# absorption half-times in hours; each effect reaches half its maximum at `ec50_mg` in the body (see
+# substances.toml).
+
+# ----- medicines ----------------------------------------------------------------------------------------
+
+[[def]]
+id = "item/ibuprofen"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "ibuprofen tablets" }
+components."base:Mass" = { mg = 20000 }
+components."base:Volume" = { ul = 30000 }
+components."body:Uses" = { left = 24 }
+components."body:Drug" = { dose_mg = 400.0, half_life_h = 2.0, absorb_h = 0.4, effects = [
+  { kind = "analgesic", ec50_mg = 150.0, max = 0.7 },
+  { kind = "antipyretic", ec50_mg = 150.0, max = 0.8 },
+] }
+
+[[def]]
+id = "item/paracetamol"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "paracetamol tablets" }
+components."base:Mass" = { mg = 25000 }
+components."base:Volume" = { ul = 30000 }
+components."body:Uses" = { left = 16 }
+components."body:Drug" = { dose_mg = 1000.0, half_life_h = 2.5, absorb_h = 0.3, effects = [
+  { kind = "analgesic", ec50_mg = 400.0, max = 0.6 },
+  { kind = "antipyretic", ec50_mg = 300.0, max = 0.8 },
+] }
+
+[[def]]
+id = "item/amoxicillin"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "amoxicillin capsules" }
+components."base:Mass" = { mg = 20000 }
+components."base:Volume" = { ul = 30000 }
+components."body:Uses" = { left = 30 }
+components."body:Drug" = { dose_mg = 500.0, half_life_h = 1.2, every_h = 8.0, course_days = 10.0, effects = [
+  { kind = "antibiotic", ec50_mg = 100.0, targets = ["pathogen/strep_a", "pathogen/salmonella"] },
+] }
+
+[[def]]
+id = "item/doxycycline"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "doxycycline capsules" }
+components."base:Mass" = { mg = 10000 }
+components."base:Volume" = { ul = 20000 }
+components."body:Uses" = { left = 14 }
+components."body:Drug" = { dose_mg = 100.0, half_life_h = 18.0, every_h = 12.0, course_days = 7.0, effects = [
+  { kind = "antibiotic", ec50_mg = 30.0, targets = ["pathogen/chlamydia"] },
+] }
+
+[[def]]
+id = "item/ceftriaxone"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "ceftriaxone injection" }
+components."base:Mass" = { mg = 15000 }
+components."base:Volume" = { ul = 20000 }
+components."body:Drug" = { dose_mg = 500.0, half_life_h = 8.0, effects = [
+  { kind = "antibiotic", ec50_mg = 50.0, targets = ["pathogen/gonorrhea"] },
+] }
+
+[[def]]
+id = "item/oseltamivir"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "oseltamivir capsules" }
+components."base:Mass" = { mg = 10000 }
+components."base:Volume" = { ul = 20000 }
+components."body:Uses" = { left = 10 }
+components."body:Drug" = { dose_mg = 75.0, half_life_h = 8.0, every_h = 12.0, course_days = 5.0, effects = [
+  { kind = "antiviral", ec50_mg = 20.0, max = 0.7, targets = ["pathogen/influenza"] },
+] }
+
+[[def]]
+id = "item/valacyclovir"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "valacyclovir tablets" }
+components."base:Mass" = { mg = 20000 }
+components."base:Volume" = { ul = 30000 }
+components."body:Uses" = { left = 30 }
+components."body:Drug" = { dose_mg = 500.0, half_life_h = 3.0, every_h = 24.0, effects = [
+  { kind = "antiviral", ec50_mg = 60.0, max = 0.8, targets = ["pathogen/hsv2"] },
+] }
+
+[[def]]
+id = "item/antiretroviral"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "antiretroviral tablets" }
+components."base:Mass" = { mg = 30000 }
+components."base:Volume" = { ul = 40000 }
+components."body:Uses" = { left = 30 }
+components."body:Drug" = { dose_mg = 600.0, half_life_h = 40.0, every_h = 24.0, effects = [
+  { kind = "antiviral", ec50_mg = 100.0, max = 0.99, targets = ["pathogen/hiv"] },
+] }
+
+[[def]]
+id = "item/ondansetron"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "ondansetron tablets" }
+components."base:Mass" = { mg = 5000 }
+components."base:Volume" = { ul = 10000 }
+components."body:Uses" = { left = 10 }
+components."body:Drug" = { dose_mg = 8.0, half_life_h = 4.0, absorb_h = 0.5, effects = [{ kind = "antiemetic", ec50_mg = 3.0, max = 0.8 }] }
+
+[[def]]
+id = "item/loperamide"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "loperamide capsules" }
+components."base:Mass" = { mg = 5000 }
+components."base:Volume" = { ul = 10000 }
+components."body:Uses" = { left = 12 }
+components."body:Drug" = { dose_mg = 4.0, half_life_h = 11.0, absorb_h = 1.0, effects = [{ kind = "antidiarrheal", ec50_mg = 2.0, max = 0.8 }] }
+
+# An opioid: relieves pain, a little euphoria, and habit-forming with regular use. Overdose depresses
+# breathing, more so with alcohol.
+[[def]]
+id = "item/codeine"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "codeine tablets" }
+components."base:Mass" = { mg = 15000 }
+components."base:Volume" = { ul = 25000 }
+components."body:Uses" = { left = 28 }
+[def.components."body:Drug"]
+dose_mg = 30.0
+half_life_h = 3.0
+absorb_h = 0.4
+effects = [
+  { kind = "analgesic", ec50_mg = 20.0, max = 0.6 },
+  { kind = "euphoriant", ec50_mg = 60.0, max = 0.3 },
+  { kind = "depressant", ec50_mg = 450.0, hill = 2.0 },
+]
+dependence = { per_hour = 0.01, half_life_days = 5.0, withdrawal = [
+  { name = "muscle_aches", intensity = 0.4 },
+  { name = "anxiety", intensity = 0.4 },
+  { name = "craving", intensity = 0.5 },
+] }
+
+# A benzodiazepine for anxiety: long half-life, sedating in large amounts.
+[[def]]
+id = "item/diazepam"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "diazepam tablets" }
+components."base:Mass" = { mg = 10000 }
+components."base:Volume" = { ul = 20000 }
+components."body:Uses" = { left = 28 }
+[def.components."body:Drug"]
+dose_mg = 5.0
+half_life_h = 40.0
+absorb_h = 0.5
+effects = [
+  { kind = "depressant", ec50_mg = 60.0, hill = 2.0 },
+  { kind = "symptom", symptom = "drowsiness", ec50_mg = 10.0, max = 0.5 },
+]
+dependence = { per_hour = 0.005, half_life_days = 10.0, withdrawal = [
+  { name = "anxiety", intensity = 0.7 },
+  { name = "tremor", intensity = 0.3 },
+  { name = "craving", intensity = 0.4 },
+] }
+
+# Combined oral contraceptive. Dose in nominal units: one pill a day keeps the amount above what suppresses
+# ovulation; one missed pill is usually still covered, two are not.
+[[def]]
+id = "item/contraceptive_pill"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "contraceptive pills" }
+components."base:Mass" = { mg = 10000 }
+components."base:Volume" = { ul = 15000 }
+components."body:Uses" = { left = 28 }
+components."body:Drug" = { dose_mg = 1.0, half_life_h = 20.0, every_h = 24.0, effects = [{ kind = "contraceptive", ec50_mg = 0.3 }] }
+
+[[def]]
+id = "item/emergency_contraceptive"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "emergency contraceptive pill" }
+components."base:Mass" = { mg = 2000 }
+components."base:Volume" = { ul = 5000 }
+components."body:Drug" = { dose_mg = 1.5, half_life_h = 26.0, effects = [{ kind = "emergency_contraceptive", ec50_mg = 0.3 }] }
+
+[[def]]
+id = "item/flu_vaccine"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "flu vaccine" }
+components."base:Mass" = { mg = 5000 }
+components."base:Volume" = { ul = 5000 }
+components."body:Drug" = { dose_mg = 1.0, half_life_h = 1.0, effects = [
+  { kind = "vaccine", ec50_mg = 1.0, max = 0.7, targets = ["pathogen/influenza"] },
+] }
+
+[[def]]
+id = "item/asthma_inhaler"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "preventer inhaler" }
+components."base:Mass" = { mg = 30000 }
+components."base:Volume" = { ul = 60000 }
+components."body:Uses" = { left = 120 }
+components."body:Drug" = { dose_mg = 0.25, half_life_h = 10.0, every_h = 12.0, effects = [
+  { kind = "control", ec50_mg = 0.1, targets = ["condition/asthma"] },
+] }
+
+[[def]]
+id = "item/metformin"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "metformin tablets" }
+components."base:Mass" = { mg = 40000 }
+components."base:Volume" = { ul = 50000 }
+components."body:Uses" = { left = 60 }
+components."body:Drug" = { dose_mg = 500.0, half_life_h = 6.0, every_h = 12.0, effects = [
+  { kind = "control", ec50_mg = 150.0, targets = ["condition/type2_diabetes"] },
+] }
+
+[[def]]
+id = "item/amlodipine"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "amlodipine tablets" }
+components."base:Mass" = { mg = 15000 }
+components."base:Volume" = { ul = 25000 }
+components."body:Uses" = { left = 30 }
+components."body:Drug" = { dose_mg = 5.0, half_life_h = 40.0, every_h = 24.0, effects = [
+  { kind = "control", ec50_mg = 3.0, targets = ["condition/hypertension"] },
+] }
+
+[[def]]
+id = "item/propranolol"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "propranolol tablets" }
+components."base:Mass" = { mg = 20000 }
+components."base:Volume" = { ul = 30000 }
+components."body:Uses" = { left = 60 }
+components."body:Drug" = { dose_mg = 80.0, half_life_h = 4.0, every_h = 12.0, effects = [
+  { kind = "control", ec50_mg = 20.0, targets = ["condition/migraine"] },
+] }
+
+# ----- first aid ----------------------------------------------------------------------------------------
+
+[[def]]
+id = "item/first_aid_kit"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "first aid kit" }
+components."base:Mass" = { mg = 400000 }
+components."base:Volume" = { ul = 1500000 }
+components."body:Supply" = { cleans = true, dresses = true }
+components."body:Uses" = { left = 12 }
+
+[[def]]
+id = "item/splint"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "splint" }
+components."base:Mass" = { mg = 150000 }
+components."base:Volume" = { ul = 600000 }
+components."body:Supply" = { splints = true }
+
+[[def]]
+id = "item/suture_kit"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "suture kit" }
+components."base:Mass" = { mg = 80000 }
+components."base:Volume" = { ul = 200000 }
+components."body:Supply" = { cleans = true, sutures = true }
+components."body:Uses" = { left = 3 }
+
+# ----- sex and periods ----------------------------------------------------------------------------------
+
+[[def]]
+id = "item/condoms"
+prefab = true
+tags = ["base:Item", "body:Condom"]
+components."base:Name" = { text = "box of condoms" }
+components."base:Mass" = { mg = 60000 }
+components."base:Volume" = { ul = 150000 }
+components."body:Uses" = { left = 12 }
+
+[[def]]
+id = "item/pads"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "pack of pads" }
+components."base:Mass" = { mg = 150000 }
+components."base:Volume" = { ul = 800000 }
+components."body:MenstrualProduct" = { hours = 5.0 }
+components."body:Uses" = { left = 20 }
+
+[[def]]
+id = "item/tampons"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "box of tampons" }
+components."base:Mass" = { mg = 100000 }
+components."base:Volume" = { ul = 400000 }
+components."body:MenstrualProduct" = { hours = 6.0 }
+components."body:Uses" = { left = 18 }
+
+# ----- grooming, and things that hurt -------------------------------------------------------------------
+
+[[def]]
+id = "item/razor"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "razor" }
+components."base:Mass" = { mg = 40000 }
+components."base:Volume" = { ul = 60000 }
+components."body:Grooming" = { min_mm = 0.0 }
+
+[[def]]
+id = "item/clippers"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "hair clippers" }
+components."base:Mass" = { mg = 300000 }
+components."base:Volume" = { ul = 400000 }
+components."body:Grooming" = { min_mm = 3.0 }
+
+[[def]]
+id = "item/scissors"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "scissors" }
+components."base:Mass" = { mg = 60000 }
+components."base:Volume" = { ul = 60000 }
+components."body:Grooming" = { min_mm = 10.0 }
+components."body:Weapon" = { mechanism = "puncture", length_mm = 8.0, depth_mm = 25.0 }
+
+[[def]]
+id = "item/pocket_knife"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "pocket knife" }
+components."base:Mass" = { mg = 90000 }
+components."base:Volume" = { ul = 40000 }
+components."body:Weapon" = { mechanism = "cut", length_mm = 40.0, depth_mm = 15.0 }
+
+[[def]]
+id = "item/baseball_bat"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "baseball bat" }
+components."base:Mass" = { mg = 900000 }
+components."base:Volume" = { ul = 1400000 }
+components."body:Weapon" = { mechanism = "contusion", length_mm = 0.0, depth_mm = 14.0 }
+
+# ----- fixtures -----------------------------------------------------------------------------------------
+
+[[def]]
+id = "fixture/toilet"
+prefab = true
+tags = ["body:Toilet"]
+components."base:Name" = { text = "toilet" }
+
+[[def]]
+id = "fixture/sink"
+prefab = true
+components."base:Name" = { text = "sink" }
+components."body:Washer" = { body = false }
+
+[[def]]
+id = "fixture/shower"
+prefab = true
+components."base:Name" = { text = "shower" }
+components."body:Washer" = { body = true }
+
+[[def]]
+id = "fixture/bath"
+prefab = true
+components."base:Name" = { text = "bath" }
+components."body:Washer" = { body = true }
+
+[[def]]
+id = "fixture/cabinet"
+prefab = true
+components."base:Name" = { text = "medicine cabinet" }
+components."base:Container" = { capacity_ul = 30000000 }
+
+[[def]]
+id = "fixture/drinks_cupboard"
+prefab = true
+components."base:Name" = { text = "drinks cupboard" }
+components."base:Container" = { capacity_ul = 60000000 }

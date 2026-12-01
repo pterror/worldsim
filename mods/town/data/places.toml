@@ -1,0 +1,150 @@
+# Distances are walking metres between the places' usual entry points.
+
+[[def]]
+id = "place/town"
+tags = ["base:Place"]
+components."base:Name" = { text = "Millbrook" }
+
+[[def]]
+id = "place/maple_street"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Maple Street" }
+components."base:Exits".list = [
+  { to = "place/ortiz_hall", distance_m = 12.0 },
+  { to = "place/flat_4b", distance_m = 30.0 },
+  { to = "place/berg_house", distance_m = 15.0 },
+  { to = "place/cafe", distance_m = 80.0 },
+  { to = "place/park", distance_m = 150.0 },
+  { to = "place/school_yard", distance_m = 400.0 },
+  { to = "place/elm_estates", distance_m = 250.0 },
+]
+
+[[def]]
+id = "place/elm_estates"
+tags = ["base:Place", "base:Populated"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Elm Estates" }
+components."base:Population".cohorts = [
+  { plan = "base:body/human_female", born_year = 1952, count = 2 },
+  { plan = "base:body/human_male", born_year = 1955, count = 1 },
+  { plan = "base:body/human_female", born_year = 1971, count = 3 },
+  { plan = "base:body/human_male", born_year = 1969, count = 3 },
+  { plan = "base:body/human_female", born_year = 1985, count = 4 },
+  { plan = "base:body/human_male", born_year = 1984, count = 4 },
+  { plan = "base:body/human_female", born_year = 1998, count = 3 },
+  { plan = "base:body/human_male", born_year = 2000, count = 2 },
+  { plan = "base:body/human_female", born_year = 2011, count = 2 },
+  { plan = "base:body/human_male", born_year = 2013, count = 3 },
+  { plan = "base:body/human_female", born_year = 2018, count = 2 },
+  { plan = "base:body/human_male", born_year = 2023, count = 1 },
+]
+
+# The Ortiz house.
+[[def]]
+id = "place/ortiz_hall"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "the Ortiz house, hallway" }
+components."base:Exits".list = [
+  { to = "place/ortiz_kitchen", distance_m = 5.0 },
+  { to = "place/ortiz_living", distance_m = 4.0 },
+  { to = "place/ortiz_bedroom", distance_m = 7.0 },
+  { to = "place/ortiz_kids_room", distance_m = 8.0 },
+]
+
+[[def]]
+id = "place/ortiz_kitchen"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "the Ortiz kitchen" }
+
+[[def]]
+id = "place/ortiz_living"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "the Ortiz living room" }
+
+[[def]]
+id = "place/ortiz_bedroom"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Maria and David's bedroom" }
+
+[[def]]
+id = "place/ortiz_kids_room"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Sofia and Leo's room" }
+
+# Flat 4B, shared by two housemates.
+[[def]]
+id = "place/flat_4b"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "flat 4B" }
+components."base:Exits".list = [
+  { to = "place/flat_4b_room_wei", distance_m = 4.0 },
+  { to = "place/flat_4b_room_priya", distance_m = 5.0 },
+]
+
+[[def]]
+id = "place/flat_4b_room_wei"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Wei's room" }
+
+[[def]]
+id = "place/flat_4b_room_priya"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Priya's room" }
+
+# Hannah Berg and her son.
+[[def]]
+id = "place/berg_house"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "the Berg house" }
+components."base:Exits".list = [
+  { to = "place/berg_bedroom", distance_m = 6.0 },
+  { to = "place/jordan_room", distance_m = 7.0 },
+]
+
+[[def]]
+id = "place/berg_bedroom"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Hannah's bedroom" }
+
+[[def]]
+id = "place/jordan_room"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Jordan's room" }
+
+[[def]]
+id = "place/cafe"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Okafor's café" }
+components."base:Exits".list = [{ to = "place/park", distance_m = 90.0 }]
+
+[[def]]
+id = "place/park"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Millbrook Park" }
+
+[[def]]
+id = "place/school_yard"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Millbrook School, yard" }
+components."base:Exits".list = [{ to = "place/classroom", distance_m = 30.0 }]
+
+[[def]]
+id = "place/classroom"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Millbrook School, classroom 3" }

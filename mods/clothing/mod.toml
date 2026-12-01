@@ -1,0 +1,5 @@
+id = "clothing"
+version = "0.1.0"
+depends = ["base", "needs", "body"]
+code = true
+description = "Clothing and appearance: garments on bodies, fit without geometry, exposure and who sees it, dressing, laundry, wear, warmth and comfort."

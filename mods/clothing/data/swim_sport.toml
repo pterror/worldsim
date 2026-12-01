@@ -1,0 +1,103 @@
+# Swimwear and sportswear.
+
+[[def]]
+id = "garment/swimsuit"
+prefab = true
+is_a = "palette/bright"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/spandex"]]
+components."base:Name" = { text = "swimsuit" }
+components."base:Mass" = { mg = 140000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 2, role = "body", fits = "base:body/human_female", clo = 0.05, dress_s = 60.0, put_on = "step_in" }
+components."clothing:Tube" = { top = "breast_top", drop = 20.0, back_drop = 80.0, top_circ = 760.0, top_band = "high", rings = [{ at = "bust", circ = 820.0 }, { at = "waist", circ = 620.0 }, { at = "hip", circ = 840.0 }], hem = "crotch", hem_circ = 840.0 }
+components."clothing:Legs" = { inseam = 0.0, thigh = 460.0, hem = 460.0, hem_band = "high", cut = 120.0 }
+components."clothing:Shoulders" = { straps = "thin", armhole_drop = 70.0 }
+components."clothing:For" = { occasions = ["swim"] }
+
+[[def]]
+id = "garment/bikini_top"
+prefab = true
+is_a = "palette/bright"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/spandex"]]
+components."base:Name" = { text = "triangle bikini top" }
+components."base:Mass" = { mg = 40000 }
+components."clothing:Garment" = { hang = "neck", layer = 2, role = "top", fits = "base:body/human_female", clo = 0.01, dress_s = 40.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "underbust", back_drop = -30.0, top_circ = 700.0, top_band = "high", hem = "underbust", hem_off = 15.0, hem_circ = 700.0, hem_band = "high" }
+components."clothing:Shoulders" = { straps = "halter", armhole_drop = 60.0 }
+components."clothing:Cups" = { ml = 380.0, top = 30.0 }
+components."clothing:Closure" = { kind = "tie", chain = "back", from = "underbust", to = "underbust", full = true }
+components."clothing:For" = { occasions = ["swim"] }
+
+[[def]]
+id = "garment/bikini_bottoms"
+prefab = true
+is_a = "palette/bright"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/spandex"]]
+components."base:Name" = { text = "bikini bottoms" }
+components."base:Mass" = { mg = 30000 }
+components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_female", clo = 0.01, dress_s = 15.0, put_on = "step_in" }
+components."clothing:Tube" = { top = "high_hip", drop = 40.0, back_drop = 20.0, side_drop = 30.0, top_circ = 760.0, top_band = "high", rings = [{ at = "hip", circ = 860.0 }], hem = "crotch", hem_circ = 860.0 }
+components."clothing:Legs" = { inseam = 0.0, thigh = 470.0, hem = 470.0, hem_band = "high", cut = 120.0 }
+components."clothing:For" = { occasions = ["swim"] }
+
+[[def]]
+id = "garment/swim_trunks"
+prefab = true
+is_a = "palette/bright"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/microfiber"]]
+components."base:Name" = { text = "swim shorts" }
+components."base:Mass" = { mg = 150000 }
+components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_male", clo = 0.04, dress_s = 15.0, put_on = "step_in" }
+components."clothing:Tube" = { top = "high_hip", drop = 0.0, back_drop = 0.0, top_circ = 820.0, top_band = "high", rings = [{ at = "hip", circ = 1100.0 }], hem = "crotch", hem_circ = 1100.0 }
+components."clothing:Legs" = { inseam = 150.0, thigh = 700.0, hem = 680.0 }
+components."clothing:For" = { occasions = ["swim"] }
+
+[[def]]
+id = "garment/rash_guard"
+prefab = true
+is_a = "palette/bright"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/spandex"]]
+components."base:Name" = { text = "rash vest" }
+components."base:Mass" = { mg = 150000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 3, role = "top", fits = "base:body/human_male", clo = 0.08, dress_s = 25.0 }
+components."clothing:Tube" = { top = "neck", drop = 10.0, back_drop = 0.0, top_circ = 520.0, rings = [{ at = "bust", circ = 900.0 }], hem = "hip", hem_circ = 900.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 20.0 }
+components."clothing:Sleeves" = { len = 600.0, bicep = 280.0, cuff = 180.0 }
+components."clothing:For" = { occasions = ["swim", "sport"] }
+
+[[def]]
+id = "garment/gym_shorts"
+prefab = true
+is_a = "garment/shorts_mens"
+relations = [["base:MadeOf", "fabric/microfiber"]]
+components."base:Name" = { text = "gym shorts" }
+components."clothing:Tube" = { top = "waist", drop = 40.0, back_drop = 30.0, top_circ = 780.0, top_band = "high", rings = [{ at = "hip", circ = 1100.0 }], hem = "crotch", hem_circ = 1100.0 }
+components."clothing:For" = { occasions = ["sport", "day", "lounge"] }
+
+[[def]]
+id = "garment/running_shorts"
+prefab = true
+is_a = "garment/gym_shorts"
+components."base:Name" = { text = "running shorts" }
+components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_female", clo = 0.04, dress_s = 20.0, put_on = "step_in" }
+components."clothing:Tube" = { top = "waist", drop = 20.0, back_drop = 10.0, top_circ = 680.0, top_band = "high", rings = [{ at = "hip", circ = 1080.0 }], hem = "crotch", hem_circ = 1080.0 }
+components."clothing:Legs" = { inseam = 50.0, thigh = 680.0, hem = 680.0, cut = 60.0 }
+
+[[def]]
+id = "garment/sports_tank"
+prefab = true
+is_a = "garment/tank_loose"
+relations = [["base:MadeOf", "fabric/mesh"]]
+components."base:Name" = { text = "mesh running vest" }
+components."clothing:For" = { occasions = ["sport"] }
+
+[[def]]
+id = "garment/sports_leggings"
+prefab = true
+is_a = "garment/leggings"
+components."base:Name" = { text = "sports leggings" }
+components."clothing:For" = { occasions = ["sport", "day", "lounge"] }

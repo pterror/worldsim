@@ -1,0 +1,1356 @@
+# Generated from a compact source.
+
+[[def]]
+id = "recipe/steamed_rice"
+components."base:Name" = { text = "steamed rice" }
+[def.components."food:Recipe"]
+cuisine = "chinese"
+course = "component"
+serves = 3
+product = "ingredient/rice_cooked"
+serve_hot = true
+steps = [
+  { id = "rinse", technique = "technique/mix", minutes = 3, tools = ["bowl"], inputs = [{ kind = "ingredient/rice", g = 300 }, { water = true, g = 100, weight = 0.2 }] },
+  { id = "cook", technique = "technique/boil", minutes = 4, wait = 20, tools = ["hob", "pot"], heat = { c = 100, min = 15 }, yield = 1.0, inputs = [{ step = "rinse" }, { water = true, g = 380 }] },
+]
+
+[[def]]
+id = "recipe/basmati_pilau"
+components."base:Name" = { text = "jeera rice" }
+[def.components."food:Recipe"]
+cuisine = "indian"
+course = "side"
+serves = 3
+product = "ingredient/rice_cooked"
+serve_hot = true
+steps = [
+  { id = "bloom", technique = "technique/fry", minutes = 2, tools = ["hob", "pot"], heat = { c = 120, min = 1 }, inputs = [{ kind = "ingredient/butter", g = 15 }, { kind = "ingredient/cumin_seeds", g = 3 }] },
+  { id = "cook", technique = "technique/simmer", minutes = 3, wait = 18, tools = ["hob", "pot"], heat = { c = 100, min = 12 }, inputs = [{ step = "bloom" }, { kind = "ingredient/basmati_rice", g = 250 }, { water = true, g = 450 }, { kind = "ingredient/salt", g = 3 }] },
+]
+
+[[def]]
+id = "recipe/chicken_stock"
+components."base:Name" = { text = "chicken stock" }
+[def.components."food:Recipe"]
+cuisine = "french"
+course = "component"
+serves = 8
+product = "ingredient/stock"
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 8, tools = ["knife", "board"], inputs = [{ kind = "ingredient/onion", g = 150 }, { kind = "ingredient/carrot", g = 120 }, { kind = "ingredient/celery", g = 80 }] },
+  { id = "simmer", technique = "technique/simmer", minutes = 10, wait = 180, tools = ["hob", "pot"], heat = { c = 95, min = 120 }, yield = 0.65, inputs = [{ step = "prep" }, { kind = "ingredient/chicken_wings", g = 1000 }, { water = true, g = 2500 }, { kind = "ingredient/black_pepper", g = 1 }, { kind = "ingredient/thyme", g = 1, optional = true }] },
+]
+
+[[def]]
+id = "recipe/beef_stock"
+components."base:Name" = { text = "beef stock" }
+[def.components."food:Recipe"]
+cuisine = "french"
+course = "component"
+serves = 8
+product = "ingredient/beef_stock"
+steps = [
+  { id = "roast", technique = "technique/roast", minutes = 5, wait = 40, tools = ["oven", "tray"], heat = { c = 90, min = 20 }, inputs = [{ kind = "ingredient/beef_chuck", g = 750 }, { kind = "ingredient/onion", g = 150 }, { kind = "ingredient/carrot", g = 120 }] },
+  { id = "simmer", technique = "technique/simmer", minutes = 10, wait = 240, tools = ["hob", "pot"], heat = { c = 95, min = 180 }, yield = 0.6, inputs = [{ step = "roast" }, { kind = "ingredient/celery", g = 80 }, { water = true, g = 2500 }, { kind = "ingredient/tomato_paste", g = 20, optional = true }] },
+]
+
+[[def]]
+id = "recipe/dashi"
+components."base:Name" = { text = "dashi" }
+[def.components."food:Recipe"]
+cuisine = "japanese"
+course = "component"
+serves = 8
+product = "ingredient/dashi"
+steps = [
+  { id = "steep", technique = "technique/simmer", minutes = 5, wait = 30, tools = ["hob", "pot"], heat = { c = 85, min = 10 }, yield = 0.98, inputs = [{ kind = "ingredient/kombu", g = 15 }, { kind = "ingredient/katsuobushi", g = 20 }, { water = true, g = 1000 }] },
+]
+
+[[def]]
+id = "recipe/tomato_sauce"
+components."base:Name" = { text = "tomato sauce" }
+[def.components."food:Recipe"]
+cuisine = "italian"
+course = "sauce"
+serves = 4
+product = "ingredient/tomato_sauce"
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 4, tools = ["knife", "board"], inputs = [{ kind = "ingredient/garlic", g = 10 }, { kind = "ingredient/onion", g = 80, optional = true }] },
+  { id = "sauce", technique = "technique/simmer", minutes = 5, wait = 25, tools = ["hob", "pot"], heat = { c = 95, min = 15 }, yield = 0.8, inputs = [{ step = "prep" }, { kind = "ingredient/canned_tomatoes", g = 800 }, { kind = "ingredient/olive_oil", g = 30 }, { kind = "ingredient/salt", g = 4 }, { kind = "ingredient/basil", g = 10, optional = true }, { kind = "ingredient/sugar", g = 3, optional = true }] },
+]
+
+[[def]]
+id = "recipe/white_bread"
+components."base:Name" = { text = "white bread" }
+[def.components."food:Recipe"]
+cuisine = "british"
+course = "bread"
+serves = 10
+form = "form/baked"
+steps = [
+  { id = "dough", technique = "technique/knead", minutes = 15, tools = ["bowl"], inputs = [{ kind = "ingredient/flour", g = 500 }, { water = true, g = 320 }, { kind = "ingredient/yeast", g = 7 }, { kind = "ingredient/salt", g = 9 }, { kind = "ingredient/oil", g = 15, optional = true }] },
+  { id = "rise", technique = "technique/mix", minutes = 2, wait = 90, inputs = [{ step = "dough" }] },
+  { id = "bake", technique = "technique/bake", minutes = 5, wait = 35, tools = ["oven", "tray"], heat = { c = 96, min = 10 }, yield = 0.88, inputs = [{ step = "rise" }] },
+]
+
+[[def]]
+id = "recipe/chapati"
+components."base:Name" = { text = "chapati" }
+[def.components."food:Recipe"]
+cuisine = "indian"
+course = "bread"
+serves = 4
+form = "form/baked"
+serve_hot = true
+steps = [
+  { id = "dough", technique = "technique/knead", minutes = 10, wait = 30, tools = ["bowl"], inputs = [{ kind = "ingredient/wholemeal_flour", g = 250 }, { water = true, g = 160 }, { kind = "ingredient/salt", g = 2 }, { kind = "ingredient/oil", g = 10 }] },
+  { id = "cook", technique = "technique/fry", minutes = 15, tools = ["hob", "pan"], heat = { c = 95, min = 1 }, yield = 0.9, inputs = [{ step = "dough" }] },
+]
+
+[[def]]
+id = "recipe/kimchi"
+components."base:Name" = { text = "kimchi" }
+[def.components."food:Recipe"]
+cuisine = "korean"
+course = "component"
+serves = 10
+product = "ingredient/kimchi"
+steps = [
+  { id = "salt", technique = "technique/mix", minutes = 10, wait = 120, tools = ["knife", "board", "bowl"], inputs = [{ kind = "ingredient/napa_cabbage", g = 1000 }, { kind = "ingredient/salt", g = 30 }] },
+  { id = "paste", technique = "technique/mix", minutes = 10, tools = ["knife", "board", "bowl"], inputs = [{ kind = "ingredient/garlic", g = 30 }, { kind = "ingredient/ginger", g = 15 }, { kind = "ingredient/gochugaru", g = 40 }, { kind = "ingredient/fish_sauce", g = 30 }, { kind = "ingredient/spring_onion", g = 60 }, { kind = "ingredient/sugar", g = 10 }] },
+  { id = "pack", technique = "technique/mix", minutes = 10, wait = 2880, tools = ["bowl"], yield = 0.8, inputs = [{ step = "salt" }, { step = "paste" }] },
+  { id = "store", technique = "technique/mix", minutes = 2, wait = 1440, chill = true, inputs = [{ step = "pack" }] },
+]
+
+[[def]]
+id = "recipe/egg_fried_rice"
+components."base:Name" = { text = "egg fried rice" }
+[def.components."food:Recipe"]
+cuisine = "chinese"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 4, tools = ["knife", "board"], inputs = [{ kind = "ingredient/spring_onion", g = 30 }, { kind = "ingredient/garlic", g = 6 }] },
+  { id = "eggs", technique = "technique/scramble", minutes = 2, tools = ["hob", "wok"], heat = { c = 75, min = 1 }, inputs = [{ kind = "ingredient/egg", g = 110 }, { class = "oil", g = 8 }] },
+  { id = "fry", technique = "technique/stir_fry", minutes = 6, tools = ["hob", "wok"], heat = { c = 80, min = 2 }, inputs = [{ kind = "ingredient/rice_cooked", g = 450, stale_min = 0.5, weight = 3 }, { step = "prep" }, { step = "eggs" }, { class = "oil", g = 15 }, { kind = "ingredient/soy_sauce", g = 15 }, { kind = "ingredient/white_pepper", g = 0.5, optional = true }, { kind = "ingredient/salt", g = 1 }] },
+]
+
+[[def]]
+id = "recipe/yangzhou_fried_rice"
+components."base:Name" = { text = "Yangzhou fried rice" }
+[def.components."food:Recipe"]
+cuisine = "chinese"
+course = "main"
+serves = 3
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 6, tools = ["knife", "board"], inputs = [{ kind = "ingredient/spring_onion", g = 30 }, { kind = "ingredient/ham", g = 100 }] },
+  { id = "eggs", technique = "technique/scramble", minutes = 2, tools = ["hob", "wok"], heat = { c = 75, min = 1 }, inputs = [{ kind = "ingredient/egg", g = 110 }, { class = "oil", g = 8 }] },
+  { id = "prawns", technique = "technique/stir_fry", minutes = 3, tools = ["hob", "wok"], heat = { c = 75, min = 2 }, inputs = [{ kind = "ingredient/shrimp", g = 120 }, { class = "oil", g = 8 }] },
+  { id = "fry", technique = "technique/stir_fry", minutes = 7, tools = ["hob", "wok"], heat = { c = 80, min = 2 }, inputs = [{ kind = "ingredient/rice_cooked", g = 600, stale_min = 0.5, weight = 3 }, { step = "prep" }, { step = "eggs" }, { step = "prawns" }, { kind = "ingredient/peas", g = 80 }, { class = "oil", g = 15 }, { kind = "ingredient/soy_sauce", g = 15 }, { kind = "ingredient/salt", g = 2 }, { kind = "ingredient/white_pepper", g = 0.5, optional = true }] },
+]
+
+[[def]]
+id = "recipe/mapo_tofu"
+components."base:Name" = { text = "mapo tofu" }
+[def.components."food:Recipe"]
+cuisine = "chinese"
+course = "main"
+serves = 3
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 6, tools = ["knife", "board"], inputs = [{ kind = "ingredient/tofu", g = 400 }, { kind = "ingredient/garlic", g = 10 }, { kind = "ingredient/ginger", g = 8 }, { kind = "ingredient/spring_onion", g = 20 }] },
+  { id = "pork", technique = "technique/stir_fry", minutes = 4, tools = ["hob", "wok"], heat = { c = 75, min = 2 }, inputs = [{ kind = "ingredient/pork_mince", g = 150 }, { class = "oil", g = 20 }] },
+  { id = "braise", technique = "technique/simmer", minutes = 5, wait = 8, tools = ["hob", "wok"], heat = { c = 95, min = 5 }, inputs = [{ step = "prep" }, { step = "pork" }, { kind = "ingredient/doubanjiang", g = 30 }, { kind = "ingredient/sichuan_pepper", g = 3 }, { kind = "ingredient/stock", g = 250 }, { kind = "ingredient/soy_sauce", g = 10 }, { kind = "ingredient/cornflour", g = 8, optional = true }, { kind = "ingredient/sugar", g = 3, optional = true }] },
+  { id = "rice", technique = "technique/assemble", minutes = 1, inputs = [{ kind = "ingredient/rice_cooked", g = 450, stale_max = 0.3 }] },
+]
+
+[[def]]
+id = "recipe/kung_pao_chicken"
+components."base:Name" = { text = "kung pao chicken" }
+[def.components."food:Recipe"]
+cuisine = "chinese"
+course = "main"
+serves = 3
+serve_hot = true
+steps = [
+  { id = "marinate", technique = "technique/marinate", minutes = 5, wait = 15, tools = ["knife", "board", "bowl"], inputs = [{ kind = "ingredient/chicken_thigh", g = 450 }, { kind = "ingredient/soy_sauce", g = 10 }, { kind = "ingredient/cornflour", g = 8 }] },
+  { id = "prep", technique = "technique/chop", minutes = 5, tools = ["knife", "board"], inputs = [{ kind = "ingredient/garlic", g = 10 }, { kind = "ingredient/ginger", g = 8 }, { kind = "ingredient/spring_onion", g = 40 }, { kind = "ingredient/dried_chili", g = 6 }] },
+  { id = "fry", technique = "technique/stir_fry", minutes = 8, tools = ["hob", "wok"], heat = { c = 78, min = 3 }, inputs = [{ step = "marinate" }, { step = "prep" }, { kind = "ingredient/peanuts", g = 60 }, { class = "oil", g = 30 }, { kind = "ingredient/sichuan_pepper", g = 2 }, { kind = "ingredient/rice_vinegar", g = 15 }, { kind = "ingredient/sugar", g = 12 }, { kind = "ingredient/soy_sauce", g = 15 }] },
+  { id = "rice", technique = "technique/assemble", minutes = 1, inputs = [{ kind = "ingredient/rice_cooked", g = 450, stale_max = 0.3 }] },
+]
+
+[[def]]
+id = "recipe/tomato_egg_stir_fry"
+components."base:Name" = { text = "tomato and egg stir-fry" }
+[def.components."food:Recipe"]
+cuisine = "chinese"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 4, tools = ["knife", "board"], inputs = [{ kind = "ingredient/tomato", g = 350 }, { kind = "ingredient/spring_onion", g = 20 }] },
+  { id = "eggs", technique = "technique/scramble", minutes = 2, tools = ["hob", "wok"], heat = { c = 72, min = 1 }, inputs = [{ kind = "ingredient/egg", g = 165 }, { class = "oil", g = 10 }, { kind = "ingredient/salt", g = 1 }] },
+  { id = "fry", technique = "technique/stir_fry", minutes = 5, tools = ["hob", "wok"], heat = { c = 85, min = 2 }, inputs = [{ step = "prep" }, { step = "eggs" }, { class = "oil", g = 10 }, { kind = "ingredient/sugar", g = 8 }, { kind = "ingredient/salt", g = 2 }] },
+  { id = "rice", technique = "technique/assemble", minutes = 1, inputs = [{ kind = "ingredient/rice_cooked", g = 300, stale_max = 0.3 }] },
+]
+
+[[def]]
+id = "recipe/hot_sour_soup"
+components."base:Name" = { text = "hot and sour soup" }
+[def.components."food:Recipe"]
+cuisine = "chinese"
+course = "soup"
+serves = 4
+form = "form/soup"
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 6, tools = ["knife", "board"], inputs = [{ kind = "ingredient/tofu", g = 200 }, { kind = "ingredient/mushrooms", g = 120 }, { kind = "ingredient/spring_onion", g = 20 }] },
+  { id = "soup", technique = "technique/simmer", minutes = 5, wait = 10, tools = ["hob", "pot"], heat = { c = 95, min = 5 }, inputs = [{ step = "prep" }, { kind = "ingredient/stock", g = 1000 }, { kind = "ingredient/rice_vinegar", g = 40 }, { kind = "ingredient/soy_sauce", g = 25 }, { kind = "ingredient/white_pepper", g = 3 }, { kind = "ingredient/cornflour", g = 20 }] },
+  { id = "egg", technique = "technique/whisk", minutes = 2, tools = ["hob", "pot"], heat = { c = 85, min = 1 }, inputs = [{ step = "soup" }, { kind = "ingredient/egg", g = 55 }] },
+]
+
+[[def]]
+id = "recipe/jiaozi"
+components."base:Name" = { text = "pork and cabbage dumplings" }
+[def.components."food:Recipe"]
+cuisine = "chinese"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "dough", technique = "technique/knead", minutes = 10, wait = 30, tools = ["bowl"], inputs = [{ kind = "ingredient/flour", g = 300 }, { water = true, g = 160 }] },
+  { id = "filling", technique = "technique/chop", minutes = 15, tools = ["knife", "board", "bowl"], inputs = [{ kind = "ingredient/pork_mince", g = 400 }, { kind = "ingredient/cabbage", g = 250 }, { kind = "ingredient/ginger", g = 10 }, { kind = "ingredient/spring_onion", g = 30 }, { kind = "ingredient/soy_sauce", g = 20 }, { kind = "ingredient/sesame_oil", g = 10 }, { kind = "ingredient/salt", g = 3 }] },
+  { id = "wrap", technique = "technique/wrap", minutes = 40, inputs = [{ step = "dough" }, { step = "filling" }] },
+  { id = "boil", technique = "technique/boil", minutes = 3, wait = 8, tools = ["hob", "pot"], heat = { c = 85, min = 4 }, yield = 1.05, inputs = [{ step = "wrap" }] },
+]
+
+[[def]]
+id = "recipe/chow_mein"
+components."base:Name" = { text = "chicken chow mein" }
+[def.components."food:Recipe"]
+cuisine = "chinese"
+course = "main"
+serves = 3
+serve_hot = true
+steps = [
+  { id = "noodles", technique = "technique/boil", minutes = 2, wait = 4, tools = ["hob", "pot"], heat = { c = 100, min = 3 }, yield = 1.0, inputs = [{ kind = "ingredient/egg_noodles", g = 250 }, { water = true, g = 250 }] },
+  { id = "prep", technique = "technique/chop", minutes = 8, tools = ["knife", "board"], inputs = [{ kind = "ingredient/chicken_breast", g = 300 }, { kind = "ingredient/cabbage", g = 150 }, { kind = "ingredient/carrot", g = 80 }, { kind = "ingredient/spring_onion", g = 30 }] },
+  { id = "fry", technique = "technique/stir_fry", minutes = 8, tools = ["hob", "wok"], heat = { c = 78, min = 3 }, inputs = [{ step = "noodles" }, { step = "prep" }, { kind = "ingredient/bean_sprouts", g = 120 }, { class = "oil", g = 25 }, { kind = "ingredient/soy_sauce", g = 25 }, { kind = "ingredient/oyster_sauce", g = 20 }, { kind = "ingredient/sesame_oil", g = 5, optional = true }] },
+]
+
+[[def]]
+id = "recipe/congee"
+components."base:Name" = { text = "chicken congee" }
+[def.components."food:Recipe"]
+cuisine = "chinese"
+course = "breakfast"
+serves = 4
+form = "form/soup"
+serve_hot = true
+steps = [
+  { id = "simmer", technique = "technique/simmer", minutes = 5, wait = 90, tools = ["hob", "pot"], heat = { c = 95, min = 60 }, yield = 0.9, inputs = [{ kind = "ingredient/rice", g = 150 }, { water = true, g = 1600 }, { kind = "ingredient/ginger", g = 15 }, { kind = "ingredient/chicken_thigh", g = 250 }, { kind = "ingredient/salt", g = 6 }] },
+  { id = "finish", technique = "technique/chop", minutes = 3, tools = ["knife", "board"], inputs = [{ step = "simmer" }, { kind = "ingredient/spring_onion", g = 20 }, { kind = "ingredient/white_pepper", g = 1, optional = true }, { kind = "ingredient/sesame_oil", g = 5, optional = true }] },
+]
+
+[[def]]
+id = "recipe/miso_soup"
+components."base:Name" = { text = "miso soup" }
+[def.components."food:Recipe"]
+cuisine = "japanese"
+course = "soup"
+serves = 3
+form = "form/soup"
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 3, tools = ["knife", "board"], inputs = [{ kind = "ingredient/tofu", g = 150 }, { kind = "ingredient/spring_onion", g = 15 }] },
+  { id = "soup", technique = "technique/simmer", minutes = 3, wait = 5, tools = ["hob", "pot"], heat = { c = 80, min = 3 }, inputs = [{ step = "prep" }, { kind = "ingredient/dashi", g = 700 }, { kind = "ingredient/wakame", g = 5 }, { kind = "ingredient/miso", g = 50 }] },
+]
+
+[[def]]
+id = "recipe/chicken_teriyaki"
+components."base:Name" = { text = "chicken teriyaki" }
+[def.components."food:Recipe"]
+cuisine = "japanese"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "fry", technique = "technique/fry", minutes = 12, tools = ["hob", "pan"], heat = { c = 75, min = 4 }, inputs = [{ kind = "ingredient/chicken_thigh", g = 400 }, { class = "oil", g = 10 }] },
+  { id = "glaze", technique = "technique/fry", minutes = 4, tools = ["hob", "pan"], heat = { c = 85, min = 2 }, inputs = [{ step = "fry" }, { kind = "ingredient/soy_sauce", g = 40 }, { kind = "ingredient/mirin", g = 40 }, { kind = "ingredient/sugar", g = 15 }] },
+  { id = "rice", technique = "technique/assemble", minutes = 1, inputs = [{ kind = "ingredient/rice_cooked", g = 350, stale_max = 0.3 }] },
+]
+
+[[def]]
+id = "recipe/oyakodon"
+components."base:Name" = { text = "oyakodon" }
+[def.components."food:Recipe"]
+cuisine = "japanese"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 5, tools = ["knife", "board"], inputs = [{ kind = "ingredient/chicken_thigh", g = 250 }, { kind = "ingredient/onion", g = 120 }] },
+  { id = "simmer", technique = "technique/simmer", minutes = 5, wait = 6, tools = ["hob", "pan"], heat = { c = 80, min = 4 }, inputs = [{ step = "prep" }, { kind = "ingredient/dashi", g = 200 }, { kind = "ingredient/soy_sauce", g = 30 }, { kind = "ingredient/mirin", g = 30 }, { kind = "ingredient/sugar", g = 8 }] },
+  { id = "egg", technique = "technique/poach", minutes = 3, tools = ["hob", "pan"], heat = { c = 72, min = 1 }, inputs = [{ step = "simmer" }, { kind = "ingredient/egg", g = 165 }] },
+  { id = "rice", technique = "technique/assemble", minutes = 1, inputs = [{ kind = "ingredient/rice_cooked", g = 400, stale_max = 0.3 }] },
+]
+
+[[def]]
+id = "recipe/onigiri"
+components."base:Name" = { text = "onigiri" }
+[def.components."food:Recipe"]
+cuisine = "japanese"
+course = "snack"
+serves = 2
+form = "form/sandwich"
+steps = [
+  { id = "filling", technique = "technique/mix", minutes = 3, tools = ["bowl"], inputs = [{ kind = "ingredient/canned_tuna", g = 80 }, { kind = "ingredient/mayonnaise", g = 20 }] },
+  { id = "shape", technique = "technique/assemble", minutes = 10, inputs = [{ kind = "ingredient/rice_cooked", g = 400, stale_max = 0.2, weight = 3 }, { step = "filling" }, { kind = "ingredient/nori", g = 6 }, { kind = "ingredient/salt", g = 2 }] },
+]
+
+[[def]]
+id = "recipe/tamagoyaki"
+components."base:Name" = { text = "tamagoyaki" }
+[def.components."food:Recipe"]
+cuisine = "japanese"
+course = "breakfast"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "beat", technique = "technique/whisk", minutes = 2, tools = ["bowl"], inputs = [{ kind = "ingredient/egg", g = 220 }, { kind = "ingredient/dashi", g = 40 }, { kind = "ingredient/soy_sauce", g = 5 }, { kind = "ingredient/sugar", g = 10 }] },
+  { id = "roll", technique = "technique/fry", minutes = 10, tools = ["hob", "pan"], heat = { c = 72, min = 2 }, inputs = [{ step = "beat" }, { class = "oil", g = 8 }] },
+]
+
+[[def]]
+id = "recipe/yakisoba"
+components."base:Name" = { text = "yakisoba" }
+[def.components."food:Recipe"]
+cuisine = "japanese"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "noodles", technique = "technique/boil", minutes = 2, wait = 4, tools = ["hob", "pot"], heat = { c = 100, min = 3 }, inputs = [{ kind = "ingredient/egg_noodles", g = 200 }, { water = true, g = 200 }] },
+  { id = "prep", technique = "technique/chop", minutes = 6, tools = ["knife", "board"], inputs = [{ kind = "ingredient/pork_belly", g = 150 }, { kind = "ingredient/cabbage", g = 150 }, { kind = "ingredient/carrot", g = 60 }, { kind = "ingredient/onion", g = 80 }] },
+  { id = "fry", technique = "technique/stir_fry", minutes = 7, tools = ["hob", "wok"], heat = { c = 78, min = 3 }, inputs = [{ step = "noodles" }, { step = "prep" }, { class = "oil", g = 15 }, { kind = "ingredient/worcestershire", g = 30 }, { kind = "ingredient/ketchup", g = 15 }, { kind = "ingredient/soy_sauce", g = 10 }] },
+]
+
+[[def]]
+id = "recipe/kimchi_fried_rice"
+components."base:Name" = { text = "kimchi fried rice" }
+[def.components."food:Recipe"]
+cuisine = "korean"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 4, tools = ["knife", "board"], inputs = [{ kind = "ingredient/kimchi", g = 200 }, { kind = "ingredient/spring_onion", g = 20 }] },
+  { id = "fry", technique = "technique/stir_fry", minutes = 7, tools = ["hob", "wok"], heat = { c = 80, min = 2 }, inputs = [{ kind = "ingredient/rice_cooked", g = 400, stale_min = 0.5, weight = 3 }, { step = "prep" }, { kind = "ingredient/gochujang", g = 20 }, { class = "oil", g = 15 }, { kind = "ingredient/sesame_oil", g = 5 }, { kind = "ingredient/soy_sauce", g = 5 }] },
+  { id = "egg", technique = "technique/fry", minutes = 3, tools = ["hob", "pan"], heat = { c = 70, min = 1 }, inputs = [{ kind = "ingredient/egg", g = 110 }, { class = "oil", g = 5 }] },
+]
+
+[[def]]
+id = "recipe/bibimbap"
+components."base:Name" = { text = "bibimbap" }
+[def.components."food:Recipe"]
+cuisine = "korean"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "veg", technique = "technique/boil", minutes = 8, tools = ["hob", "pot", "knife", "board"], heat = { c = 95, min = 2 }, inputs = [{ kind = "ingredient/spinach", g = 150 }, { kind = "ingredient/bean_sprouts", g = 150 }, { kind = "ingredient/carrot", g = 80 }, { kind = "ingredient/sesame_oil", g = 10 }, { kind = "ingredient/garlic", g = 5 }, { kind = "ingredient/salt", g = 2 }] },
+  { id = "beef", technique = "technique/stir_fry", minutes = 5, tools = ["hob", "pan"], heat = { c = 72, min = 2 }, inputs = [{ kind = "ingredient/beef_mince", g = 200 }, { kind = "ingredient/soy_sauce", g = 15 }, { kind = "ingredient/sugar", g = 5 }, { kind = "ingredient/garlic", g = 5 }, { class = "oil", g = 5 }] },
+  { id = "egg", technique = "technique/fry", minutes = 3, tools = ["hob", "pan"], heat = { c = 68, min = 1 }, inputs = [{ kind = "ingredient/egg", g = 110 }, { class = "oil", g = 5 }] },
+  { id = "bowl", technique = "technique/assemble", minutes = 3, inputs = [{ kind = "ingredient/rice_cooked", g = 400, stale_max = 0.4, weight = 2 }, { step = "veg" }, { step = "beef" }, { step = "egg" }, { kind = "ingredient/gochujang", g = 30 }] },
+]
+
+[[def]]
+id = "recipe/kimchi_jjigae"
+components."base:Name" = { text = "kimchi stew" }
+[def.components."food:Recipe"]
+cuisine = "korean"
+course = "main"
+serves = 3
+form = "form/soup"
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 6, tools = ["knife", "board"], inputs = [{ kind = "ingredient/pork_belly", g = 200 }, { kind = "ingredient/onion", g = 100 }, { kind = "ingredient/tofu", g = 250 }, { kind = "ingredient/spring_onion", g = 20 }] },
+  { id = "stew", technique = "technique/simmer", minutes = 5, wait = 25, tools = ["hob", "pot"], heat = { c = 95, min = 15 }, inputs = [{ step = "prep" }, { kind = "ingredient/kimchi", g = 300 }, { kind = "ingredient/gochugaru", g = 8 }, { water = true, g = 700 }, { kind = "ingredient/garlic", g = 8 }, { kind = "ingredient/soy_sauce", g = 10 }] },
+]
+
+[[def]]
+id = "recipe/japchae"
+components."base:Name" = { text = "japchae" }
+[def.components."food:Recipe"]
+cuisine = "korean"
+course = "main"
+serves = 3
+serve_hot = true
+steps = [
+  { id = "noodles", technique = "technique/boil", minutes = 2, wait = 6, tools = ["hob", "pot"], heat = { c = 100, min = 5 }, inputs = [{ kind = "ingredient/glass_noodles", g = 200 }, { water = true, g = 300 }] },
+  { id = "prep", technique = "technique/chop", minutes = 10, tools = ["knife", "board"], inputs = [{ kind = "ingredient/beef_steak", g = 150 }, { kind = "ingredient/spinach", g = 120 }, { kind = "ingredient/carrot", g = 80 }, { kind = "ingredient/onion", g = 100 }, { kind = "ingredient/mushrooms", g = 80 }] },
+  { id = "fry", technique = "technique/stir_fry", minutes = 8, tools = ["hob", "wok"], heat = { c = 75, min = 2 }, inputs = [{ step = "noodles" }, { step = "prep" }, { kind = "ingredient/soy_sauce", g = 40 }, { kind = "ingredient/sugar", g = 15 }, { kind = "ingredient/sesame_oil", g = 15 }, { kind = "ingredient/garlic", g = 8 }, { class = "oil", g = 15 }] },
+]
+
+[[def]]
+id = "recipe/pad_thai"
+components."base:Name" = { text = "pad thai" }
+[def.components."food:Recipe"]
+cuisine = "thai"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "soak", technique = "technique/mix", minutes = 2, wait = 30, tools = ["bowl"], inputs = [{ kind = "ingredient/rice_noodles", g = 200 }, { water = true, g = 150 }] },
+  { id = "prep", technique = "technique/chop", minutes = 6, tools = ["knife", "board"], inputs = [{ kind = "ingredient/shrimp", g = 150 }, { kind = "ingredient/tofu", g = 100 }, { kind = "ingredient/garlic", g = 8 }, { kind = "ingredient/spring_onion", g = 30 }] },
+  { id = "fry", technique = "technique/stir_fry", minutes = 8, tools = ["hob", "wok"], heat = { c = 78, min = 2 }, inputs = [{ step = "soak" }, { step = "prep" }, { kind = "ingredient/egg", g = 110 }, { kind = "ingredient/bean_sprouts", g = 100 }, { kind = "ingredient/tamarind", g = 30 }, { kind = "ingredient/fish_sauce", g = 25 }, { kind = "ingredient/sugar", g = 20 }, { class = "oil", g = 25 }] },
+  { id = "finish", technique = "technique/assemble", minutes = 2, inputs = [{ step = "fry" }, { kind = "ingredient/peanuts", g = 30 }, { kind = "ingredient/lime", g = 30 }, { kind = "ingredient/chili_powder", g = 1, optional = true }] },
+]
+
+[[def]]
+id = "recipe/green_curry"
+components."base:Name" = { text = "green chicken curry" }
+[def.components."food:Recipe"]
+cuisine = "thai"
+course = "main"
+serves = 3
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 8, tools = ["knife", "board"], inputs = [{ kind = "ingredient/chicken_thigh", g = 400 }, { kind = "ingredient/eggplant", g = 200 }] },
+  { id = "curry", technique = "technique/simmer", minutes = 6, wait = 15, tools = ["hob", "pot"], heat = { c = 92, min = 10 }, inputs = [{ step = "prep" }, { kind = "ingredient/green_curry_paste", g = 50 }, { kind = "ingredient/coconut_milk", g = 400 }, { kind = "ingredient/fish_sauce", g = 20 }, { kind = "ingredient/sugar", g = 10 }, { kind = "ingredient/basil", g = 10 }] },
+  { id = "rice", technique = "technique/assemble", minutes = 1, inputs = [{ kind = "ingredient/rice_cooked", g = 450, stale_max = 0.3 }] },
+]
+
+[[def]]
+id = "recipe/tom_yum"
+components."base:Name" = { text = "tom yum goong" }
+[def.components."food:Recipe"]
+cuisine = "thai"
+course = "soup"
+serves = 3
+form = "form/soup"
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 6, tools = ["knife", "board"], inputs = [{ kind = "ingredient/lemongrass", g = 30 }, { kind = "ingredient/ginger", g = 20 }, { kind = "ingredient/chili", g = 10 }, { kind = "ingredient/mushrooms", g = 150 }] },
+  { id = "soup", technique = "technique/simmer", minutes = 4, wait = 10, tools = ["hob", "pot"], heat = { c = 95, min = 5 }, inputs = [{ step = "prep" }, { kind = "ingredient/stock", g = 900 }] },
+  { id = "prawns", technique = "technique/simmer", minutes = 3, tools = ["hob", "pot"], heat = { c = 80, min = 2 }, inputs = [{ step = "soup" }, { kind = "ingredient/shrimp", g = 250 }, { kind = "ingredient/fish_sauce", g = 30 }, { kind = "ingredient/lime", g = 40 }, { kind = "ingredient/coriander", g = 5, optional = true }] },
+]
+
+[[def]]
+id = "recipe/pad_kra_pao"
+components."base:Name" = { text = "pad kra pao" }
+[def.components."food:Recipe"]
+cuisine = "thai"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 5, tools = ["knife", "board"], inputs = [{ kind = "ingredient/garlic", g = 15 }, { kind = "ingredient/chili", g = 10 }, { kind = "ingredient/basil", g = 15 }] },
+  { id = "fry", technique = "technique/stir_fry", minutes = 6, tools = ["hob", "wok"], heat = { c = 75, min = 3 }, inputs = [{ step = "prep" }, { kind = "ingredient/chicken_mince", g = 300 }, { kind = "ingredient/oyster_sauce", g = 15 }, { kind = "ingredient/soy_sauce", g = 10 }, { kind = "ingredient/fish_sauce", g = 10 }, { kind = "ingredient/sugar", g = 5 }, { class = "oil", g = 15 }] },
+  { id = "egg", technique = "technique/fry", minutes = 3, tools = ["hob", "pan"], heat = { c = 68, min = 1 }, inputs = [{ kind = "ingredient/egg", g = 110 }, { class = "oil", g = 15 }] },
+  { id = "rice", technique = "technique/assemble", minutes = 1, inputs = [{ kind = "ingredient/rice_cooked", g = 400, stale_max = 0.4 }] },
+]
+
+[[def]]
+id = "recipe/khao_pad"
+components."base:Name" = { text = "Thai fried rice" }
+[def.components."food:Recipe"]
+cuisine = "thai"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 5, tools = ["knife", "board"], inputs = [{ kind = "ingredient/chicken_breast", g = 200 }, { kind = "ingredient/onion", g = 80 }, { kind = "ingredient/tomato", g = 100 }] },
+  { id = "fry", technique = "technique/stir_fry", minutes = 8, tools = ["hob", "wok"], heat = { c = 78, min = 3 }, inputs = [{ kind = "ingredient/rice_cooked", g = 400, stale_min = 0.5, weight = 3 }, { step = "prep" }, { kind = "ingredient/egg", g = 110 }, { kind = "ingredient/fish_sauce", g = 15 }, { kind = "ingredient/soy_sauce", g = 10 }, { kind = "ingredient/sugar", g = 3 }, { class = "oil", g = 20 }] },
+  { id = "finish", technique = "technique/assemble", minutes = 1, inputs = [{ step = "fry" }, { kind = "ingredient/lime", g = 20 }, { kind = "ingredient/coriander", g = 5, optional = true }] },
+]
+
+[[def]]
+id = "recipe/pho_ga"
+components."base:Name" = { text = "chicken pho" }
+[def.components."food:Recipe"]
+cuisine = "vietnamese"
+course = "soup"
+serves = 3
+form = "form/soup"
+serve_hot = true
+steps = [
+  { id = "char", technique = "technique/roast", minutes = 3, wait = 10, tools = ["hob", "pan"], heat = { c = 150, min = 3 }, inputs = [{ kind = "ingredient/onion", g = 150 }, { kind = "ingredient/ginger", g = 40 }] },
+  { id = "broth", technique = "technique/simmer", minutes = 8, wait = 45, tools = ["hob", "pot"], heat = { c = 95, min = 30 }, inputs = [{ step = "char" }, { kind = "ingredient/stock", g = 1500 }, { kind = "ingredient/star_anise", g = 3 }, { kind = "ingredient/cinnamon", g = 2 }, { kind = "ingredient/fish_sauce", g = 30 }, { kind = "ingredient/sugar", g = 5 }, { kind = "ingredient/chicken_breast", g = 300 }] },
+  { id = "noodles", technique = "technique/boil", minutes = 2, wait = 5, tools = ["hob", "pot"], heat = { c = 100, min = 2 }, inputs = [{ kind = "ingredient/rice_noodles", g = 200 }, { water = true, g = 200 }] },
+  { id = "bowl", technique = "technique/assemble", minutes = 4, inputs = [{ step = "broth" }, { step = "noodles" }, { kind = "ingredient/bean_sprouts", g = 100 }, { kind = "ingredient/coriander", g = 10 }, { kind = "ingredient/lime", g = 30 }] },
+]
+
+[[def]]
+id = "recipe/banh_mi"
+components."base:Name" = { text = "banh mi" }
+[def.components."food:Recipe"]
+cuisine = "vietnamese"
+course = "main"
+serves = 2
+form = "form/sandwich"
+steps = [
+  { id = "pickle", technique = "technique/mix", minutes = 5, wait = 60, tools = ["knife", "board", "bowl"], inputs = [{ kind = "ingredient/carrot", g = 100 }, { kind = "ingredient/rice_vinegar", g = 40 }, { kind = "ingredient/sugar", g = 15 }, { kind = "ingredient/salt", g = 2 }] },
+  { id = "pork", technique = "technique/fry", minutes = 8, tools = ["hob", "pan"], heat = { c = 72, min = 3 }, inputs = [{ kind = "ingredient/pork_loin", g = 250 }, { kind = "ingredient/soy_sauce", g = 15 }, { kind = "ingredient/sugar", g = 5 }, { kind = "ingredient/garlic", g = 5 }, { class = "oil", g = 10 }] },
+  { id = "build", technique = "technique/assemble", minutes = 5, tools = ["knife"], inputs = [{ kind = "ingredient/baguette", g = 250, weight = 2 }, { step = "pickle" }, { step = "pork" }, { kind = "ingredient/cucumber", g = 80 }, { kind = "ingredient/coriander", g = 8 }, { kind = "ingredient/mayonnaise", g = 20 }, { kind = "ingredient/chili", g = 5, optional = true }] },
+]
+
+[[def]]
+id = "recipe/goi_cuon"
+components."base:Name" = { text = "fresh spring rolls" }
+[def.components."food:Recipe"]
+cuisine = "vietnamese"
+course = "snack"
+serves = 2
+form = "form/salad"
+steps = [
+  { id = "noodles", technique = "technique/boil", minutes = 2, wait = 5, tools = ["hob", "pot"], heat = { c = 100, min = 2 }, inputs = [{ kind = "ingredient/rice_noodles", g = 80 }, { water = true, g = 100 }] },
+  { id = "prawns", technique = "technique/boil", minutes = 2, wait = 3, tools = ["hob", "pot"], heat = { c = 80, min = 2 }, inputs = [{ kind = "ingredient/shrimp", g = 150 }] },
+  { id = "roll", technique = "technique/wrap", minutes = 15, inputs = [{ step = "noodles" }, { step = "prawns" }, { kind = "ingredient/rice_paper", g = 60 }, { kind = "ingredient/lettuce", g = 80 }, { kind = "ingredient/mint", g = 10 }] },
+  { id = "dip", technique = "technique/mix", minutes = 2, tools = ["bowl"], inputs = [{ kind = "ingredient/peanut_butter", g = 40 }, { kind = "ingredient/hoisin", g = 30 }, { water = true, g = 30 }] },
+]
+
+[[def]]
+id = "recipe/chana_masala"
+components."base:Name" = { text = "chana masala" }
+[def.components."food:Recipe"]
+cuisine = "indian"
+course = "main"
+serves = 3
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 8, tools = ["knife", "board"], inputs = [{ kind = "ingredient/onion", g = 200 }, { kind = "ingredient/tomato", g = 250 }, { kind = "ingredient/garlic", g = 12 }, { kind = "ingredient/ginger", g = 10 }, { kind = "ingredient/chili", g = 8, optional = true }] },
+  { id = "masala", technique = "technique/saute", minutes = 10, tools = ["hob", "pot"], heat = { c = 100, min = 5 }, inputs = [{ step = "prep" }, { class = "oil", g = 30 }, { kind = "ingredient/cumin_seeds", g = 4 }, { kind = "ingredient/coriander_ground", g = 6 }, { kind = "ingredient/turmeric", g = 2 }, { kind = "ingredient/garam_masala", g = 6 }, { kind = "ingredient/salt", g = 6 }] },
+  { id = "simmer", technique = "technique/simmer", minutes = 3, wait = 20, tools = ["hob", "pot"], heat = { c = 95, min = 10 }, inputs = [{ step = "masala" }, { kind = "ingredient/chickpeas_canned", g = 800 }, { water = true, g = 150 }, { kind = "ingredient/lemon", g = 20, optional = true }, { kind = "ingredient/coriander", g = 8, optional = true }] },
+]
+
+[[def]]
+id = "recipe/dal_tadka"
+components."base:Name" = { text = "dal tadka" }
+[def.components."food:Recipe"]
+cuisine = "indian"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "dal", technique = "technique/simmer", minutes = 5, wait = 25, tools = ["hob", "pot"], heat = { c = 95, min = 20 }, inputs = [{ kind = "ingredient/red_lentils", g = 250 }, { water = true, g = 900 }, { kind = "ingredient/turmeric", g = 2 }, { kind = "ingredient/salt", g = 6 }] },
+  { id = "tadka", technique = "technique/fry", minutes = 6, tools = ["hob", "pan", "knife", "board"], heat = { c = 150, min = 1 }, inputs = [{ kind = "ingredient/butter", g = 30 }, { kind = "ingredient/cumin_seeds", g = 4 }, { kind = "ingredient/garlic", g = 12 }, { kind = "ingredient/onion", g = 100 }, { kind = "ingredient/chili", g = 5, optional = true }, { kind = "ingredient/tomato", g = 120 }] },
+  { id = "finish", technique = "technique/mix", minutes = 1, inputs = [{ step = "dal" }, { step = "tadka" }] },
+]
+
+[[def]]
+id = "recipe/butter_chicken"
+components."base:Name" = { text = "butter chicken" }
+[def.components."food:Recipe"]
+cuisine = "indian"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "marinate", technique = "technique/marinate", minutes = 8, wait = 120, chill = true, tools = ["knife", "board", "bowl"], inputs = [{ kind = "ingredient/chicken_thigh", g = 600 }, { kind = "ingredient/yogurt", g = 150 }, { kind = "ingredient/garam_masala", g = 6 }, { kind = "ingredient/chili_powder", g = 3 }, { kind = "ingredient/garlic", g = 10 }, { kind = "ingredient/ginger", g = 10 }, { kind = "ingredient/salt", g = 4 }] },
+  { id = "sear", technique = "technique/fry", minutes = 10, tools = ["hob", "pan"], heat = { c = 75, min = 4 }, inputs = [{ step = "marinate" }, { class = "oil", g = 15 }] },
+  { id = "sauce", technique = "technique/simmer", minutes = 8, wait = 15, tools = ["hob", "pot"], heat = { c = 95, min = 10 }, inputs = [{ step = "sear" }, { kind = "ingredient/butter", g = 50 }, { kind = "ingredient/canned_tomatoes", g = 400 }, { kind = "ingredient/cream", g = 120 }, { kind = "ingredient/sugar", g = 8 }, { kind = "ingredient/garam_masala", g = 4 }] },
+  { id = "rice", technique = "technique/assemble", minutes = 1, inputs = [{ kind = "ingredient/rice_cooked", g = 600, stale_max = 0.4 }] },
+]
+
+[[def]]
+id = "recipe/aloo_gobi"
+components."base:Name" = { text = "aloo gobi" }
+[def.components."food:Recipe"]
+cuisine = "indian"
+course = "main"
+serves = 3
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 10, tools = ["knife", "board"], inputs = [{ kind = "ingredient/potato", g = 400 }, { kind = "ingredient/cauliflower", g = 400 }, { kind = "ingredient/onion", g = 120 }, { kind = "ingredient/tomato", g = 120 }, { kind = "ingredient/ginger", g = 8 }, { kind = "ingredient/garlic", g = 8 }] },
+  { id = "cook", technique = "technique/saute", minutes = 8, wait = 20, tools = ["hob", "pan"], heat = { c = 95, min = 15 }, inputs = [{ step = "prep" }, { class = "oil", g = 40 }, { kind = "ingredient/cumin_seeds", g = 4 }, { kind = "ingredient/turmeric", g = 3 }, { kind = "ingredient/coriander_ground", g = 5 }, { kind = "ingredient/garam_masala", g = 4 }, { kind = "ingredient/salt", g = 6 }, { kind = "ingredient/coriander", g = 8, optional = true }] },
+]
+
+[[def]]
+id = "recipe/raita"
+components."base:Name" = { text = "cucumber raita" }
+[def.components."food:Recipe"]
+cuisine = "indian"
+course = "side"
+serves = 4
+form = "form/salad"
+steps = [
+  { id = "mix", technique = "technique/mix", minutes = 5, tools = ["knife", "board", "bowl"], inputs = [{ kind = "ingredient/yogurt", g = 400 }, { kind = "ingredient/cucumber", g = 200 }, { kind = "ingredient/cumin", g = 2 }, { kind = "ingredient/salt", g = 2 }, { kind = "ingredient/mint", g = 5, optional = true }] },
+]
+
+[[def]]
+id = "recipe/misir_wot"
+components."base:Name" = { text = "misir wot" }
+[def.components."food:Recipe"]
+cuisine = "ethiopian"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "base", technique = "technique/saute", minutes = 12, tools = ["hob", "pot", "knife", "board"], heat = { c = 100, min = 5 }, inputs = [{ kind = "ingredient/onion", g = 300 }, { kind = "ingredient/butter", g = 40 }, { kind = "ingredient/garlic", g = 12 }, { kind = "ingredient/ginger", g = 10 }, { kind = "ingredient/berbere", g = 15 }, { kind = "ingredient/tomato_paste", g = 30 }] },
+  { id = "simmer", technique = "technique/simmer", minutes = 3, wait = 30, tools = ["hob", "pot"], heat = { c = 95, min = 20 }, inputs = [{ step = "base" }, { kind = "ingredient/red_lentils", g = 300 }, { water = true, g = 900 }, { kind = "ingredient/salt", g = 6 }] },
+]
+
+[[def]]
+id = "recipe/hummus"
+components."base:Name" = { text = "hummus" }
+[def.components."food:Recipe"]
+cuisine = "middle_eastern"
+course = "snack"
+serves = 4
+form = "form/salad"
+steps = [
+  { id = "blend", technique = "technique/blend", minutes = 8, tools = ["blender"], inputs = [{ kind = "ingredient/chickpeas_canned", g = 400 }, { kind = "ingredient/tahini", g = 60 }, { kind = "ingredient/lemon", g = 40 }, { kind = "ingredient/garlic", g = 6 }, { kind = "ingredient/olive_oil", g = 30 }, { kind = "ingredient/cumin", g = 1 }, { kind = "ingredient/salt", g = 3 }, { water = true, g = 30 }] },
+]
+
+[[def]]
+id = "recipe/shakshuka"
+components."base:Name" = { text = "shakshuka" }
+[def.components."food:Recipe"]
+cuisine = "middle_eastern"
+course = "breakfast"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "sauce", technique = "technique/saute", minutes = 8, wait = 12, tools = ["hob", "pan", "knife", "board"], heat = { c = 95, min = 8 }, inputs = [{ kind = "ingredient/onion", g = 120 }, { kind = "ingredient/bell_pepper", g = 150 }, { kind = "ingredient/garlic", g = 8 }, { kind = "ingredient/olive_oil", g = 20 }, { kind = "ingredient/cumin", g = 2 }, { kind = "ingredient/paprika", g = 3 }, { kind = "ingredient/canned_tomatoes", g = 400 }, { kind = "ingredient/salt", g = 3 }] },
+  { id = "eggs", technique = "technique/poach", minutes = 3, wait = 8, tools = ["hob", "pan"], heat = { c = 70, min = 3 }, inputs = [{ step = "sauce" }, { kind = "ingredient/egg", g = 220 }] },
+  { id = "bread", technique = "technique/assemble", minutes = 1, inputs = [{ kind = "ingredient/pita", g = 120, optional = true }] },
+]
+
+[[def]]
+id = "recipe/falafel"
+components."base:Name" = { text = "falafel" }
+[def.components."food:Recipe"]
+cuisine = "middle_eastern"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "soak", technique = "technique/mix", minutes = 2, wait = 720, tools = ["bowl"], inputs = [{ kind = "ingredient/chickpeas_dried", g = 250 }, { water = true, g = 400, weight = 0.1 }] },
+  { id = "mix", technique = "technique/blend", minutes = 10, tools = ["blender", "knife", "board"], inputs = [{ step = "soak" }, { kind = "ingredient/onion", g = 100 }, { kind = "ingredient/garlic", g = 10 }, { kind = "ingredient/parsley", g = 20 }, { kind = "ingredient/coriander", g = 15 }, { kind = "ingredient/cumin", g = 4 }, { kind = "ingredient/flour", g = 20 }, { kind = "ingredient/salt", g = 5 }] },
+  { id = "fry", technique = "technique/deep_fry", minutes = 20, tools = ["hob", "pot"], heat = { c = 85, min = 4 }, yield = 1.0, inputs = [{ step = "mix" }, { class = "oil", g = 60 }] },
+  { id = "wrap", technique = "technique/assemble", minutes = 4, inputs = [{ step = "fry" }, { kind = "ingredient/pita", g = 240 }, { kind = "ingredient/lettuce", g = 80, optional = true }, { kind = "ingredient/tahini", g = 40, optional = true }] },
+]
+
+[[def]]
+id = "recipe/tabbouleh"
+components."base:Name" = { text = "tabbouleh" }
+[def.components."food:Recipe"]
+cuisine = "middle_eastern"
+course = "salad"
+serves = 4
+form = "form/salad"
+steps = [
+  { id = "bulgur", technique = "technique/mix", minutes = 2, wait = 20, tools = ["bowl"], inputs = [{ kind = "ingredient/bulgur", g = 100 }, { water = true, g = 150 }] },
+  { id = "chop", technique = "technique/chop", minutes = 15, tools = ["knife", "board"], inputs = [{ kind = "ingredient/parsley", g = 120 }, { kind = "ingredient/mint", g = 20 }, { kind = "ingredient/tomato", g = 200 }, { kind = "ingredient/cucumber", g = 120 }, { kind = "ingredient/spring_onion", g = 30 }] },
+  { id = "dress", technique = "technique/mix", minutes = 3, tools = ["bowl"], inputs = [{ step = "bulgur" }, { step = "chop" }, { kind = "ingredient/lemon", g = 50 }, { kind = "ingredient/olive_oil", g = 40 }, { kind = "ingredient/salt", g = 4 }] },
+]
+
+[[def]]
+id = "recipe/chicken_shawarma"
+components."base:Name" = { text = "chicken shawarma" }
+[def.components."food:Recipe"]
+cuisine = "middle_eastern"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "marinate", technique = "technique/marinate", minutes = 8, wait = 240, chill = true, tools = ["knife", "board", "bowl"], inputs = [{ kind = "ingredient/chicken_thigh", g = 700 }, { kind = "ingredient/yogurt", g = 100 }, { kind = "ingredient/garlic", g = 15 }, { kind = "ingredient/cumin", g = 4 }, { kind = "ingredient/paprika", g = 4 }, { kind = "ingredient/cinnamon", g = 1 }, { kind = "ingredient/lemon", g = 30 }, { kind = "ingredient/olive_oil", g = 20 }, { kind = "ingredient/salt", g = 6 }] },
+  { id = "roast", technique = "technique/roast", minutes = 5, wait = 30, tools = ["oven", "tray"], heat = { c = 78, min = 10 }, inputs = [{ step = "marinate" }] },
+  { id = "wrap", technique = "technique/assemble", minutes = 6, tools = ["knife", "board"], inputs = [{ step = "roast" }, { kind = "ingredient/pita", g = 240 }, { kind = "ingredient/lettuce", g = 100 }, { kind = "ingredient/tomato", g = 150 }, { kind = "ingredient/tahini", g = 40, optional = true }] },
+]
+
+[[def]]
+id = "recipe/greek_salad"
+components."base:Name" = { text = "Greek salad" }
+[def.components."food:Recipe"]
+cuisine = "greek"
+course = "salad"
+serves = 2
+form = "form/salad"
+steps = [
+  { id = "salad", technique = "technique/chop", minutes = 10, tools = ["knife", "board", "bowl"], inputs = [{ kind = "ingredient/tomato", g = 300 }, { kind = "ingredient/cucumber", g = 200 }, { kind = "ingredient/red_onion", g = 60 }, { kind = "ingredient/feta", g = 150 }, { kind = "ingredient/olives", g = 60 }, { kind = "ingredient/olive_oil", g = 30 }, { kind = "ingredient/oregano", g = 1 }, { kind = "ingredient/salt", g = 1 }] },
+]
+
+[[def]]
+id = "recipe/tzatziki"
+components."base:Name" = { text = "tzatziki" }
+[def.components."food:Recipe"]
+cuisine = "greek"
+course = "side"
+serves = 4
+form = "form/salad"
+steps = [
+  { id = "mix", technique = "technique/mix", minutes = 8, tools = ["grater", "bowl"], inputs = [{ kind = "ingredient/yogurt", g = 400 }, { kind = "ingredient/cucumber", g = 200 }, { kind = "ingredient/garlic", g = 6 }, { kind = "ingredient/olive_oil", g = 15 }, { kind = "ingredient/mint", g = 4, optional = true }, { kind = "ingredient/salt", g = 2 }] },
+]
+
+[[def]]
+id = "recipe/souvlaki"
+components."base:Name" = { text = "pork souvlaki" }
+[def.components."food:Recipe"]
+cuisine = "greek"
+course = "main"
+serves = 3
+serve_hot = true
+steps = [
+  { id = "marinate", technique = "technique/marinate", minutes = 8, wait = 120, chill = true, tools = ["knife", "board", "bowl"], inputs = [{ kind = "ingredient/pork_loin", g = 600 }, { kind = "ingredient/lemon", g = 40 }, { kind = "ingredient/olive_oil", g = 30 }, { kind = "ingredient/oregano", g = 3 }, { kind = "ingredient/garlic", g = 10 }, { kind = "ingredient/salt", g = 5 }] },
+  { id = "grill", technique = "technique/grill", minutes = 12, tools = ["grill"], heat = { c = 72, min = 4 }, inputs = [{ step = "marinate" }] },
+  { id = "serve", technique = "technique/assemble", minutes = 3, inputs = [{ step = "grill" }, { kind = "ingredient/pita", g = 180 }] },
+]
+
+[[def]]
+id = "recipe/tortilla_espanola"
+components."base:Name" = { text = "tortilla española" }
+[def.components."food:Recipe"]
+cuisine = "spanish"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "potatoes", technique = "technique/fry", minutes = 5, wait = 20, tools = ["hob", "pan", "knife", "board"], heat = { c = 95, min = 15 }, inputs = [{ kind = "ingredient/potato", g = 600 }, { kind = "ingredient/onion", g = 150 }, { kind = "ingredient/olive_oil", g = 120 }, { kind = "ingredient/salt", g = 5 }] },
+  { id = "set", technique = "technique/fry", minutes = 8, tools = ["hob", "pan", "bowl"], heat = { c = 72, min = 3 }, inputs = [{ step = "potatoes" }, { kind = "ingredient/egg", g = 330 }] },
+]
+
+[[def]]
+id = "recipe/paella"
+components."base:Name" = { text = "chicken and chorizo paella" }
+[def.components."food:Recipe"]
+cuisine = "spanish"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 10, tools = ["knife", "board"], inputs = [{ kind = "ingredient/chicken_thigh", g = 500 }, { kind = "ingredient/chorizo", g = 150 }, { kind = "ingredient/bell_pepper", g = 150 }, { kind = "ingredient/onion", g = 120 }, { kind = "ingredient/garlic", g = 10 }, { kind = "ingredient/tomato", g = 150 }] },
+  { id = "sofrito", technique = "technique/fry", minutes = 10, tools = ["hob", "pan"], heat = { c = 80, min = 5 }, inputs = [{ step = "prep" }, { kind = "ingredient/olive_oil", g = 40 }, { kind = "ingredient/paprika", g = 5 }] },
+  { id = "rice", technique = "technique/simmer", minutes = 5, wait = 20, tools = ["hob", "pan"], heat = { c = 98, min = 15 }, yield = 0.95, inputs = [{ step = "sofrito" }, { kind = "ingredient/rice", g = 350 }, { kind = "ingredient/stock", g = 1000 }, { kind = "ingredient/peas", g = 100 }, { kind = "ingredient/salt", g = 5 }, { kind = "ingredient/lemon", g = 30, optional = true }] },
+]
+
+[[def]]
+id = "recipe/gazpacho"
+components."base:Name" = { text = "gazpacho" }
+[def.components."food:Recipe"]
+cuisine = "spanish"
+course = "soup"
+serves = 4
+form = "form/soup"
+steps = [
+  { id = "blend", technique = "technique/blend", minutes = 10, tools = ["blender", "knife", "board"], inputs = [{ kind = "ingredient/tomato", g = 1000 }, { kind = "ingredient/cucumber", g = 200 }, { kind = "ingredient/bell_pepper", g = 150 }, { kind = "ingredient/garlic", g = 6 }, { kind = "ingredient/olive_oil", g = 60 }, { kind = "ingredient/vinegar", g = 25 }, { kind = "ingredient/bread", g = 60 }, { kind = "ingredient/salt", g = 6 }] },
+  { id = "chill", technique = "technique/mix", minutes = 1, wait = 120, chill = true, inputs = [{ step = "blend" }] },
+]
+
+[[def]]
+id = "recipe/spaghetti_pomodoro"
+components."base:Name" = { text = "spaghetti al pomodoro" }
+[def.components."food:Recipe"]
+cuisine = "italian"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "pasta", technique = "technique/boil", minutes = 2, wait = 10, tools = ["hob", "pot"], heat = { c = 100, min = 9 }, inputs = [{ kind = "ingredient/spaghetti", g = 200 }, { water = true, g = 230 }, { kind = "ingredient/salt", g = 3 }] },
+  { id = "toss", technique = "technique/mix", minutes = 2, tools = ["hob", "pan"], heat = { c = 90, min = 1 }, inputs = [{ step = "pasta" }, { kind = "ingredient/tomato_sauce", g = 300 }, { kind = "ingredient/parmesan", g = 20, optional = true }, { kind = "ingredient/basil", g = 5, optional = true }] },
+]
+
+[[def]]
+id = "recipe/carbonara"
+components."base:Name" = { text = "spaghetti carbonara" }
+[def.components."food:Recipe"]
+cuisine = "italian"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "pasta", technique = "technique/boil", minutes = 2, wait = 10, tools = ["hob", "pot"], heat = { c = 100, min = 9 }, inputs = [{ kind = "ingredient/spaghetti", g = 200 }, { water = true, g = 230 }, { kind = "ingredient/salt", g = 3 }] },
+  { id = "bacon", technique = "technique/fry", minutes = 6, tools = ["hob", "pan", "knife", "board"], heat = { c = 80, min = 3 }, inputs = [{ kind = "ingredient/bacon", g = 120 }] },
+  { id = "sauce", technique = "technique/whisk", minutes = 2, tools = ["bowl"], inputs = [{ kind = "ingredient/egg", g = 110 }, { kind = "ingredient/parmesan", g = 50 }, { kind = "ingredient/black_pepper", g = 2 }] },
+  { id = "toss", technique = "technique/emulsify", minutes = 3, tools = ["hob", "pan"], heat = { c = 68, min = 1 }, inputs = [{ step = "pasta" }, { step = "bacon" }, { step = "sauce" }] },
+]
+
+[[def]]
+id = "recipe/bolognese"
+components."base:Name" = { text = "spaghetti bolognese" }
+[def.components."food:Recipe"]
+cuisine = "italian"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "soffritto", technique = "technique/chop", minutes = 10, tools = ["knife", "board"], inputs = [{ kind = "ingredient/onion", g = 150 }, { kind = "ingredient/carrot", g = 100 }, { kind = "ingredient/celery", g = 80 }, { kind = "ingredient/garlic", g = 8 }] },
+  { id = "brown", technique = "technique/fry", minutes = 10, tools = ["hob", "pot"], heat = { c = 80, min = 5 }, inputs = [{ step = "soffritto" }, { kind = "ingredient/beef_mince", g = 500 }, { kind = "ingredient/olive_oil", g = 20 }] },
+  { id = "simmer", technique = "technique/simmer", minutes = 5, wait = 90, tools = ["hob", "pot"], heat = { c = 95, min = 60 }, inputs = [{ step = "brown" }, { kind = "ingredient/canned_tomatoes", g = 800 }, { kind = "ingredient/milk", g = 100, optional = true }, { kind = "ingredient/tomato_paste", g = 30 }, { kind = "ingredient/salt", g = 6 }, { kind = "ingredient/black_pepper", g = 1 }] },
+  { id = "pasta", technique = "technique/boil", minutes = 2, wait = 10, tools = ["hob", "pot"], heat = { c = 100, min = 9 }, inputs = [{ kind = "ingredient/spaghetti", g = 400 }, { water = true, g = 460 }, { kind = "ingredient/salt", g = 5 }] },
+  { id = "serve", technique = "technique/mix", minutes = 2, inputs = [{ step = "simmer" }, { step = "pasta" }, { kind = "ingredient/parmesan", g = 30, optional = true }] },
+]
+
+[[def]]
+id = "recipe/mushroom_risotto"
+components."base:Name" = { text = "mushroom risotto" }
+[def.components."food:Recipe"]
+cuisine = "italian"
+course = "main"
+serves = 3
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 6, tools = ["knife", "board"], inputs = [{ kind = "ingredient/onion", g = 100 }, { kind = "ingredient/mushrooms", g = 300 }] },
+  { id = "soften", technique = "technique/saute", minutes = 6, tools = ["hob", "pan"], heat = { c = 90, min = 3 }, inputs = [{ step = "prep" }, { kind = "ingredient/butter", g = 30 }, { kind = "ingredient/olive_oil", g = 15 }] },
+  { id = "risotto", technique = "technique/risotto", minutes = 25, tools = ["hob", "pan"], heat = { c = 98, min = 18 }, yield = 0.9, inputs = [{ step = "soften" }, { kind = "ingredient/arborio_rice", g = 300 }, { kind = "ingredient/stock", g = 1100 }, { kind = "ingredient/salt", g = 3 }] },
+  { id = "finish", technique = "technique/mix", minutes = 2, inputs = [{ step = "risotto" }, { kind = "ingredient/parmesan", g = 50 }, { kind = "ingredient/butter", g = 20 }] },
+]
+
+[[def]]
+id = "recipe/margherita"
+components."base:Name" = { text = "pizza margherita" }
+[def.components."food:Recipe"]
+cuisine = "italian"
+course = "main"
+serves = 2
+form = "form/baked"
+serve_hot = true
+steps = [
+  { id = "dough", technique = "technique/knead", minutes = 12, tools = ["bowl"], inputs = [{ kind = "ingredient/flour", g = 300 }, { water = true, g = 190 }, { kind = "ingredient/yeast", g = 3 }, { kind = "ingredient/salt", g = 6 }, { kind = "ingredient/olive_oil", g = 10 }] },
+  { id = "rise", technique = "technique/mix", minutes = 1, wait = 120, inputs = [{ step = "dough" }] },
+  { id = "top", technique = "technique/assemble", minutes = 6, tools = ["tray"], inputs = [{ step = "rise" }, { kind = "ingredient/tomato_sauce", g = 180 }, { kind = "ingredient/mozzarella", g = 200 }, { kind = "ingredient/basil", g = 8, optional = true }] },
+  { id = "bake", technique = "technique/bake", minutes = 2, wait = 12, tools = ["oven"], heat = { c = 92, min = 4 }, yield = 0.9, inputs = [{ step = "top" }] },
+]
+
+[[def]]
+id = "recipe/minestrone"
+components."base:Name" = { text = "minestrone" }
+[def.components."food:Recipe"]
+cuisine = "italian"
+course = "soup"
+serves = 4
+form = "form/soup"
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 15, tools = ["knife", "board"], inputs = [{ kind = "ingredient/onion", g = 120 }, { kind = "ingredient/carrot", g = 120 }, { kind = "ingredient/celery", g = 80 }, { kind = "ingredient/zucchini", g = 150 }, { kind = "ingredient/potato", g = 200 }] },
+  { id = "soup", technique = "technique/simmer", minutes = 6, wait = 30, tools = ["hob", "pot"], heat = { c = 95, min = 20 }, inputs = [{ step = "prep" }, { kind = "ingredient/canned_tomatoes", g = 400 }, { kind = "ingredient/cannellini", g = 400 }, { kind = "ingredient/stock", g = 1000 }, { kind = "ingredient/olive_oil", g = 30 }, { kind = "ingredient/salt", g = 5 }] },
+  { id = "pasta", technique = "technique/simmer", minutes = 2, wait = 10, tools = ["hob", "pot"], heat = { c = 95, min = 8 }, inputs = [{ step = "soup" }, { kind = "ingredient/macaroni", g = 80 }, { kind = "ingredient/parmesan", g = 30, optional = true }] },
+]
+
+[[def]]
+id = "recipe/pesto_pasta"
+components."base:Name" = { text = "pasta with pesto" }
+[def.components."food:Recipe"]
+cuisine = "italian"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "pesto", technique = "technique/blend", minutes = 6, tools = ["blender"], inputs = [{ kind = "ingredient/basil", g = 50 }, { kind = "ingredient/pine_nuts", g = 30 }, { kind = "ingredient/parmesan", g = 40 }, { kind = "ingredient/garlic", g = 5 }, { kind = "ingredient/olive_oil", g = 70 }, { kind = "ingredient/salt", g = 1 }] },
+  { id = "pasta", technique = "technique/boil", minutes = 2, wait = 10, tools = ["hob", "pot"], heat = { c = 100, min = 9 }, inputs = [{ kind = "ingredient/spaghetti", g = 200 }, { water = true, g = 230 }, { kind = "ingredient/salt", g = 3 }] },
+  { id = "toss", technique = "technique/mix", minutes = 2, inputs = [{ step = "pesto" }, { step = "pasta" }] },
+]
+
+[[def]]
+id = "recipe/tiramisu"
+components."base:Name" = { text = "tiramisù" }
+[def.components."food:Recipe"]
+cuisine = "italian"
+course = "dessert"
+serves = 6
+form = "form/dessert"
+steps = [
+  { id = "cream", technique = "technique/whisk", minutes = 12, tools = ["bowl"], inputs = [{ kind = "ingredient/egg", g = 220 }, { kind = "ingredient/sugar", g = 90 }, { kind = "ingredient/mascarpone", g = 500 }] },
+  { id = "layer", technique = "technique/assemble", minutes = 10, tools = ["bowl"], inputs = [{ step = "cream" }, { kind = "ingredient/ladyfingers", g = 200 }, { kind = "ingredient/coffee", g = 250 }, { kind = "ingredient/cocoa", g = 10 }] },
+  { id = "set", technique = "technique/mix", minutes = 1, wait = 360, chill = true, inputs = [{ step = "layer" }] },
+]
+
+[[def]]
+id = "recipe/caprese"
+components."base:Name" = { text = "insalata caprese" }
+[def.components."food:Recipe"]
+cuisine = "italian"
+course = "salad"
+serves = 2
+form = "form/salad"
+steps = [
+  { id = "slice", technique = "technique/chop", minutes = 6, tools = ["knife", "board"], inputs = [{ kind = "ingredient/tomato", g = 300 }, { kind = "ingredient/mozzarella", g = 250 }, { kind = "ingredient/basil", g = 8 }, { kind = "ingredient/olive_oil", g = 25 }, { kind = "ingredient/salt", g = 2 }, { kind = "ingredient/black_pepper", g = 0.5, optional = true }] },
+]
+
+[[def]]
+id = "recipe/omelette"
+components."base:Name" = { text = "French omelette" }
+[def.components."food:Recipe"]
+cuisine = "french"
+course = "breakfast"
+serves = 1
+serve_hot = true
+steps = [
+  { id = "beat", technique = "technique/whisk", minutes = 2, tools = ["bowl"], inputs = [{ kind = "ingredient/egg", g = 165 }, { kind = "ingredient/salt", g = 1 }] },
+  { id = "cook", technique = "technique/fry", minutes = 4, tools = ["hob", "pan"], heat = { c = 70, min = 1 }, inputs = [{ step = "beat" }, { kind = "ingredient/butter", g = 15 }, { kind = "ingredient/parsley", g = 3, optional = true }, { kind = "ingredient/gruyere", g = 30, optional = true }] },
+]
+
+[[def]]
+id = "recipe/ratatouille"
+components."base:Name" = { text = "ratatouille" }
+[def.components."food:Recipe"]
+cuisine = "french"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 20, tools = ["knife", "board"], inputs = [{ kind = "ingredient/eggplant", g = 400 }, { kind = "ingredient/zucchini", g = 400 }, { kind = "ingredient/bell_pepper", g = 300 }, { kind = "ingredient/onion", g = 200 }, { kind = "ingredient/garlic", g = 12 }, { kind = "ingredient/tomato", g = 400 }] },
+  { id = "stew", technique = "technique/braise", minutes = 10, wait = 40, tools = ["hob", "pot"], heat = { c = 95, min = 30 }, inputs = [{ step = "prep" }, { kind = "ingredient/olive_oil", g = 60 }, { kind = "ingredient/thyme", g = 2 }, { kind = "ingredient/salt", g = 7 }, { kind = "ingredient/black_pepper", g = 1 }] },
+]
+
+[[def]]
+id = "recipe/onion_soup"
+components."base:Name" = { text = "French onion soup" }
+[def.components."food:Recipe"]
+cuisine = "french"
+course = "soup"
+serves = 4
+form = "form/soup"
+serve_hot = true
+steps = [
+  { id = "onions", technique = "technique/caramelize", minutes = 45, tools = ["hob", "pot", "knife", "board"], heat = { c = 100, min = 20 }, yield = 0.6, inputs = [{ kind = "ingredient/onion", g = 1000 }, { kind = "ingredient/butter", g = 50 }, { kind = "ingredient/salt", g = 4 }, { kind = "ingredient/sugar", g = 3, optional = true }] },
+  { id = "soup", technique = "technique/simmer", minutes = 5, wait = 30, tools = ["hob", "pot"], heat = { c = 95, min = 20 }, inputs = [{ step = "onions" }, { kind = "ingredient/beef_stock", g = 1200 }, { kind = "ingredient/flour", g = 15 }, { kind = "ingredient/thyme", g = 1, optional = true }] },
+  { id = "gratin", technique = "technique/bake", minutes = 5, wait = 8, tools = ["oven"], heat = { c = 95, min = 3 }, inputs = [{ step = "soup" }, { kind = "ingredient/baguette", g = 150 }, { kind = "ingredient/gruyere", g = 150 }] },
+]
+
+[[def]]
+id = "recipe/quiche_lorraine"
+components."base:Name" = { text = "quiche lorraine" }
+[def.components."food:Recipe"]
+cuisine = "french"
+course = "main"
+serves = 6
+form = "form/baked"
+serve_hot = true
+steps = [
+  { id = "pastry", technique = "technique/knead", minutes = 10, wait = 30, chill = true, tools = ["bowl"], inputs = [{ kind = "ingredient/flour", g = 220 }, { kind = "ingredient/butter", g = 110 }, { water = true, g = 50 }, { kind = "ingredient/salt", g = 2 }] },
+  { id = "blind", technique = "technique/bake", minutes = 5, wait = 15, tools = ["oven", "tray"], heat = { c = 95, min = 10 }, inputs = [{ step = "pastry" }] },
+  { id = "filling", technique = "technique/whisk", minutes = 8, tools = ["hob", "pan", "bowl"], heat = { c = 80, min = 3 }, inputs = [{ kind = "ingredient/bacon", g = 180 }, { kind = "ingredient/egg", g = 220 }, { kind = "ingredient/cream", g = 300 }, { kind = "ingredient/gruyere", g = 100 }, { kind = "ingredient/black_pepper", g = 1 }] },
+  { id = "bake", technique = "technique/bake", minutes = 3, wait = 35, tools = ["oven"], heat = { c = 80, min = 10 }, inputs = [{ step = "blind" }, { step = "filling" }] },
+]
+
+[[def]]
+id = "recipe/crepes"
+components."base:Name" = { text = "crêpes" }
+[def.components."food:Recipe"]
+cuisine = "french"
+course = "breakfast"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "batter", technique = "technique/whisk", minutes = 6, wait = 30, tools = ["bowl"], inputs = [{ kind = "ingredient/flour", g = 125 }, { kind = "ingredient/egg", g = 110 }, { kind = "ingredient/milk", g = 300 }, { kind = "ingredient/butter", g = 20 }, { kind = "ingredient/sugar", g = 10, optional = true }, { kind = "ingredient/salt", g = 1 }] },
+  { id = "cook", technique = "technique/fry", minutes = 20, tools = ["hob", "pan"], heat = { c = 85, min = 1 }, yield = 0.95, inputs = [{ step = "batter" }, { class = "oil", g = 5 }] },
+  { id = "serve", technique = "technique/assemble", minutes = 2, inputs = [{ step = "cook" }, { kind = "ingredient/sugar", g = 20, optional = true }, { kind = "ingredient/lemon", g = 30, optional = true }] },
+]
+
+[[def]]
+id = "recipe/green_salad"
+components."base:Name" = { text = "green salad with vinaigrette" }
+[def.components."food:Recipe"]
+cuisine = "french"
+course = "salad"
+serves = 2
+form = "form/salad"
+steps = [
+  { id = "dress", technique = "technique/emulsify", minutes = 3, tools = ["bowl"], inputs = [{ kind = "ingredient/olive_oil", g = 30 }, { kind = "ingredient/vinegar", g = 10 }, { kind = "ingredient/mustard", g = 5 }, { kind = "ingredient/salt", g = 1 }] },
+  { id = "toss", technique = "technique/mix", minutes = 3, tools = ["bowl"], inputs = [{ kind = "ingredient/lettuce", g = 200 }, { step = "dress" }] },
+]
+
+[[def]]
+id = "recipe/full_breakfast"
+components."base:Name" = { text = "full breakfast" }
+[def.components."food:Recipe"]
+cuisine = "british"
+course = "breakfast"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "sausages", technique = "technique/fry", minutes = 15, tools = ["hob", "pan"], heat = { c = 75, min = 4 }, inputs = [{ kind = "ingredient/sausages", g = 240 }, { class = "oil", g = 10 }] },
+  { id = "bacon", technique = "technique/fry", minutes = 6, tools = ["hob", "pan"], heat = { c = 75, min = 2 }, inputs = [{ kind = "ingredient/bacon", g = 120 }] },
+  { id = "sides", technique = "technique/fry", minutes = 8, tools = ["hob", "pan", "pot"], heat = { c = 90, min = 3 }, inputs = [{ kind = "ingredient/mushrooms", g = 120 }, { kind = "ingredient/tomato", g = 200 }, { kind = "ingredient/baked_beans", g = 415 }] },
+  { id = "eggs", technique = "technique/fry", minutes = 4, tools = ["hob", "pan"], heat = { c = 70, min = 1 }, inputs = [{ kind = "ingredient/egg", g = 110 }, { class = "oil", g = 10 }] },
+  { id = "toast", technique = "technique/toast", minutes = 3, tools = ["toaster"], heat = { c = 80, min = 1 }, inputs = [{ kind = "ingredient/bread", g = 72 }, { kind = "ingredient/butter", g = 15 }] },
+]
+
+[[def]]
+id = "recipe/beans_on_toast"
+components."base:Name" = { text = "beans on toast" }
+[def.components."food:Recipe"]
+cuisine = "british"
+course = "breakfast"
+serves = 1
+serve_hot = true
+steps = [
+  { id = "beans", technique = "technique/simmer", minutes = 2, wait = 4, tools = ["hob", "pot"], heat = { c = 85, min = 2 }, inputs = [{ kind = "ingredient/baked_beans", g = 415 }] },
+  { id = "toast", technique = "technique/toast", minutes = 3, tools = ["toaster"], heat = { c = 80, min = 1 }, inputs = [{ kind = "ingredient/bread", g = 72 }, { kind = "ingredient/butter", g = 10 }] },
+  { id = "serve", technique = "technique/assemble", minutes = 1, inputs = [{ step = "beans" }, { step = "toast" }, { kind = "ingredient/cheddar", g = 30, optional = true }] },
+]
+
+[[def]]
+id = "recipe/shepherds_pie"
+components."base:Name" = { text = "shepherd's pie" }
+[def.components."food:Recipe"]
+cuisine = "british"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "mash", technique = "technique/boil", minutes = 8, wait = 20, tools = ["hob", "pot", "knife", "board"], heat = { c = 98, min = 15 }, yield = 0.95, inputs = [{ kind = "ingredient/potato", g = 900 }, { kind = "ingredient/butter", g = 50 }, { kind = "ingredient/milk", g = 80 }, { kind = "ingredient/salt", g = 4 }] },
+  { id = "filling", technique = "technique/fry", minutes = 15, wait = 20, tools = ["hob", "pan", "knife", "board"], heat = { c = 90, min = 15 }, inputs = [{ kind = "ingredient/lamb_mince", g = 500 }, { kind = "ingredient/onion", g = 150 }, { kind = "ingredient/carrot", g = 120 }, { kind = "ingredient/peas", g = 100 }, { kind = "ingredient/tomato_paste", g = 30 }, { kind = "ingredient/worcestershire", g = 15 }, { kind = "ingredient/stock", g = 250 }, { class = "oil", g = 15 }] },
+  { id = "bake", technique = "technique/assemble", minutes = 5, wait = 25, tools = ["oven", "tray"], heat = { c = 85, min = 10 }, inputs = [{ step = "mash" }, { step = "filling" }] },
+]
+
+[[def]]
+id = "recipe/fish_and_chips"
+components."base:Name" = { text = "fish and chips" }
+[def.components."food:Recipe"]
+cuisine = "british"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "chips", technique = "technique/deep_fry", minutes = 15, tools = ["hob", "pot", "knife", "board"], heat = { c = 95, min = 8 }, yield = 0.75, inputs = [{ kind = "ingredient/potato", g = 700 }, { class = "oil", g = 80 }, { kind = "ingredient/salt", g = 4 }] },
+  { id = "batter", technique = "technique/whisk", minutes = 4, tools = ["bowl"], inputs = [{ kind = "ingredient/flour", g = 120 }, { kind = "ingredient/baking_powder", g = 4 }, { water = true, g = 160 }, { kind = "ingredient/salt", g = 2 }] },
+  { id = "fish", technique = "technique/deep_fry", minutes = 10, tools = ["hob", "pot"], heat = { c = 75, min = 3 }, inputs = [{ step = "batter" }, { kind = "ingredient/white_fish", g = 350 }, { class = "oil", g = 50 }] },
+  { id = "serve", technique = "technique/assemble", minutes = 1, inputs = [{ step = "chips" }, { step = "fish" }, { kind = "ingredient/lemon", g = 30, optional = true }, { kind = "ingredient/vinegar", g = 10, optional = true }] },
+]
+
+[[def]]
+id = "recipe/roast_chicken"
+components."base:Name" = { text = "roast chicken with potatoes" }
+[def.components."food:Recipe"]
+cuisine = "british"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 12, tools = ["knife", "board", "tray"], inputs = [{ kind = "ingredient/chicken_whole", g = 1600 }, { kind = "ingredient/potato", g = 800 }, { kind = "ingredient/carrot", g = 300 }, { class = "oil", g = 30 }, { kind = "ingredient/salt", g = 8 }, { kind = "ingredient/thyme", g = 2, optional = true }] },
+  { id = "roast", technique = "technique/roast", minutes = 5, wait = 90, tools = ["oven"], heat = { c = 75, min = 20 }, yield = 0.8, inputs = [{ step = "prep" }] },
+]
+
+[[def]]
+id = "recipe/porridge"
+components."base:Name" = { text = "porridge" }
+[def.components."food:Recipe"]
+cuisine = "british"
+course = "breakfast"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "cook", technique = "technique/simmer", minutes = 8, tools = ["hob", "pot"], heat = { c = 90, min = 4 }, inputs = [{ kind = "ingredient/oats", g = 100 }, { kind = "ingredient/milk", g = 500 }, { kind = "ingredient/salt", g = 1 }] },
+  { id = "serve", technique = "technique/assemble", minutes = 1, inputs = [{ step = "cook" }, { kind = "ingredient/honey", g = 20, optional = true }, { kind = "ingredient/banana", g = 120, optional = true }] },
+]
+
+[[def]]
+id = "recipe/cheese_toastie"
+components."base:Name" = { text = "cheese toastie" }
+[def.components."food:Recipe"]
+cuisine = "british"
+course = "snack"
+serves = 1
+form = "form/sandwich"
+serve_hot = true
+steps = [
+  { id = "build", technique = "technique/assemble", minutes = 2, tools = ["knife"], inputs = [{ kind = "ingredient/bread", g = 72 }, { kind = "ingredient/cheddar", g = 60 }, { kind = "ingredient/butter", g = 10 }] },
+  { id = "toast", technique = "technique/fry", minutes = 5, tools = ["hob", "pan"], heat = { c = 70, min = 2 }, inputs = [{ step = "build" }] },
+]
+
+[[def]]
+id = "recipe/blt"
+components."base:Name" = { text = "BLT sandwich" }
+[def.components."food:Recipe"]
+cuisine = "american"
+course = "snack"
+serves = 1
+form = "form/sandwich"
+steps = [
+  { id = "bacon", technique = "technique/fry", minutes = 6, tools = ["hob", "pan"], heat = { c = 75, min = 2 }, inputs = [{ kind = "ingredient/bacon", g = 60 }] },
+  { id = "build", technique = "technique/assemble", minutes = 4, tools = ["knife", "toaster"], inputs = [{ step = "bacon" }, { kind = "ingredient/bread", g = 72 }, { kind = "ingredient/lettuce", g = 30 }, { kind = "ingredient/tomato", g = 60 }, { kind = "ingredient/mayonnaise", g = 15 }] },
+]
+
+[[def]]
+id = "recipe/schnitzel"
+components."base:Name" = { text = "schnitzel" }
+[def.components."food:Recipe"]
+cuisine = "german"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "bread", technique = "technique/assemble", minutes = 8, tools = ["bowl"], inputs = [{ kind = "ingredient/pork_loin", g = 300 }, { kind = "ingredient/flour", g = 40 }, { kind = "ingredient/egg", g = 55 }, { kind = "ingredient/breadcrumbs", g = 80 }, { kind = "ingredient/salt", g = 2 }] },
+  { id = "fry", technique = "technique/fry", minutes = 8, tools = ["hob", "pan"], heat = { c = 72, min = 3 }, inputs = [{ step = "bread" }, { class = "oil", g = 60 }] },
+  { id = "serve", technique = "technique/assemble", minutes = 1, inputs = [{ step = "fry" }, { kind = "ingredient/lemon", g = 30, optional = true }] },
+]
+
+[[def]]
+id = "recipe/kartoffelsalat"
+components."base:Name" = { text = "potato salad" }
+[def.components."food:Recipe"]
+cuisine = "german"
+course = "side"
+serves = 4
+form = "form/salad"
+steps = [
+  { id = "boil", technique = "technique/boil", minutes = 5, wait = 20, tools = ["hob", "pot"], heat = { c = 98, min = 15 }, inputs = [{ kind = "ingredient/potato", g = 800 }] },
+  { id = "dress", technique = "technique/mix", minutes = 8, tools = ["knife", "board", "bowl"], inputs = [{ step = "boil" }, { kind = "ingredient/onion", g = 80 }, { kind = "ingredient/stock", g = 150 }, { kind = "ingredient/vinegar", g = 40 }, { kind = "ingredient/oil", g = 40 }, { kind = "ingredient/mustard", g = 10 }, { kind = "ingredient/salt", g = 5 }] },
+  { id = "rest", technique = "technique/mix", minutes = 1, wait = 30, inputs = [{ step = "dress" }] },
+]
+
+[[def]]
+id = "recipe/goulash"
+components."base:Name" = { text = "goulash" }
+[def.components."food:Recipe"]
+cuisine = "german"
+course = "main"
+serves = 4
+form = "form/soup"
+serve_hot = true
+steps = [
+  { id = "brown", technique = "technique/fry", minutes = 12, tools = ["hob", "pot", "knife", "board"], heat = { c = 80, min = 5 }, inputs = [{ kind = "ingredient/beef_chuck", g = 750 }, { kind = "ingredient/onion", g = 300 }, { class = "oil", g = 30 }] },
+  { id = "stew", technique = "technique/braise", minutes = 5, wait = 120, tools = ["hob", "pot"], heat = { c = 95, min = 90 }, inputs = [{ step = "brown" }, { kind = "ingredient/paprika", g = 20 }, { kind = "ingredient/caraway", g = 3 }, { kind = "ingredient/tomato_paste", g = 30 }, { kind = "ingredient/beef_stock", g = 800 }, { kind = "ingredient/garlic", g = 8 }, { kind = "ingredient/salt", g = 7 }] },
+]
+
+[[def]]
+id = "recipe/pancakes"
+components."base:Name" = { text = "pancakes" }
+[def.components."food:Recipe"]
+cuisine = "american"
+course = "breakfast"
+serves = 3
+serve_hot = true
+steps = [
+  { id = "batter", technique = "technique/whisk", minutes = 5, tools = ["bowl"], inputs = [{ kind = "ingredient/flour", g = 200 }, { kind = "ingredient/milk", g = 300 }, { kind = "ingredient/egg", g = 55 }, { kind = "ingredient/sugar", g = 20 }, { kind = "ingredient/baking_powder", g = 8 }, { kind = "ingredient/butter", g = 30 }, { kind = "ingredient/salt", g = 2 }] },
+  { id = "cook", technique = "technique/fry", minutes = 15, tools = ["hob", "pan"], heat = { c = 90, min = 2 }, yield = 0.95, inputs = [{ step = "batter" }, { class = "oil", g = 5 }] },
+  { id = "serve", technique = "technique/assemble", minutes = 1, inputs = [{ step = "cook" }, { kind = "ingredient/maple_syrup", g = 60, optional = true }] },
+]
+
+[[def]]
+id = "recipe/burger"
+components."base:Name" = { text = "cheeseburger" }
+[def.components."food:Recipe"]
+cuisine = "american"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "patties", technique = "technique/assemble", minutes = 5, tools = ["bowl"], inputs = [{ kind = "ingredient/beef_mince", g = 300 }, { kind = "ingredient/salt", g = 3 }, { kind = "ingredient/black_pepper", g = 1 }] },
+  { id = "grill", technique = "technique/fry", minutes = 8, tools = ["hob", "pan"], heat = { c = 71, min = 2 }, inputs = [{ step = "patties" }, { class = "oil", g = 5 }] },
+  { id = "build", technique = "technique/assemble", minutes = 4, tools = ["knife", "board"], inputs = [{ step = "grill" }, { kind = "ingredient/burger_buns", g = 120 }, { kind = "ingredient/cheddar", g = 40 }, { kind = "ingredient/lettuce", g = 30 }, { kind = "ingredient/tomato", g = 80 }, { kind = "ingredient/onion", g = 30, optional = true }, { kind = "ingredient/ketchup", g = 30, optional = true }] },
+]
+
+[[def]]
+id = "recipe/mac_and_cheese"
+components."base:Name" = { text = "macaroni cheese" }
+[def.components."food:Recipe"]
+cuisine = "american"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "pasta", technique = "technique/boil", minutes = 2, wait = 9, tools = ["hob", "pot"], heat = { c = 100, min = 8 }, inputs = [{ kind = "ingredient/macaroni", g = 300 }, { water = true, g = 340 }, { kind = "ingredient/salt", g = 3 }] },
+  { id = "sauce", technique = "technique/whisk", minutes = 10, tools = ["hob", "pot", "grater"], heat = { c = 90, min = 3 }, inputs = [{ kind = "ingredient/butter", g = 40 }, { kind = "ingredient/flour", g = 40 }, { kind = "ingredient/milk", g = 600 }, { kind = "ingredient/cheddar", g = 250 }, { kind = "ingredient/mustard", g = 5, optional = true }, { kind = "ingredient/salt", g = 2 }] },
+  { id = "bake", technique = "technique/mix", minutes = 3, wait = 20, tools = ["oven", "tray"], heat = { c = 85, min = 5 }, inputs = [{ step = "pasta" }, { step = "sauce" }, { kind = "ingredient/breadcrumbs", g = 30, optional = true }] },
+]
+
+[[def]]
+id = "recipe/fried_chicken"
+components."base:Name" = { text = "fried chicken" }
+[def.components."food:Recipe"]
+cuisine = "american"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "brine", technique = "technique/marinate", minutes = 5, wait = 240, chill = true, tools = ["bowl"], inputs = [{ kind = "ingredient/chicken_thigh", g = 1000 }, { kind = "ingredient/milk", g = 300 }, { kind = "ingredient/lemon", g = 30 }, { kind = "ingredient/salt", g = 10 }] },
+  { id = "coat", technique = "technique/mix", minutes = 6, tools = ["bowl"], inputs = [{ step = "brine" }, { kind = "ingredient/flour", g = 200 }, { kind = "ingredient/paprika", g = 6 }, { kind = "ingredient/black_pepper", g = 3 }, { kind = "ingredient/baking_powder", g = 4 }] },
+  { id = "fry", technique = "technique/deep_fry", minutes = 25, tools = ["hob", "pot"], heat = { c = 75, min = 6 }, yield = 0.85, inputs = [{ step = "coat" }, { class = "oil", g = 120 }] },
+]
+
+[[def]]
+id = "recipe/choc_chip_cookies"
+components."base:Name" = { text = "chocolate chip cookies" }
+[def.components."food:Recipe"]
+cuisine = "american"
+course = "dessert"
+serves = 8
+form = "form/baked"
+steps = [
+  { id = "dough", technique = "technique/mix", minutes = 10, tools = ["bowl"], inputs = [{ kind = "ingredient/butter", g = 115 }, { kind = "ingredient/brown_sugar", g = 100 }, { kind = "ingredient/sugar", g = 50 }, { kind = "ingredient/egg", g = 55 }, { kind = "ingredient/flour", g = 190 }, { kind = "ingredient/baking_powder", g = 4 }, { kind = "ingredient/chocolate", g = 170 }, { kind = "ingredient/salt", g = 2 }] },
+  { id = "chill", technique = "technique/mix", minutes = 1, wait = 60, chill = true, inputs = [{ step = "dough" }] },
+  { id = "bake", technique = "technique/bake", minutes = 5, wait = 12, tools = ["oven", "tray"], heat = { c = 92, min = 3 }, yield = 0.92, inputs = [{ step = "chill" }] },
+]
+
+[[def]]
+id = "recipe/scrambled_eggs_toast"
+components."base:Name" = { text = "scrambled eggs on toast" }
+[def.components."food:Recipe"]
+cuisine = "american"
+course = "breakfast"
+serves = 1
+serve_hot = true
+steps = [
+  { id = "eggs", technique = "technique/scramble", minutes = 4, tools = ["hob", "pan"], heat = { c = 72, min = 1 }, inputs = [{ kind = "ingredient/egg", g = 110 }, { kind = "ingredient/butter", g = 10 }, { kind = "ingredient/milk", g = 20, optional = true }, { kind = "ingredient/salt", g = 1 }] },
+  { id = "toast", technique = "technique/toast", minutes = 3, tools = ["toaster"], heat = { c = 80, min = 1 }, inputs = [{ kind = "ingredient/bread", g = 72 }, { kind = "ingredient/butter", g = 8 }] },
+]
+
+[[def]]
+id = "recipe/chili_con_carne"
+components."base:Name" = { text = "chili con carne" }
+[def.components."food:Recipe"]
+cuisine = "mexican"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "prep", technique = "technique/chop", minutes = 8, tools = ["knife", "board"], inputs = [{ kind = "ingredient/onion", g = 200 }, { kind = "ingredient/garlic", g = 10 }, { kind = "ingredient/bell_pepper", g = 150 }] },
+  { id = "brown", technique = "technique/fry", minutes = 10, tools = ["hob", "pot"], heat = { c = 80, min = 5 }, inputs = [{ step = "prep" }, { kind = "ingredient/beef_mince", g = 500 }, { class = "oil", g = 15 }, { kind = "ingredient/chili_powder", g = 10 }, { kind = "ingredient/cumin", g = 5 }, { kind = "ingredient/paprika", g = 4 }] },
+  { id = "simmer", technique = "technique/simmer", minutes = 3, wait = 60, tools = ["hob", "pot"], heat = { c = 95, min = 40 }, inputs = [{ step = "brown" }, { kind = "ingredient/canned_tomatoes", g = 400 }, { kind = "ingredient/kidney_beans", g = 400 }, { kind = "ingredient/salt", g = 6 }] },
+  { id = "rice", technique = "technique/assemble", minutes = 1, inputs = [{ kind = "ingredient/rice_cooked", g = 500, optional = true, stale_max = 0.4 }] },
+]
+
+[[def]]
+id = "recipe/chicken_tacos"
+components."base:Name" = { text = "chicken tacos" }
+[def.components."food:Recipe"]
+cuisine = "mexican"
+course = "main"
+serves = 3
+serve_hot = true
+steps = [
+  { id = "season", technique = "technique/marinate", minutes = 5, wait = 20, tools = ["knife", "board", "bowl"], inputs = [{ kind = "ingredient/chicken_thigh", g = 450 }, { kind = "ingredient/lime", g = 30 }, { kind = "ingredient/chili_powder", g = 4 }, { kind = "ingredient/cumin", g = 3 }, { kind = "ingredient/garlic", g = 6 }, { kind = "ingredient/salt", g = 4 }] },
+  { id = "cook", technique = "technique/fry", minutes = 10, tools = ["hob", "pan"], heat = { c = 75, min = 3 }, inputs = [{ step = "season" }, { class = "oil", g = 15 }] },
+  { id = "salsa", technique = "technique/chop", minutes = 10, tools = ["knife", "board"], inputs = [{ kind = "ingredient/tomato", g = 250 }, { kind = "ingredient/onion", g = 60 }, { kind = "ingredient/coriander", g = 10 }, { kind = "ingredient/chili", g = 8 }, { kind = "ingredient/lime", g = 20 }, { kind = "ingredient/salt", g = 2 }] },
+  { id = "warm", technique = "technique/fry", minutes = 4, tools = ["hob", "pan"], heat = { c = 70, min = 1 }, inputs = [{ kind = "ingredient/tortilla_corn", g = 300 }] },
+  { id = "serve", technique = "technique/assemble", minutes = 4, inputs = [{ step = "cook" }, { step = "salsa" }, { step = "warm" }] },
+]
+
+[[def]]
+id = "recipe/guacamole"
+components."base:Name" = { text = "guacamole" }
+[def.components."food:Recipe"]
+cuisine = "mexican"
+course = "snack"
+serves = 4
+form = "form/salad"
+steps = [
+  { id = "mash", technique = "technique/mix", minutes = 8, tools = ["knife", "board", "bowl"], inputs = [{ kind = "ingredient/avocado", g = 450 }, { kind = "ingredient/lime", g = 30 }, { kind = "ingredient/onion", g = 40 }, { kind = "ingredient/tomato", g = 80 }, { kind = "ingredient/coriander", g = 8 }, { kind = "ingredient/chili", g = 5, optional = true }, { kind = "ingredient/salt", g = 3 }] },
+]
+
+[[def]]
+id = "recipe/quesadillas"
+components."base:Name" = { text = "black bean quesadillas" }
+[def.components."food:Recipe"]
+cuisine = "mexican"
+course = "main"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "fill", technique = "technique/assemble", minutes = 6, tools = ["knife", "board"], inputs = [{ kind = "ingredient/tortilla_flour", g = 180 }, { kind = "ingredient/cheddar", g = 120 }, { kind = "ingredient/black_beans", g = 200 }, { kind = "ingredient/bell_pepper", g = 80, optional = true }] },
+  { id = "cook", technique = "technique/fry", minutes = 8, tools = ["hob", "pan"], heat = { c = 75, min = 2 }, inputs = [{ step = "fill" }, { class = "oil", g = 5 }] },
+]
+
+[[def]]
+id = "recipe/arroz_rojo"
+components."base:Name" = { text = "Mexican rice" }
+[def.components."food:Recipe"]
+cuisine = "mexican"
+course = "side"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "blend", technique = "technique/blend", minutes = 3, tools = ["blender"], inputs = [{ kind = "ingredient/tomato", g = 250 }, { kind = "ingredient/onion", g = 60 }, { kind = "ingredient/garlic", g = 6 }] },
+  { id = "toast", technique = "technique/fry", minutes = 5, tools = ["hob", "pot"], heat = { c = 110, min = 2 }, inputs = [{ kind = "ingredient/rice", g = 300 }, { class = "oil", g = 25 }] },
+  { id = "simmer", technique = "technique/simmer", minutes = 3, wait = 20, tools = ["hob", "pot"], heat = { c = 98, min = 15 }, yield = 0.97, inputs = [{ step = "blend" }, { step = "toast" }, { kind = "ingredient/stock", g = 500 }, { kind = "ingredient/salt", g = 5 }] },
+]
+
+[[def]]
+id = "recipe/huevos_rancheros"
+components."base:Name" = { text = "huevos rancheros" }
+[def.components."food:Recipe"]
+cuisine = "mexican"
+course = "breakfast"
+serves = 2
+serve_hot = true
+steps = [
+  { id = "salsa", technique = "technique/simmer", minutes = 6, wait = 8, tools = ["hob", "pan", "knife", "board"], heat = { c = 90, min = 5 }, inputs = [{ kind = "ingredient/tomato", g = 300 }, { kind = "ingredient/onion", g = 60 }, { kind = "ingredient/chili", g = 8 }, { kind = "ingredient/garlic", g = 5 }, { kind = "ingredient/salt", g = 2 }, { class = "oil", g = 10 }] },
+  { id = "eggs", technique = "technique/fry", minutes = 5, tools = ["hob", "pan"], heat = { c = 70, min = 1 }, inputs = [{ kind = "ingredient/egg", g = 220 }, { class = "oil", g = 10 }] },
+  { id = "serve", technique = "technique/assemble", minutes = 4, tools = ["hob", "pan"], inputs = [{ step = "salsa" }, { step = "eggs" }, { kind = "ingredient/tortilla_corn", g = 100 }, { kind = "ingredient/black_beans", g = 200, optional = true }] },
+]
+
+[[def]]
+id = "recipe/jollof_rice"
+components."base:Name" = { text = "jollof rice" }
+[def.components."food:Recipe"]
+cuisine = "west_african"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "base", technique = "technique/blend", minutes = 5, tools = ["blender", "knife", "board"], inputs = [{ kind = "ingredient/tomato", g = 400 }, { kind = "ingredient/bell_pepper", g = 200 }, { kind = "ingredient/onion", g = 150 }, { kind = "ingredient/chili", g = 8 }] },
+  { id = "stew", technique = "technique/fry", minutes = 5, wait = 15, tools = ["hob", "pot"], heat = { c = 95, min = 10 }, inputs = [{ step = "base" }, { class = "oil", g = 60 }, { kind = "ingredient/tomato_paste", g = 70 }, { kind = "ingredient/curry_powder", g = 4 }, { kind = "ingredient/thyme", g = 2 }, { kind = "ingredient/salt", g = 6 }] },
+  { id = "rice", technique = "technique/simmer", minutes = 5, wait = 30, tools = ["hob", "pot"], heat = { c = 98, min = 20 }, yield = 0.95, inputs = [{ step = "stew" }, { kind = "ingredient/rice", g = 400 }, { kind = "ingredient/stock", g = 600 }] },
+]
+
+[[def]]
+id = "recipe/maafe"
+components."base:Name" = { text = "groundnut stew" }
+[def.components."food:Recipe"]
+cuisine = "west_african"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "brown", technique = "technique/fry", minutes = 10, tools = ["hob", "pot", "knife", "board"], heat = { c = 80, min = 5 }, inputs = [{ kind = "ingredient/chicken_thigh", g = 600 }, { kind = "ingredient/onion", g = 150 }, { class = "oil", g = 20 }] },
+  { id = "stew", technique = "technique/simmer", minutes = 5, wait = 35, tools = ["hob", "pot"], heat = { c = 95, min = 25 }, inputs = [{ step = "brown" }, { kind = "ingredient/peanut_butter", g = 150 }, { kind = "ingredient/canned_tomatoes", g = 400 }, { kind = "ingredient/sweet_potato", g = 400 }, { kind = "ingredient/stock", g = 500 }, { kind = "ingredient/chili", g = 8, optional = true }, { kind = "ingredient/salt", g = 5 }] },
+  { id = "rice", technique = "technique/assemble", minutes = 1, inputs = [{ kind = "ingredient/rice_cooked", g = 500, stale_max = 0.4 }] },
+]
+
+[[def]]
+id = "recipe/rice_and_peas"
+components."base:Name" = { text = "rice and peas" }
+[def.components."food:Recipe"]
+cuisine = "caribbean"
+course = "side"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "simmer", technique = "technique/simmer", minutes = 5, wait = 25, tools = ["hob", "pot"], heat = { c = 98, min = 18 }, yield = 0.95, inputs = [{ kind = "ingredient/rice", g = 300 }, { kind = "ingredient/kidney_beans", g = 400 }, { kind = "ingredient/coconut_milk", g = 400 }, { water = true, g = 200 }, { kind = "ingredient/spring_onion", g = 30 }, { kind = "ingredient/thyme", g = 2 }, { kind = "ingredient/allspice", g = 1 }, { kind = "ingredient/chili", g = 5, optional = true }, { kind = "ingredient/salt", g = 5 }] },
+]
+
+[[def]]
+id = "recipe/jerk_chicken"
+components."base:Name" = { text = "jerk chicken" }
+[def.components."food:Recipe"]
+cuisine = "caribbean"
+course = "main"
+serves = 4
+serve_hot = true
+steps = [
+  { id = "marinade", technique = "technique/blend", minutes = 8, tools = ["blender", "knife", "board"], inputs = [{ kind = "ingredient/spring_onion", g = 80 }, { kind = "ingredient/chili", g = 20 }, { kind = "ingredient/allspice", g = 6 }, { kind = "ingredient/thyme", g = 3 }, { kind = "ingredient/garlic", g = 15 }, { kind = "ingredient/ginger", g = 10 }, { kind = "ingredient/soy_sauce", g = 30 }, { kind = "ingredient/lime", g = 40 }, { kind = "ingredient/brown_sugar", g = 20 }, { class = "oil", g = 30 }, { kind = "ingredient/salt", g = 6 }] },
+  { id = "marinate", technique = "technique/marinate", minutes = 5, wait = 720, chill = true, tools = ["bowl"], inputs = [{ step = "marinade" }, { kind = "ingredient/chicken_thigh", g = 1000 }] },
+  { id = "roast", technique = "technique/roast", minutes = 5, wait = 40, tools = ["oven", "tray"], heat = { c = 76, min = 10 }, yield = 0.85, inputs = [{ step = "marinate" }] },
+]
+
+[[def]]
+id = "recipe/overnight_oats"
+components."base:Name" = { text = "overnight oats" }
+[def.components."food:Recipe"]
+cuisine = "american"
+course = "breakfast"
+serves = 1
+form = "form/dessert"
+steps = [
+  { id = "mix", technique = "technique/mix", minutes = 3, tools = ["bowl"], inputs = [{ kind = "ingredient/oats", g = 60 }, { kind = "ingredient/milk", g = 150 }, { kind = "ingredient/yogurt", g = 50 }, { kind = "ingredient/honey", g = 10 }, { kind = "ingredient/strawberries", g = 60, optional = true }] },
+  { id = "soak", technique = "technique/mix", minutes = 1, wait = 480, chill = true, inputs = [{ step = "mix" }] },
+]
+
+[[def]]
+id = "recipe/banana_smoothie"
+components."base:Name" = { text = "banana smoothie" }
+[def.components."food:Recipe"]
+cuisine = "american"
+course = "drink"
+serves = 1
+form = "form/soup"
+steps = [
+  { id = "blend", technique = "technique/blend", minutes = 3, tools = ["blender"], inputs = [{ kind = "ingredient/banana", g = 120 }, { kind = "ingredient/milk", g = 250 }, { kind = "ingredient/yogurt", g = 80 }, { kind = "ingredient/honey", g = 10, optional = true }] },
+]
+

@@ -1,0 +1,168 @@
+# Kinds of life event a generated past can hold. Ages are in years; `chance` is the share of lives that
+# contain one once old enough. `with` lists roles; the first is what the event involves and, with
+# `loss`, the person who dies in it. `recurring` is how many times a recurring experience happened;
+# `retold` how many times a year it is retold or thought back on; `trauma` the chance it left a trauma;
+# `group` keeps alternatives to one per life; `likes` are features it makes liked or disliked.
+#
+# Nothing here is sexual: generated pasts hold no sexual content, and anything involving a role is about
+# someone who exists only in the past, whose age cannot be checked.
+
+# ----- early childhood -----
+
+[[def]]
+id = "episode/beach_first"
+components."mind:Episode" = { what = "mind:life/first_time_at_the_sea", ages = [2.5, 5.5], chance = 0.55, with = ["mind:role/mother"], setting = "seaside", cues = ["mind:smell/sunscreen", "mind:concept/sea", "mind:concept/summer"], feel = { emotion = "joy", intensity = 0.5 }, retold = 0.3, likes = [["mind:activity/outdoors", 0.4]] }
+
+[[def]]
+id = "episode/grandparent_cooking"
+components."mind:Episode" = { what = "mind:life/cooking_at_grandmas", ages = [3.0, 12.0], chance = 0.6, with = ["mind:role/grandmother"], setting = "grandparents_home", cues = ["mind:smell/cooking_at_grandmas", "mind:concept/kitchen", "mind:concept/sunday"], feel = { emotion = "affection", intensity = 0.55 }, recurring = 120, retold = 1.0, likes = [["mind:taste/home_cooking", 0.7], ["mind:taste/savory", 0.3]] }
+
+[[def]]
+id = "episode/lost_in_shop"
+components."mind:Episode" = { what = "mind:life/got_lost_in_a_shop", ages = [3.0, 6.0], chance = 0.3, with = ["mind:role/mother"], setting = "shop", cues = ["mind:concept/crowd"], feel = { emotion = "fear", intensity = 0.6 }, trauma = 0.03, likes = [["mind:activity/crowds", -0.3]] }
+
+[[def]]
+id = "episode/bike"
+components."mind:Episode" = { what = "mind:life/learned_to_ride_a_bike", ages = [4.0, 8.0], chance = 0.8, with = ["mind:role/father"], setting = "outdoors", cues = ["mind:thing/bicycle"], feel = { emotion = "joy", intensity = 0.45 }, retold = 0.1, likes = [["mind:activity/outdoors", 0.3]] }
+
+[[def]]
+id = "episode/pet"
+components."mind:Episode" = { what = "mind:life/grew_up_with_a_dog", ages = [3.0, 15.0], chance = 0.4, with = ["mind:role/pet"], setting = "home", cues = ["mind:thing/dog"], feel = { emotion = "affection", intensity = 0.6 }, recurring = 300, retold = 0.5 }
+
+[[def]]
+id = "episode/pet_died"
+components."mind:Episode" = { what = "mind:life/the_dog_died", ages = [9.0, 19.0], chance = 0.35, with = ["mind:role/pet"], loss = true, setting = "home", cues = ["mind:thing/dog", "mind:concept/vet"], feel = { emotion = "sadness", intensity = 0.65 }, retold = 0.2 }
+
+# ----- childhood -----
+
+[[def]]
+id = "episode/first_school_day"
+components."mind:Episode" = { what = "mind:life/first_day_at_school", ages = [5.0, 6.5], chance = 0.85, with = ["mind:role/mother"], setting = "school", cues = ["mind:concept/school", "mind:thing/backpack"], feel = { emotion = "fear", intensity = 0.4 } }
+
+[[def]]
+id = "episode/best_friend"
+components."mind:Episode" = { what = "mind:life/played_with_best_friend", ages = [6.0, 13.0], chance = 0.85, with = ["mind:role/best_friend"], setting = "outdoors", cues = ["mind:concept/games", "mind:concept/summer"], feel = { emotion = "joy", intensity = 0.5 }, recurring = 200, retold = 0.3 }
+
+[[def]]
+id = "episode/bullied"
+components."mind:Episode" = { what = "mind:life/was_bullied", ages = [7.0, 15.0], chance = 0.22, with = ["mind:role/bully"], setting = "school", cues = ["mind:concept/school", "mind:concept/laughter"], feel = { emotion = "shame", intensity = 0.7 }, recurring = 30, trauma = 0.12, retold = 0.5, likes = [["mind:activity/crowds", -0.4]] }
+
+[[def]]
+id = "episode/broke_arm"
+components."mind:Episode" = { what = "mind:life/broke_an_arm", ages = [6.0, 15.0], chance = 0.18, with = ["mind:role/father"], setting = "outdoors", cues = ["mind:concept/hospital", "mind:concept/pain"], feel = { emotion = "fear", intensity = 0.6 }, retold = 0.3 }
+
+[[def]]
+id = "episode/divorce"
+components."mind:Episode" = { what = "mind:life/parents_divorced", ages = [4.0, 17.0], chance = 0.25, with = ["mind:role/father", "mind:role/mother"], setting = "home", cues = ["mind:concept/shouting", "mind:concept/conflict"], feel = { emotion = "sadness", intensity = 0.75 }, trauma = 0.08, retold = 0.4 }
+
+[[def]]
+id = "episode/family_holidays"
+components."mind:Episode" = { what = "mind:life/family_holidays", ages = [5.0, 15.0], chance = 0.6, with = ["mind:role/mother", "mind:role/sibling"], setting = "seaside", cues = ["mind:smell/sunscreen", "mind:concept/sea", "mind:concept/summer"], feel = { emotion = "joy", intensity = 0.5 }, recurring = 8, retold = 0.6, likes = [["mind:activity/outdoors", 0.3]] }
+
+[[def]]
+id = "episode/sibling_fights"
+components."mind:Episode" = { what = "mind:life/fought_with_sibling", ages = [5.0, 15.0], chance = 0.55, with = ["mind:role/sibling"], setting = "home", cues = ["mind:concept/shouting"], feel = { emotion = "anger", intensity = 0.3 }, recurring = 100 }
+
+[[def]]
+id = "episode/school_play"
+components."mind:Episode" = { what = "mind:life/school_play", ages = [7.0, 12.0], chance = 0.35, with = ["mind:role/teacher"], setting = "school", cues = ["mind:concept/stage", "mind:concept/applause"], feel = { emotion = "joy", intensity = 0.45 }, retold = 0.2 }
+
+[[def]]
+id = "episode/grandparent_died"
+components."mind:Episode" = { what = "mind:life/grandma_died", ages = [8.0, 45.0], chance = 0.7, with = ["mind:role/grandmother"], loss = true, setting = "hospital", cues = ["mind:concept/funeral", "mind:concept/hospital"], feel = { emotion = "sadness", intensity = 0.7 }, retold = 0.5 }
+
+# ----- adolescence -----
+
+[[def]]
+id = "episode/first_crush"
+components."mind:Episode" = { what = "mind:life/first_crush", ages = [11.0, 15.0], chance = 0.8, with = ["mind:role/crush"], setting = "school", cues = ["mind:concept/school"], feel = { emotion = "joy", intensity = 0.5 }, retold = 0.1 }
+
+[[def]]
+id = "episode/teen_heartbreak"
+components."mind:Episode" = { what = "mind:life/crush_did_not_like_me_back", ages = [13.0, 17.5], chance = 0.5, with = ["mind:role/crush"], setting = "school", cues = ["mind:concept/music"], feel = { emotion = "sadness", intensity = 0.6 }, retold = 0.1 }
+
+[[def]]
+id = "episode/exams"
+components."mind:Episode" = { what = "mind:life/final_exams", ages = [15.5, 18.0], chance = 0.75, with = ["mind:role/teacher"], setting = "school", cues = ["mind:concept/school", "mind:concept/exams"], feel = { emotion = "fear", intensity = 0.5 } }
+
+[[def]]
+id = "episode/friend_group"
+components."mind:Episode" = { what = "mind:life/hung_out_with_friends", ages = [13.0, 18.0], chance = 0.8, with = ["mind:role/friend"], setting = "town_hangout", cues = ["mind:concept/music", "mind:concept/laughter"], feel = { emotion = "joy", intensity = 0.5 }, recurring = 250, retold = 0.3 }
+
+[[def]]
+id = "episode/first_concert"
+components."mind:Episode" = { what = "mind:life/first_concert", ages = [13.0, 22.0], chance = 0.55, with = ["mind:role/friend"], setting = "venue", cues = ["mind:concept/music", "mind:concept/crowd"], feel = { emotion = "joy", intensity = 0.7 }, retold = 0.3, likes = [["mind:activity/crowds", 0.3]] }
+
+[[def]]
+id = "episode/house_fire"
+components."mind:Episode" = { what = "mind:life/house_fire", ages = [4.0, 80.0], chance = 0.025, setting = "home", cues = ["mind:smell/smoke", "mind:concept/fire", "mind:concept/sirens"], feel = { emotion = "fear", intensity = 0.95 }, trauma = 0.55, retold = 0.5 }
+
+[[def]]
+id = "episode/sport_win"
+components."mind:Episode" = { what = "mind:life/won_a_match", ages = [10.0, 25.0], chance = 0.4, with = ["mind:role/friend"], setting = "outdoors", cues = ["mind:concept/sport", "mind:concept/applause"], feel = { emotion = "joy", intensity = 0.6 }, retold = 0.3, likes = [["mind:activity/outdoors", 0.3]] }
+
+# ----- adulthood -----
+
+[[def]]
+id = "episode/moved_out"
+components."mind:Episode" = { what = "mind:life/moved_out", ages = [18.0, 25.0], chance = 0.8, with = ["mind:role/mother"], setting = "first_flat", cues = ["mind:concept/boxes"], feel = { emotion = "joy", intensity = 0.45 }, retold = 0.1 }
+
+[[def]]
+id = "episode/graduated"
+components."mind:Episode" = { what = "mind:life/graduated", ages = [21.0, 25.0], chance = 0.45, with = ["mind:role/mother", "mind:role/friend"], setting = "university", cues = ["mind:concept/applause"], feel = { emotion = "joy", intensity = 0.7 }, retold = 0.2 }
+
+[[def]]
+id = "episode/first_job"
+components."mind:Episode" = { what = "mind:life/first_job", ages = [16.0, 26.0], chance = 0.9, with = ["mind:role/first_boss"], setting = "workplace", cues = ["mind:concept/work", "mind:concept/money"], feel = { emotion = "joy", intensity = 0.4 } }
+
+[[def]]
+id = "episode/first_relationship"
+components."mind:Episode" = { what = "mind:life/first_relationship", ages = [18.0, 26.0], chance = 0.8, with = ["mind:role/first_partner"], setting = "town_hangout", cues = ["mind:concept/music", "mind:concept/summer"], feel = { emotion = "affection", intensity = 0.65 }, recurring = 150, retold = 0.2 }
+
+[[def]]
+id = "episode/breakup"
+components."mind:Episode" = { what = "mind:life/broke_up", ages = [19.0, 30.0], chance = 0.6, with = ["mind:role/first_partner"], setting = "first_flat", cues = ["mind:concept/music", "mind:concept/rain"], feel = { emotion = "sadness", intensity = 0.7 }, retold = 0.3 }
+
+[[def]]
+id = "episode/travel"
+components."mind:Episode" = { what = "mind:life/travelled_abroad", ages = [18.0, 60.0], chance = 0.5, with = ["mind:role/friend"], setting = "abroad", cues = ["mind:concept/airport", "mind:taste/spicy"], feel = { emotion = "joy", intensity = 0.6 }, retold = 0.5, likes = [["mind:taste/spicy", 0.4]] }
+
+[[def]]
+id = "episode/holiday_dinners"
+components."mind:Episode" = { what = "mind:life/holiday_dinners_with_family", ages = [18.0, 70.0], chance = 0.7, with = ["mind:role/mother", "mind:role/sibling"], setting = "parents_home", cues = ["mind:smell/roast", "mind:concept/winter"], feel = { emotion = "affection", intensity = 0.45 }, recurring = 40, likes = [["mind:taste/home_cooking", 0.3]] }
+
+[[def]]
+id = "episode/lost_job"
+components."mind:Episode" = { what = "mind:life/lost_a_job", ages = [22.0, 62.0], chance = 0.3, with = ["mind:role/boss"], setting = "workplace", cues = ["mind:concept/work", "mind:concept/money"], feel = { emotion = "fear", intensity = 0.55 }, retold = 0.3 }
+
+[[def]]
+id = "episode/car_accident"
+components."mind:Episode" = { what = "mind:life/car_accident", ages = [17.0, 75.0], chance = 0.1, setting = "road", cues = ["mind:concept/car", "mind:concept/sirens", "mind:concept/hospital"], feel = { emotion = "fear", intensity = 0.9 }, trauma = 0.45, retold = 0.5 }
+
+[[def]]
+id = "episode/robbed"
+components."mind:Episode" = { what = "mind:life/was_robbed", ages = [15.0, 75.0], chance = 0.12, with = ["mind:role/stranger"], setting = "street", cues = ["mind:concept/night", "mind:concept/street"], feel = { emotion = "fear", intensity = 0.75 }, trauma = 0.3, retold = 0.4 }
+
+[[def]]
+id = "episode/wedding"
+components."mind:Episode" = { what = "mind:life/got_married", ages = [23.0, 42.0], chance = 0.5, with = ["mind:role/partner"], setting = "venue", cues = ["mind:concept/music", "mind:concept/applause"], feel = { emotion = "joy", intensity = 0.85 }, retold = 0.6, group = "first_marriage" }
+
+[[def]]
+id = "episode/mother_died"
+components."mind:Episode" = { what = "mind:life/mother_died", ages = [35.0, 80.0], chance = 0.45, with = ["mind:role/mother"], loss = true, setting = "hospital", cues = ["mind:concept/funeral", "mind:concept/hospital"], feel = { emotion = "sadness", intensity = 0.85 }, retold = 0.6, trauma = 0.04 }
+
+[[def]]
+id = "episode/father_died"
+components."mind:Episode" = { what = "mind:life/father_died", ages = [32.0, 78.0], chance = 0.5, with = ["mind:role/father"], loss = true, setting = "hospital", cues = ["mind:concept/funeral", "mind:concept/hospital"], feel = { emotion = "sadness", intensity = 0.8 }, retold = 0.5, trauma = 0.04 }
+
+[[def]]
+id = "episode/friend_died"
+components."mind:Episode" = { what = "mind:life/old_friend_died", ages = [30.0, 85.0], chance = 0.2, with = ["mind:role/best_friend"], loss = true, setting = "hospital", cues = ["mind:concept/funeral"], feel = { emotion = "sadness", intensity = 0.7 }, retold = 0.3 }
+
+[[def]]
+id = "episode/health_scare"
+components."mind:Episode" = { what = "mind:life/health_scare", ages = [40.0, 85.0], chance = 0.3, setting = "hospital", cues = ["mind:concept/hospital", "mind:concept/pain"], feel = { emotion = "fear", intensity = 0.6 }, retold = 0.4 }
+
+[[def]]
+id = "episode/retired"
+components."mind:Episode" = { what = "mind:life/retired", ages = [60.0, 68.0], chance = 0.8, with = ["mind:role/coworker"], setting = "workplace", cues = ["mind:concept/work"], feel = { emotion = "joy", intensity = 0.35 } }

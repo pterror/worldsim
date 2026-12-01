@@ -1,0 +1,72 @@
+[[def]]
+id = "person/maria"
+tags = ["base:Person"]
+relations = [["base:In", "place/ortiz_kitchen"]]
+components."base:PersonName" = { given = "Maria", family = "Ortiz" }
+components."base:Born" = { at = "1988-04-17" }
+components."base:Body" = { plan = "base:body/human_female" }
+
+[[def]]
+id = "person/david"
+tags = ["base:Person"]
+relations = [["base:In", "place/ortiz_bedroom"]]
+components."base:PersonName" = { given = "David", family = "Ortiz" }
+components."base:Born" = { at = "1986-11-02" }
+components."base:Body" = { plan = "base:body/human_male" }
+
+[[def]]
+id = "person/sofia"
+tags = ["base:Person"]
+relations = [["base:In", "place/ortiz_kids_room"]]
+components."base:PersonName" = { given = "Sofia", family = "Ortiz" }
+components."base:Born" = { at = "2014-09-23" }
+components."base:Body" = { plan = "base:body/human_female" }
+
+[[def]]
+id = "person/leo"
+tags = ["base:Person"]
+relations = [["base:In", "place/ortiz_kids_room"]]
+components."base:PersonName" = { given = "Leo", family = "Ortiz" }
+components."base:Born" = { at = "2019-02-08" }
+components."base:Body" = { plan = "base:body/human_male" }
+
+[[def]]
+id = "person/wei"
+tags = ["base:Person"]
+relations = [["base:In", "place/flat_4b_room_wei"]]
+components."base:PersonName" = { given = "Wei", family = "Chen" }
+components."base:Born" = { at = "1995-07-30" }
+components."base:Body" = { plan = "base:body/human_male" }
+
+[[def]]
+id = "person/priya"
+tags = ["base:Person"]
+relations = [["base:In", "place/flat_4b_room_priya"]]
+components."base:PersonName" = { given = "Priya", family = "Raman" }
+components."base:Born" = { at = "1997-01-12" }
+components."base:Body" = { plan = "base:body/human_female" }
+
+[[def]]
+id = "person/hannah"
+tags = ["base:Person"]
+relations = [["base:In", "place/berg_bedroom"]]
+components."base:PersonName" = { given = "Hannah", family = "Berg" }
+components."base:Born" = { at = "1979-03-05" }
+components."base:Body" = { plan = "base:body/human_female" }
+
+# Seventeen at the start; turns eighteen on 2026-06-02, the day after the world starts.
+[[def]]
+id = "person/jordan"
+tags = ["base:Person"]
+relations = [["base:In", "place/jordan_room"]]
+components."base:PersonName" = { given = "Jordan", family = "Berg" }
+components."base:Born" = { at = "2008-06-02" }
+components."base:Body" = { plan = "base:body/human_male" }
+
+[[def]]
+id = "person/sam"
+tags = ["base:Person"]
+relations = [["base:In", "place/cafe"]]
+components."base:PersonName" = { given = "Sam", family = "Okafor" }
+components."base:Born" = { at = "1990-10-19" }
+components."base:Body" = { plan = "base:body/human_male" }

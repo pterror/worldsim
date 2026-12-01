@@ -1,0 +1,31 @@
+# Sexual acts. Arousal per minute for the receptive and the insertive (or stimulated) role; anatomy each
+# role needs; transmission to each role relative to receptive vaginal intercourse. For oral sex the
+# insertive role is the one whose genitals are stimulated, the receptive role the one giving.
+
+[[def]]
+id = "sex/kissing"
+components."body:SexAct" = { receptive_arousal = 0.025, insertive_arousal = 0.025, to_receptive = 0.0, to_insertive = 0.0, kissing = true }
+
+[[def]]
+id = "sex/manual"
+components."body:SexAct" = { receptive_arousal = 0.07, insertive_arousal = 0.02, to_receptive = 0.02, to_insertive = 0.01, skin = true }
+
+[[def]]
+id = "sex/oral"
+components."body:SexAct" = { receptive_arousal = 0.015, insertive_arousal = 0.08, to_receptive = 0.1, to_insertive = 0.05 }
+
+[[def]]
+id = "sex/vaginal"
+components."body:SexAct" = { receptive_arousal = 0.055, insertive_arousal = 0.085, insertive = "seminal", receptive = "uterine", to_receptive = 1.0, to_insertive = 0.5, insemination = true, skin = true }
+
+[[def]]
+id = "sex/anal"
+components."body:SexAct" = { receptive_arousal = 0.045, insertive_arousal = 0.085, insertive = "seminal", to_receptive = 2.0, to_insertive = 0.3, skin = true }
+
+[[def]]
+id = "sex/frottage"
+components."body:SexAct" = { receptive_arousal = 0.05, insertive_arousal = 0.05, to_receptive = 0.1, to_insertive = 0.1, skin = true }
+
+[[def]]
+id = "sex/masturbation"
+components."body:SexAct" = { receptive_arousal = 0.07, insertive_arousal = 0.07, to_receptive = 0.0, to_insertive = 0.0, solo = true }

@@ -1,0 +1,1061 @@
+# Home kitchens: what each household cooks with and keeps in. Fridges come with the homes; these add the
+# cooker, the pans, the cupboard and what is in it.
+
+# ----- ortiz
+[[patch]]
+id = "place/ortiz_kitchen"
+tags = ["food:Kitchen"]
+
+[[def]]
+id = "kitchen/ortiz_cooker"
+is_a = "food:kitchen/cooker"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_sink"
+# One sink: food draws water from it, clothing hand-washes in it.
+is_a = ["food:kitchen/sink", "clothing:item/sink"]
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_pot"
+is_a = "food:kitchen/pot"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_stockpot"
+is_a = "food:kitchen/stockpot"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_pan"
+is_a = "food:kitchen/frying_pan"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_knife"
+is_a = "food:kitchen/knife"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_board"
+is_a = "food:kitchen/board"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_bowl"
+is_a = "food:kitchen/bowl"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_tray"
+is_a = "food:kitchen/tray"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_kettle"
+is_a = "food:kitchen/kettle"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_toaster"
+is_a = "food:kitchen/toaster"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_microwave"
+is_a = "food:kitchen/microwave"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_wok"
+is_a = "food:kitchen/wok"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_rice_cooker"
+is_a = "food:kitchen/rice_cooker"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_blender"
+is_a = "food:kitchen/blender"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_freezer"
+is_a = "food:kitchen/freezer"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_cupboard"
+is_a = "food:kitchen/pantry"
+relations = [["base:In", "place/ortiz_kitchen"]]
+components."base:Stock".items = [
+  { kind = "food:ingredient/rice", count = 1 },
+  { kind = "food:ingredient/spaghetti", count = 1 },
+  { kind = "food:ingredient/flour", count = 1 },
+  { kind = "food:ingredient/oil", count = 1 },
+  { kind = "food:ingredient/olive_oil", count = 1 },
+  { kind = "food:ingredient/salt", count = 1 },
+  { kind = "food:ingredient/sugar", count = 1 },
+  { kind = "food:ingredient/black_pepper", count = 1 },
+  { kind = "food:ingredient/soy_sauce", count = 1 },
+  { kind = "food:ingredient/canned_tomatoes", count = 3 },
+  { kind = "food:ingredient/onion", count = 1 },
+  { kind = "food:ingredient/garlic", count = 1 },
+  { kind = "food:ingredient/potato", count = 1 },
+  { kind = "food:ingredient/paprika", count = 1 },
+  { kind = "food:ingredient/cumin", count = 1 },
+  { kind = "food:ingredient/chili_powder", count = 1 },
+  { kind = "food:ingredient/stock", count = 1 },
+]
+
+# ----- flat_4b
+[[patch]]
+id = "place/flat_4b"
+tags = ["food:Kitchen"]
+
+[[def]]
+id = "kitchen/flat_4b_cooker"
+is_a = "food:kitchen/cooker"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_sink"
+is_a = "food:kitchen/sink"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_pot"
+is_a = "food:kitchen/pot"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_stockpot"
+is_a = "food:kitchen/stockpot"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_pan"
+is_a = "food:kitchen/frying_pan"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_knife"
+is_a = "food:kitchen/knife"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_board"
+is_a = "food:kitchen/board"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_bowl"
+is_a = "food:kitchen/bowl"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_tray"
+is_a = "food:kitchen/tray"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_kettle"
+is_a = "food:kitchen/kettle"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_toaster"
+is_a = "food:kitchen/toaster"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_microwave"
+is_a = "food:kitchen/microwave"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_wok"
+is_a = "food:kitchen/wok"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_rice_cooker"
+is_a = "food:kitchen/rice_cooker"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_cupboard"
+is_a = "food:kitchen/pantry"
+relations = [["base:In", "place/flat_4b"]]
+components."base:Stock".items = [
+  { kind = "food:ingredient/rice", count = 1 },
+  { kind = "food:ingredient/spaghetti", count = 1 },
+  { kind = "food:ingredient/flour", count = 1 },
+  { kind = "food:ingredient/oil", count = 1 },
+  { kind = "food:ingredient/olive_oil", count = 1 },
+  { kind = "food:ingredient/salt", count = 1 },
+  { kind = "food:ingredient/sugar", count = 1 },
+  { kind = "food:ingredient/black_pepper", count = 1 },
+  { kind = "food:ingredient/soy_sauce", count = 1 },
+  { kind = "food:ingredient/canned_tomatoes", count = 3 },
+  { kind = "food:ingredient/onion", count = 1 },
+  { kind = "food:ingredient/garlic", count = 1 },
+  { kind = "food:ingredient/potato", count = 1 },
+  { kind = "food:ingredient/paprika", count = 1 },
+  { kind = "food:ingredient/cumin", count = 1 },
+  { kind = "food:ingredient/chili_powder", count = 1 },
+  { kind = "food:ingredient/stock", count = 1 },
+]
+
+# ----- berg
+[[patch]]
+id = "place/berg_house"
+tags = ["food:Kitchen"]
+
+[[def]]
+id = "kitchen/berg_cooker"
+is_a = "food:kitchen/cooker"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_sink"
+is_a = "food:kitchen/sink"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_pot"
+is_a = "food:kitchen/pot"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_stockpot"
+is_a = "food:kitchen/stockpot"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_pan"
+is_a = "food:kitchen/frying_pan"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_knife"
+is_a = "food:kitchen/knife"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_board"
+is_a = "food:kitchen/board"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_bowl"
+is_a = "food:kitchen/bowl"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_tray"
+is_a = "food:kitchen/tray"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_kettle"
+is_a = "food:kitchen/kettle"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_toaster"
+is_a = "food:kitchen/toaster"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_microwave"
+is_a = "food:kitchen/microwave"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_blender"
+is_a = "food:kitchen/blender"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_freezer"
+is_a = "food:kitchen/freezer"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_cupboard"
+is_a = "food:kitchen/pantry"
+relations = [["base:In", "place/berg_house"]]
+components."base:Stock".items = [
+  { kind = "food:ingredient/rice", count = 1 },
+  { kind = "food:ingredient/spaghetti", count = 1 },
+  { kind = "food:ingredient/flour", count = 1 },
+  { kind = "food:ingredient/oil", count = 1 },
+  { kind = "food:ingredient/olive_oil", count = 1 },
+  { kind = "food:ingredient/salt", count = 1 },
+  { kind = "food:ingredient/sugar", count = 1 },
+  { kind = "food:ingredient/black_pepper", count = 1 },
+  { kind = "food:ingredient/soy_sauce", count = 1 },
+  { kind = "food:ingredient/canned_tomatoes", count = 3 },
+  { kind = "food:ingredient/onion", count = 1 },
+  { kind = "food:ingredient/garlic", count = 1 },
+  { kind = "food:ingredient/potato", count = 1 },
+  { kind = "food:ingredient/paprika", count = 1 },
+  { kind = "food:ingredient/cumin", count = 1 },
+  { kind = "food:ingredient/chili_powder", count = 1 },
+  { kind = "food:ingredient/stock", count = 1 },
+]
+
+# ----- okafor
+[[patch]]
+id = "place/cafe_flat"
+tags = ["food:Kitchen"]
+
+[[def]]
+id = "kitchen/okafor_cooker"
+is_a = "food:kitchen/cooker"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/okafor_sink"
+is_a = "food:kitchen/sink"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/okafor_pot"
+is_a = "food:kitchen/pot"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/okafor_stockpot"
+is_a = "food:kitchen/stockpot"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/okafor_pan"
+is_a = "food:kitchen/frying_pan"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/okafor_knife"
+is_a = "food:kitchen/knife"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/okafor_board"
+is_a = "food:kitchen/board"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/okafor_bowl"
+is_a = "food:kitchen/bowl"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/okafor_tray"
+is_a = "food:kitchen/tray"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/okafor_kettle"
+is_a = "food:kitchen/kettle"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/okafor_toaster"
+is_a = "food:kitchen/toaster"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/okafor_microwave"
+is_a = "food:kitchen/microwave"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/okafor_freezer"
+is_a = "food:kitchen/freezer"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/okafor_cupboard"
+is_a = "food:kitchen/pantry"
+relations = [["base:In", "place/cafe_flat"]]
+components."base:Stock".items = [
+  { kind = "food:ingredient/rice", count = 1 },
+  { kind = "food:ingredient/spaghetti", count = 1 },
+  { kind = "food:ingredient/flour", count = 1 },
+  { kind = "food:ingredient/oil", count = 1 },
+  { kind = "food:ingredient/olive_oil", count = 1 },
+  { kind = "food:ingredient/salt", count = 1 },
+  { kind = "food:ingredient/sugar", count = 1 },
+  { kind = "food:ingredient/black_pepper", count = 1 },
+  { kind = "food:ingredient/soy_sauce", count = 1 },
+  { kind = "food:ingredient/canned_tomatoes", count = 3 },
+  { kind = "food:ingredient/onion", count = 1 },
+  { kind = "food:ingredient/garlic", count = 1 },
+  { kind = "food:ingredient/potato", count = 1 },
+  { kind = "food:ingredient/paprika", count = 1 },
+  { kind = "food:ingredient/cumin", count = 1 },
+  { kind = "food:ingredient/chili_powder", count = 1 },
+  { kind = "food:ingredient/stock", count = 1 },
+]
+
+# ----- novak
+[[patch]]
+id = "place/novak_house"
+tags = ["food:Kitchen"]
+
+[[def]]
+id = "kitchen/novak_cooker"
+is_a = "food:kitchen/cooker"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/novak_sink"
+is_a = "food:kitchen/sink"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/novak_pot"
+is_a = "food:kitchen/pot"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/novak_stockpot"
+is_a = "food:kitchen/stockpot"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/novak_pan"
+is_a = "food:kitchen/frying_pan"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/novak_knife"
+is_a = "food:kitchen/knife"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/novak_board"
+is_a = "food:kitchen/board"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/novak_bowl"
+is_a = "food:kitchen/bowl"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/novak_tray"
+is_a = "food:kitchen/tray"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/novak_kettle"
+is_a = "food:kitchen/kettle"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/novak_toaster"
+is_a = "food:kitchen/toaster"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/novak_microwave"
+is_a = "food:kitchen/microwave"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/novak_freezer"
+is_a = "food:kitchen/freezer"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/novak_cupboard"
+is_a = "food:kitchen/pantry"
+relations = [["base:In", "place/novak_house"]]
+components."base:Stock".items = [
+  { kind = "food:ingredient/rice", count = 1 },
+  { kind = "food:ingredient/spaghetti", count = 1 },
+  { kind = "food:ingredient/flour", count = 1 },
+  { kind = "food:ingredient/oil", count = 1 },
+  { kind = "food:ingredient/olive_oil", count = 1 },
+  { kind = "food:ingredient/salt", count = 1 },
+  { kind = "food:ingredient/sugar", count = 1 },
+  { kind = "food:ingredient/black_pepper", count = 1 },
+  { kind = "food:ingredient/soy_sauce", count = 1 },
+  { kind = "food:ingredient/canned_tomatoes", count = 3 },
+  { kind = "food:ingredient/onion", count = 1 },
+  { kind = "food:ingredient/garlic", count = 1 },
+  { kind = "food:ingredient/potato", count = 1 },
+  { kind = "food:ingredient/paprika", count = 1 },
+  { kind = "food:ingredient/cumin", count = 1 },
+  { kind = "food:ingredient/chili_powder", count = 1 },
+  { kind = "food:ingredient/stock", count = 1 },
+]
+
+# ----- adeyemi
+[[patch]]
+id = "place/adeyemi_house"
+tags = ["food:Kitchen"]
+
+[[def]]
+id = "kitchen/adeyemi_cooker"
+is_a = "food:kitchen/cooker"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_sink"
+is_a = "food:kitchen/sink"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_pot"
+is_a = "food:kitchen/pot"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_stockpot"
+is_a = "food:kitchen/stockpot"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_pan"
+is_a = "food:kitchen/frying_pan"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_knife"
+is_a = "food:kitchen/knife"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_board"
+is_a = "food:kitchen/board"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_bowl"
+is_a = "food:kitchen/bowl"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_tray"
+is_a = "food:kitchen/tray"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_kettle"
+is_a = "food:kitchen/kettle"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_toaster"
+is_a = "food:kitchen/toaster"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_microwave"
+is_a = "food:kitchen/microwave"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_blender"
+is_a = "food:kitchen/blender"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_freezer"
+is_a = "food:kitchen/freezer"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_cupboard"
+is_a = "food:kitchen/pantry"
+relations = [["base:In", "place/adeyemi_house"]]
+components."base:Stock".items = [
+  { kind = "food:ingredient/rice", count = 1 },
+  { kind = "food:ingredient/spaghetti", count = 1 },
+  { kind = "food:ingredient/flour", count = 1 },
+  { kind = "food:ingredient/oil", count = 1 },
+  { kind = "food:ingredient/olive_oil", count = 1 },
+  { kind = "food:ingredient/salt", count = 1 },
+  { kind = "food:ingredient/sugar", count = 1 },
+  { kind = "food:ingredient/black_pepper", count = 1 },
+  { kind = "food:ingredient/soy_sauce", count = 1 },
+  { kind = "food:ingredient/canned_tomatoes", count = 3 },
+  { kind = "food:ingredient/onion", count = 1 },
+  { kind = "food:ingredient/garlic", count = 1 },
+  { kind = "food:ingredient/potato", count = 1 },
+  { kind = "food:ingredient/paprika", count = 1 },
+  { kind = "food:ingredient/cumin", count = 1 },
+  { kind = "food:ingredient/chili_powder", count = 1 },
+  { kind = "food:ingredient/stock", count = 1 },
+]
+
+# ----- kowalski
+[[patch]]
+id = "place/kowalski_flat"
+tags = ["food:Kitchen"]
+
+[[def]]
+id = "kitchen/kowalski_cooker"
+is_a = "food:kitchen/cooker"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/kowalski_sink"
+is_a = "food:kitchen/sink"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/kowalski_pot"
+is_a = "food:kitchen/pot"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/kowalski_stockpot"
+is_a = "food:kitchen/stockpot"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/kowalski_pan"
+is_a = "food:kitchen/frying_pan"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/kowalski_knife"
+is_a = "food:kitchen/knife"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/kowalski_board"
+is_a = "food:kitchen/board"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/kowalski_bowl"
+is_a = "food:kitchen/bowl"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/kowalski_tray"
+is_a = "food:kitchen/tray"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/kowalski_kettle"
+is_a = "food:kitchen/kettle"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/kowalski_toaster"
+is_a = "food:kitchen/toaster"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/kowalski_microwave"
+is_a = "food:kitchen/microwave"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/kowalski_wok"
+is_a = "food:kitchen/wok"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/kowalski_cupboard"
+is_a = "food:kitchen/pantry"
+relations = [["base:In", "place/kowalski_flat"]]
+components."base:Stock".items = [
+  { kind = "food:ingredient/rice", count = 1 },
+  { kind = "food:ingredient/spaghetti", count = 1 },
+  { kind = "food:ingredient/flour", count = 1 },
+  { kind = "food:ingredient/oil", count = 1 },
+  { kind = "food:ingredient/olive_oil", count = 1 },
+  { kind = "food:ingredient/salt", count = 1 },
+  { kind = "food:ingredient/sugar", count = 1 },
+  { kind = "food:ingredient/black_pepper", count = 1 },
+  { kind = "food:ingredient/soy_sauce", count = 1 },
+  { kind = "food:ingredient/canned_tomatoes", count = 3 },
+  { kind = "food:ingredient/onion", count = 1 },
+  { kind = "food:ingredient/garlic", count = 1 },
+  { kind = "food:ingredient/potato", count = 1 },
+  { kind = "food:ingredient/paprika", count = 1 },
+  { kind = "food:ingredient/cumin", count = 1 },
+  { kind = "food:ingredient/chili_powder", count = 1 },
+  { kind = "food:ingredient/stock", count = 1 },
+]
+
+# ----- flat_2a
+[[patch]]
+id = "place/flat_2a"
+tags = ["food:Kitchen"]
+
+[[def]]
+id = "kitchen/flat_2a_cooker"
+is_a = "food:kitchen/cooker"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "kitchen/flat_2a_sink"
+is_a = "food:kitchen/sink"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "kitchen/flat_2a_pot"
+is_a = "food:kitchen/pot"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "kitchen/flat_2a_stockpot"
+is_a = "food:kitchen/stockpot"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "kitchen/flat_2a_pan"
+is_a = "food:kitchen/frying_pan"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "kitchen/flat_2a_knife"
+is_a = "food:kitchen/knife"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "kitchen/flat_2a_board"
+is_a = "food:kitchen/board"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "kitchen/flat_2a_bowl"
+is_a = "food:kitchen/bowl"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "kitchen/flat_2a_tray"
+is_a = "food:kitchen/tray"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "kitchen/flat_2a_kettle"
+is_a = "food:kitchen/kettle"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "kitchen/flat_2a_toaster"
+is_a = "food:kitchen/toaster"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "kitchen/flat_2a_microwave"
+is_a = "food:kitchen/microwave"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "kitchen/flat_2a_cupboard"
+is_a = "food:kitchen/pantry"
+relations = [["base:In", "place/flat_2a"]]
+components."base:Stock".items = [
+  { kind = "food:ingredient/rice", count = 1 },
+  { kind = "food:ingredient/spaghetti", count = 1 },
+  { kind = "food:ingredient/flour", count = 1 },
+  { kind = "food:ingredient/oil", count = 1 },
+  { kind = "food:ingredient/olive_oil", count = 1 },
+  { kind = "food:ingredient/salt", count = 1 },
+  { kind = "food:ingredient/sugar", count = 1 },
+  { kind = "food:ingredient/black_pepper", count = 1 },
+  { kind = "food:ingredient/soy_sauce", count = 1 },
+  { kind = "food:ingredient/canned_tomatoes", count = 3 },
+  { kind = "food:ingredient/onion", count = 1 },
+  { kind = "food:ingredient/garlic", count = 1 },
+  { kind = "food:ingredient/potato", count = 1 },
+  { kind = "food:ingredient/paprika", count = 1 },
+  { kind = "food:ingredient/cumin", count = 1 },
+  { kind = "food:ingredient/chili_powder", count = 1 },
+  { kind = "food:ingredient/stock", count = 1 },
+]
+
+# ----- flat_1a
+[[patch]]
+id = "place/flat_1a"
+tags = ["food:Kitchen"]
+
+[[def]]
+id = "kitchen/flat_1a_cooker"
+is_a = "food:kitchen/cooker"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "kitchen/flat_1a_sink"
+is_a = "food:kitchen/sink"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "kitchen/flat_1a_pot"
+is_a = "food:kitchen/pot"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "kitchen/flat_1a_stockpot"
+is_a = "food:kitchen/stockpot"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "kitchen/flat_1a_pan"
+is_a = "food:kitchen/frying_pan"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "kitchen/flat_1a_knife"
+is_a = "food:kitchen/knife"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "kitchen/flat_1a_board"
+is_a = "food:kitchen/board"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "kitchen/flat_1a_bowl"
+is_a = "food:kitchen/bowl"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "kitchen/flat_1a_tray"
+is_a = "food:kitchen/tray"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "kitchen/flat_1a_kettle"
+is_a = "food:kitchen/kettle"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "kitchen/flat_1a_toaster"
+is_a = "food:kitchen/toaster"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "kitchen/flat_1a_microwave"
+is_a = "food:kitchen/microwave"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "kitchen/flat_1a_cupboard"
+is_a = "food:kitchen/pantry"
+relations = [["base:In", "place/flat_1a"]]
+components."base:Stock".items = [
+  { kind = "food:ingredient/rice", count = 1 },
+  { kind = "food:ingredient/spaghetti", count = 1 },
+  { kind = "food:ingredient/flour", count = 1 },
+  { kind = "food:ingredient/oil", count = 1 },
+  { kind = "food:ingredient/olive_oil", count = 1 },
+  { kind = "food:ingredient/salt", count = 1 },
+  { kind = "food:ingredient/sugar", count = 1 },
+  { kind = "food:ingredient/black_pepper", count = 1 },
+  { kind = "food:ingredient/soy_sauce", count = 1 },
+  { kind = "food:ingredient/canned_tomatoes", count = 3 },
+  { kind = "food:ingredient/onion", count = 1 },
+  { kind = "food:ingredient/garlic", count = 1 },
+  { kind = "food:ingredient/potato", count = 1 },
+  { kind = "food:ingredient/paprika", count = 1 },
+  { kind = "food:ingredient/cumin", count = 1 },
+  { kind = "food:ingredient/chili_powder", count = 1 },
+  { kind = "food:ingredient/stock", count = 1 },
+]
+
+# ----- linden
+[[patch]]
+id = "place/linden_cottage"
+tags = ["food:Kitchen"]
+
+[[def]]
+id = "kitchen/linden_cooker"
+is_a = "food:kitchen/cooker"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "kitchen/linden_sink"
+is_a = "food:kitchen/sink"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "kitchen/linden_pot"
+is_a = "food:kitchen/pot"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "kitchen/linden_stockpot"
+is_a = "food:kitchen/stockpot"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "kitchen/linden_pan"
+is_a = "food:kitchen/frying_pan"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "kitchen/linden_knife"
+is_a = "food:kitchen/knife"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "kitchen/linden_board"
+is_a = "food:kitchen/board"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "kitchen/linden_bowl"
+is_a = "food:kitchen/bowl"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "kitchen/linden_tray"
+is_a = "food:kitchen/tray"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "kitchen/linden_kettle"
+is_a = "food:kitchen/kettle"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "kitchen/linden_toaster"
+is_a = "food:kitchen/toaster"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "kitchen/linden_microwave"
+is_a = "food:kitchen/microwave"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "kitchen/linden_freezer"
+is_a = "food:kitchen/freezer"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "kitchen/linden_cupboard"
+is_a = "food:kitchen/pantry"
+relations = [["base:In", "place/linden_cottage"]]
+components."base:Stock".items = [
+  { kind = "food:ingredient/rice", count = 1 },
+  { kind = "food:ingredient/spaghetti", count = 1 },
+  { kind = "food:ingredient/flour", count = 1 },
+  { kind = "food:ingredient/oil", count = 1 },
+  { kind = "food:ingredient/olive_oil", count = 1 },
+  { kind = "food:ingredient/salt", count = 1 },
+  { kind = "food:ingredient/sugar", count = 1 },
+  { kind = "food:ingredient/black_pepper", count = 1 },
+  { kind = "food:ingredient/soy_sauce", count = 1 },
+  { kind = "food:ingredient/canned_tomatoes", count = 3 },
+  { kind = "food:ingredient/onion", count = 1 },
+  { kind = "food:ingredient/garlic", count = 1 },
+  { kind = "food:ingredient/potato", count = 1 },
+  { kind = "food:ingredient/paprika", count = 1 },
+  { kind = "food:ingredient/cumin", count = 1 },
+  { kind = "food:ingredient/chili_powder", count = 1 },
+  { kind = "food:ingredient/stock", count = 1 },
+]
+
+# ----- what particular households keep in
+
+[[def]]
+id = "kitchen/ortiz_spices"
+is_a = "food:kitchen/pantry"
+relations = [["base:In", "place/ortiz_kitchen"]]
+components."base:Name" = { text = "spice rack" }
+components."base:Stock".items = [
+  { kind = "food:ingredient/tortilla_corn", count = 1 },
+  { kind = "food:ingredient/black_beans", count = 2 },
+  { kind = "food:ingredient/dried_chili", count = 1 },
+  { kind = "food:ingredient/cinnamon", count = 1 },
+  { kind = "food:ingredient/oregano", count = 1 },
+  { kind = "food:ingredient/rice_vinegar", count = 1 },
+  { kind = "food:ingredient/sesame_oil", count = 1 },
+  { kind = "food:ingredient/white_pepper", count = 1 },
+]
+
+[[def]]
+id = "kitchen/ortiz_fridge_drawer"
+relations = [["base:In", "object/ortiz_fridge"]]
+components."base:Name" = { text = "fridge drawer" }
+components."base:Container" = { capacity_ul = 60000000 }
+components."base:Stock".items = [
+  { kind = "food:ingredient/egg", count = 1 },
+  { kind = "food:ingredient/spring_onion", count = 2 },
+  { kind = "food:ingredient/butter", count = 1 },
+  { kind = "food:ingredient/milk", count = 1 },
+  { kind = "food:ingredient/chicken_thigh", count = 2 },
+  { kind = "food:ingredient/bell_pepper", count = 1 },
+  { kind = "food:ingredient/tomato", count = 1 },
+  { kind = "food:ingredient/lime", count = 1 },
+  { kind = "food:ingredient/coriander", count = 1 },
+  { kind = "food:ingredient/cheddar", count = 1 },
+]
+
+# Rice cooked last night and kept in the fridge: day-old rice, just right for fried rice.
+[[def]]
+id = "kitchen/ortiz_leftover_rice"
+is_a = "food:ingredient/rice_cooked"
+relations = [["base:In", "object/ortiz_fridge"]]
+components."base:Mass" = { mg = 700000 }
+components."food:Aged" = { hours = 20.0, temp_c = 95.0 }
+
+[[def]]
+id = "kitchen/flat_4b_fridge_drawer"
+relations = [["base:In", "object/flat_fridge"]]
+components."base:Name" = { text = "fridge drawer" }
+components."base:Container" = { capacity_ul = 60000000 }
+components."base:Stock".items = [
+  { kind = "food:ingredient/egg", count = 1 },
+  { kind = "food:ingredient/tofu", count = 1 },
+  { kind = "food:ingredient/napa_cabbage", count = 1 },
+  { kind = "food:ingredient/spring_onion", count = 1 },
+  { kind = "food:ingredient/ginger", count = 1 },
+  { kind = "food:ingredient/pork_mince", count = 1 },
+  { kind = "food:ingredient/kimchi", count = 1 },
+  { kind = "food:ingredient/yogurt", count = 1 },
+]
+
+[[def]]
+id = "kitchen/flat_4b_shelf"
+is_a = "food:kitchen/pantry"
+relations = [["base:In", "place/flat_4b"]]
+components."base:Name" = { text = "shelf of jars" }
+components."base:Stock".items = [
+  { kind = "food:ingredient/basmati_rice", count = 1 },
+  { kind = "food:ingredient/red_lentils", count = 1 },
+  { kind = "food:ingredient/chickpeas_canned", count = 2 },
+  { kind = "food:ingredient/garam_masala", count = 1 },
+  { kind = "food:ingredient/turmeric", count = 1 },
+  { kind = "food:ingredient/cumin_seeds", count = 1 },
+  { kind = "food:ingredient/coriander_ground", count = 1 },
+  { kind = "food:ingredient/doubanjiang", count = 1 },
+  { kind = "food:ingredient/gochujang", count = 1 },
+  { kind = "food:ingredient/sichuan_pepper", count = 1 },
+  { kind = "food:ingredient/sesame_oil", count = 1 },
+  { kind = "food:ingredient/rice_noodles", count = 1 },
+  { kind = "food:ingredient/instant_noodles", count = 4 },
+]
+
+[[def]]
+id = "kitchen/berg_fridge_drawer"
+relations = [["base:In", "object/berg_fridge"]]
+components."base:Name" = { text = "fridge drawer" }
+components."base:Container" = { capacity_ul = 60000000 }
+components."base:Stock".items = [
+  { kind = "food:ingredient/egg", count = 1 },
+  { kind = "food:ingredient/butter", count = 1 },
+  { kind = "food:ingredient/milk", count = 2 },
+  { kind = "food:ingredient/beef_mince", count = 1 },
+  { kind = "food:ingredient/carrot", count = 1 },
+  { kind = "food:ingredient/celery", count = 1 },
+  { kind = "food:ingredient/lettuce", count = 1 },
+  { kind = "food:ingredient/cheddar", count = 1 },
+  { kind = "food:ingredient/bacon", count = 1 },
+]

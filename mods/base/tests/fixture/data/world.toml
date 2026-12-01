@@ -1,0 +1,69 @@
+[singleton."base:WorldStart"]
+at = "2026-06-01T12:00"
+seed = 7
+
+[[def]]
+id = "a"
+tags = ["base:Place"]
+components."base:Exits".list = [{ to = "b", distance_m = 14.0 }]
+
+[[def]]
+id = "b"
+tags = ["base:Place"]
+components."base:Exits".list = [{ to = "c", distance_m = 28.0 }, { to = "pop", distance_m = 100.0 }]
+
+[[def]]
+id = "c"
+tags = ["base:Place"]
+
+[[def]]
+id = "pop"
+tags = ["base:Place", "base:Populated"]
+components."base:Population".cohorts = [
+  { plan = "base:body/human_female", born_year = 1990, count = 3 },
+  { plan = "base:body/human_male", born_year = 2012, count = 2 },
+  { plan = "base:body/human_female", born_year = 2026, count = 1 },
+]
+
+[[def]]
+id = "ann"
+tags = ["base:Person"]
+relations = [["base:In", "a"]]
+components."base:PersonName" = { given = "Ann" }
+components."base:Born" = { at = "1990-01-01" }
+components."base:Body" = { plan = "base:body/human_female" }
+
+[[def]]
+id = "bob"
+tags = ["base:Person"]
+relations = [["base:In", "a"]]
+components."base:PersonName" = { given = "Bob" }
+components."base:Born" = { at = "1991-01-01" }
+components."base:Body" = { plan = "base:body/human_male" }
+
+[[def]]
+id = "kid"
+tags = ["base:Person"]
+relations = [["base:In", "a"]]
+components."base:PersonName" = { given = "Kid" }
+components."base:Born" = { at = "2015-01-01" }
+components."base:Body" = { plan = "base:body/human_male" }
+
+# Turns 18 at 2026-06-02T00:00, twelve hours after the world starts.
+[[def]]
+id = "almost"
+tags = ["base:Person"]
+relations = [["base:In", "a"]]
+components."base:PersonName" = { given = "Almost" }
+components."base:Born" = { at = "2008-06-02" }
+components."base:Body" = { plan = "base:body/human_female" }
+
+[[def]]
+id = "box"
+is_a = "base:item/bag"
+relations = [["base:In", "a"]]
+
+[[def]]
+id = "book"
+is_a = "base:item/book"
+relations = [["base:In", "a"]]

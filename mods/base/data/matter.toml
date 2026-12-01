@@ -1,0 +1,138 @@
+# Materials carry what is best measured; areas add their own properties to the same defs.
+
+[[def]]
+id = "material/cotton"
+prefab = true
+components."base:Name" = { text = "cotton" }
+components."base:Material" = { density_kg_m3 = 1540.0 }
+
+[[def]]
+id = "material/polyester"
+prefab = true
+components."base:Name" = { text = "polyester" }
+components."base:Material" = { density_kg_m3 = 1380.0 }
+
+[[def]]
+id = "material/elastane"
+prefab = true
+components."base:Name" = { text = "elastane" }
+components."base:Material" = { density_kg_m3 = 1200.0 }
+
+[[def]]
+id = "material/wool"
+prefab = true
+components."base:Name" = { text = "wool" }
+components."base:Material" = { density_kg_m3 = 1310.0 }
+
+[[def]]
+id = "material/leather"
+prefab = true
+components."base:Name" = { text = "leather" }
+components."base:Material" = { density_kg_m3 = 860.0 }
+
+[[def]]
+id = "material/wood"
+prefab = true
+components."base:Name" = { text = "wood" }
+components."base:Material" = { density_kg_m3 = 700.0 }
+
+[[def]]
+id = "material/steel"
+prefab = true
+components."base:Name" = { text = "steel" }
+components."base:Material" = { density_kg_m3 = 7850.0 }
+
+[[def]]
+id = "material/glass"
+prefab = true
+components."base:Name" = { text = "glass" }
+components."base:Material" = { density_kg_m3 = 2500.0 }
+
+[[def]]
+id = "material/ceramic"
+prefab = true
+components."base:Name" = { text = "ceramic" }
+components."base:Material" = { density_kg_m3 = 2400.0 }
+
+[[def]]
+id = "material/plastic"
+prefab = true
+components."base:Name" = { text = "plastic" }
+components."base:Material" = { density_kg_m3 = 950.0 }
+
+[[def]]
+id = "material/paper"
+prefab = true
+components."base:Name" = { text = "paper" }
+components."base:Material" = { density_kg_m3 = 800.0 }
+
+[[def]]
+id = "material/water"
+prefab = true
+components."base:Name" = { text = "water" }
+components."base:Material" = { density_kg_m3 = 1000.0 }
+
+# Generic object kinds. Setting mods add the specific ones.
+
+[[def]]
+id = "item/mug"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "material/ceramic"]]
+components."base:Name" = { text = "mug" }
+components."base:Mass" = { mg = 350000 }
+components."base:Volume" = { ul = 400000 }
+components."base:Container" = { capacity_ul = 330000 }
+
+[[def]]
+id = "item/bag"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "material/cotton"]]
+components."base:Name" = { text = "tote bag" }
+components."base:Mass" = { mg = 150000 }
+components."base:Volume" = { ul = 1000000 }
+components."base:Container" = { capacity_ul = 15000000 }
+
+[[def]]
+id = "item/book"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "material/paper"]]
+components."base:Name" = { text = "book" }
+components."base:Mass" = { mg = 450000 }
+components."base:Volume" = { ul = 600000 }
+
+[[def]]
+id = "item/phone"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "material/glass"], ["base:MadeOf", "material/steel"]]
+components."base:Name" = { text = "phone" }
+components."base:Mass" = { mg = 190000 }
+components."base:Volume" = { ul = 90000 }
+
+[[def]]
+id = "item/fridge"
+prefab = true
+relations = [["base:MadeOf", "material/steel"]]
+components."base:Name" = { text = "fridge" }
+components."base:Mass" = { mg = 70000000 }
+components."base:Volume" = { ul = 600000000 }
+components."base:Container" = { capacity_ul = 350000000 }
+
+[[def]]
+id = "item/bed"
+prefab = true
+relations = [["base:MadeOf", "material/wood"]]
+components."base:Name" = { text = "bed" }
+components."base:Mass" = { mg = 60000000 }
+components."base:Volume" = { ul = 900000000 }
+
+[[def]]
+id = "item/desk"
+prefab = true
+relations = [["base:MadeOf", "material/wood"]]
+components."base:Name" = { text = "desk" }
+components."base:Mass" = { mg = 30000000 }
+components."base:Volume" = { ul = 400000000 }

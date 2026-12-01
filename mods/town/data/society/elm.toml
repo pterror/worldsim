@@ -1,0 +1,321 @@
+# Elm Estates: twelve flats let by the housing association, home to the neighbourhood's coarse population.
+# While its people are coarse, their society is aggregate (society:CoarseSociety): their money is the
+# estate's account, the flats they rent are let to the estate itself, and jobs are counts per position.
+
+[[patch]]
+id = "place/elm_estates"
+components."society:Access" = { kind = "public" }
+components."society:Funds" = { cents = 3600000 }
+components."society:Estate".dwellings = ["place/elm_flat_1", "place/elm_flat_2", "place/elm_flat_3", "place/elm_flat_4", "place/elm_flat_5", "place/elm_flat_6", "place/elm_flat_7", "place/elm_flat_8", "place/elm_flat_9", "place/elm_flat_10", "place/elm_flat_11", "place/elm_flat_12"]
+components."society:CoarseSociety".jobs = [
+  { of = "job/market_sunday_am", n = 1 },
+  { of = "job/market_sunday_pm", n = 1 },
+  { of = "job/bakery_assistant", n = 1 },
+  { of = "job/cafe_sunday", n = 1 },
+  { of = "job/fox_day", n = 1 },
+  { of = "job/fox_night", n = 2 },
+  { of = "job/office_clerk", n = 3 },
+  { of = "job/driver_late", n = 2 },
+  { of = "job/driver_weekend", n = 1 },
+  { of = "job/teacher_class1", n = 1 },
+  { of = "job/teaching_assistant", n = 1 },
+  { of = "job/nursery_carer", n = 2 },
+  { of = "job/librarian", n = 1 },
+]
+
+# The estate's shared kitchens and spare beds belong to its residents together.
+[[patch]]
+id = "object/elm_pantries"
+relations = [["society:OwnedBy", "place/elm_estates"]]
+
+[[patch]]
+id = "object/elm_beds"
+relations = [["society:OwnedBy", "place/elm_estates"]]
+
+[[def]]
+id = "place/elm_flat_1"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
+components."base:Name" = { text = "Elm Estates, flat 1" }
+components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 18.0 }]
+components."society:Dwelling".places = ["place/elm_flat_1"]
+components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 8 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 13000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "object/elm_flat_1_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/elm_flat_1"], ["society:OwnedBy", "biz/housing"]]
+
+[[def]]
+id = "object/elm_flat_1_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/elm_flat_1"], ["society:OwnedBy", "biz/housing"]]
+components."base:Stock".items = [{ kind = "item/pasta", count = 2 }, { kind = "item/eggs", count = 1 }, { kind = "item/frozen_meal", count = 2 }]
+
+[[def]]
+id = "place/elm_flat_2"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
+components."base:Name" = { text = "Elm Estates, flat 2" }
+components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 21.0 }]
+components."society:Dwelling".places = ["place/elm_flat_2"]
+components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 15 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 13000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "object/elm_flat_2_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/elm_flat_2"], ["society:OwnedBy", "biz/housing"]]
+
+[[def]]
+id = "object/elm_flat_2_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/elm_flat_2"], ["society:OwnedBy", "biz/housing"]]
+components."base:Stock".items = [{ kind = "item/pasta", count = 2 }, { kind = "item/eggs", count = 1 }, { kind = "item/frozen_meal", count = 2 }]
+
+[[def]]
+id = "place/elm_flat_3"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
+components."base:Name" = { text = "Elm Estates, flat 3" }
+components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 24.0 }]
+components."society:Dwelling".places = ["place/elm_flat_3"]
+components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 22 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 13000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "object/elm_flat_3_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/elm_flat_3"], ["society:OwnedBy", "biz/housing"]]
+
+[[def]]
+id = "object/elm_flat_3_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/elm_flat_3"], ["society:OwnedBy", "biz/housing"]]
+components."base:Stock".items = [{ kind = "item/pasta", count = 2 }, { kind = "item/eggs", count = 1 }, { kind = "item/frozen_meal", count = 2 }]
+
+[[def]]
+id = "place/elm_flat_4"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
+components."base:Name" = { text = "Elm Estates, flat 4" }
+components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 27.0 }]
+components."society:Dwelling".places = ["place/elm_flat_4"]
+components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 1 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 13000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "object/elm_flat_4_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/elm_flat_4"], ["society:OwnedBy", "biz/housing"]]
+
+[[def]]
+id = "object/elm_flat_4_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/elm_flat_4"], ["society:OwnedBy", "biz/housing"]]
+components."base:Stock".items = [{ kind = "item/pasta", count = 2 }, { kind = "item/eggs", count = 1 }, { kind = "item/frozen_meal", count = 2 }]
+
+[[def]]
+id = "place/elm_flat_5"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
+components."base:Name" = { text = "Elm Estates, flat 5" }
+components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 30.0 }]
+components."society:Dwelling".places = ["place/elm_flat_5"]
+components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 8 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 13000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "object/elm_flat_5_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/elm_flat_5"], ["society:OwnedBy", "biz/housing"]]
+
+[[def]]
+id = "object/elm_flat_5_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/elm_flat_5"], ["society:OwnedBy", "biz/housing"]]
+components."base:Stock".items = [{ kind = "item/pasta", count = 2 }, { kind = "item/eggs", count = 1 }, { kind = "item/frozen_meal", count = 2 }]
+
+[[def]]
+id = "place/elm_flat_6"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
+components."base:Name" = { text = "Elm Estates, flat 6" }
+components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 33.0 }]
+components."society:Dwelling".places = ["place/elm_flat_6"]
+components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 15 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 13000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "object/elm_flat_6_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/elm_flat_6"], ["society:OwnedBy", "biz/housing"]]
+
+[[def]]
+id = "object/elm_flat_6_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/elm_flat_6"], ["society:OwnedBy", "biz/housing"]]
+components."base:Stock".items = [{ kind = "item/pasta", count = 2 }, { kind = "item/eggs", count = 1 }, { kind = "item/frozen_meal", count = 2 }]
+
+[[def]]
+id = "place/elm_flat_7"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
+components."base:Name" = { text = "Elm Estates, flat 7" }
+components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 36.0 }]
+components."society:Dwelling".places = ["place/elm_flat_7"]
+components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 22 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 13000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "object/elm_flat_7_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/elm_flat_7"], ["society:OwnedBy", "biz/housing"]]
+
+[[def]]
+id = "object/elm_flat_7_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/elm_flat_7"], ["society:OwnedBy", "biz/housing"]]
+components."base:Stock".items = [{ kind = "item/pasta", count = 2 }, { kind = "item/eggs", count = 1 }, { kind = "item/frozen_meal", count = 2 }]
+
+[[def]]
+id = "place/elm_flat_8"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
+components."base:Name" = { text = "Elm Estates, flat 8" }
+components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 39.0 }]
+components."society:Dwelling".places = ["place/elm_flat_8"]
+components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 1 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 13000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "object/elm_flat_8_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/elm_flat_8"], ["society:OwnedBy", "biz/housing"]]
+
+[[def]]
+id = "object/elm_flat_8_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/elm_flat_8"], ["society:OwnedBy", "biz/housing"]]
+components."base:Stock".items = [{ kind = "item/pasta", count = 2 }, { kind = "item/eggs", count = 1 }, { kind = "item/frozen_meal", count = 2 }]
+
+[[def]]
+id = "place/elm_flat_9"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
+components."base:Name" = { text = "Elm Estates, flat 9" }
+components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 42.0 }]
+components."society:Dwelling".places = ["place/elm_flat_9"]
+components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 8 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 13000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "object/elm_flat_9_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/elm_flat_9"], ["society:OwnedBy", "biz/housing"]]
+
+[[def]]
+id = "object/elm_flat_9_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/elm_flat_9"], ["society:OwnedBy", "biz/housing"]]
+components."base:Stock".items = [{ kind = "item/pasta", count = 2 }, { kind = "item/eggs", count = 1 }, { kind = "item/frozen_meal", count = 2 }]
+
+[[def]]
+id = "place/elm_flat_10"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
+components."base:Name" = { text = "Elm Estates, flat 10" }
+components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 45.0 }]
+components."society:Dwelling".places = ["place/elm_flat_10"]
+components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 15 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 13000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "object/elm_flat_10_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/elm_flat_10"], ["society:OwnedBy", "biz/housing"]]
+
+[[def]]
+id = "object/elm_flat_10_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/elm_flat_10"], ["society:OwnedBy", "biz/housing"]]
+components."base:Stock".items = [{ kind = "item/pasta", count = 2 }, { kind = "item/eggs", count = 1 }, { kind = "item/frozen_meal", count = 2 }]
+
+[[def]]
+id = "place/elm_flat_11"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
+components."base:Name" = { text = "Elm Estates, flat 11" }
+components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 48.0 }]
+components."society:Dwelling".places = ["place/elm_flat_11"]
+components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 22 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 13000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "object/elm_flat_11_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/elm_flat_11"], ["society:OwnedBy", "biz/housing"]]
+
+[[def]]
+id = "object/elm_flat_11_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/elm_flat_11"], ["society:OwnedBy", "biz/housing"]]
+components."base:Stock".items = [{ kind = "item/pasta", count = 2 }, { kind = "item/eggs", count = 1 }, { kind = "item/frozen_meal", count = 2 }]
+
+[[def]]
+id = "place/elm_flat_12"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
+components."base:Name" = { text = "Elm Estates, flat 12" }
+components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 51.0 }]
+components."society:Dwelling".places = ["place/elm_flat_12"]
+components."society:Lease" = { landlord = "biz/housing", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 1, listed = true }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 13000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "object/elm_flat_12_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/elm_flat_12"], ["society:OwnedBy", "biz/housing"]]
+
+[[def]]
+id = "object/elm_flat_12_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/elm_flat_12"], ["society:OwnedBy", "biz/housing"]]
+components."base:Stock".items = [{ kind = "item/pasta", count = 2 }, { kind = "item/eggs", count = 1 }, { kind = "item/frozen_meal", count = 2 }]

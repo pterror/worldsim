@@ -1,0 +1,73 @@
+# Chronic conditions. Prevalence when a world starts and incidence per person-year, by age.
+
+[[def]]
+id = "condition/asthma"
+components."base:Name" = { text = "asthma" }
+[def.components."body:ChronicDef"]
+prevalence = [{ from = 0.0, to = 120.0, value = 0.08 }]
+incidence = [
+  { from = 0.0, to = 10.0, value = 0.006 },
+  { from = 10.0, to = 120.0, value = 0.002 },
+]
+flares_per_year = 6.0
+flare_hours = 6.0
+flare = [{ name = "wheezing", intensity = 0.7 }, { name = "shortness_of_breath", intensity = 0.7 }]
+infection_trigger = 5.0
+exertion_trigger = 2.0
+control = 0.8
+mortality = 1.1
+flare_fatality = 0.0003
+
+[[def]]
+id = "condition/migraine"
+components."base:Name" = { text = "migraine" }
+[def.components."body:ChronicDef"]
+prevalence = [
+  { from = 12.0, to = 60.0, value = 0.17, only = "uterine" },
+  { from = 12.0, to = 60.0, value = 0.06, only = "seminal" },
+]
+incidence = [{ from = 10.0, to = 40.0, value = 0.005 }]
+flares_per_year = 12.0
+flare_hours = 12.0
+flare = [
+  { name = "headache", intensity = 0.8 },
+  { name = "nausea", intensity = 0.4 },
+  { name = "light_sensitivity", intensity = 0.7 },
+]
+control = 0.5
+
+[[def]]
+id = "condition/type2_diabetes"
+components."base:Name" = { text = "type 2 diabetes" }
+[def.components."body:ChronicDef"]
+prevalence = [
+  { from = 30.0, to = 45.0, value = 0.04 },
+  { from = 45.0, to = 65.0, value = 0.14 },
+  { from = 65.0, to = 120.0, value = 0.22 },
+]
+incidence = [
+  { from = 30.0, to = 45.0, value = 0.003 },
+  { from = 45.0, to = 65.0, value = 0.009 },
+  { from = 65.0, to = 120.0, value = 0.01 },
+]
+baseline = [{ name = "thirst", intensity = 0.4 }, { name = "fatigue", intensity = 0.2 }]
+urine = 1.6
+control = 0.85
+mortality = 1.8
+
+[[def]]
+id = "condition/hypertension"
+components."base:Name" = { text = "high blood pressure" }
+[def.components."body:ChronicDef"]
+prevalence = [
+  { from = 20.0, to = 40.0, value = 0.1 },
+  { from = 40.0, to = 60.0, value = 0.3 },
+  { from = 60.0, to = 120.0, value = 0.55 },
+]
+incidence = [
+  { from = 20.0, to = 40.0, value = 0.01 },
+  { from = 40.0, to = 60.0, value = 0.03 },
+  { from = 60.0, to = 120.0, value = 0.04 },
+]
+control = 0.8
+mortality = 1.4

@@ -1,0 +1,417 @@
+# Households, homes and who lives where. Rooms of one's own are `society:AssignedTo` their people.
+
+# ----- the Ortiz family: owner-occupiers with a mortgage ---------------------------------------------
+
+[[def]]
+id = "household/ortiz"
+components."society:Household" = { name = "Ortiz", home = "place/ortiz_hall" }
+components."society:Funds" = { cents = 900000 }
+
+[[patch]]
+id = "place/ortiz_hall"
+tags = ["society:Lockable"]
+relations = [["society:OwnedBy", "household/ortiz"]]
+components."society:Dwelling".places = ["place/ortiz_hall", "place/ortiz_kitchen", "place/ortiz_living", "place/ortiz_bedroom", "place/ortiz_kids_room"]
+components."society:Mortgage" = { lender = "society:org/outside", payment_cents_per_month = 118000, remaining_cents = 21000000, due_day = 3 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 21000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 16000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[patch]]
+id = "place/ortiz_bedroom"
+relations = [["society:AssignedTo", "person/maria"], ["society:AssignedTo", "person/david"]]
+components."society:Setting" = { privacy = "intimate" }
+
+[[patch]]
+id = "place/ortiz_kids_room"
+relations = [["society:AssignedTo", "person/sofia"], ["society:AssignedTo", "person/leo"]]
+components."society:Setting" = { privacy = "intimate" }
+
+[[patch]]
+id = "person/maria"
+relations = [["society:MemberOf", "household/ortiz"], ["society:PartnerOf", "person/david"], ["society:ParentOf", "person/sofia"], ["society:ParentOf", "person/leo"]]
+components."society:Funds" = { cents = 450000 }
+components."society:Jobs".list = [{ position = "job/accountant", since = "2019-03-01" }]
+
+[[patch]]
+id = "person/david"
+relations = [["society:MemberOf", "household/ortiz"], ["society:PartnerOf", "person/maria"], ["society:ParentOf", "person/sofia"], ["society:ParentOf", "person/leo"]]
+components."society:Funds" = { cents = 320000 }
+components."society:Jobs".list = [{ position = "job/driver_early", since = "2015-06-15" }]
+
+[[patch]]
+id = "person/sofia"
+relations = [["society:MemberOf", "household/ortiz"]]
+components."society:Funds" = { cents = 4000 }
+
+[[patch]]
+id = "person/leo"
+relations = [["society:MemberOf", "household/ortiz"]]
+components."society:Funds" = { cents = 1500 }
+
+# ----- flat 4B: two housemates renting from Hargreave Lettings -------------------------------------------
+
+[[def]]
+id = "household/flat_4b"
+components."society:Household" = { name = "flat 4B", home = "place/flat_4b" }
+components."society:Funds" = { cents = 150000 }
+
+[[patch]]
+id = "place/flat_4b"
+tags = ["society:Lockable"]
+relations = [["society:OwnedBy", "biz/hargreave"]]
+components."society:Dwelling".places = ["place/flat_4b", "place/flat_4b_room_wei", "place/flat_4b_room_priya"]
+components."society:Lease" = { landlord = "biz/hargreave", tenant = "household/flat_4b", rent_cents_per_month = 145000, deposit_cents = 145000, due_day = 1 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 16000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 11000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[patch]]
+id = "place/flat_4b_room_wei"
+relations = [["society:AssignedTo", "person/wei"]]
+components."society:Setting" = { privacy = "intimate" }
+
+[[patch]]
+id = "place/flat_4b_room_priya"
+relations = [["society:AssignedTo", "person/priya"]]
+components."society:Setting" = { privacy = "intimate" }
+
+[[patch]]
+id = "person/wei"
+relations = [["society:MemberOf", "household/flat_4b"]]
+components."society:Funds" = { cents = 1200000 }
+components."society:Jobs".list = [{ position = "job/developer", since = "2022-01-10" }]
+
+[[patch]]
+id = "person/priya"
+relations = [["society:MemberOf", "household/flat_4b"], ["society:PartnerOf", "person/marco"]]
+components."society:Funds" = { cents = 600000 }
+components."society:Jobs".list = [{ position = "job/practice_nurse", since = "2021-09-01" }]
+
+# ----- the Bergs: a teacher and her son, renting from the Novaks ------------------------------------------
+
+[[def]]
+id = "household/berg"
+components."society:Household" = { name = "Berg", home = "place/berg_house" }
+components."society:Funds" = { cents = 200000 }
+
+[[patch]]
+id = "place/berg_house"
+tags = ["society:Lockable"]
+relations = [["society:OwnedBy", "household/novak"]]
+components."society:Dwelling".places = ["place/berg_house", "place/berg_bedroom", "place/jordan_room"]
+components."society:Lease" = { landlord = "household/novak", tenant = "household/berg", rent_cents_per_month = 125000, deposit_cents = 125000, due_day = 1 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 17000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 13000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[patch]]
+id = "place/berg_bedroom"
+relations = [["society:AssignedTo", "person/hannah"]]
+components."society:Setting" = { privacy = "intimate" }
+
+[[patch]]
+id = "place/jordan_room"
+relations = [["society:AssignedTo", "person/jordan"]]
+components."society:Setting" = { privacy = "intimate" }
+
+[[patch]]
+id = "person/hannah"
+relations = [["society:MemberOf", "household/berg"], ["society:ParentOf", "person/jordan"]]
+components."society:Funds" = { cents = 380000 }
+components."society:Jobs".list = [{ position = "job/teacher_class3", since = "2012-09-01" }]
+
+[[patch]]
+id = "person/jordan"
+relations = [["society:MemberOf", "household/berg"]]
+components."society:Funds" = { cents = 150000 }
+components."society:Jobs".list = [{ position = "job/market_weekend", since = "2025-10-04" }]
+
+# ----- Sam Okafor, above his café ------------------------------------------------------------------------
+
+[[def]]
+id = "household/okafor"
+components."society:Household" = { name = "Okafor", home = "place/cafe_flat" }
+components."society:Funds" = { cents = 50000 }
+
+[[patch]]
+id = "place/cafe"
+tags = ["society:Lockable"]
+relations = [["society:OwnedBy", "biz/cafe"]]
+components."society:Access" = { kind = "business", business = "biz/cafe" }
+components."society:Setting" = { privacy = "shared" }
+components."society:Venue" = { adults_only = false }
+
+[[patch]]
+id = "place/cafe_flat"
+relations = [["society:OwnedBy", "person/sam"]]
+components."society:Dwelling".places = ["place/cafe_flat"]
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 12000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 9000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[patch]]
+id = "person/sam"
+relations = [["society:MemberOf", "household/okafor"]]
+components."society:Funds" = { cents = 250000 }
+components."society:Jobs".list = [{ position = "job/cafe_owner", since = "2018-04-01" }]
+
+# ----- the Novaks: retired, own their house and the Bergs' ---------------------------------------------
+
+[[def]]
+id = "household/novak"
+components."society:Household" = { name = "Novák", home = "place/novak_house" }
+components."society:Funds" = { cents = 2500000 }
+
+[[patch]]
+id = "place/novak_house"
+relations = [["society:OwnedBy", "household/novak"]]
+components."society:Dwelling".places = ["place/novak_house", "place/novak_bedroom"]
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 19000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 15000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[patch]]
+id = "place/novak_bedroom"
+relations = [["society:AssignedTo", "person/anna"], ["society:AssignedTo", "person/josef"]]
+
+[[def]]
+id = "person/anna"
+tags = ["base:Person"]
+relations = [["base:In", "place/novak_house"], ["society:MemberOf", "household/novak"], ["society:PartnerOf", "person/josef"]]
+components."base:PersonName" = { given = "Anna", family = "Novák" }
+components."base:Born" = { at = "1956-08-14" }
+components."base:Body" = { plan = "base:body/human_female" }
+components."society:Funds" = { cents = 160000 }
+
+[[def]]
+id = "person/josef"
+tags = ["base:Person"]
+relations = [["base:In", "place/novak_bedroom"], ["society:MemberOf", "household/novak"], ["society:PartnerOf", "person/anna"]]
+components."base:PersonName" = { given = "Josef", family = "Novák" }
+components."base:Born" = { at = "1954-02-03" }
+components."base:Body" = { plan = "base:body/human_male" }
+components."society:Funds" = { cents = 140000 }
+
+# ----- the Adeyemis: renting from Hargreave, two children --------------------------------------------
+
+[[def]]
+id = "household/adeyemi"
+components."society:Household" = { name = "Adeyemi", home = "place/adeyemi_house" }
+components."society:Funds" = { cents = 300000 }
+
+[[patch]]
+id = "place/adeyemi_house"
+relations = [["society:OwnedBy", "biz/hargreave"]]
+components."society:Dwelling".places = ["place/adeyemi_house", "place/adeyemi_bedroom", "place/adeyemi_kids_room"]
+components."society:Lease" = { landlord = "biz/hargreave", tenant = "household/adeyemi", rent_cents_per_month = 155000, deposit_cents = 155000, due_day = 5 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 20000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 14000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[patch]]
+id = "place/adeyemi_bedroom"
+relations = [["society:AssignedTo", "person/kemi"], ["society:AssignedTo", "person/daniel"]]
+
+[[patch]]
+id = "place/adeyemi_kids_room"
+relations = [["society:AssignedTo", "person/ayo"], ["society:AssignedTo", "person/tobi"]]
+
+[[def]]
+id = "person/kemi"
+tags = ["base:Person"]
+relations = [["base:In", "place/adeyemi_house"], ["society:MemberOf", "household/adeyemi"], ["society:PartnerOf", "person/daniel"], ["society:ParentOf", "person/ayo"], ["society:ParentOf", "person/tobi"]]
+components."base:PersonName" = { given = "Kemi", family = "Adeyemi" }
+components."base:Born" = { at = "1993-05-20" }
+components."base:Body" = { plan = "base:body/human_female" }
+components."society:Funds" = { cents = 80000 }
+components."society:Jobs".list = [{ position = "job/receptionist", since = "2023-02-01" }]
+
+[[def]]
+id = "person/daniel"
+tags = ["base:Person"]
+relations = [["base:In", "place/adeyemi_bedroom"], ["society:MemberOf", "household/adeyemi"], ["society:PartnerOf", "person/kemi"], ["society:ParentOf", "person/ayo"], ["society:ParentOf", "person/tobi"]]
+components."base:PersonName" = { given = "Daniel", family = "Adeyemi" }
+components."base:Born" = { at = "1991-12-02" }
+components."base:Body" = { plan = "base:body/human_male" }
+components."society:Funds" = { cents = 150000 }
+components."society:Jobs".list = [{ position = "job/police_officer", since = "2017-05-08" }]
+
+[[def]]
+id = "person/ayo"
+tags = ["base:Person"]
+relations = [["base:In", "place/adeyemi_kids_room"], ["society:MemberOf", "household/adeyemi"]]
+components."base:PersonName" = { given = "Ayo", family = "Adeyemi" }
+components."base:Born" = { at = "2014-11-30" }
+components."base:Body" = { plan = "base:body/human_male" }
+components."society:Funds" = { cents = 2500 }
+
+[[def]]
+id = "person/tobi"
+tags = ["base:Person"]
+relations = [["base:In", "place/adeyemi_kids_room"], ["society:MemberOf", "household/adeyemi"]]
+components."base:PersonName" = { given = "Tobi", family = "Adeyemi" }
+components."base:Born" = { at = "2022-03-15" }
+components."base:Body" = { plan = "base:body/human_female" }
+components."society:Funds" = { cents = 0 }
+
+# ----- the Kowalskis, above their shop ------------------------------------------------------------------
+
+[[def]]
+id = "household/kowalski"
+components."society:Household" = { name = "Kowalski", home = "place/kowalski_flat" }
+components."society:Funds" = { cents = 400000 }
+
+[[patch]]
+id = "place/kowalski_flat"
+relations = [["society:OwnedBy", "household/kowalski"]]
+components."society:Dwelling".places = ["place/kowalski_flat"]
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 15000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 11000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "person/tomasz"
+tags = ["base:Person"]
+relations = [["base:In", "place/kowalski_flat"], ["society:MemberOf", "household/kowalski"], ["society:PartnerOf", "person/ewa"]]
+components."base:PersonName" = { given = "Tomasz", family = "Kowalski" }
+components."base:Born" = { at = "1974-01-22" }
+components."base:Body" = { plan = "base:body/human_male" }
+components."society:Funds" = { cents = 120000 }
+components."society:Jobs".list = [{ position = "job/market_morning", since = "2009-07-01" }]
+
+[[def]]
+id = "person/ewa"
+tags = ["base:Person"]
+relations = [["base:In", "place/kowalski_flat"], ["society:MemberOf", "household/kowalski"], ["society:PartnerOf", "person/tomasz"]]
+components."base:PersonName" = { given = "Ewa", family = "Kowalska" }
+components."base:Born" = { at = "1976-07-09" }
+components."base:Body" = { plan = "base:body/human_female" }
+components."society:Funds" = { cents = 90000 }
+components."society:Jobs".list = [{ position = "job/market_evening", since = "2009-07-01" }]
+
+# ----- Marco Rossi, alone in flat 2A; Priya's partner ---------------------------------------------------
+
+[[def]]
+id = "household/rossi"
+components."society:Household" = { name = "Rossi", home = "place/flat_2a" }
+components."society:Funds" = { cents = 30000 }
+
+[[patch]]
+id = "place/flat_2a"
+relations = [["society:OwnedBy", "biz/hargreave"]]
+components."society:Dwelling".places = ["place/flat_2a"]
+components."society:Lease" = { landlord = "biz/hargreave", tenant = "household/rossi", rent_cents_per_month = 92000, deposit_cents = 92000, due_day = 1 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 11000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8500, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "person/marco"
+tags = ["base:Person"]
+relations = [["base:In", "place/flat_2a"], ["society:MemberOf", "household/rossi"], ["society:PartnerOf", "person/priya"]]
+components."base:PersonName" = { given = "Marco", family = "Rossi" }
+components."base:Born" = { at = "1996-03-03" }
+components."base:Body" = { plan = "base:body/human_male" }
+components."society:Funds" = { cents = 220000 }
+components."society:Jobs".list = [{ position = "job/baker", since = "2024-08-19" }]
+
+# ----- Paul Fischer, flat 1A ------------------------------------------------------------------------------
+
+[[def]]
+id = "household/fischer"
+components."society:Household" = { name = "Fischer", home = "place/flat_1a" }
+components."society:Funds" = { cents = 60000 }
+
+[[patch]]
+id = "place/flat_1a"
+relations = [["society:OwnedBy", "biz/hargreave"]]
+components."society:Dwelling".places = ["place/flat_1a"]
+components."society:Lease" = { landlord = "biz/hargreave", tenant = "household/fischer", rent_cents_per_month = 105000, deposit_cents = 105000, due_day = 1 }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 12000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 9000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "person/paul"
+tags = ["base:Person"]
+relations = [["base:In", "place/flat_1a"], ["society:MemberOf", "household/fischer"]]
+components."base:PersonName" = { given = "Paul", family = "Fischer" }
+components."base:Born" = { at = "1979-05-27" }
+components."base:Body" = { plan = "base:body/human_male" }
+components."society:Funds" = { cents = 260000 }
+components."society:Jobs".list = [{ position = "job/teacher_class2", since = "2016-09-01" }]
+
+# ----- Dr Aisha Haddad, Linden Cottage -------------------------------------------------------------------
+
+[[def]]
+id = "household/haddad"
+components."society:Household" = { name = "Haddad", home = "place/linden_cottage" }
+components."society:Funds" = { cents = 400000 }
+
+[[patch]]
+id = "place/linden_cottage"
+relations = [["society:OwnedBy", "household/haddad"]]
+components."society:Dwelling".places = ["place/linden_cottage"]
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 18000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 17000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[def]]
+id = "person/aisha"
+tags = ["base:Person"]
+relations = [["base:In", "place/linden_cottage"], ["society:MemberOf", "household/haddad"]]
+components."base:PersonName" = { given = "Aisha", family = "Haddad" }
+components."base:Born" = { at = "1982-10-11" }
+components."base:Body" = { plan = "base:body/human_female" }
+components."society:Funds" = { cents = 1800000 }
+components."society:Jobs".list = [{ position = "job/gp", since = "2014-01-06" }]
+
+# ----- to let -----------------------------------------------------------------------------------------
+
+[[patch]]
+id = "place/flat_2b"
+relations = [["society:OwnedBy", "biz/hargreave"]]
+components."society:Dwelling".places = ["place/flat_2b"]
+components."society:Lease" = { landlord = "biz/hargreave", rent_cents_per_month = 98000, deposit_cents = 98000, due_day = 1, listed = true }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 11000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8500, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+[[patch]]
+id = "place/bakery_flat"
+relations = [["society:OwnedBy", "biz/hargreave"]]
+components."society:Dwelling".places = ["place/bakery_flat"]
+components."society:Lease" = { landlord = "biz/hargreave", rent_cents_per_month = 88000, deposit_cents = 88000, due_day = 15, listed = true }
+components."society:Bills".lines = [
+  { payee = "society:org/outside", cents_per_month = 10000, purpose = "society:bill/utilities", due_day = 12 },
+  { payee = "org/council", cents_per_month = 8000, purpose = "society:bill/council_tax", due_day = 1 },
+]
+
+# ----- public places --------------------------------------------------------------------------------------
+
+[[patch]]
+id = "place/park"
+components."society:Access" = { kind = "public" }
+components."society:Venue" = { adults_only = false }
+
+[[patch]]
+id = "place/school_yard"
+components."society:Access" = { kind = "business", business = "biz/school" }
+components."society:Setting" = { privacy = "shared" }
+
+[[patch]]
+id = "place/classroom"
+components."society:Access" = { kind = "business", business = "biz/school" }
+components."society:Setting" = { privacy = "shared", norms = "society:norms/classroom" }

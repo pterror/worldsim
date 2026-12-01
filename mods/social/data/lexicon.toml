@@ -1,0 +1,448 @@
+# Vocabulary for wording and for composing propositions. Predicates are what statements relate things by;
+# `action` ties a predicate to the action it reports, so that what people saw done and what they are told
+# was done are the same statement in their minds. `valence` is how good it is for the subject, `stakes`
+# how much it matters to their standing if others hear it.
+
+[[patch]]
+id = "base:body/human_female"
+components."social:Pronouns" = { subj = "she", obj = "her", poss = "her" }
+
+[[patch]]
+id = "base:body/human_male"
+components."social:Pronouns" = { subj = "he", obj = "him", poss = "his" }
+
+# ----- predicates -----------------------------------------------------------------------------------------
+
+[[def]]
+id = "pred/be"
+components."social:Predicate" = { verb = "be", copula = true, stative = true }
+
+[[def]]
+id = "pred/be_at"
+components."social:Predicate" = { verb = "be", copula = true, stative = true, prep = "at" }
+
+[[def]]
+id = "pred/have"
+components."social:Predicate" = { verb = "have", third = "has", past = "had", stative = true }
+
+[[def]]
+id = "pred/like"
+components."social:Predicate" = { verb = "like", stative = true, valence = 0.1 }
+
+[[def]]
+id = "pred/love"
+components."social:Predicate" = { verb = "love", stative = true, valence = 0.3, stakes = 0.3 }
+
+[[def]]
+id = "pred/hate"
+components."social:Predicate" = { verb = "hate", stative = true, valence = -0.2, stakes = 0.2 }
+
+[[def]]
+id = "pred/know"
+components."social:Predicate" = { verb = "know", past = "knew", stative = true, clausal = true }
+
+[[def]]
+id = "pred/think"
+components."social:Predicate" = { verb = "think", past = "thought", stative = true, clausal = true }
+
+[[def]]
+id = "pred/say"
+components."social:Predicate" = { verb = "say", third = "says", past = "said", clausal = true }
+
+[[def]]
+id = "pred/dream"
+components."social:Predicate" = { verb = "dream", clausal = true, prep = "about" }
+
+[[def]]
+id = "pred/go"
+components."social:Predicate" = { verb = "go", third = "goes", past = "went", pp = "gone", prep = "to", action = "base:go" }
+
+[[def]]
+id = "pred/arrive"
+components."social:Predicate" = { verb = "show up", third = "shows up", past = "showed up", ing = "showing up", prep = "at", action = "mind:arrived" }
+
+[[def]]
+id = "pred/eat"
+components."social:Predicate" = { verb = "eat", past = "ate", pp = "eaten", action = "needs:eat" }
+
+[[def]]
+id = "pred/sleep"
+components."social:Predicate" = { verb = "sleep", past = "slept", prep = "in", action = "needs:sleep" }
+
+[[def]]
+id = "pred/take"
+components."social:Predicate" = { verb = "take", past = "took", pp = "taken", action = "base:take" }
+
+[[def]]
+id = "pred/drop"
+components."social:Predicate" = { verb = "drop", past = "dropped", ing = "dropping", action = "base:drop" }
+
+[[def]]
+id = "pred/read"
+components."social:Predicate" = { verb = "read", past = "read", action = "social:consume" }
+
+[[def]]
+id = "pred/watch"
+components."social:Predicate" = { verb = "watch" }
+
+[[def]]
+id = "pred/talk_to"
+components."social:Predicate" = { verb = "talk", prep = "to", action = "base:speak" }
+
+[[def]]
+id = "pred/insult"
+components."social:Predicate" = { verb = "insult", valence = -0.3, stakes = 0.5, action = "social:act/insult" }
+
+[[def]]
+id = "pred/flirt_with"
+components."social:Predicate" = { verb = "flirt", prep = "with", stakes = 0.5, sexual = true, action = "social:act/proposition" }
+
+[[def]]
+id = "pred/kiss"
+components."social:Predicate" = { verb = "kiss", third = "kisses", stakes = 0.6, sexual = true }
+
+[[def]]
+id = "pred/sleep_with"
+components."social:Predicate" = { verb = "sleep", past = "slept", prep = "with", stakes = 0.8, sexual = true }
+
+[[def]]
+id = "pred/date"
+components."social:Predicate" = { verb = "date", ing = "dating", stakes = 0.5 }
+
+[[def]]
+id = "pred/break_up_with"
+components."social:Predicate" = { verb = "break up", third = "breaks up", past = "broke up", ing = "breaking up", prep = "with", valence = -0.5, stakes = 0.6 }
+
+[[def]]
+id = "pred/cheat_on"
+components."social:Predicate" = { verb = "cheat", prep = "on", valence = -0.8, stakes = 0.95 }
+
+[[def]]
+id = "pred/lie_to"
+components."social:Predicate" = { verb = "lie", ing = "lying", past = "lied", prep = "to", valence = -0.6, stakes = 0.7 }
+
+[[def]]
+id = "pred/steal"
+components."social:Predicate" = { verb = "steal", past = "stole", pp = "stolen", valence = -0.8, stakes = 0.9 }
+
+[[def]]
+id = "pred/get_fired"
+components."social:Predicate" = { verb = "get fired", third = "gets fired", past = "got fired", ing = "getting fired", valence = -0.8, stakes = 0.7 }
+
+[[def]]
+id = "pred/get_promoted"
+components."social:Predicate" = { verb = "get promoted", third = "gets promoted", past = "got promoted", ing = "getting promoted", valence = 0.8, stakes = 0.5 }
+
+[[def]]
+id = "pred/win"
+components."social:Predicate" = { verb = "win", past = "won", ing = "winning", valence = 0.7, stakes = 0.4 }
+
+[[def]]
+id = "pred/lose"
+components."social:Predicate" = { verb = "lose", past = "lost", valence = -0.5, stakes = 0.3 }
+
+[[def]]
+id = "pred/fail"
+components."social:Predicate" = { verb = "fail", valence = -0.6, stakes = 0.5 }
+
+[[def]]
+id = "pred/cry"
+components."social:Predicate" = { verb = "cry", valence = -0.3, stakes = 0.4, action = "mind:cry" }
+
+[[def]]
+id = "pred/fall"
+components."social:Predicate" = { verb = "fall", past = "fell", pp = "fallen", valence = -0.4, stakes = 0.35 }
+
+[[def]]
+id = "pred/help"
+components."social:Predicate" = { verb = "help", valence = 0.3, stakes = 0.2 }
+
+[[def]]
+id = "pred/hurt"
+components."social:Predicate" = { verb = "hurt", past = "hurt", valence = -0.5, stakes = 0.6 }
+
+[[def]]
+id = "pred/miss"
+components."social:Predicate" = { verb = "miss", stative = true, valence = -0.1 }
+
+[[def]]
+id = "pred/work_at"
+components."social:Predicate" = { verb = "work", prep = "at" }
+
+[[def]]
+id = "pred/live_at"
+components."social:Predicate" = { verb = "live", prep = "at", stative = true }
+
+[[def]]
+id = "pred/laugh_at"
+components."social:Predicate" = { verb = "laugh", prep = "at", valence = -0.2, stakes = 0.3 }
+
+[[def]]
+id = "pred/forget"
+components."social:Predicate" = { verb = "forget", past = "forgot", pp = "forgotten", ing = "forgetting", valence = -0.2, stakes = 0.2 }
+
+[[def]]
+id = "pred/keep_secret_from"
+components."social:Predicate" = { verb = "keep secrets", third = "keeps secrets", past = "kept secrets", prep = "from", stakes = 0.6, valence = -0.2, action = "mind:rel/keeps_secret_from" }
+
+[[def]]
+id = "pred/run"
+components."social:Predicate" = { verb = "run", past = "ran", ing = "running", action = "mind:rel/runs" }
+
+[[def]]
+id = "pred/leave_town"
+components."social:Predicate" = { verb = "leave town", third = "leaves town", past = "left town", ing = "leaving town", valence = -0.2, stakes = 0.3, action = "mind:life/left_town" }
+
+[[def]]
+id = "pred/betray"
+components."social:Predicate" = { verb = "betray", valence = -0.7, stakes = 0.8 }
+
+[[def]]
+id = "pred/save"
+components."social:Predicate" = { verb = "save", valence = 0.6, stakes = 0.4 }
+
+[[def]]
+id = "pred/die"
+components."social:Predicate" = { verb = "die", past = "died", ing = "dying", valence = -1.0, stakes = 0.6, action = "mind:life/died" }
+
+[[def]]
+id = "pred/fall_for"
+components."social:Predicate" = { verb = "fall", past = "fell", pp = "fallen", prep = "for", valence = 0.4, stakes = 0.5 }
+
+[[def]]
+id = "pred/marry"
+components."social:Predicate" = { verb = "marry", past = "married", valence = 0.6, stakes = 0.5 }
+
+[[def]]
+id = "pred/discover"
+components."social:Predicate" = { verb = "find out about", third = "finds out about", past = "found out about", ing = "finding out about", stakes = 0.3 }
+
+[[def]]
+id = "pred/return_to"
+components."social:Predicate" = { verb = "come back", third = "comes back", past = "came back", ing = "coming back", prep = "to", valence = 0.2 }
+
+[[def]]
+id = "pred/fight"
+components."social:Predicate" = { verb = "fight", past = "fought", prep = "with", valence = -0.3, stakes = 0.4 }
+
+[[def]]
+id = "pred/forgive"
+components."social:Predicate" = { verb = "forgive", past = "forgave", pp = "forgiven", valence = 0.4, stakes = 0.3 }
+
+# ----- qualities ------------------------------------------------------------------------------------------
+
+[[def]]
+id = "adj/smart"
+components."social:Quality" = { word = "smart", noun = "genius", valence = 0.6, domain = "mind" }
+
+[[def]]
+id = "adj/funny"
+components."social:Quality" = { word = "funny", noun = "clown", valence = 0.5, domain = "character" }
+
+[[def]]
+id = "adj/kind"
+components."social:Quality" = { word = "kind", noun = "sweetheart", valence = 0.7, domain = "character" }
+
+[[def]]
+id = "adj/brave"
+components."social:Quality" = { word = "brave", noun = "hero", valence = 0.6, domain = "character" }
+
+[[def]]
+id = "adj/great"
+components."social:Quality" = { word = "great", noun = "legend", valence = 0.6, domain = "character" }
+
+[[def]]
+id = "adj/beautiful"
+components."social:Quality" = { word = "beautiful", valence = 0.8, domain = "looks" }
+
+[[def]]
+id = "adj/cute"
+components."social:Quality" = { word = "cute", noun = "cutie", valence = 0.6, domain = "looks" }
+
+[[def]]
+id = "adj/handsome"
+components."social:Quality" = { word = "handsome", valence = 0.7, domain = "looks" }
+
+[[def]]
+id = "adj/stylish"
+components."social:Quality" = { word = "stylish", valence = 0.5, domain = "looks" }
+
+[[def]]
+id = "adj/hot"
+components."social:Quality" = { word = "hot", valence = 0.8, domain = "looks", sexual = true }
+
+[[def]]
+id = "adj/talented"
+components."social:Quality" = { word = "talented", valence = 0.6, domain = "skill" }
+
+[[def]]
+id = "adj/tasteful"
+components."social:Quality" = { word = "tasteful", valence = 0.4, domain = "taste" }
+
+[[def]]
+id = "adj/stupid"
+components."social:Quality" = { word = "stupid", noun = "idiot", valence = -0.6, domain = "mind" }
+
+[[def]]
+id = "adj/weird"
+components."social:Quality" = { word = "weird", noun = "weirdo", valence = -0.25, domain = "character" }
+
+[[def]]
+id = "adj/annoying"
+components."social:Quality" = { word = "annoying", noun = "pain", valence = -0.4, domain = "character" }
+
+[[def]]
+id = "adj/lazy"
+components."social:Quality" = { word = "lazy", noun = "slacker", valence = -0.4, domain = "character" }
+
+[[def]]
+id = "adj/dramatic"
+components."social:Quality" = { word = "dramatic", noun = "drama queen", valence = -0.2, domain = "character" }
+
+[[def]]
+id = "adj/nerdy"
+components."social:Quality" = { word = "nerdy", noun = "nerd", valence = -0.15, domain = "character" }
+
+[[def]]
+id = "adj/slow"
+components."social:Quality" = { word = "slow", noun = "snail", valence = -0.3, domain = "skill" }
+
+[[def]]
+id = "adj/useless"
+components."social:Quality" = { word = "useless", noun = "waste of space", valence = -0.8, domain = "skill" }
+
+[[def]]
+id = "adj/cruel"
+components."social:Quality" = { word = "cruel", noun = "monster", valence = -0.9, domain = "character" }
+
+[[def]]
+id = "adj/ugly"
+components."social:Quality" = { word = "ugly", valence = -0.8, domain = "looks" }
+
+[[def]]
+id = "adj/tired"
+components."social:Quality" = { word = "tired", valence = -0.2, domain = "mood" }
+
+[[def]]
+id = "adj/sad"
+components."social:Quality" = { word = "sad", valence = -0.4, domain = "mood" }
+
+[[def]]
+id = "adj/happy"
+components."social:Quality" = { word = "happy", valence = 0.5, domain = "mood" }
+
+[[def]]
+id = "adj/okay"
+components."social:Quality" = { word = "okay", valence = 0.1, domain = "mood" }
+
+[[def]]
+id = "adj/busy"
+components."social:Quality" = { word = "busy", valence = -0.05, domain = "mood" }
+
+[[def]]
+id = "adj/good"
+components."social:Quality" = { word = "good", valence = 0.5, domain = "taste" }
+
+[[def]]
+id = "adj/terrible"
+components."social:Quality" = { word = "terrible", valence = -0.6, domain = "taste" }
+
+# ----- nouns ----------------------------------------------------------------------------------------------
+
+[[def]]
+id = "noun/music"
+components."social:Noun" = { word = "music", mass = true }
+
+[[def]]
+id = "noun/coffee"
+components."social:Noun" = { word = "coffee", mass = true }
+
+[[def]]
+id = "noun/dog"
+components."social:Noun" = { word = "dog" }
+
+[[def]]
+id = "noun/goose"
+components."social:Noun" = { word = "goose", plural = "geese" }
+
+[[def]]
+id = "noun/party"
+components."social:Noun" = { word = "party", plural = "parties" }
+
+[[def]]
+id = "noun/job"
+components."social:Noun" = { word = "job" }
+
+[[def]]
+id = "noun/secret"
+components."social:Noun" = { word = "secret" }
+
+[[def]]
+id = "noun/fortune"
+components."social:Noun" = { word = "fortune" }
+
+[[def]]
+id = "noun/letter"
+components."social:Noun" = { word = "letter" }
+
+[[def]]
+id = "noun/war"
+components."social:Noun" = { word = "war" }
+
+[[def]]
+id = "noun/heart"
+components."social:Noun" = { word = "heart" }
+
+# ----- how actions are said -------------------------------------------------------------------------------
+
+[[def]]
+id = "say/go"
+components."social:ActionPhrase" = { action = "base:go", vp = "go to {t0}" }
+
+[[def]]
+id = "say/take"
+components."social:ActionPhrase" = { action = "base:take", vp = "grab {t0}" }
+
+[[def]]
+id = "say/drop"
+components."social:ActionPhrase" = { action = "base:drop", vp = "put {t0} down" }
+
+[[def]]
+id = "say/put"
+components."social:ActionPhrase" = { action = "base:put", vp = "put {t0} in {t1}" }
+
+[[def]]
+id = "say/wait"
+components."social:ActionPhrase" = { action = "base:wait", vp = "wait a bit" }
+
+[[def]]
+id = "say/eat"
+components."social:ActionPhrase" = { action = "needs:eat", vp = "eat {t0}" }
+
+[[def]]
+id = "say/sleep"
+components."social:ActionPhrase" = { action = "needs:sleep", vp = "get some sleep" }
+
+[[def]]
+id = "say/consume"
+components."social:ActionPhrase" = { action = "social:consume", vp = "check out {t0}" }
+
+[[def]]
+id = "say/browse"
+components."social:ActionPhrase" = { action = "social:browse", vp = "look at your phone" }
+
+[[def]]
+id = "pred/compliment"
+components."social:Predicate" = { verb = "compliment", valence = 0.2, stakes = 0.1, action = "social:act/compliment" }
+
+[[def]]
+id = "pred/tease"
+components."social:Predicate" = { verb = "make fun of", third = "makes fun of", past = "made fun of", ing = "making fun of", valence = -0.2, stakes = 0.3, action = "social:act/joke" }
+
+[[def]]
+id = "pred/threaten"
+components."social:Predicate" = { verb = "threaten", valence = -0.5, stakes = 0.7, action = "social:act/threaten" }
+
+[[def]]
+id = "pred/apologize_to"
+components."social:Predicate" = { verb = "apologize", prep = "to", valence = 0.1, stakes = 0.3, action = "social:act/apologize" }

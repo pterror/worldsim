@@ -1,0 +1,135 @@
+# Part kinds and body plans. Features are the landmarks other areas refer to.
+# A body plan lists parts in order; a part's parent must come before it.
+
+[[def]]
+id = "part/head"
+prefab = true
+components."base:PartKind" = { features = ["scalp", "face", "mouth", "eyes", "ears", "nape"] }
+
+[[def]]
+id = "part/neck"
+prefab = true
+components."base:PartKind" = { features = ["throat", "nape"] }
+
+[[def]]
+id = "part/torso"
+prefab = true
+components."base:PartKind" = { features = ["chest", "upper_back", "lower_back", "ribcage", "waist"] }
+
+[[def]]
+id = "part/breast"
+prefab = true
+components."base:PartKind" = { features = ["upper_pole", "lower_pole", "areola", "nipple", "lateral_edge", "inframammary_fold"] }
+
+[[def]]
+id = "part/abdomen"
+prefab = true
+components."base:PartKind" = { features = ["navel", "waist", "lower_abdomen", "hip_bone"] }
+
+[[def]]
+id = "part/pelvis"
+prefab = true
+components."base:PartKind" = { features = ["hips", "buttocks", "groin"] }
+
+[[def]]
+id = "part/vulva"
+prefab = true
+components."base:PartKind" = { features = ["mons", "labia", "clitoris", "vaginal_opening"] }
+
+[[def]]
+id = "part/penis"
+prefab = true
+components."base:PartKind" = { features = ["shaft", "glans", "scrotum"] }
+
+[[def]]
+id = "part/shoulder"
+prefab = true
+components."base:PartKind" = { features = ["point", "top", "collarbone"] }
+
+[[def]]
+id = "part/upper_arm"
+prefab = true
+components."base:PartKind" = { features = ["bicep", "armpit"] }
+
+[[def]]
+id = "part/forearm"
+prefab = true
+components."base:PartKind" = { features = ["elbow", "wrist"] }
+
+[[def]]
+id = "part/hand"
+prefab = true
+components."base:PartKind" = { features = ["palm", "fingers"] }
+
+[[def]]
+id = "part/thigh"
+prefab = true
+components."base:PartKind" = { features = ["upper_thigh", "inner_thigh", "knee"] }
+
+[[def]]
+id = "part/lower_leg"
+prefab = true
+components."base:PartKind" = { features = ["shin", "calf", "ankle"] }
+
+[[def]]
+id = "part/foot"
+prefab = true
+components."base:PartKind" = { features = ["heel", "sole", "toes"] }
+
+[[def]]
+id = "body/human_female"
+prefab = true
+components."base:Name" = { text = "human, female anatomy" }
+components."base:BodyPlan".parts = [
+  { key = "torso", kind = "part/torso" },
+  { key = "neck", kind = "part/neck", parent = "torso" },
+  { key = "head", kind = "part/head", parent = "neck" },
+  { key = "left_breast", kind = "part/breast", parent = "torso" },
+  { key = "right_breast", kind = "part/breast", parent = "torso" },
+  { key = "abdomen", kind = "part/abdomen", parent = "torso" },
+  { key = "pelvis", kind = "part/pelvis", parent = "abdomen" },
+  { key = "genitals", kind = "part/vulva", parent = "pelvis" },
+  { key = "left_shoulder", kind = "part/shoulder", parent = "torso" },
+  { key = "right_shoulder", kind = "part/shoulder", parent = "torso" },
+  { key = "left_upper_arm", kind = "part/upper_arm", parent = "left_shoulder" },
+  { key = "right_upper_arm", kind = "part/upper_arm", parent = "right_shoulder" },
+  { key = "left_forearm", kind = "part/forearm", parent = "left_upper_arm" },
+  { key = "right_forearm", kind = "part/forearm", parent = "right_upper_arm" },
+  { key = "left_hand", kind = "part/hand", parent = "left_forearm" },
+  { key = "right_hand", kind = "part/hand", parent = "right_forearm" },
+  { key = "left_thigh", kind = "part/thigh", parent = "pelvis" },
+  { key = "right_thigh", kind = "part/thigh", parent = "pelvis" },
+  { key = "left_lower_leg", kind = "part/lower_leg", parent = "left_thigh" },
+  { key = "right_lower_leg", kind = "part/lower_leg", parent = "right_thigh" },
+  { key = "left_foot", kind = "part/foot", parent = "left_lower_leg" },
+  { key = "right_foot", kind = "part/foot", parent = "right_lower_leg" },
+]
+
+[[def]]
+id = "body/human_male"
+prefab = true
+components."base:Name" = { text = "human, male anatomy" }
+components."base:BodyPlan".parts = [
+  { key = "torso", kind = "part/torso" },
+  { key = "neck", kind = "part/neck", parent = "torso" },
+  { key = "head", kind = "part/head", parent = "neck" },
+  { key = "left_breast", kind = "part/breast", parent = "torso" },
+  { key = "right_breast", kind = "part/breast", parent = "torso" },
+  { key = "abdomen", kind = "part/abdomen", parent = "torso" },
+  { key = "pelvis", kind = "part/pelvis", parent = "abdomen" },
+  { key = "genitals", kind = "part/penis", parent = "pelvis" },
+  { key = "left_shoulder", kind = "part/shoulder", parent = "torso" },
+  { key = "right_shoulder", kind = "part/shoulder", parent = "torso" },
+  { key = "left_upper_arm", kind = "part/upper_arm", parent = "left_shoulder" },
+  { key = "right_upper_arm", kind = "part/upper_arm", parent = "right_shoulder" },
+  { key = "left_forearm", kind = "part/forearm", parent = "left_upper_arm" },
+  { key = "right_forearm", kind = "part/forearm", parent = "right_upper_arm" },
+  { key = "left_hand", kind = "part/hand", parent = "left_forearm" },
+  { key = "right_hand", kind = "part/hand", parent = "right_forearm" },
+  { key = "left_thigh", kind = "part/thigh", parent = "pelvis" },
+  { key = "right_thigh", kind = "part/thigh", parent = "pelvis" },
+  { key = "left_lower_leg", kind = "part/lower_leg", parent = "left_thigh" },
+  { key = "right_lower_leg", kind = "part/lower_leg", parent = "right_thigh" },
+  { key = "left_foot", kind = "part/foot", parent = "left_lower_leg" },
+  { key = "right_foot", kind = "part/foot", parent = "right_lower_leg" },
+]

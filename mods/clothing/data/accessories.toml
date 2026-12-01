@@ -1,0 +1,196 @@
+# Legwear, footwear, hats, gloves, scarves.
+
+[[def]]
+id = "garment/socks_ankle"
+prefab = true
+is_a = "palette/basics"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/cotton_stretch_knit"]]
+components."base:Name" = { text = "trainer socks" }
+components."base:Mass" = { mg = 30000 }
+components."clothing:Garment" = { hang = "leg", layer = 1, role = "legwear", fits = "base:body/human_female", clo = 0.02, dress_s = 15.0, put_on = "onto" }
+components."clothing:LegTube" = { top = "ankle", top_off = 20.0, top_circ = 200.0, band = "high" }
+
+[[def]]
+id = "garment/socks_crew"
+prefab = true
+is_a = "garment/socks_ankle"
+components."base:Name" = { text = "socks" }
+components."base:Mass" = { mg = 45000 }
+components."clothing:Garment" = { hang = "leg", layer = 1, role = "legwear", fits = "base:body/human_male", clo = 0.03, dress_s = 15.0, put_on = "onto" }
+components."clothing:LegTube" = { top = "calf", top_off = 40.0, top_circ = 250.0, band = "high" }
+
+[[def]]
+id = "garment/socks_knee"
+prefab = true
+is_a = "garment/socks_ankle"
+components."base:Name" = { text = "knee socks" }
+components."clothing:LegTube" = { top = "knee", top_off = -40.0, top_circ = 300.0, band = "moderate" }
+
+[[def]]
+id = "garment/tights_sheer"
+prefab = true
+is_a = "palette/underwear"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/sheer_nylon"]]
+components."base:Name" = { text = "sheer tights" }
+components."base:Mass" = { mg = 25000 }
+components."clothing:Garment" = { hang = "waist", layer = 1, role = "legwear", fits = "base:body/human_female", clo = 0.03, dress_s = 60.0, put_on = "step_in" }
+components."clothing:Tube" = { top = "waist", drop = 20.0, back_drop = 10.0, top_circ = 560.0, top_band = "extreme", rings = [{ at = "hip", circ = 640.0 }], hem = "crotch", hem_circ = 640.0 }
+components."clothing:Legs" = { inseam = 760.0, thigh = 300.0, hem = 160.0 }
+components."clothing:Covers" = { spots = ["feet"] }
+
+[[def]]
+id = "garment/tights_opaque"
+prefab = true
+is_a = "garment/tights_sheer"
+relations = [["base:MadeOf", "fabric/opaque_nylon"]]
+components."base:Name" = { text = "opaque tights" }
+components."base:Mass" = { mg = 60000 }
+components."clothing:Garment" = { hang = "waist", layer = 1, role = "legwear", fits = "base:body/human_female", clo = 0.1, dress_s = 60.0, put_on = "step_in" }
+
+[[def]]
+id = "garment/stockings"
+prefab = true
+is_a = "palette/lingerie"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/sheer_nylon"]]
+components."base:Name" = { text = "hold-up stockings" }
+components."base:Mass" = { mg = 30000 }
+components."clothing:Garment" = { hang = "leg", layer = 1, role = "legwear", fits = "base:body/human_female", clo = 0.02, dress_s = 60.0, put_on = "onto" }
+components."clothing:LegTube" = { top = "mid_thigh", top_off = 0.0, top_circ = 380.0, band = "high", grip = true }
+
+[[def]]
+id = "garment/sneakers"
+prefab = true
+is_a = "palette/basics"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/canvas"]]
+components."base:Name" = { text = "trainers" }
+components."base:Mass" = { mg = 700000 }
+components."clothing:Garment" = { hang = "feet", layer = 4, role = "footwear", fits = "base:body/human_female", clo = 0.04, dress_s = 30.0, put_on = "onto" }
+components."clothing:Covers" = { spots = ["feet"], circ = 310.0 }
+
+[[def]]
+id = "garment/sneakers_mens"
+prefab = true
+is_a = "garment/sneakers"
+components."base:Mass" = { mg = 850000 }
+components."clothing:Garment" = { hang = "feet", layer = 4, role = "footwear", fits = "base:body/human_male", clo = 0.04, dress_s = 30.0, put_on = "onto" }
+components."clothing:Covers" = { spots = ["feet"], circ = 340.0 }
+
+[[def]]
+id = "garment/boots"
+prefab = true
+is_a = "palette/neutral"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/leather"]]
+components."base:Name" = { text = "ankle boots" }
+components."base:Mass" = { mg = 1200000 }
+components."clothing:Garment" = { hang = "feet", layer = 4, role = "footwear", fits = "base:body/human_female", clo = 0.08, dress_s = 40.0, put_on = "onto" }
+components."clothing:Covers" = { spots = ["feet"], circ = 320.0 }
+
+[[def]]
+id = "garment/boots_mens"
+prefab = true
+is_a = "garment/boots"
+components."base:Name" = { text = "boots" }
+components."clothing:Garment" = { hang = "feet", layer = 4, role = "footwear", fits = "base:body/human_male", clo = 0.08, dress_s = 40.0, put_on = "onto" }
+components."clothing:Covers" = { spots = ["feet"], circ = 350.0 }
+
+[[def]]
+id = "garment/heels"
+prefab = true
+is_a = "palette/lingerie"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/leather"]]
+components."base:Name" = { text = "heels" }
+components."base:Mass" = { mg = 500000 }
+components."clothing:Garment" = { hang = "feet", layer = 4, role = "footwear", fits = "base:body/human_female", clo = 0.02, dress_s = 20.0, put_on = "onto" }
+components."clothing:Covers" = { spots = ["feet"], circ = 300.0 }
+components."clothing:For" = { occasions = ["formal", "work", "day"] }
+
+[[def]]
+id = "garment/sandals"
+prefab = true
+is_a = "palette/neutral"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/leather"]]
+components."base:Name" = { text = "sandals" }
+components."base:Mass" = { mg = 400000 }
+components."clothing:Garment" = { hang = "feet", layer = 4, role = "footwear", fits = "base:body/human_female", clo = 0.01, dress_s = 15.0, put_on = "onto" }
+
+[[def]]
+id = "garment/slippers"
+prefab = true
+is_a = "palette/bright"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/fleece"]]
+components."base:Name" = { text = "slippers" }
+components."base:Mass" = { mg = 300000 }
+components."clothing:Garment" = { hang = "feet", layer = 4, role = "footwear", fits = "base:body/human_female", clo = 0.03, dress_s = 5.0, put_on = "onto" }
+components."clothing:Covers" = { spots = ["feet"], circ = 340.0 }
+components."clothing:For" = { occasions = ["lounge", "sleep"] }
+
+[[def]]
+id = "garment/school_shoes"
+prefab = true
+is_a = "garment/boots"
+components."base:Name" = { text = "school shoes" }
+components."base:Mass" = { mg = 600000 }
+components."clothing:For" = { occasions = ["school"] }
+
+[[def]]
+id = "garment/beanie"
+prefab = true
+is_a = "palette/outdoor"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/acrylic_knit"]]
+components."base:Name" = { text = "beanie" }
+components."base:Mass" = { mg = 80000 }
+components."clothing:Garment" = { hang = "head", layer = 4, role = "headwear", fits = "base:body/human_female", clo = 0.08, dress_s = 5.0, put_on = "onto" }
+components."clothing:Covers" = { spots = ["head"], circ = 500.0, band = "moderate" }
+
+[[def]]
+id = "garment/cap"
+prefab = true
+is_a = "palette/basics"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/twill"]]
+components."base:Name" = { text = "baseball cap" }
+components."base:Mass" = { mg = 90000 }
+components."clothing:Garment" = { hang = "head", layer = 4, role = "headwear", fits = "base:body/human_male", clo = 0.02, dress_s = 3.0, put_on = "onto" }
+components."clothing:Covers" = { spots = ["head"], circ = 580.0, band = "slight" }
+
+[[def]]
+id = "garment/sun_hat"
+prefab = true
+is_a = "palette/neutral"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/linen"]]
+components."base:Name" = { text = "sun hat" }
+components."base:Mass" = { mg = 100000 }
+components."clothing:Garment" = { hang = "head", layer = 4, role = "headwear", fits = "base:body/human_female", clo = 0.01, dress_s = 3.0, put_on = "onto" }
+components."clothing:Covers" = { spots = ["head"], circ = 570.0 }
+
+[[def]]
+id = "garment/gloves"
+prefab = true
+is_a = "palette/outdoor"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/fleece"]]
+components."base:Name" = { text = "gloves" }
+components."base:Mass" = { mg = 80000 }
+components."clothing:Garment" = { hang = "hands", layer = 4, role = "handwear", fits = "base:body/human_female", clo = 0.05, dress_s = 10.0, put_on = "onto" }
+components."clothing:Covers" = { spots = ["hands"], circ = 230.0, band = "moderate" }
+
+[[def]]
+id = "garment/scarf"
+prefab = true
+is_a = "palette/neutral"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/wool_knit"]]
+components."base:Name" = { text = "scarf" }
+components."base:Mass" = { mg = 200000 }
+components."clothing:Garment" = { hang = "throat", layer = 5, role = "neckwear", fits = "base:body/human_female", clo = 0.1, dress_s = 10.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = -30.0, back_drop = -30.0, top_circ = 900.0, hem = "collar", hem_off = 40.0, hem_circ = 900.0 }

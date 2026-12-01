@@ -1,0 +1,141 @@
+# Jackets, coats and cardigans: worn over everything else, mostly open-fronted.
+
+[[def]]
+id = "garment/cardigan"
+prefab = true
+is_a = "palette/neutral"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/merino"]]
+components."base:Name" = { text = "cardigan" }
+components."base:Mass" = { mg = 350000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 4, role = "outer", fits = "base:body/human_female", clo = 0.25, dress_s = 15.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = 140.0, back_drop = 10.0, top_circ = 700.0, rings = [{ at = "bust", circ = 1060.0 }], hem = "hip", hem_circ = 1060.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 60.0 }
+components."clothing:Sleeves" = { len = 590.0, bicep = 340.0, cuff = 210.0, cuff_band = "moderate" }
+components."clothing:Closure" = { kind = "buttons", chain = "front", from = "neck", to = "hip", full = true }
+
+[[def]]
+id = "garment/zip_hoodie"
+prefab = true
+is_a = "garment/hoodie"
+components."base:Name" = { text = "zip-up hoodie" }
+components."clothing:Garment" = { hang = "shoulders", layer = 4, role = "outer", fits = "base:body/human_female", clo = 0.35, dress_s = 15.0, put_on = "wrap" }
+components."clothing:Closure" = { kind = "zip", chain = "front", from = "neck", to = "hip", full = true }
+
+[[def]]
+id = "garment/zip_hoodie_mens"
+prefab = true
+is_a = "garment/hoodie_mens"
+components."base:Name" = { text = "zip-up hoodie" }
+components."clothing:Garment" = { hang = "shoulders", layer = 4, role = "outer", fits = "base:body/human_male", clo = 0.35, dress_s = 15.0, put_on = "wrap" }
+components."clothing:Closure" = { kind = "zip", chain = "front", from = "neck", to = "hip", full = true }
+
+[[def]]
+id = "garment/fleece_jacket"
+prefab = true
+is_a = "palette/outdoor"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/fleece"]]
+components."base:Name" = { text = "fleece jacket" }
+components."base:Mass" = { mg = 400000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 4, role = "outer", fits = "base:body/human_male", clo = 0.34, dress_s = 15.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = -20.0, back_drop = -30.0, top_circ = 460.0, rings = [{ at = "bust", circ = 1180.0 }], hem = "hip", hem_circ = 1120.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 70.0 }
+components."clothing:Sleeves" = { len = 650.0, bicep = 420.0, cuff = 240.0, cuff_band = "moderate" }
+components."clothing:Closure" = { kind = "zip", chain = "front", from = "neck", to = "hip", full = true }
+
+[[def]]
+id = "garment/denim_jacket"
+prefab = true
+is_a = "palette/denim"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/denim"]]
+components."base:Name" = { text = "denim jacket" }
+components."base:Mass" = { mg = 800000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 4, role = "outer", fits = "base:body/human_female", clo = 0.3, dress_s = 15.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = 20.0, back_drop = 0.0, top_circ = 600.0, rings = [{ at = "bust", circ = 1060.0 }], hem = "high_hip", hem_circ = 980.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 50.0 }
+components."clothing:Sleeves" = { len = 600.0, bicep = 360.0, cuff = 240.0 }
+components."clothing:Closure" = { kind = "buttons", chain = "front", from = "neck", to = "high_hip", full = true }
+
+[[def]]
+id = "garment/blazer"
+prefab = true
+is_a = "palette/neutral"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/wool_suiting"]]
+components."base:Name" = { text = "blazer" }
+components."base:Mass" = { mg = 900000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 4, role = "outer", fits = "base:body/human_male", clo = 0.36, dress_s = 15.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = 220.0, back_drop = 0.0, top_circ = 760.0, rings = [{ at = "bust", circ = 1120.0 }, { at = "waist", circ = 1020.0 }], hem = "crotch", hem_off = -20.0, hem_circ = 1140.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 40.0 }
+components."clothing:Sleeves" = { len = 640.0, bicep = 390.0, cuff = 290.0 }
+components."clothing:Closure" = { kind = "buttons", chain = "front", from = "bust", to = "waist", full = true }
+components."clothing:For" = { occasions = ["work", "formal", "day"] }
+
+[[def]]
+id = "garment/blazer_womens"
+prefab = true
+is_a = "garment/blazer"
+components."base:Mass" = { mg = 700000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 4, role = "outer", fits = "base:body/human_female", clo = 0.36, dress_s = 15.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = 200.0, back_drop = 0.0, top_circ = 720.0, rings = [{ at = "bust", circ = 1000.0 }, { at = "waist", circ = 840.0 }], hem = "hip", hem_off = 20.0, hem_circ = 1080.0 }
+components."clothing:Sleeves" = { len = 590.0, bicep = 340.0, cuff = 260.0 }
+
+[[def]]
+id = "garment/rain_jacket"
+prefab = true
+is_a = "palette/outdoor"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/nylon_shell"]]
+components."base:Name" = { text = "rain jacket" }
+components."base:Mass" = { mg = 350000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 5, role = "outer", fits = "base:body/human_male", clo = 0.2, dress_s = 15.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = -30.0, back_drop = -40.0, top_circ = 480.0, rings = [{ at = "bust", circ = 1240.0 }], hem = "hip", hem_off = 60.0, hem_circ = 1220.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 90.0 }
+components."clothing:Sleeves" = { len = 670.0, bicep = 440.0, cuff = 260.0 }
+components."clothing:Closure" = { kind = "zip", chain = "front", from = "neck", to = "hip", full = true }
+components."clothing:Hood" = { clo = 0.05 }
+
+[[def]]
+id = "garment/puffer"
+prefab = true
+is_a = "garment/rain_jacket"
+components."base:Name" = { text = "puffer jacket" }
+components."base:Mass" = { mg = 800000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 5, role = "outer", fits = "base:body/human_male", clo = 0.9, dress_s = 15.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = -40.0, back_drop = -50.0, top_circ = 500.0, rings = [{ at = "bust", circ = 1300.0 }], hem = "hip", hem_off = 40.0, hem_circ = 1260.0 }
+components."clothing:Hood" = { clo = 0.1 }
+
+[[def]]
+id = "garment/puffer_womens"
+prefab = true
+is_a = "garment/puffer"
+components."base:Mass" = { mg = 650000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 5, role = "outer", fits = "base:body/human_female", clo = 0.9, dress_s = 15.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = -40.0, back_drop = -50.0, top_circ = 460.0, rings = [{ at = "bust", circ = 1160.0 }], hem = "hip", hem_off = 60.0, hem_circ = 1180.0 }
+components."clothing:Sleeves" = { len = 610.0, bicep = 400.0, cuff = 240.0 }
+
+[[def]]
+id = "garment/wool_coat"
+prefab = true
+is_a = "palette/neutral"
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/wool_suiting"]]
+components."base:Name" = { text = "wool coat" }
+components."base:Mass" = { mg = 1600000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 5, role = "outer", fits = "base:body/human_female", clo = 0.7, dress_s = 20.0, put_on = "wrap" }
+components."clothing:Tube" = { top = "neck", drop = 60.0, back_drop = -10.0, top_circ = 620.0, rings = [{ at = "bust", circ = 1140.0 }, { at = "hip", circ = 1180.0 }], hem = "knee", hem_circ = 1320.0 }
+components."clothing:Shoulders" = { straps = "wide", armhole_drop = 80.0 }
+components."clothing:Sleeves" = { len = 620.0, bicep = 400.0, cuff = 290.0 }
+components."clothing:Closure" = { kind = "buttons", chain = "front", from = "neck", to = "knee", full = true }
+
+[[def]]
+id = "garment/trench"
+prefab = true
+is_a = "garment/wool_coat"
+relations = [["base:MadeOf", "fabric/twill"]]
+components."base:Name" = { text = "trench coat" }
+components."base:Mass" = { mg = 1200000 }
+components."clothing:Garment" = { hang = "shoulders", layer = 5, role = "outer", fits = "base:body/human_female", clo = 0.45, dress_s = 25.0, put_on = "wrap" }
+components."clothing:Closure" = { kind = "tie", chain = "front", from = "neck", to = "knee", full = true }

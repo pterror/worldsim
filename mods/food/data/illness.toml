@@ -1,0 +1,93 @@
+# Food-borne infections the body area does not define itself, as its pathogen defs: the course of an
+# infection once swallowed. Food's microbes (microbes.toml) name these as the illness they cause.
+
+[[def]]
+id = "pathogen/campylobacter"
+components."base:Name" = { text = "campylobacter" }
+[def.components."body:Pathogen"]
+routes = [{ via = "fecal_oral", strength = 1.0 }]
+bacterial = true
+growth = 3.5
+peak = 8.0
+shed_from = 5.0
+onset_days = 3.0
+clearance = 4.0
+memory_days = 180.0
+protection = 0.4
+damage_per_day = 0.005
+surface_half_life_h = 12.0
+symptoms = [
+  { name = "diarrhea", from = 6.0, full = 8.0, max = 0.9 },
+  { name = "abdominal_pain", from = 5.5, full = 7.5, max = 0.8 },
+  { name = "fever", from = 6.0, full = 8.0, max = 0.6, immune = 0.5 },
+  { name = "nausea", from = 5.5, full = 7.0, max = 0.4 },
+  { name = "fatigue", from = 6.0, full = 8.0, max = 0.5 },
+]
+
+# Shiga toxin-producing E. coli: bloody diarrhoea, and kidney damage in the young and old.
+[[def]]
+id = "pathogen/e_coli_stec"
+components."base:Name" = { text = "E. coli O157" }
+[def.components."body:Pathogen"]
+routes = [{ via = "fecal_oral", strength = 3.0 }]
+bacterial = true
+growth = 3.0
+peak = 8.0
+shed_from = 5.0
+onset_days = 4.0
+clearance = 3.5
+memory_days = 365.0
+protection = 0.3
+damage_per_day = 0.03
+surface_half_life_h = 48.0
+symptoms = [
+  { name = "diarrhea", from = 5.5, full = 7.5, max = 0.95 },
+  { name = "abdominal_pain", from = 5.0, full = 7.0, max = 0.9 },
+  { name = "vomiting", from = 6.0, full = 8.0, max = 0.5, chance = 0.5 },
+  { name = "fatigue", from = 6.0, full = 8.0, max = 0.6 },
+]
+
+# Listeriosis: slow, invasive, dangerous mostly to the old, the immunocompromised and pregnancies.
+[[def]]
+id = "pathogen/listeria"
+components."base:Name" = { text = "listeria" }
+[def.components."body:Pathogen"]
+routes = [{ via = "fecal_oral", strength = 0.1 }]
+bacterial = true
+growth = 1.2
+peak = 7.0
+shed_from = 6.0
+onset_days = 6.0
+clearance = 2.0
+memory_days = 365.0
+protection = 0.5
+damage_per_day = 0.04
+surface_half_life_h = 72.0
+symptoms = [
+  { name = "fever", from = 5.0, full = 7.0, max = 0.7, immune = 0.5 },
+  { name = "muscle_aches", from = 5.0, full = 7.0, max = 0.6 },
+  { name = "headache", from = 5.5, full = 7.0, max = 0.5 },
+  { name = "nausea", from = 5.5, full = 7.0, max = 0.4 },
+]
+
+[[def]]
+id = "pathogen/vibrio"
+components."base:Name" = { text = "vibrio" }
+[def.components."body:Pathogen"]
+routes = [{ via = "fecal_oral", strength = 0.2 }]
+bacterial = true
+growth = 4.0
+peak = 8.0
+shed_from = 5.0
+onset_days = 2.0
+clearance = 5.0
+memory_days = 90.0
+protection = 0.2
+damage_per_day = 0.005
+surface_half_life_h = 12.0
+symptoms = [
+  { name = "diarrhea", from = 6.0, full = 8.0, max = 0.9 },
+  { name = "abdominal_pain", from = 5.5, full = 7.5, max = 0.7 },
+  { name = "nausea", from = 5.5, full = 7.0, max = 0.6 },
+  { name = "vomiting", from = 6.5, full = 8.0, max = 0.5, chance = 0.5 },
+]

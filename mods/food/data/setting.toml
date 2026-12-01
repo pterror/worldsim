@@ -1,0 +1,83 @@
+# How people eat in a modern-day setting. A setting mod overrides these singletons.
+
+[singleton."food:Foodways"]
+familiar = [
+  { name = "american", weight = 0.7 },
+  { name = "british", weight = 0.55 },
+  { name = "italian", weight = 0.7 },
+  { name = "mexican", weight = 0.5 },
+  { name = "chinese", weight = 0.5 },
+  { name = "indian", weight = 0.4 },
+  { name = "japanese", weight = 0.35 },
+  { name = "thai", weight = 0.3 },
+  { name = "french", weight = 0.35 },
+  { name = "middle_eastern", weight = 0.3 },
+  { name = "greek", weight = 0.3 },
+  { name = "spanish", weight = 0.25 },
+  { name = "korean", weight = 0.2 },
+  { name = "vietnamese", weight = 0.2 },
+]
+heritage = [
+  { name = "american", weight = 30.0 },
+  { name = "british", weight = 10.0 },
+  { name = "mexican", weight = 12.0 },
+  { name = "italian", weight = 7.0 },
+  { name = "chinese", weight = 6.0 },
+  { name = "indian", weight = 6.0 },
+  { name = "german", weight = 4.0 },
+  { name = "french", weight = 2.0 },
+  { name = "korean", weight = 2.0 },
+  { name = "vietnamese", weight = 2.0 },
+  { name = "japanese", weight = 1.5 },
+  { name = "thai", weight = 1.5 },
+  { name = "middle_eastern", weight = 3.0 },
+  { name = "greek", weight = 1.5 },
+  { name = "spanish", weight = 2.0 },
+  { name = "west_african", weight = 3.0 },
+  { name = "caribbean", weight = 3.0 },
+  { name = "ethiopian", weight = 1.0 },
+]
+hot_cuisines = ["mexican", "indian", "thai", "korean", "west_african", "caribbean", "ethiopian"]
+diets = [
+  { name = "vegan", avoid = ["meat", "poultry", "fish", "shellfish", "dairy", "egg", "animal"], prevalence = 0.02 },
+  { name = "vegetarian", avoid = ["meat", "poultry", "fish", "shellfish"], prevalence = 0.05 },
+  { name = "pescatarian", avoid = ["meat", "poultry"], prevalence = 0.03 },
+  { name = "no pork or alcohol", avoid = ["pork", "alcohol"], prevalence = 0.04 },
+  { name = "no beef", avoid = ["beef"], prevalence = 0.01 },
+]
+allergies = [
+  { name = "peanut", weight = 0.015 },
+  { name = "nuts", weight = 0.01 },
+  { name = "shellfish", weight = 0.02 },
+  { name = "gluten", weight = 0.01 },
+  { name = "dairy", weight = 0.04 },
+  { name = "egg", weight = 0.005 },
+  { name = "sesame", weight = 0.003 },
+]
+
+# What a household keeps in when nothing says otherwise.
+[singleton."food:Staples"]
+lines = [
+  { kind = "ingredient/rice", min_g = 300, target_g = 2000 },
+  { kind = "ingredient/spaghetti", min_g = 200, target_g = 1000 },
+  { kind = "ingredient/flour", min_g = 200, target_g = 1000 },
+  { kind = "ingredient/oil", min_g = 100, target_g = 1000 },
+  { kind = "ingredient/salt", min_g = 50, target_g = 750 },
+  { kind = "ingredient/sugar", min_g = 100, target_g = 1000 },
+  { kind = "ingredient/onion", min_g = 300, target_g = 1500 },
+  { kind = "ingredient/garlic", min_g = 30, target_g = 150 },
+  { kind = "ingredient/potato", min_g = 500, target_g = 2500 },
+  { kind = "ingredient/carrot", min_g = 200, target_g = 1000 },
+  { kind = "ingredient/canned_tomatoes", min_g = 400, target_g = 1600 },
+  { kind = "ingredient/egg", min_g = 220, target_g = 660 },
+  { kind = "ingredient/milk", min_g = 500, target_g = 2000 },
+  { kind = "ingredient/butter", min_g = 100, target_g = 250 },
+  { kind = "ingredient/cheddar", min_g = 100, target_g = 400 },
+  { kind = "ingredient/bread", min_g = 200, target_g = 800 },
+  { kind = "ingredient/chicken_thigh", min_g = 300, target_g = 1000 },
+  { kind = "ingredient/soy_sauce", min_g = 50, target_g = 500 },
+  { kind = "ingredient/black_pepper", min_g = 10, target_g = 50 },
+  { kind = "ingredient/banana", min_g = 200, target_g = 720 },
+  { kind = "ingredient/lettuce", min_g = 100, target_g = 300 },
+  { kind = "ingredient/tomato", min_g = 200, target_g = 500 },
+]

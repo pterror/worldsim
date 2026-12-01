@@ -1,0 +1,69 @@
+# What the law restricts the sale of, and the clinic's dispensary. Households restock drinks, coffee and
+# medicines like these through `society:Supplies`, taken from what each home holds at the start.
+
+[[patch]]
+id = "body:item/beer"
+components."society:Restricted" = { min_age = 18 }
+
+[[patch]]
+id = "body:item/wine"
+components."society:Restricted" = { min_age = 18 }
+
+[[patch]]
+id = "body:item/spirits"
+components."society:Restricted" = { min_age = 18 }
+
+[[patch]]
+id = "body:item/cigarettes"
+components."society:Restricted" = { min_age = 18 }
+
+[[patch]]
+id = "body:item/codeine"
+components."society:Restricted" = { prescription = true }
+
+[[patch]]
+id = "body:item/diazepam"
+components."society:Restricted" = { prescription = true }
+
+# Regular medicines are prescription-only too; people on them refill at the practice.
+[[patch]]
+id = "body:item/amlodipine"
+components."society:Restricted" = { prescription = true }
+
+[[patch]]
+id = "body:item/metformin"
+components."society:Restricted" = { prescription = true }
+
+[[patch]]
+id = "body:item/propranolol"
+components."society:Restricted" = { prescription = true }
+
+[[patch]]
+id = "body:item/asthma_inhaler"
+components."society:Restricted" = { prescription = true }
+
+[[patch]]
+id = "body:item/contraceptive_pill"
+components."society:Restricted" = { prescription = true }
+
+# The practice dispenses what its doctors prescribe, served by its own staff.
+[[def]]
+id = "object/clinic_dispensary"
+is_a = "body:fixture/cabinet"
+relations = [["base:In", "place/clinic"], ["society:OwnedBy", "biz/clinic"]]
+components."base:Name" = { text = "the dispensary cupboard" }
+components."base:Container" = { capacity_ul = 200000000 }
+
+[[patch]]
+id = "biz/clinic"
+components."society:Shop" = { shelf = "object/clinic_dispensary", duty = "clinic", lines = [
+  { kind = "body:item/paracetamol", price_cents = 90, cost_cents = 30, target = 10 },
+  { kind = "body:item/ibuprofen", price_cents = 130, cost_cents = 50, target = 10 },
+  { kind = "body:item/codeine", price_cents = 940, cost_cents = 300, target = 6 },
+  { kind = "body:item/diazepam", price_cents = 940, cost_cents = 200, target = 4 },
+  { kind = "body:item/amlodipine", price_cents = 940, cost_cents = 150, target = 4 },
+  { kind = "body:item/metformin", price_cents = 940, cost_cents = 150, target = 4 },
+  { kind = "body:item/propranolol", price_cents = 940, cost_cents = 150, target = 4 },
+  { kind = "body:item/asthma_inhaler", price_cents = 940, cost_cents = 400, target = 3 },
+  { kind = "body:item/contraceptive_pill", price_cents = 940, cost_cents = 200, target = 4 },
+] }

@@ -1,0 +1,3977 @@
+# Generated from a compact source; nutrients per 100 g as eaten (USDA-style typical values).
+
+[[def]]
+id = "ingredient/rice"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "rice" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 365, protein = 7.1, fat = 0.7, carb = 80, fiber = 1.3, sugar = 0.1, sodium_mg = 5 }
+flavor = { sweet = 0.05, rich = 0.05 }
+density = 0.8
+unit_g = 1000
+cents_per_kg = 300
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+contam = [{ microbe = "microbe/bacillus_cereus", log = 1.5, prevalence = 0.95 }]
+raw_ok = false
+keep = "dry"
+classes = ["rice"]
+cuisines = ["chinese", "japanese", "korean"]
+snack = 0
+subs = [{ kind = "ingredient/basmati_rice", fit = 0.9 }, { kind = "ingredient/arborio_rice", fit = 0.75 }]
+
+[[def]]
+id = "ingredient/basmati_rice"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "basmati rice" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 360, protein = 8, fat = 0.6, carb = 78, fiber = 1.5, sugar = 0.1, sodium_mg = 2 }
+flavor = { sweet = 0.05 }
+density = 0.8
+unit_g = 1000
+cents_per_kg = 400
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+contam = [{ microbe = "microbe/bacillus_cereus", log = 1.5, prevalence = 0.95 }]
+raw_ok = false
+keep = "dry"
+classes = ["rice"]
+cuisines = ["indian"]
+snack = 0
+subs = [{ kind = "ingredient/rice", fit = 0.85 }]
+
+[[def]]
+id = "ingredient/arborio_rice"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "arborio rice" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 350, protein = 6.5, fat = 0.6, carb = 79, fiber = 1.4, sugar = 0.1, sodium_mg = 1 }
+flavor = { sweet = 0.05, rich = 0.05 }
+density = 0.8
+unit_g = 500
+cents_per_kg = 600
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+contam = [{ microbe = "microbe/bacillus_cereus", log = 1.5, prevalence = 0.95 }]
+raw_ok = false
+keep = "dry"
+classes = ["rice"]
+cuisines = ["italian"]
+snack = 0
+subs = [{ kind = "ingredient/rice", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/rice_cooked"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "cooked rice" }
+[def.components."food:Food"]
+category = "prepared"
+nutrition = { kcal = 130, protein = 2.7, fat = 0.3, carb = 28, fiber = 0.4, sugar = 0.1, sodium_mg = 1 }
+flavor = { sweet = 0.05 }
+density = 0.9
+unit_g = 500
+cents_per_kg = 0
+aw = 0.97
+ph = 6
+flora = "microbe/spoilage_cooked"
+flora_log = 2.5
+spoil_log = 7
+staling = 0.045
+raw_ok = true
+keep = "chill"
+classes = ["rice_cooked"]
+snack = 0.35
+
+[[def]]
+id = "ingredient/flour"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "plain flour" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 364, protein = 10, fat = 1, carb = 76, fiber = 2.7, sugar = 0.3, sodium_mg = 2 }
+density = 0.8
+unit_g = 1000
+cents_per_kg = 150
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+contam = [{ microbe = "microbe/e_coli_stec", log = -1.0, prevalence = 0.02 }]
+raw_ok = false
+keep = "dry"
+classes = ["flour"]
+traits = ["gluten"]
+snack = 0
+subs = [{ kind = "ingredient/wholemeal_flour", fit = 0.85 }]
+
+[[def]]
+id = "ingredient/wholemeal_flour"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "wholemeal flour" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 340, protein = 13, fat = 2.5, carb = 72, fiber = 10.7, sugar = 0.4, sodium_mg = 2 }
+flavor = { bitter = 0.05 }
+density = 0.8
+unit_g = 1000
+cents_per_kg = 200
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = false
+keep = "dry"
+classes = ["flour"]
+traits = ["gluten"]
+snack = 0
+subs = [{ kind = "ingredient/flour", fit = 0.9 }]
+
+[[def]]
+id = "ingredient/spaghetti"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "spaghetti" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 371, protein = 13, fat = 1.5, carb = 75, fiber = 3.2, sugar = 2.7, sodium_mg = 6 }
+density = 0.8
+unit_g = 500
+cents_per_kg = 300
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = false
+keep = "dry"
+classes = ["pasta"]
+traits = ["gluten"]
+cuisines = ["italian"]
+snack = 0
+subs = [{ kind = "ingredient/macaroni", fit = 0.85 }]
+
+[[def]]
+id = "ingredient/macaroni"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "macaroni" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 371, protein = 13, fat = 1.5, carb = 75, fiber = 3.2, sugar = 2.7, sodium_mg = 6 }
+density = 0.8
+unit_g = 500
+cents_per_kg = 300
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = false
+keep = "dry"
+classes = ["pasta"]
+traits = ["gluten"]
+snack = 0
+subs = [{ kind = "ingredient/spaghetti", fit = 0.85 }]
+
+[[def]]
+id = "ingredient/egg_noodles"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "egg noodles" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 384, protein = 14, fat = 4.4, carb = 71, fiber = 3.3, sugar = 1, sodium_mg = 21 }
+density = 0.8
+unit_g = 375
+cents_per_kg = 500
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = false
+keep = "dry"
+classes = ["noodle"]
+traits = ["gluten", "egg"]
+cuisines = ["chinese"]
+snack = 0
+subs = [{ kind = "ingredient/rice_noodles", fit = 0.75 }, { kind = "ingredient/spaghetti", fit = 0.65 }]
+
+[[def]]
+id = "ingredient/rice_noodles"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "rice noodles" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 364, protein = 6, fat = 0.6, carb = 80, fiber = 1.6, sugar = 0, sodium_mg = 182 }
+density = 0.8
+unit_g = 375
+cents_per_kg = 600
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = false
+keep = "dry"
+classes = ["noodle"]
+cuisines = ["thai", "vietnamese"]
+snack = 0
+subs = [{ kind = "ingredient/egg_noodles", fit = 0.75 }]
+
+[[def]]
+id = "ingredient/glass_noodles"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "glass noodles" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 351, protein = 0.2, fat = 0.1, carb = 86, fiber = 0.5, sugar = 0, sodium_mg = 10 }
+density = 0.8
+unit_g = 300
+cents_per_kg = 900
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = false
+keep = "dry"
+classes = ["noodle"]
+cuisines = ["korean"]
+snack = 0
+subs = [{ kind = "ingredient/rice_noodles", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/instant_noodles"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "instant noodles" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 450, protein = 9, fat = 18, carb = 63, fiber = 2, sugar = 2, sodium_mg = 1800 }
+flavor = { salty = 0.6, umami = 0.5, rich = 0.4 }
+density = 0.8
+unit_g = 85
+cents_per_kg = 900
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = false
+keep = "dry"
+classes = ["noodle"]
+traits = ["gluten"]
+snack = 0
+subs = [{ kind = "ingredient/egg_noodles", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/oats"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "rolled oats" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 379, protein = 13, fat = 6.5, carb = 68, fiber = 10, sugar = 1, sodium_mg = 6 }
+flavor = { rich = 0.1 }
+density = 0.8
+unit_g = 1000
+cents_per_kg = 250
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = true
+keep = "dry"
+classes = ["oats"]
+satiety = 1.5
+snack = 0
+
+[[def]]
+id = "ingredient/bulgur"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "bulgur wheat" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 342, protein = 12, fat = 1.3, carb = 76, fiber = 18, sugar = 0.4, sodium_mg = 17 }
+density = 0.8
+unit_g = 500
+cents_per_kg = 500
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = false
+keep = "dry"
+classes = ["bulgur"]
+traits = ["gluten"]
+cuisines = ["middle_eastern"]
+snack = 0
+
+[[def]]
+id = "ingredient/breadcrumbs"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "breadcrumbs" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 395, protein = 13, fat = 5, carb = 72, fiber = 4.5, sugar = 6, sodium_mg = 732 }
+flavor = { salty = 0.1 }
+density = 0.8
+unit_g = 250
+cents_per_kg = 600
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = false
+keep = "dry"
+classes = ["breadcrumbs"]
+traits = ["gluten"]
+snack = 0
+
+[[def]]
+id = "ingredient/cornflour"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "cornflour" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 381, protein = 0.3, fat = 0.1, carb = 91, fiber = 0.9, sugar = 0, sodium_mg = 9 }
+density = 0.8
+unit_g = 250
+cents_per_kg = 400
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = false
+keep = "dry"
+classes = ["starch"]
+snack = 0
+
+[[def]]
+id = "ingredient/rice_paper"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "rice paper" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 330, protein = 0.5, fat = 0.3, carb = 82, fiber = 1, sugar = 0, sodium_mg = 600 }
+density = 0.8
+unit_g = 200
+cents_per_kg = 1500
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = false
+keep = "dry"
+cuisines = ["vietnamese"]
+snack = 0
+
+[[def]]
+id = "ingredient/cereal"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "breakfast cereal" }
+[def.components."food:Food"]
+category = "grain"
+nutrition = { kcal = 379, protein = 7, fat = 1, carb = 84, fiber = 3, sugar = 9, sodium_mg = 729 }
+flavor = { sweet = 0.4 }
+density = 0.8
+unit_g = 500
+cents_per_kg = 600
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = true
+keep = "dry"
+classes = ["cereal"]
+snack = 0.8
+
+[[def]]
+id = "ingredient/tortilla_corn"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "corn tortillas" }
+[def.components."food:Food"]
+category = "baked"
+nutrition = { kcal = 218, protein = 5.7, fat = 2.9, carb = 45, fiber = 6.3, sugar = 0.9, sodium_mg = 45 }
+flavor = { sweet = 0.05 }
+density = 0.3
+piece_g = 25
+unit_g = 500
+cents_per_kg = 600
+aw = 0.95
+ph = 5.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6.5
+staling = 0.01
+raw_ok = true
+keep = "any"
+classes = ["tortilla"]
+cuisines = ["mexican"]
+snack = 0.3
+subs = [{ kind = "ingredient/tortilla_flour", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/tortilla_flour"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "flour tortillas" }
+[def.components."food:Food"]
+category = "baked"
+nutrition = { kcal = 304, protein = 8, fat = 8, carb = 50, fiber = 3.5, sugar = 3, sodium_mg = 600 }
+flavor = { salty = 0.1 }
+density = 0.3
+piece_g = 45
+unit_g = 500
+cents_per_kg = 600
+aw = 0.95
+ph = 5.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6.5
+staling = 0.01
+raw_ok = true
+keep = "any"
+classes = ["tortilla"]
+traits = ["gluten"]
+cuisines = ["mexican"]
+snack = 0.3
+subs = [{ kind = "ingredient/tortilla_corn", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/pita"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "pita bread" }
+[def.components."food:Food"]
+category = "baked"
+nutrition = { kcal = 275, protein = 9, fat = 1.2, carb = 56, fiber = 2.2, sugar = 1.3, sodium_mg = 536 }
+flavor = { salty = 0.1 }
+density = 0.3
+piece_g = 60
+unit_g = 360
+cents_per_kg = 500
+aw = 0.95
+ph = 5.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6.5
+staling = 0.02
+raw_ok = true
+keep = "any"
+classes = ["bread", "flatbread"]
+traits = ["gluten"]
+cuisines = ["middle_eastern", "greek"]
+snack = 0.5
+subs = [{ kind = "ingredient/tortilla_flour", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/bread"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "white bread" }
+[def.components."food:Food"]
+category = "baked"
+nutrition = { kcal = 265, protein = 9, fat = 3.2, carb = 49, fiber = 2.7, sugar = 5, sodium_mg = 491 }
+flavor = { salty = 0.15, sweet = 0.05 }
+density = 0.3
+piece_g = 36
+unit_g = 800
+cents_per_kg = 250
+aw = 0.95
+ph = 5.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6.5
+staling = 0.02
+raw_ok = true
+keep = "any"
+classes = ["bread"]
+traits = ["gluten"]
+snack = 0.6
+subs = [{ kind = "ingredient/baguette", fit = 0.9 }]
+
+[[def]]
+id = "ingredient/baguette"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "baguette" }
+[def.components."food:Food"]
+category = "baked"
+nutrition = { kcal = 270, protein = 10, fat = 1.5, carb = 55, fiber = 2.5, sugar = 3, sodium_mg = 600 }
+flavor = { salty = 0.15 }
+density = 0.3
+unit_g = 250
+cents_per_kg = 600
+aw = 0.95
+ph = 5.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6.5
+staling = 0.04
+raw_ok = true
+keep = "any"
+classes = ["bread"]
+traits = ["gluten"]
+cuisines = ["french", "vietnamese"]
+snack = 0.6
+subs = [{ kind = "ingredient/bread", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/burger_buns"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "burger buns" }
+[def.components."food:Food"]
+category = "baked"
+nutrition = { kcal = 279, protein = 9.5, fat = 4.3, carb = 50, fiber = 2.2, sugar = 6, sodium_mg = 480 }
+flavor = { sweet = 0.1, salty = 0.1 }
+density = 0.3
+piece_g = 60
+unit_g = 360
+cents_per_kg = 500
+aw = 0.95
+ph = 5.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6.5
+staling = 0.02
+raw_ok = true
+keep = "any"
+classes = ["bread"]
+traits = ["gluten"]
+cuisines = ["american"]
+snack = 0.3
+subs = [{ kind = "ingredient/bread", fit = 0.75 }]
+
+[[def]]
+id = "ingredient/croissant"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "croissant" }
+[def.components."food:Food"]
+category = "baked"
+nutrition = { kcal = 406, protein = 8, fat = 21, carb = 46, fiber = 2.6, sugar = 11, sodium_mg = 460 }
+flavor = { rich = 0.6, sweet = 0.2 }
+density = 0.3
+piece_g = 60
+unit_g = 240
+cents_per_kg = 2000
+aw = 0.95
+ph = 5.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6.5
+staling = 0.03
+raw_ok = true
+keep = "any"
+traits = ["gluten", "dairy", "animal"]
+cuisines = ["french"]
+snack = 1
+
+[[def]]
+id = "ingredient/ladyfingers"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "ladyfingers" }
+[def.components."food:Food"]
+category = "baked"
+nutrition = { kcal = 365, protein = 8, fat = 4, carb = 76, fiber = 1, sugar = 34, sodium_mg = 160 }
+flavor = { sweet = 0.6 }
+density = 0.3
+unit_g = 200
+cents_per_kg = 1200
+aw = 0.5
+ph = 5.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6.5
+raw_ok = true
+keep = "any"
+traits = ["gluten", "egg", "animal"]
+cuisines = ["italian"]
+snack = 0.5
+
+[[def]]
+id = "ingredient/onion"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "onions" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 40, protein = 1.1, fat = 0.1, carb = 9.3, fiber = 1.7, sugar = 4.2, sodium_mg = 4 }
+flavor = { sweet = 0.2, spicy = 0.1 }
+density = 0.6
+piece_g = 150
+unit_g = 1000
+cents_per_kg = 200
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 2
+spoil_log = 8
+intact = 0.06
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "any"
+classes = ["onion"]
+snack = 0.1
+subs = [{ kind = "ingredient/red_onion", fit = 0.95 }, { kind = "ingredient/shallot", fit = 0.9 }, { kind = "ingredient/spring_onion", fit = 0.6, ratio = 0.7 }]
+
+[[def]]
+id = "ingredient/red_onion"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "red onions" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 40, protein = 1.1, fat = 0.1, carb = 9.3, fiber = 1.7, sugar = 4.2, sodium_mg = 3 }
+flavor = { sweet = 0.25, spicy = 0.1 }
+density = 0.6
+piece_g = 150
+unit_g = 500
+cents_per_kg = 300
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 2
+spoil_log = 8
+intact = 0.06
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "any"
+classes = ["onion"]
+snack = 0.1
+subs = [{ kind = "ingredient/onion", fit = 0.95 }, { kind = "ingredient/shallot", fit = 0.9 }]
+
+[[def]]
+id = "ingredient/shallot"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "shallots" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 72, protein = 2.5, fat = 0.1, carb = 17, fiber = 3.2, sugar = 8, sodium_mg = 12 }
+flavor = { sweet = 0.2, spicy = 0.1 }
+density = 0.6
+piece_g = 30
+unit_g = 250
+cents_per_kg = 600
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 2
+spoil_log = 8
+intact = 0.06
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "any"
+classes = ["onion"]
+snack = 0.1
+subs = [{ kind = "ingredient/onion", fit = 0.85 }]
+
+[[def]]
+id = "ingredient/spring_onion"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "spring onions" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 32, protein = 1.8, fat = 0.2, carb = 7.3, fiber = 2.6, sugar = 2.3, sodium_mg = 16 }
+flavor = { spicy = 0.1, sweet = 0.1 }
+potency = 2
+density = 0.6
+unit_g = 100
+cents_per_kg = 800
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 8
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "chill"
+classes = ["onion_green"]
+snack = 0.1
+subs = [{ kind = "ingredient/onion", fit = 0.6, ratio = 0.7 }]
+
+[[def]]
+id = "ingredient/garlic"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "garlic" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 149, protein = 6.4, fat = 0.5, carb = 33, fiber = 2.1, sugar = 1, sodium_mg = 17 }
+flavor = { spicy = 0.3, sweet = 0.05, umami = 0.1 }
+potency = 8
+density = 0.6
+piece_g = 5
+unit_g = 100
+cents_per_kg = 900
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 2
+spoil_log = 8
+intact = 0.03
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "any"
+classes = ["garlic"]
+snack = 0.1
+
+[[def]]
+id = "ingredient/ginger"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "ginger" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 80, protein = 1.8, fat = 0.8, carb = 18, fiber = 2, sugar = 1.7, sodium_mg = 13 }
+flavor = { spicy = 0.5 }
+potency = 6
+density = 0.6
+unit_g = 100
+cents_per_kg = 1000
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 2
+spoil_log = 8
+intact = 0.12
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "any"
+classes = ["ginger"]
+snack = 0.1
+
+[[def]]
+id = "ingredient/carrot"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "carrots" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 41, protein = 0.9, fat = 0.2, carb = 9.6, fiber = 2.8, sugar = 4.7, sodium_mg = 69 }
+flavor = { sweet = 0.3 }
+density = 0.6
+piece_g = 60
+unit_g = 1000
+cents_per_kg = 150
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 2.5
+spoil_log = 8.5
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "chill"
+classes = ["root"]
+snack = 0.3
+
+[[def]]
+id = "ingredient/celery"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "celery" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 16, protein = 0.7, fat = 0.2, carb = 3, fiber = 1.6, sugar = 1.3, sodium_mg = 80 }
+flavor = { bitter = 0.1, salty = 0.05 }
+density = 0.6
+unit_g = 500
+cents_per_kg = 300
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 8
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "chill"
+classes = ["celery"]
+snack = 0.1
+
+[[def]]
+id = "ingredient/potato"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "potatoes" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 77, protein = 2, fat = 0.1, carb = 17, fiber = 2.2, sugar = 0.8, sodium_mg = 6 }
+density = 0.6
+piece_g = 170
+unit_g = 2500
+cents_per_kg = 120
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 2
+spoil_log = 8.5
+intact = 0.08
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = false
+keep = "any"
+classes = ["potato"]
+snack = 0.1
+subs = [{ kind = "ingredient/sweet_potato", fit = 0.75 }]
+
+[[def]]
+id = "ingredient/sweet_potato"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "sweet potatoes" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 86, protein = 1.6, fat = 0.1, carb = 20, fiber = 3, sugar = 4.2, sodium_mg = 55 }
+flavor = { sweet = 0.4 }
+density = 0.6
+piece_g = 200
+unit_g = 1000
+cents_per_kg = 250
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 2
+spoil_log = 8.5
+intact = 0.08
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = false
+keep = "any"
+classes = ["potato"]
+snack = 0.1
+subs = [{ kind = "ingredient/potato", fit = 0.75 }]
+
+[[def]]
+id = "ingredient/tomato"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tomatoes" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 18, protein = 0.9, fat = 0.2, carb = 3.9, fiber = 1.2, sugar = 2.6, sodium_mg = 5 }
+flavor = { sour = 0.3, sweet = 0.2, umami = 0.2 }
+density = 0.6
+piece_g = 120
+unit_g = 500
+cents_per_kg = 400
+aw = 0.98
+ph = 4.3
+flora = "microbe/mould"
+flora_log = 2.5
+spoil_log = 6.5
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "any"
+classes = ["tomato"]
+snack = 0.35
+subs = [{ kind = "ingredient/canned_tomatoes", fit = 0.75 }]
+
+[[def]]
+id = "ingredient/canned_tomatoes"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tinned chopped tomatoes" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 32, protein = 1.6, fat = 0.3, carb = 7, fiber = 1.9, sugar = 4, sodium_mg = 180 }
+flavor = { sour = 0.35, sweet = 0.2, umami = 0.3, salty = 0.1 }
+density = 0.6
+unit_g = 400
+cents_per_kg = 300
+aw = 0.97
+ph = 4.2
+raw_ok = true
+keep = "dry"
+classes = ["tomato_canned"]
+snack = 0.1
+subs = [{ kind = "ingredient/tomato", fit = 0.8 }, { kind = "ingredient/tomato_sauce", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/tomato_paste"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tomato paste" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 82, protein = 4.3, fat = 0.5, carb = 19, fiber = 4.1, sugar = 12, sodium_mg = 59 }
+flavor = { sour = 0.4, sweet = 0.3, umami = 0.5 }
+potency = 3
+density = 1.15
+unit_g = 200
+cents_per_kg = 600
+aw = 0.8
+ph = 4.8
+raw_ok = true
+keep = "dry"
+snack = 0
+
+[[def]]
+id = "ingredient/bell_pepper"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "bell peppers" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 26, protein = 1, fat = 0.3, carb = 6, fiber = 2.1, sugar = 4.2, sodium_mg = 4 }
+flavor = { sweet = 0.3 }
+density = 0.6
+piece_g = 160
+unit_g = 500
+cents_per_kg = 500
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 8
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "chill"
+classes = ["pepper"]
+snack = 0.2
+
+[[def]]
+id = "ingredient/chili"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "fresh chillies" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 40, protein = 1.9, fat = 0.4, carb = 8.8, fiber = 1.5, sugar = 5.3, sodium_mg = 9 }
+flavor = { spicy = 0.9 }
+potency = 8
+density = 0.6
+unit_g = 100
+cents_per_kg = 1500
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 8
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "chill"
+classes = ["chili"]
+cuisines = ["thai", "mexican", "indian"]
+snack = 0.1
+subs = [{ kind = "ingredient/dried_chili", fit = 0.7, ratio = 0.3 }, { kind = "ingredient/chili_powder", fit = 0.6, ratio = 0.2 }]
+
+[[def]]
+id = "ingredient/zucchini"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "courgettes" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 17, protein = 1.2, fat = 0.3, carb = 3.1, fiber = 1, sugar = 2.5, sodium_mg = 8 }
+flavor = { sweet = 0.1 }
+density = 0.6
+piece_g = 200
+unit_g = 500
+cents_per_kg = 400
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 8
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "chill"
+classes = ["squash"]
+snack = 0.1
+
+[[def]]
+id = "ingredient/eggplant"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "aubergines" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 25, protein = 1, fat = 0.2, carb = 6, fiber = 3, sugar = 3.5, sodium_mg = 2 }
+flavor = { bitter = 0.15 }
+density = 0.6
+piece_g = 300
+unit_g = 500
+cents_per_kg = 500
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 8
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = false
+keep = "chill"
+snack = 0.1
+
+[[def]]
+id = "ingredient/cabbage"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "white cabbage" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 25, protein = 1.3, fat = 0.1, carb = 5.8, fiber = 2.5, sugar = 3.2, sodium_mg = 18 }
+flavor = { sweet = 0.15, bitter = 0.05 }
+density = 0.6
+unit_g = 1000
+cents_per_kg = 150
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 2.5
+spoil_log = 8.5
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "chill"
+classes = ["cabbage"]
+snack = 0.1
+subs = [{ kind = "ingredient/napa_cabbage", fit = 0.85 }]
+
+[[def]]
+id = "ingredient/napa_cabbage"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "napa cabbage" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 16, protein = 1.2, fat = 0.2, carb = 3.2, fiber = 1.2, sugar = 1.4, sodium_mg = 9 }
+flavor = { sweet = 0.1 }
+density = 0.6
+unit_g = 1000
+cents_per_kg = 300
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 8
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "chill"
+classes = ["cabbage"]
+cuisines = ["korean", "chinese"]
+snack = 0.1
+subs = [{ kind = "ingredient/cabbage", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/cauliflower"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "cauliflower" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 25, protein = 1.9, fat = 0.3, carb = 5, fiber = 2, sugar = 1.9, sodium_mg = 30 }
+flavor = { sweet = 0.1, bitter = 0.1 }
+density = 0.6
+unit_g = 700
+cents_per_kg = 300
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 2.5
+spoil_log = 8
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "chill"
+snack = 0.1
+
+[[def]]
+id = "ingredient/spinach"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "spinach" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 23, protein = 2.9, fat = 0.4, carb = 3.6, fiber = 2.2, sugar = 0.4, sodium_mg = 79 }
+flavor = { bitter = 0.15, umami = 0.1 }
+density = 0.6
+unit_g = 250
+cents_per_kg = 900
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 8
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "chill"
+classes = ["leafy_green"]
+snack = 0.1
+
+[[def]]
+id = "ingredient/lettuce"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "lettuce" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 15, protein = 1.4, fat = 0.2, carb = 2.9, fiber = 1.3, sugar = 0.8, sodium_mg = 28 }
+flavor = { bitter = 0.05 }
+density = 0.6
+unit_g = 300
+cents_per_kg = 500
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 8
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "chill"
+classes = ["leafy_green"]
+snack = 0.15
+
+[[def]]
+id = "ingredient/cucumber"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "cucumber" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 15, protein = 0.7, fat = 0.1, carb = 3.6, fiber = 0.5, sugar = 1.7, sodium_mg = 2 }
+density = 0.6
+piece_g = 300
+unit_g = 350
+cents_per_kg = 400
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 8
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "chill"
+snack = 0.3
+
+[[def]]
+id = "ingredient/mushrooms"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "mushrooms" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 22, protein = 3.1, fat = 0.3, carb = 3.3, fiber = 1, sugar = 2, sodium_mg = 5 }
+flavor = { umami = 0.4 }
+density = 0.6
+unit_g = 250
+cents_per_kg = 800
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 8
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "chill"
+classes = ["mushroom"]
+snack = 0.1
+
+[[def]]
+id = "ingredient/bean_sprouts"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "bean sprouts" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 30, protein = 3, fat = 0.2, carb = 6, fiber = 1.8, sugar = 4, sodium_mg = 6 }
+flavor = { sweet = 0.1 }
+density = 0.6
+unit_g = 250
+cents_per_kg = 600
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 4.5
+spoil_log = 7.5
+contam = [{ microbe = "microbe/salmonella", log = 0.0, prevalence = 0.03 }, { microbe = "microbe/e_coli_stec", log = -1.0, prevalence = 0.02 }]
+raw_ok = true
+keep = "chill"
+classes = ["sprouts"]
+snack = 0.1
+
+[[def]]
+id = "ingredient/peas"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "frozen peas" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 81, protein = 5.4, fat = 0.4, carb = 14, fiber = 5.7, sugar = 5.7, sodium_mg = 5 }
+flavor = { sweet = 0.35 }
+density = 0.6
+unit_g = 900
+cents_per_kg = 250
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 8
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = false
+keep = "freeze"
+classes = ["peas"]
+snack = 0.1
+
+[[def]]
+id = "ingredient/avocado"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "avocados" }
+[def.components."food:Food"]
+category = "fruit"
+nutrition = { kcal = 160, protein = 2, fat = 15, carb = 8.5, fiber = 6.7, sugar = 0.7, sodium_mg = 7 }
+flavor = { rich = 0.6 }
+density = 0.8
+piece_g = 170
+unit_g = 340
+cents_per_kg = 1000
+aw = 0.97
+ph = 6.4
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+intact = 0.5
+raw_ok = true
+keep = "any"
+classes = ["avocado"]
+cuisines = ["mexican"]
+snack = 0.4
+
+[[def]]
+id = "ingredient/lemongrass"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "lemongrass" }
+[def.components."food:Food"]
+category = "herb"
+nutrition = { kcal = 99, protein = 1.8, fat = 0.5, carb = 25, fiber = 0, sugar = 0, sodium_mg = 6 }
+flavor = { sour = 0.2 }
+potency = 4
+density = 0.2
+unit_g = 50
+cents_per_kg = 2000
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 7.5
+raw_ok = true
+keep = "chill"
+cuisines = ["thai"]
+snack = 0
+
+[[def]]
+id = "ingredient/kimchi"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "kimchi" }
+[def.components."food:Food"]
+category = "prepared"
+nutrition = { kcal = 15, protein = 1.1, fat = 0.5, carb = 2.4, fiber = 1.6, sugar = 1.1, sodium_mg = 498 }
+flavor = { sour = 0.6, spicy = 0.5, salty = 0.4, umami = 0.3 }
+potency = 2
+density = 0.9
+unit_g = 500
+cents_per_kg = 1000
+aw = 0.97
+ph = 4.2
+flora = "microbe/lactic"
+flora_log = 8
+spoil_log = 9.5
+raw_ok = true
+keep = "chill"
+classes = ["kimchi"]
+traits = ["fish", "animal"]
+cuisines = ["korean"]
+snack = 0.4
+
+[[def]]
+id = "ingredient/olives"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "olives" }
+[def.components."food:Food"]
+category = "vegetable"
+nutrition = { kcal = 115, protein = 0.8, fat = 11, carb = 6, fiber = 3.2, sugar = 0, sodium_mg = 735 }
+flavor = { salty = 0.6, bitter = 0.2, rich = 0.4 }
+potency = 2
+density = 0.6
+unit_g = 200
+cents_per_kg = 1200
+aw = 0.98
+ph = 4
+raw_ok = true
+keep = "dry"
+cuisines = ["greek", "spanish"]
+snack = 0.6
+
+[[def]]
+id = "ingredient/banana"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "bananas" }
+[def.components."food:Food"]
+category = "fruit"
+nutrition = { kcal = 89, protein = 1.1, fat = 0.3, carb = 23, fiber = 2.6, sugar = 12, sodium_mg = 1 }
+flavor = { sweet = 0.6 }
+density = 0.8
+piece_g = 120
+unit_g = 720
+cents_per_kg = 200
+aw = 0.97
+ph = 3.8
+flora = "microbe/mould"
+flora_log = 2.5
+spoil_log = 6
+raw_ok = true
+keep = "any"
+snack = 1
+
+[[def]]
+id = "ingredient/lemon"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "lemons" }
+[def.components."food:Food"]
+category = "fruit"
+nutrition = { kcal = 29, protein = 1.1, fat = 0.3, carb = 9.3, fiber = 2.8, sugar = 2.5, sodium_mg = 2 }
+flavor = { sour = 0.9, bitter = 0.1 }
+potency = 3
+density = 0.8
+piece_g = 100
+unit_g = 400
+cents_per_kg = 500
+aw = 0.97
+ph = 3.8
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+intact = 0.6
+raw_ok = true
+keep = "any"
+classes = ["citrus"]
+snack = 0
+subs = [{ kind = "ingredient/lime", fit = 0.85 }]
+
+[[def]]
+id = "ingredient/lime"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "limes" }
+[def.components."food:Food"]
+category = "fruit"
+nutrition = { kcal = 30, protein = 0.7, fat = 0.2, carb = 10.5, fiber = 2.8, sugar = 1.7, sodium_mg = 2 }
+flavor = { sour = 0.9 }
+potency = 3
+density = 0.8
+piece_g = 60
+unit_g = 300
+cents_per_kg = 700
+aw = 0.97
+ph = 3.8
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+intact = 0.6
+raw_ok = true
+keep = "any"
+classes = ["citrus"]
+cuisines = ["thai", "mexican", "vietnamese"]
+snack = 0
+subs = [{ kind = "ingredient/lemon", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/strawberries"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "strawberries" }
+[def.components."food:Food"]
+category = "fruit"
+nutrition = { kcal = 32, protein = 0.7, fat = 0.3, carb = 7.7, fiber = 2, sugar = 4.9, sodium_mg = 1 }
+flavor = { sweet = 0.5, sour = 0.3 }
+density = 0.8
+unit_g = 400
+cents_per_kg = 1000
+aw = 0.97
+ph = 3.8
+flora = "microbe/mould"
+flora_log = 3
+spoil_log = 6
+raw_ok = true
+keep = "chill"
+classes = ["berries"]
+snack = 1
+
+[[def]]
+id = "ingredient/orange"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "oranges" }
+[def.components."food:Food"]
+category = "fruit"
+nutrition = { kcal = 47, protein = 0.9, fat = 0.1, carb = 12, fiber = 2.4, sugar = 9.4, sodium_mg = 0 }
+flavor = { sweet = 0.5, sour = 0.4 }
+density = 0.8
+piece_g = 150
+unit_g = 1000
+cents_per_kg = 250
+aw = 0.97
+ph = 3.8
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+intact = 0.6
+raw_ok = true
+keep = "any"
+classes = ["citrus"]
+snack = 1
+
+[[def]]
+id = "ingredient/tamarind"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tamarind paste" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 239, protein = 2.8, fat = 0.6, carb = 62, fiber = 5, sugar = 57, sodium_mg = 28 }
+flavor = { sour = 0.8, sweet = 0.4 }
+potency = 3
+density = 1.15
+unit_g = 200
+cents_per_kg = 1200
+aw = 0.8
+ph = 4.8
+raw_ok = true
+keep = "dry"
+cuisines = ["thai"]
+snack = 0
+subs = [{ kind = "ingredient/lime", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/chicken_thigh"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "chicken thighs" }
+[def.components."food:Food"]
+category = "poultry"
+nutrition = { kcal = 177, protein = 24, fat = 9, carb = 0, fiber = 0, sugar = 0, sodium_mg = 95 }
+flavor = { umami = 0.5, rich = 0.4 }
+density = 1.05
+unit_g = 500
+cents_per_kg = 900
+aw = 0.99
+ph = 6.2
+flora = "microbe/pseudomonas"
+flora_log = 5
+spoil_log = 7.5
+contam = [{ microbe = "microbe/salmonella", log = 1.0, prevalence = 0.25 }, { microbe = "microbe/campylobacter", log = 2.0, prevalence = 0.6 }]
+raw_ok = false
+keep = "chill"
+classes = ["chicken"]
+traits = ["poultry", "meat", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/chicken_breast", fit = 0.85 }, { kind = "ingredient/chicken_whole", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/chicken_breast"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "chicken breast" }
+[def.components."food:Food"]
+category = "poultry"
+nutrition = { kcal = 120, protein = 22.5, fat = 2.6, carb = 0, fiber = 0, sugar = 0, sodium_mg = 45 }
+flavor = { umami = 0.4, rich = 0.2 }
+density = 1.05
+unit_g = 500
+cents_per_kg = 1100
+aw = 0.99
+ph = 6.2
+flora = "microbe/pseudomonas"
+flora_log = 5
+spoil_log = 7.5
+contam = [{ microbe = "microbe/salmonella", log = 1.0, prevalence = 0.25 }, { microbe = "microbe/campylobacter", log = 2.0, prevalence = 0.6 }]
+raw_ok = false
+keep = "chill"
+classes = ["chicken"]
+traits = ["poultry", "meat", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/chicken_thigh", fit = 0.9 }]
+
+[[def]]
+id = "ingredient/chicken_whole"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "whole chicken" }
+[def.components."food:Food"]
+category = "poultry"
+nutrition = { kcal = 215, protein = 18.6, fat = 15, carb = 0, fiber = 0, sugar = 0, sodium_mg = 70 }
+flavor = { umami = 0.5, rich = 0.5 }
+density = 1.05
+unit_g = 1600
+cents_per_kg = 600
+aw = 0.99
+ph = 6.2
+flora = "microbe/pseudomonas"
+flora_log = 5
+spoil_log = 7.5
+contam = [{ microbe = "microbe/salmonella", log = 1.0, prevalence = 0.25 }, { microbe = "microbe/campylobacter", log = 2.0, prevalence = 0.6 }]
+raw_ok = false
+keep = "chill"
+classes = ["chicken"]
+traits = ["poultry", "meat", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/chicken_thigh", fit = 0.85 }]
+
+[[def]]
+id = "ingredient/chicken_wings"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "chicken wings" }
+[def.components."food:Food"]
+category = "poultry"
+nutrition = { kcal = 203, protein = 18, fat = 14, carb = 0, fiber = 0, sugar = 0, sodium_mg = 82 }
+flavor = { umami = 0.5, rich = 0.5 }
+density = 1.05
+unit_g = 1000
+cents_per_kg = 700
+aw = 0.99
+ph = 6.2
+flora = "microbe/pseudomonas"
+flora_log = 5
+spoil_log = 7.5
+contam = [{ microbe = "microbe/salmonella", log = 1.0, prevalence = 0.25 }, { microbe = "microbe/campylobacter", log = 2.0, prevalence = 0.6 }]
+raw_ok = false
+keep = "chill"
+classes = ["chicken"]
+traits = ["poultry", "meat", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/chicken_thigh", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/chicken_mince"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "chicken mince" }
+[def.components."food:Food"]
+category = "poultry"
+nutrition = { kcal = 143, protein = 17, fat = 8, carb = 0, fiber = 0, sugar = 0, sodium_mg = 60 }
+flavor = { umami = 0.4, rich = 0.3 }
+density = 1.05
+unit_g = 400
+cents_per_kg = 900
+aw = 0.99
+ph = 6.2
+flora = "microbe/pseudomonas"
+flora_log = 5
+spoil_log = 7.5
+contam = [{ microbe = "microbe/salmonella", log = 1.0, prevalence = 0.25 }, { microbe = "microbe/campylobacter", log = 2.0, prevalence = 0.6 }]
+raw_ok = false
+keep = "chill"
+classes = ["chicken", "mince"]
+traits = ["poultry", "meat", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/pork_mince", fit = 0.85 }, { kind = "ingredient/chicken_thigh", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/beef_mince"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "beef mince" }
+[def.components."food:Food"]
+category = "meat"
+nutrition = { kcal = 254, protein = 17, fat = 20, carb = 0, fiber = 0, sugar = 0, sodium_mg = 66 }
+flavor = { umami = 0.5, rich = 0.6 }
+density = 1.05
+unit_g = 500
+cents_per_kg = 900
+aw = 0.99
+ph = 5.8
+flora = "microbe/pseudomonas"
+flora_log = 4.5
+spoil_log = 7.5
+contam = [{ microbe = "microbe/e_coli_stec", log = 0.0, prevalence = 0.04 }, { microbe = "microbe/salmonella", log = -1.0, prevalence = 0.02 }]
+raw_ok = false
+keep = "chill"
+classes = ["mince"]
+traits = ["meat", "beef", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/lamb_mince", fit = 0.85 }, { kind = "ingredient/pork_mince", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/beef_steak"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "sirloin steak" }
+[def.components."food:Food"]
+category = "meat"
+nutrition = { kcal = 183, protein = 27, fat = 8, carb = 0, fiber = 0, sugar = 0, sodium_mg = 55 }
+flavor = { umami = 0.6, rich = 0.5 }
+density = 1.05
+unit_g = 400
+cents_per_kg = 2500
+aw = 0.99
+ph = 5.8
+flora = "microbe/pseudomonas"
+flora_log = 4.5
+spoil_log = 7.5
+raw_ok = false
+keep = "chill"
+classes = ["beef"]
+traits = ["meat", "beef", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/beef_chuck", fit = 0.75 }]
+
+[[def]]
+id = "ingredient/beef_chuck"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "beef chuck" }
+[def.components."food:Food"]
+category = "meat"
+nutrition = { kcal = 200, protein = 19, fat = 13.5, carb = 0, fiber = 0, sugar = 0, sodium_mg = 65 }
+flavor = { umami = 0.6, rich = 0.5 }
+density = 1.05
+unit_g = 750
+cents_per_kg = 1300
+aw = 0.99
+ph = 5.8
+flora = "microbe/pseudomonas"
+flora_log = 4.5
+spoil_log = 7.5
+raw_ok = false
+keep = "chill"
+classes = ["beef"]
+traits = ["meat", "beef", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/beef_steak", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/pork_mince"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "pork mince" }
+[def.components."food:Food"]
+category = "meat"
+nutrition = { kcal = 263, protein = 17, fat = 21, carb = 0, fiber = 0, sugar = 0, sodium_mg = 56 }
+flavor = { umami = 0.5, rich = 0.6 }
+density = 1.05
+unit_g = 500
+cents_per_kg = 800
+aw = 0.99
+ph = 5.8
+flora = "microbe/pseudomonas"
+flora_log = 4.5
+spoil_log = 7.5
+contam = [{ microbe = "microbe/salmonella", log = 0.5, prevalence = 0.05 }, { microbe = "microbe/listeria", log = 0.0, prevalence = 0.03 }]
+raw_ok = false
+keep = "chill"
+classes = ["mince"]
+traits = ["meat", "pork", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/chicken_mince", fit = 0.8 }, { kind = "ingredient/beef_mince", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/pork_loin"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "pork loin" }
+[def.components."food:Food"]
+category = "meat"
+nutrition = { kcal = 143, protein = 21, fat = 6, carb = 0, fiber = 0, sugar = 0, sodium_mg = 50 }
+flavor = { umami = 0.5, rich = 0.3 }
+density = 1.05
+unit_g = 500
+cents_per_kg = 1000
+aw = 0.99
+ph = 5.8
+flora = "microbe/pseudomonas"
+flora_log = 4.5
+spoil_log = 7.5
+contam = [{ microbe = "microbe/salmonella", log = 0.5, prevalence = 0.05 }]
+raw_ok = false
+keep = "chill"
+classes = ["pork"]
+traits = ["meat", "pork", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/chicken_breast", fit = 0.75 }]
+
+[[def]]
+id = "ingredient/pork_belly"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "pork belly" }
+[def.components."food:Food"]
+category = "meat"
+nutrition = { kcal = 518, protein = 9, fat = 53, carb = 0, fiber = 0, sugar = 0, sodium_mg = 32 }
+flavor = { umami = 0.4, rich = 0.9 }
+density = 1.05
+unit_g = 500
+cents_per_kg = 900
+aw = 0.99
+ph = 5.8
+flora = "microbe/pseudomonas"
+flora_log = 4.5
+spoil_log = 7.5
+contam = [{ microbe = "microbe/salmonella", log = 0.5, prevalence = 0.05 }]
+raw_ok = false
+keep = "chill"
+classes = ["pork"]
+traits = ["meat", "pork", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/pork_loin", fit = 0.75 }, { kind = "ingredient/bacon", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/bacon"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "bacon" }
+[def.components."food:Food"]
+category = "meat"
+nutrition = { kcal = 417, protein = 13, fat = 40, carb = 1.3, fiber = 0, sugar = 0, sodium_mg = 1700 }
+flavor = { salty = 0.7, umami = 0.5, rich = 0.8 }
+density = 1.05
+unit_g = 250
+cents_per_kg = 1300
+aw = 0.93
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3
+spoil_log = 7.5
+raw_ok = false
+keep = "chill"
+classes = ["bacon"]
+traits = ["meat", "pork", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/ham", fit = 0.6 }, { kind = "ingredient/chorizo", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/sausages"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "pork sausages" }
+[def.components."food:Food"]
+category = "meat"
+nutrition = { kcal = 301, protein = 12, fat = 26, carb = 3, fiber = 0, sugar = 1, sodium_mg = 800 }
+flavor = { salty = 0.5, umami = 0.4, rich = 0.7 }
+density = 1.05
+piece_g = 60
+unit_g = 400
+cents_per_kg = 800
+aw = 0.99
+ph = 5.8
+flora = "microbe/pseudomonas"
+flora_log = 4.5
+spoil_log = 7.5
+contam = [{ microbe = "microbe/salmonella", log = 0.5, prevalence = 0.05 }]
+raw_ok = false
+keep = "chill"
+classes = ["sausage"]
+traits = ["meat", "pork", "animal", "gluten"]
+satiety = 1.4
+snack = 0
+
+[[def]]
+id = "ingredient/chorizo"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "chorizo" }
+[def.components."food:Food"]
+category = "meat"
+nutrition = { kcal = 455, protein = 24, fat = 38, carb = 2, fiber = 0, sugar = 1, sodium_mg = 1235 }
+flavor = { salty = 0.6, spicy = 0.4, umami = 0.5, rich = 0.7 }
+density = 1.05
+unit_g = 225
+cents_per_kg = 1500
+aw = 0.88
+ph = 5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6.5
+raw_ok = true
+keep = "chill"
+classes = ["sausage"]
+traits = ["meat", "pork", "animal"]
+cuisines = ["spanish"]
+satiety = 1.4
+snack = 0.6
+subs = [{ kind = "ingredient/bacon", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/ham"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "ham" }
+[def.components."food:Food"]
+category = "meat"
+nutrition = { kcal = 145, protein = 21, fat = 6, carb = 1.5, fiber = 0, sugar = 1, sodium_mg = 1200 }
+flavor = { salty = 0.6, umami = 0.4 }
+density = 1.05
+unit_g = 200
+cents_per_kg = 1500
+aw = 0.95
+ph = 5.8
+flora = "microbe/pseudomonas"
+flora_log = 3
+spoil_log = 7.5
+contam = [{ microbe = "microbe/listeria", log = -1.0, prevalence = 0.03 }]
+raw_ok = true
+keep = "chill"
+classes = ["ham"]
+traits = ["meat", "pork", "animal"]
+satiety = 1.4
+snack = 0.6
+subs = [{ kind = "ingredient/bacon", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/lamb_mince"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "lamb mince" }
+[def.components."food:Food"]
+category = "meat"
+nutrition = { kcal = 282, protein = 17, fat = 23, carb = 0, fiber = 0, sugar = 0, sodium_mg = 59 }
+flavor = { umami = 0.5, rich = 0.7 }
+density = 1.05
+unit_g = 500
+cents_per_kg = 1200
+aw = 0.99
+ph = 5.8
+flora = "microbe/pseudomonas"
+flora_log = 4.5
+spoil_log = 7.5
+raw_ok = false
+keep = "chill"
+classes = ["mince"]
+traits = ["meat", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/beef_mince", fit = 0.85 }]
+
+[[def]]
+id = "ingredient/shrimp"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "prawns" }
+[def.components."food:Food"]
+category = "seafood"
+nutrition = { kcal = 85, protein = 20, fat = 0.5, carb = 0, fiber = 0, sugar = 0, sodium_mg = 119 }
+flavor = { sweet = 0.2, umami = 0.5, salty = 0.2 }
+density = 1.05
+unit_g = 300
+cents_per_kg = 2000
+aw = 0.99
+ph = 6.5
+flora = "microbe/pseudomonas"
+flora_log = 4.5
+spoil_log = 7
+contam = [{ microbe = "microbe/vibrio", log = 1.5, prevalence = 0.1 }, { microbe = "microbe/norovirus", log = 0.5, prevalence = 0.03 }]
+raw_ok = false
+keep = "freeze"
+classes = ["shrimp"]
+traits = ["shellfish", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/chicken_breast", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/white_fish"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "cod fillets" }
+[def.components."food:Food"]
+category = "seafood"
+nutrition = { kcal = 82, protein = 18, fat = 0.7, carb = 0, fiber = 0, sugar = 0, sodium_mg = 54 }
+flavor = { umami = 0.3 }
+density = 1.05
+unit_g = 400
+cents_per_kg = 1800
+aw = 0.99
+ph = 6.5
+flora = "microbe/pseudomonas"
+flora_log = 4.5
+spoil_log = 7
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.05 }, { microbe = "microbe/vibrio", log = 1.0, prevalence = 0.05 }]
+raw_ok = false
+keep = "chill"
+classes = ["white_fish"]
+traits = ["fish", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/salmon", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/salmon"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "salmon fillets" }
+[def.components."food:Food"]
+category = "seafood"
+nutrition = { kcal = 208, protein = 20, fat = 13, carb = 0, fiber = 0, sugar = 0, sodium_mg = 59 }
+flavor = { umami = 0.4, rich = 0.6 }
+density = 1.05
+unit_g = 300
+cents_per_kg = 2400
+aw = 0.99
+ph = 6.5
+flora = "microbe/pseudomonas"
+flora_log = 4.5
+spoil_log = 7
+contam = [{ microbe = "microbe/listeria", log = 0.0, prevalence = 0.05 }, { microbe = "microbe/vibrio", log = 1.0, prevalence = 0.05 }]
+raw_ok = false
+keep = "chill"
+classes = ["oily_fish"]
+traits = ["fish", "animal"]
+satiety = 1.4
+snack = 0
+subs = [{ kind = "ingredient/white_fish", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/canned_tuna"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tinned tuna" }
+[def.components."food:Food"]
+category = "seafood"
+nutrition = { kcal = 116, protein = 26, fat = 1, carb = 0, fiber = 0, sugar = 0, sodium_mg = 247 }
+flavor = { umami = 0.4, salty = 0.3 }
+density = 1.05
+unit_g = 160
+cents_per_kg = 1100
+aw = 0.98
+ph = 6.5
+raw_ok = true
+keep = "dry"
+classes = ["tuna"]
+traits = ["fish", "animal"]
+satiety = 1.4
+snack = 0.4
+
+[[def]]
+id = "ingredient/fish_sauce"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "fish sauce" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 35, protein = 5, fat = 0, carb = 3.6, fiber = 0, sugar = 3.6, sodium_mg = 7851 }
+flavor = { salty = 0.95, umami = 0.8 }
+potency = 6
+density = 1.15
+unit_g = 200
+cents_per_kg = 1000
+aw = 0.8
+ph = 4.8
+raw_ok = true
+keep = "dry"
+traits = ["fish", "animal"]
+cuisines = ["thai", "vietnamese"]
+snack = 0
+subs = [{ kind = "ingredient/soy_sauce", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/oyster_sauce"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "oyster sauce" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 51, protein = 1.4, fat = 0.3, carb = 11, fiber = 0.3, sugar = 0, sodium_mg = 2733 }
+flavor = { salty = 0.7, umami = 0.7, sweet = 0.3 }
+potency = 4
+density = 1.15
+unit_g = 250
+cents_per_kg = 900
+aw = 0.8
+ph = 4.8
+raw_ok = true
+keep = "dry"
+traits = ["shellfish", "animal"]
+cuisines = ["chinese"]
+snack = 0
+subs = [{ kind = "ingredient/soy_sauce", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/katsuobushi"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "bonito flakes" }
+[def.components."food:Food"]
+category = "seafood"
+nutrition = { kcal = 350, protein = 77, fat = 3, carb = 0, fiber = 0, sugar = 0, sodium_mg = 600 }
+flavor = { umami = 0.9, salty = 0.2 }
+potency = 6
+density = 1.05
+unit_g = 50
+cents_per_kg = 6000
+aw = 0.6
+ph = 6.5
+raw_ok = true
+keep = "dry"
+traits = ["fish", "animal"]
+cuisines = ["japanese"]
+satiety = 1.4
+snack = 0
+
+[[def]]
+id = "ingredient/egg"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "eggs" }
+[def.components."food:Food"]
+category = "egg"
+nutrition = { kcal = 143, protein = 12.6, fat = 9.5, carb = 0.7, fiber = 0, sugar = 0.4, sodium_mg = 142 }
+flavor = { umami = 0.2, rich = 0.4 }
+density = 1.03
+piece_g = 55
+unit_g = 660
+cents_per_kg = 500
+aw = 0.97
+ph = 7.6
+flora = "microbe/pseudomonas"
+flora_log = 1
+spoil_log = 7
+contam = [{ microbe = "microbe/salmonella", log = 0.0, prevalence = 0.01 }]
+raw_ok = false
+keep = "chill"
+classes = ["egg"]
+traits = ["egg", "animal"]
+satiety = 1.3
+snack = 0
+
+[[def]]
+id = "ingredient/milk"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "milk" }
+[def.components."food:Food"]
+category = "dairy"
+nutrition = { kcal = 61, protein = 3.2, fat = 3.3, carb = 4.8, fiber = 0, sugar = 5, sodium_mg = 43 }
+flavor = { sweet = 0.15, rich = 0.2 }
+density = 1.03
+unit_g = 1000
+cents_per_kg = 110
+aw = 0.99
+ph = 6.6
+flora = "microbe/pseudomonas"
+flora_log = 1.5
+spoil_log = 7.5
+contam = [{ microbe = "microbe/listeria", log = -1.0, prevalence = 0.01 }]
+raw_ok = true
+keep = "chill"
+classes = ["milk"]
+traits = ["dairy", "animal"]
+snack = 0.4
+
+[[def]]
+id = "ingredient/butter"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "butter" }
+[def.components."food:Food"]
+category = "dairy"
+nutrition = { kcal = 717, protein = 0.9, fat = 81, carb = 0.1, fiber = 0, sugar = 0.1, sodium_mg = 643 }
+flavor = { rich = 0.95, salty = 0.2 }
+potency = 2
+density = 1.03
+unit_g = 250
+cents_per_kg = 900
+aw = 0.92
+ph = 6.6
+flora = "microbe/mould"
+flora_log = 1
+spoil_log = 6.5
+contam = [{ microbe = "microbe/listeria", log = -1.0, prevalence = 0.01 }]
+raw_ok = true
+keep = "chill"
+classes = ["butter"]
+traits = ["dairy", "animal"]
+snack = 0
+subs = [{ kind = "ingredient/oil", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/cream"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "double cream" }
+[def.components."food:Food"]
+category = "dairy"
+nutrition = { kcal = 340, protein = 2, fat = 36, carb = 2.8, fiber = 0, sugar = 2.9, sodium_mg = 27 }
+flavor = { rich = 0.85, sweet = 0.1 }
+density = 1.03
+unit_g = 300
+cents_per_kg = 600
+aw = 0.99
+ph = 6.6
+flora = "microbe/pseudomonas"
+flora_log = 1.5
+spoil_log = 7.5
+contam = [{ microbe = "microbe/listeria", log = -1.0, prevalence = 0.01 }]
+raw_ok = true
+keep = "chill"
+classes = ["cream"]
+traits = ["dairy", "animal"]
+snack = 0
+subs = [{ kind = "ingredient/mascarpone", fit = 0.7 }, { kind = "ingredient/milk", fit = 0.5 }]
+
+[[def]]
+id = "ingredient/yogurt"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "plain yoghurt" }
+[def.components."food:Food"]
+category = "dairy"
+nutrition = { kcal = 61, protein = 3.5, fat = 3.3, carb = 4.7, fiber = 0, sugar = 4.7, sodium_mg = 46 }
+flavor = { sour = 0.5, rich = 0.3 }
+density = 1.03
+unit_g = 500
+cents_per_kg = 400
+aw = 0.99
+ph = 4.4
+flora = "microbe/lactic"
+flora_log = 6
+spoil_log = 8.5
+contam = [{ microbe = "microbe/listeria", log = -1.0, prevalence = 0.01 }]
+raw_ok = true
+keep = "chill"
+classes = ["yogurt"]
+traits = ["dairy", "animal"]
+snack = 0.8
+subs = [{ kind = "ingredient/cream", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/cheddar"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "cheddar" }
+[def.components."food:Food"]
+category = "dairy"
+nutrition = { kcal = 403, protein = 25, fat = 33, carb = 1.3, fiber = 0, sugar = 0.5, sodium_mg = 621 }
+flavor = { salty = 0.5, umami = 0.5, rich = 0.8 }
+density = 1.03
+unit_g = 400
+cents_per_kg = 1100
+aw = 0.92
+ph = 5.4
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = true
+keep = "chill"
+classes = ["cheese", "hard_cheese"]
+traits = ["dairy", "animal"]
+snack = 0.6
+subs = [{ kind = "ingredient/gruyere", fit = 0.85 }, { kind = "ingredient/mozzarella", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/parmesan"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "parmesan" }
+[def.components."food:Food"]
+category = "dairy"
+nutrition = { kcal = 431, protein = 38, fat = 29, carb = 4, fiber = 0, sugar = 0.9, sodium_mg = 1529 }
+flavor = { salty = 0.7, umami = 0.9, rich = 0.6 }
+potency = 2
+density = 1.03
+unit_g = 200
+cents_per_kg = 2500
+aw = 0.85
+ph = 5.4
+flora = "microbe/mould"
+flora_log = 1.5
+spoil_log = 6
+raw_ok = true
+keep = "chill"
+classes = ["cheese", "hard_cheese"]
+traits = ["dairy", "animal"]
+cuisines = ["italian"]
+snack = 0.3
+subs = [{ kind = "ingredient/cheddar", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/mozzarella"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "mozzarella" }
+[def.components."food:Food"]
+category = "dairy"
+nutrition = { kcal = 280, protein = 22, fat = 22, carb = 2.2, fiber = 0, sugar = 1, sodium_mg = 627 }
+flavor = { rich = 0.6, salty = 0.3 }
+density = 1.03
+unit_g = 250
+cents_per_kg = 1100
+aw = 0.99
+ph = 5.3
+flora = "microbe/pseudomonas"
+flora_log = 3
+spoil_log = 7.5
+contam = [{ microbe = "microbe/listeria", log = -1.0, prevalence = 0.01 }]
+raw_ok = true
+keep = "chill"
+classes = ["cheese", "mozzarella"]
+traits = ["dairy", "animal"]
+cuisines = ["italian"]
+snack = 0.5
+subs = [{ kind = "ingredient/cheddar", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/feta"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "feta" }
+[def.components."food:Food"]
+category = "dairy"
+nutrition = { kcal = 264, protein = 14, fat = 21, carb = 4, fiber = 0, sugar = 4, sodium_mg = 1116 }
+flavor = { salty = 0.8, sour = 0.3, rich = 0.6 }
+density = 1.03
+unit_g = 200
+cents_per_kg = 1200
+aw = 0.94
+ph = 4.6
+flora = "microbe/pseudomonas"
+flora_log = 3
+spoil_log = 7.5
+contam = [{ microbe = "microbe/listeria", log = -1.0, prevalence = 0.01 }]
+raw_ok = true
+keep = "chill"
+classes = ["cheese"]
+traits = ["dairy", "animal"]
+cuisines = ["greek"]
+snack = 0.4
+
+[[def]]
+id = "ingredient/gruyere"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "gruyère" }
+[def.components."food:Food"]
+category = "dairy"
+nutrition = { kcal = 413, protein = 30, fat = 32, carb = 0.4, fiber = 0, sugar = 0.4, sodium_mg = 714 }
+flavor = { umami = 0.6, rich = 0.7, salty = 0.4 }
+density = 1.03
+unit_g = 200
+cents_per_kg = 2200
+aw = 0.9
+ph = 5.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = true
+keep = "chill"
+classes = ["cheese", "hard_cheese"]
+traits = ["dairy", "animal"]
+cuisines = ["french"]
+snack = 0.5
+subs = [{ kind = "ingredient/cheddar", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/mascarpone"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "mascarpone" }
+[def.components."food:Food"]
+category = "dairy"
+nutrition = { kcal = 429, protein = 4.6, fat = 44, carb = 4.6, fiber = 0, sugar = 3, sodium_mg = 50 }
+flavor = { rich = 0.9, sweet = 0.15 }
+density = 1.03
+unit_g = 250
+cents_per_kg = 1400
+aw = 0.99
+ph = 6.6
+flora = "microbe/pseudomonas"
+flora_log = 2
+spoil_log = 7.5
+contam = [{ microbe = "microbe/listeria", log = -1.0, prevalence = 0.01 }]
+raw_ok = true
+keep = "chill"
+classes = ["cream"]
+traits = ["dairy", "animal"]
+cuisines = ["italian"]
+snack = 0.1
+subs = [{ kind = "ingredient/cream", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/tofu"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tofu" }
+[def.components."food:Food"]
+category = "legume"
+nutrition = { kcal = 76, protein = 8, fat = 4.8, carb = 1.9, fiber = 0.3, sugar = 0.6, sodium_mg = 7 }
+flavor = { umami = 0.1 }
+density = 1.0
+unit_g = 400
+cents_per_kg = 600
+aw = 0.99
+ph = 6.5
+flora = "microbe/pseudomonas"
+flora_log = 3
+spoil_log = 7
+raw_ok = true
+keep = "chill"
+classes = ["tofu"]
+traits = ["soy"]
+cuisines = ["chinese", "japanese", "korean"]
+satiety = 1.3
+snack = 0.2
+
+[[def]]
+id = "ingredient/chickpeas_canned"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tinned chickpeas" }
+[def.components."food:Food"]
+category = "legume"
+nutrition = { kcal = 139, protein = 7, fat = 2.6, carb = 23, fiber = 6.4, sugar = 0, sodium_mg = 240 }
+flavor = { umami = 0.1 }
+density = 0.8
+unit_g = 400
+cents_per_kg = 300
+aw = 0.98
+ph = 6.5
+raw_ok = true
+keep = "dry"
+classes = ["chickpeas"]
+satiety = 1.3
+snack = 0.1
+subs = [{ kind = "ingredient/cannellini", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/chickpeas_dried"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "dried chickpeas" }
+[def.components."food:Food"]
+category = "legume"
+nutrition = { kcal = 364, protein = 19, fat = 6, carb = 61, fiber = 17, sugar = 11, sodium_mg = 24 }
+density = 0.8
+unit_g = 500
+cents_per_kg = 400
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = false
+keep = "dry"
+classes = ["chickpeas_dried"]
+satiety = 1.3
+snack = 0.1
+
+[[def]]
+id = "ingredient/red_lentils"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "red lentils" }
+[def.components."food:Food"]
+category = "legume"
+nutrition = { kcal = 358, protein = 24, fat = 2, carb = 63, fiber = 11, sugar = 1, sodium_mg = 6 }
+density = 0.8
+unit_g = 500
+cents_per_kg = 400
+aw = 0.6
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6
+raw_ok = false
+keep = "dry"
+classes = ["lentils"]
+satiety = 1.3
+snack = 0.1
+
+[[def]]
+id = "ingredient/kidney_beans"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tinned kidney beans" }
+[def.components."food:Food"]
+category = "legume"
+nutrition = { kcal = 115, protein = 7.6, fat = 0.5, carb = 21, fiber = 6.4, sugar = 0.3, sodium_mg = 250 }
+density = 0.8
+unit_g = 400
+cents_per_kg = 300
+aw = 0.98
+ph = 6.5
+raw_ok = true
+keep = "dry"
+classes = ["beans"]
+satiety = 1.3
+snack = 0.1
+subs = [{ kind = "ingredient/black_beans", fit = 0.9 }]
+
+[[def]]
+id = "ingredient/black_beans"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tinned black beans" }
+[def.components."food:Food"]
+category = "legume"
+nutrition = { kcal = 132, protein = 8.9, fat = 0.5, carb = 24, fiber = 8.7, sugar = 0.3, sodium_mg = 240 }
+density = 0.8
+unit_g = 400
+cents_per_kg = 300
+aw = 0.98
+ph = 6.5
+raw_ok = true
+keep = "dry"
+classes = ["beans"]
+cuisines = ["mexican"]
+satiety = 1.3
+snack = 0.1
+subs = [{ kind = "ingredient/kidney_beans", fit = 0.9 }]
+
+[[def]]
+id = "ingredient/cannellini"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tinned cannellini beans" }
+[def.components."food:Food"]
+category = "legume"
+nutrition = { kcal = 114, protein = 7.5, fat = 0.4, carb = 20, fiber = 6, sugar = 0.3, sodium_mg = 230 }
+density = 0.8
+unit_g = 400
+cents_per_kg = 300
+aw = 0.98
+ph = 6.5
+raw_ok = true
+keep = "dry"
+classes = ["beans"]
+satiety = 1.3
+snack = 0.1
+subs = [{ kind = "ingredient/kidney_beans", fit = 0.85 }]
+
+[[def]]
+id = "ingredient/baked_beans"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "baked beans" }
+[def.components."food:Food"]
+category = "legume"
+nutrition = { kcal = 94, protein = 4.8, fat = 0.4, carb = 15, fiber = 3.7, sugar = 5, sodium_mg = 380 }
+flavor = { sweet = 0.4, salty = 0.3, sour = 0.15 }
+density = 0.8
+unit_g = 415
+cents_per_kg = 250
+aw = 0.98
+ph = 6.5
+raw_ok = true
+serve_hot = true
+keep = "dry"
+cuisines = ["british"]
+satiety = 1.3
+snack = 0.4
+
+[[def]]
+id = "ingredient/peanut_butter"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "peanut butter" }
+[def.components."food:Food"]
+category = "nut"
+nutrition = { kcal = 588, protein = 25, fat = 50, carb = 20, fiber = 6, sugar = 9, sodium_mg = 459 }
+flavor = { rich = 0.8, sweet = 0.2, salty = 0.3 }
+density = 0.6
+unit_g = 340
+cents_per_kg = 700
+aw = 0.65
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6.5
+raw_ok = true
+keep = "dry"
+classes = ["peanut_butter"]
+traits = ["peanut"]
+snack = 0.2
+
+[[def]]
+id = "ingredient/peanuts"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "peanuts" }
+[def.components."food:Food"]
+category = "nut"
+nutrition = { kcal = 567, protein = 26, fat = 49, carb = 16, fiber = 8.5, sugar = 4, sodium_mg = 18 }
+flavor = { rich = 0.7 }
+density = 0.6
+unit_g = 200
+cents_per_kg = 600
+aw = 0.65
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6.5
+raw_ok = true
+keep = "dry"
+classes = ["peanuts"]
+traits = ["peanut"]
+snack = 0.9
+
+[[def]]
+id = "ingredient/pine_nuts"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "pine nuts" }
+[def.components."food:Food"]
+category = "nut"
+nutrition = { kcal = 673, protein = 14, fat = 68, carb = 13, fiber = 3.7, sugar = 3.6, sodium_mg = 2 }
+flavor = { rich = 0.8 }
+density = 0.6
+unit_g = 100
+cents_per_kg = 4000
+aw = 0.65
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6.5
+raw_ok = true
+keep = "dry"
+traits = ["nuts"]
+snack = 0.3
+subs = [{ kind = "ingredient/peanuts", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/tahini"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tahini" }
+[def.components."food:Food"]
+category = "nut"
+nutrition = { kcal = 595, protein = 17, fat = 54, carb = 21, fiber = 9.3, sugar = 0, sodium_mg = 115 }
+flavor = { rich = 0.8, bitter = 0.3 }
+density = 0.6
+unit_g = 300
+cents_per_kg = 900
+aw = 0.65
+ph = 6.5
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6.5
+raw_ok = true
+keep = "dry"
+traits = ["sesame"]
+cuisines = ["middle_eastern"]
+snack = 0
+subs = [{ kind = "ingredient/peanut_butter", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/coconut_milk"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "coconut milk" }
+[def.components."food:Food"]
+category = "nut"
+nutrition = { kcal = 197, protein = 2, fat = 21, carb = 2.8, fiber = 0, sugar = 2, sodium_mg = 13 }
+flavor = { rich = 0.8, sweet = 0.2 }
+density = 0.6
+unit_g = 400
+cents_per_kg = 500
+aw = 0.99
+ph = 6.5
+raw_ok = true
+keep = "dry"
+classes = ["coconut_milk"]
+cuisines = ["thai", "caribbean"]
+snack = 0
+subs = [{ kind = "ingredient/cream", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/oil"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "vegetable oil" }
+[def.components."food:Food"]
+category = "oil"
+nutrition = { kcal = 884, protein = 0, fat = 100, carb = 0, fiber = 0, sugar = 0, sodium_mg = 0 }
+flavor = { rich = 0.9 }
+potency = 1.5
+density = 0.92
+unit_g = 1000
+cents_per_kg = 250
+aw = 0.3
+ph = 6.5
+raw_ok = true
+keep = "dry"
+classes = ["oil"]
+satiety = 0.6
+snack = 0
+subs = [{ kind = "ingredient/olive_oil", fit = 0.9 }, { kind = "ingredient/butter", fit = 0.75 }]
+
+[[def]]
+id = "ingredient/olive_oil"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "olive oil" }
+[def.components."food:Food"]
+category = "oil"
+nutrition = { kcal = 884, protein = 0, fat = 100, carb = 0, fiber = 0, sugar = 0, sodium_mg = 2 }
+flavor = { rich = 0.9, bitter = 0.1 }
+potency = 1.5
+density = 0.92
+unit_g = 500
+cents_per_kg = 900
+aw = 0.3
+ph = 6.5
+raw_ok = true
+keep = "dry"
+classes = ["oil", "olive_oil"]
+cuisines = ["italian", "spanish", "greek", "middle_eastern"]
+satiety = 0.6
+snack = 0
+subs = [{ kind = "ingredient/oil", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/sesame_oil"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "sesame oil" }
+[def.components."food:Food"]
+category = "oil"
+nutrition = { kcal = 884, protein = 0, fat = 100, carb = 0, fiber = 0, sugar = 0, sodium_mg = 0 }
+flavor = { rich = 0.9, umami = 0.1 }
+potency = 4
+density = 0.92
+unit_g = 250
+cents_per_kg = 1600
+aw = 0.3
+ph = 6.5
+raw_ok = true
+keep = "dry"
+classes = ["sesame_oil"]
+traits = ["sesame"]
+cuisines = ["chinese", "korean", "japanese"]
+satiety = 0.6
+snack = 0
+subs = [{ kind = "ingredient/oil", fit = 0.5 }]
+
+[[def]]
+id = "ingredient/salt"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "salt" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 0, protein = 0, fat = 0, carb = 0, fiber = 0, sugar = 0, sodium_mg = 38758 }
+flavor = { salty = 1 }
+potency = 60
+density = 1.15
+unit_g = 750
+cents_per_kg = 100
+aw = 0.75
+ph = 4.8
+raw_ok = true
+keep = "dry"
+classes = ["salt"]
+snack = 0
+
+[[def]]
+id = "ingredient/sugar"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "sugar" }
+[def.components."food:Food"]
+category = "sweet"
+nutrition = { kcal = 387, protein = 0, fat = 0, carb = 100, fiber = 0, sugar = 100, sodium_mg = 1 }
+flavor = { sweet = 1 }
+potency = 3
+density = 1.2
+unit_g = 1000
+cents_per_kg = 150
+aw = 0.4
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["sugar"]
+satiety = 0.6
+snack = 0
+subs = [{ kind = "ingredient/brown_sugar", fit = 0.9 }, { kind = "ingredient/honey", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/brown_sugar"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "brown sugar" }
+[def.components."food:Food"]
+category = "sweet"
+nutrition = { kcal = 380, protein = 0.1, fat = 0, carb = 98, fiber = 0, sugar = 97, sodium_mg = 28 }
+flavor = { sweet = 1 }
+potency = 3
+density = 1.2
+unit_g = 500
+cents_per_kg = 250
+aw = 0.4
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["sugar"]
+satiety = 0.6
+snack = 0
+subs = [{ kind = "ingredient/sugar", fit = 0.9 }]
+
+[[def]]
+id = "ingredient/honey"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "honey" }
+[def.components."food:Food"]
+category = "sweet"
+nutrition = { kcal = 304, protein = 0.3, fat = 0, carb = 82, fiber = 0.2, sugar = 82, sodium_mg = 4 }
+flavor = { sweet = 1 }
+potency = 3
+density = 1.2
+unit_g = 340
+cents_per_kg = 1200
+aw = 0.4
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["sugar"]
+satiety = 0.6
+snack = 0.1
+subs = [{ kind = "ingredient/sugar", fit = 0.8 }, { kind = "ingredient/maple_syrup", fit = 0.85 }]
+
+[[def]]
+id = "ingredient/maple_syrup"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "maple syrup" }
+[def.components."food:Food"]
+category = "sweet"
+nutrition = { kcal = 260, protein = 0, fat = 0.1, carb = 67, fiber = 0, sugar = 60, sodium_mg = 12 }
+flavor = { sweet = 0.95 }
+potency = 2.5
+density = 1.2
+unit_g = 250
+cents_per_kg = 3000
+aw = 0.4
+ph = 6
+raw_ok = true
+keep = "dry"
+cuisines = ["american"]
+satiety = 0.6
+snack = 0
+subs = [{ kind = "ingredient/honey", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/soy_sauce"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "soy sauce" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 53, protein = 8, fat = 0.6, carb = 4.9, fiber = 0.8, sugar = 0.4, sodium_mg = 5493 }
+flavor = { salty = 0.95, umami = 0.9 }
+potency = 6
+density = 1.15
+unit_g = 500
+cents_per_kg = 600
+aw = 0.8
+ph = 4.8
+raw_ok = true
+keep = "dry"
+classes = ["soy_sauce"]
+traits = ["soy", "gluten"]
+cuisines = ["chinese", "japanese", "korean"]
+snack = 0
+subs = [{ kind = "ingredient/fish_sauce", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/vinegar"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "vinegar" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 18, protein = 0, fat = 0, carb = 0.04, fiber = 0, sugar = 0.04, sodium_mg = 2 }
+flavor = { sour = 1 }
+potency = 4
+density = 1.15
+unit_g = 500
+cents_per_kg = 200
+aw = 0.98
+ph = 2.5
+raw_ok = true
+keep = "dry"
+classes = ["vinegar"]
+snack = 0
+subs = [{ kind = "ingredient/rice_vinegar", fit = 0.85 }, { kind = "ingredient/lemon", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/rice_vinegar"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "rice vinegar" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 18, protein = 0, fat = 0, carb = 0, fiber = 0, sugar = 0, sodium_mg = 0 }
+flavor = { sour = 0.9, sweet = 0.1 }
+potency = 4
+density = 1.15
+unit_g = 300
+cents_per_kg = 700
+aw = 0.98
+ph = 2.5
+raw_ok = true
+keep = "dry"
+classes = ["vinegar"]
+cuisines = ["chinese", "japanese"]
+snack = 0
+subs = [{ kind = "ingredient/vinegar", fit = 0.85 }]
+
+[[def]]
+id = "ingredient/mirin"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "mirin" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 241, protein = 0.2, fat = 0, carb = 43, fiber = 0, sugar = 43, sodium_mg = 8 }
+flavor = { sweet = 0.8, umami = 0.1 }
+potency = 3
+density = 1.15
+unit_g = 300
+cents_per_kg = 1000
+aw = 0.8
+ph = 4.8
+raw_ok = true
+keep = "dry"
+traits = ["alcohol"]
+cuisines = ["japanese"]
+snack = 0
+subs = [{ kind = "ingredient/sugar", fit = 0.6, ratio = 0.4 }]
+
+[[def]]
+id = "ingredient/miso"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "miso" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 199, protein = 12, fat = 6, carb = 26, fiber = 5.4, sugar = 6, sodium_mg = 3728 }
+flavor = { salty = 0.8, umami = 0.9 }
+potency = 4
+density = 1.15
+unit_g = 400
+cents_per_kg = 1200
+aw = 0.8
+ph = 4.8
+raw_ok = true
+keep = "chill"
+traits = ["soy"]
+cuisines = ["japanese"]
+snack = 0
+
+[[def]]
+id = "ingredient/gochujang"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "gochujang" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 211, protein = 4.6, fat = 1.4, carb = 47, fiber = 2, sugar = 20, sodium_mg = 2000 }
+flavor = { spicy = 0.7, sweet = 0.4, salty = 0.5, umami = 0.5 }
+potency = 4
+density = 1.15
+unit_g = 500
+cents_per_kg = 1200
+aw = 0.8
+ph = 4.8
+raw_ok = true
+keep = "dry"
+traits = ["soy", "gluten"]
+cuisines = ["korean"]
+snack = 0
+subs = [{ kind = "ingredient/doubanjiang", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/gochugaru"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "gochugaru" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 282, protein = 12, fat = 6, carb = 50, fiber = 35, sugar = 10, sodium_mg = 30 }
+flavor = { spicy = 0.7, sweet = 0.1 }
+potency = 15
+density = 0.5
+unit_g = 100
+cents_per_kg = 3000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["chili_dried"]
+cuisines = ["korean"]
+snack = 0
+subs = [{ kind = "ingredient/chili_powder", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/doubanjiang"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "doubanjiang" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 181, protein = 9, fat = 6, carb = 24, fiber = 6, sugar = 3, sodium_mg = 4000 }
+flavor = { salty = 0.8, spicy = 0.6, umami = 0.7 }
+potency = 5
+density = 1.15
+unit_g = 250
+cents_per_kg = 1200
+aw = 0.8
+ph = 4.8
+raw_ok = true
+keep = "dry"
+traits = ["soy", "gluten"]
+cuisines = ["chinese"]
+snack = 0
+subs = [{ kind = "ingredient/gochujang", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/hoisin"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "hoisin sauce" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 220, protein = 3.3, fat = 3.4, carb = 44, fiber = 2.8, sugar = 27, sodium_mg = 1615 }
+flavor = { sweet = 0.7, salty = 0.5, umami = 0.4 }
+potency = 4
+density = 1.15
+unit_g = 250
+cents_per_kg = 900
+aw = 0.8
+ph = 4.8
+raw_ok = true
+keep = "dry"
+traits = ["soy"]
+cuisines = ["chinese", "vietnamese"]
+snack = 0
+
+[[def]]
+id = "ingredient/worcestershire"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "Worcestershire sauce" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 78, protein = 0, fat = 0, carb = 19, fiber = 0, sugar = 10, sodium_mg = 980 }
+flavor = { salty = 0.5, sour = 0.4, umami = 0.6, sweet = 0.3 }
+potency = 4
+density = 1.15
+unit_g = 150
+cents_per_kg = 1300
+aw = 0.8
+ph = 4.8
+raw_ok = true
+keep = "dry"
+traits = ["fish", "animal"]
+cuisines = ["british"]
+snack = 0
+subs = [{ kind = "ingredient/soy_sauce", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/ketchup"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "ketchup" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 112, protein = 1.7, fat = 0.1, carb = 26, fiber = 0.3, sugar = 22, sodium_mg = 907 }
+flavor = { sweet = 0.6, sour = 0.4, umami = 0.3, salty = 0.4 }
+potency = 2
+density = 1.15
+unit_g = 500
+cents_per_kg = 400
+aw = 0.8
+ph = 4.8
+raw_ok = true
+keep = "dry"
+cuisines = ["american"]
+snack = 0
+
+[[def]]
+id = "ingredient/mayonnaise"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "mayonnaise" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 680, protein = 1, fat = 75, carb = 0.6, fiber = 0, sugar = 0.6, sodium_mg = 635 }
+flavor = { rich = 0.95, sour = 0.2 }
+potency = 1.5
+density = 1.15
+unit_g = 400
+cents_per_kg = 700
+aw = 0.8
+ph = 4
+raw_ok = true
+keep = "dry"
+classes = ["mayonnaise"]
+traits = ["egg", "animal"]
+snack = 0
+
+[[def]]
+id = "ingredient/mustard"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "mustard" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 66, protein = 4.4, fat = 4, carb = 5.8, fiber = 3.3, sugar = 0.9, sodium_mg = 1135 }
+flavor = { spicy = 0.5, sour = 0.4 }
+potency = 4
+density = 1.15
+unit_g = 200
+cents_per_kg = 800
+aw = 0.8
+ph = 4.8
+raw_ok = true
+keep = "dry"
+classes = ["mustard"]
+snack = 0
+
+[[def]]
+id = "ingredient/green_curry_paste"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "green curry paste" }
+[def.components."food:Food"]
+category = "condiment"
+nutrition = { kcal = 120, protein = 2, fat = 5, carb = 15, fiber = 5, sugar = 5, sodium_mg = 2500 }
+flavor = { spicy = 0.8, salty = 0.5, umami = 0.4 }
+potency = 6
+density = 1.15
+unit_g = 200
+cents_per_kg = 1500
+aw = 0.8
+ph = 4.8
+raw_ok = true
+keep = "chill"
+traits = ["shellfish", "animal"]
+cuisines = ["thai"]
+snack = 0
+subs = [{ kind = "ingredient/curry_powder", fit = 0.5, ratio = 0.3 }]
+
+[[def]]
+id = "ingredient/stock"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "chicken stock" }
+[def.components."food:Food"]
+category = "prepared"
+nutrition = { kcal = 15, protein = 2, fat = 0.5, carb = 1.4, fiber = 0, sugar = 0.6, sodium_mg = 343 }
+flavor = { umami = 0.3, salty = 0.2 }
+density = 0.9
+unit_g = 1000
+cents_per_kg = 400
+aw = 0.97
+ph = 6
+flora = "microbe/spoilage_cooked"
+flora_log = 1
+spoil_log = 7
+raw_ok = true
+keep = "chill"
+classes = ["stock"]
+snack = 0
+subs = [{ kind = "ingredient/beef_stock", fit = 0.85 }, { kind = "ingredient/dashi", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/beef_stock"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "beef stock" }
+[def.components."food:Food"]
+category = "prepared"
+nutrition = { kcal = 13, protein = 2, fat = 0.2, carb = 0.5, fiber = 0, sugar = 0, sodium_mg = 350 }
+flavor = { umami = 0.4, salty = 0.2 }
+density = 0.9
+unit_g = 1000
+cents_per_kg = 500
+aw = 0.97
+ph = 6
+flora = "microbe/spoilage_cooked"
+flora_log = 1
+spoil_log = 7
+raw_ok = true
+keep = "chill"
+classes = ["stock"]
+snack = 0
+subs = [{ kind = "ingredient/stock", fit = 0.85 }]
+
+[[def]]
+id = "ingredient/dashi"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "dashi" }
+[def.components."food:Food"]
+category = "prepared"
+nutrition = { kcal = 2, protein = 0.3, fat = 0, carb = 0.1, fiber = 0, sugar = 0, sodium_mg = 150 }
+flavor = { umami = 0.5 }
+density = 0.9
+unit_g = 1000
+cents_per_kg = 500
+aw = 0.97
+ph = 6
+flora = "microbe/spoilage_cooked"
+flora_log = 1
+spoil_log = 7
+raw_ok = true
+keep = "chill"
+classes = ["stock_dashi"]
+cuisines = ["japanese"]
+snack = 0
+subs = [{ kind = "ingredient/stock", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/tomato_sauce"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tomato sauce" }
+[def.components."food:Food"]
+category = "prepared"
+nutrition = { kcal = 60, protein = 1.5, fat = 3, carb = 7, fiber = 1.8, sugar = 4.5, sodium_mg = 350 }
+flavor = { sour = 0.3, sweet = 0.25, umami = 0.35, salty = 0.25, rich = 0.2 }
+density = 0.9
+unit_g = 500
+cents_per_kg = 500
+aw = 0.97
+ph = 6
+flora = "microbe/spoilage_cooked"
+flora_log = 1
+spoil_log = 7
+raw_ok = true
+keep = "chill"
+classes = ["tomato_sauce"]
+cuisines = ["italian"]
+snack = 0.05
+subs = [{ kind = "ingredient/canned_tomatoes", fit = 0.7 }]
+
+[[def]]
+id = "ingredient/black_pepper"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "black pepper" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 251, protein = 10, fat = 3.3, carb = 64, fiber = 25, sugar = 0.6, sodium_mg = 20 }
+flavor = { spicy = 0.6, bitter = 0.2 }
+potency = 40
+density = 0.5
+unit_g = 50
+cents_per_kg = 4000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["pepper_ground"]
+snack = 0
+subs = [{ kind = "ingredient/white_pepper", fit = 0.9 }]
+
+[[def]]
+id = "ingredient/white_pepper"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "white pepper" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 296, protein = 10, fat = 2, carb = 69, fiber = 26, sugar = 0, sodium_mg = 5 }
+flavor = { spicy = 0.6 }
+potency = 40
+density = 0.5
+unit_g = 50
+cents_per_kg = 5000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["pepper_ground"]
+snack = 0
+subs = [{ kind = "ingredient/black_pepper", fit = 0.85 }]
+
+[[def]]
+id = "ingredient/sichuan_pepper"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "Sichuan pepper" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 300, protein = 10, fat = 8, carb = 60, fiber = 25, sugar = 0, sodium_mg = 10 }
+flavor = { spicy = 0.5, bitter = 0.2 }
+potency = 40
+density = 0.5
+unit_g = 50
+cents_per_kg = 6000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+cuisines = ["chinese"]
+snack = 0
+subs = [{ kind = "ingredient/black_pepper", fit = 0.5 }]
+
+[[def]]
+id = "ingredient/cumin"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "ground cumin" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 375, protein = 18, fat = 22, carb = 44, fiber = 11, sugar = 2, sodium_mg = 168 }
+flavor = { bitter = 0.3, umami = 0.1 }
+potency = 40
+density = 0.5
+unit_g = 50
+cents_per_kg = 3000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["cumin"]
+snack = 0
+
+[[def]]
+id = "ingredient/cumin_seeds"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "cumin seeds" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 375, protein = 18, fat = 22, carb = 44, fiber = 11, sugar = 2, sodium_mg = 168 }
+flavor = { bitter = 0.3, umami = 0.1 }
+potency = 40
+density = 0.5
+unit_g = 50
+cents_per_kg = 3000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["cumin"]
+snack = 0
+subs = [{ kind = "ingredient/cumin", fit = 0.9 }]
+
+[[def]]
+id = "ingredient/coriander_ground"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "ground coriander" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 298, protein = 12, fat = 18, carb = 55, fiber = 42, sugar = 0, sodium_mg = 35 }
+flavor = { sour = 0.1, sweet = 0.1 }
+potency = 40
+density = 0.5
+unit_g = 50
+cents_per_kg = 3000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+snack = 0
+
+[[def]]
+id = "ingredient/turmeric"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "turmeric" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 312, protein = 10, fat = 3, carb = 67, fiber = 23, sugar = 3, sodium_mg = 27 }
+flavor = { bitter = 0.4 }
+potency = 40
+density = 0.5
+unit_g = 50
+cents_per_kg = 3000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+snack = 0
+
+[[def]]
+id = "ingredient/garam_masala"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "garam masala" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 379, protein = 14, fat = 15, carb = 50, fiber = 26, sugar = 2, sodium_mg = 50 }
+flavor = { spicy = 0.4, sweet = 0.1, bitter = 0.2 }
+potency = 40
+density = 0.5
+unit_g = 50
+cents_per_kg = 4000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["curry_spice"]
+cuisines = ["indian"]
+snack = 0
+subs = [{ kind = "ingredient/curry_powder", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/curry_powder"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "curry powder" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 325, protein = 14, fat = 14, carb = 56, fiber = 53, sugar = 3, sodium_mg = 52 }
+flavor = { spicy = 0.5, bitter = 0.2 }
+potency = 40
+density = 0.5
+unit_g = 50
+cents_per_kg = 3000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["curry_spice"]
+snack = 0
+subs = [{ kind = "ingredient/garam_masala", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/paprika"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "paprika" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 282, protein = 14, fat = 13, carb = 54, fiber = 35, sugar = 10, sodium_mg = 68 }
+flavor = { sweet = 0.2, spicy = 0.2 }
+potency = 40
+density = 0.5
+unit_g = 50
+cents_per_kg = 3000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["paprika"]
+snack = 0
+
+[[def]]
+id = "ingredient/chili_powder"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "chilli powder" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 282, protein = 13, fat = 14, carb = 50, fiber = 35, sugar = 7, sodium_mg = 2867 }
+flavor = { spicy = 0.8, salty = 0.2 }
+potency = 40
+density = 0.5
+unit_g = 50
+cents_per_kg = 3000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["chili_dried"]
+snack = 0
+subs = [{ kind = "ingredient/dried_chili", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/dried_chili"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "dried chillies" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 324, protein = 12, fat = 6, carb = 70, fiber = 28, sugar = 41, sodium_mg = 91 }
+flavor = { spicy = 0.9 }
+potency = 15
+density = 0.5
+unit_g = 50
+cents_per_kg = 3000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["chili_dried"]
+snack = 0
+subs = [{ kind = "ingredient/chili_powder", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/cinnamon"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "cinnamon" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 247, protein = 4, fat = 1.2, carb = 81, fiber = 53, sugar = 2.2, sodium_mg = 10 }
+flavor = { sweet = 0.3, spicy = 0.2 }
+potency = 40
+density = 0.5
+unit_g = 50
+cents_per_kg = 3000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+snack = 0
+
+[[def]]
+id = "ingredient/star_anise"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "star anise" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 337, protein = 18, fat = 16, carb = 50, fiber = 15, sugar = 0, sodium_mg = 16 }
+flavor = { sweet = 0.3, bitter = 0.2 }
+potency = 40
+density = 0.5
+unit_g = 30
+cents_per_kg = 5000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+cuisines = ["chinese", "vietnamese"]
+snack = 0
+
+[[def]]
+id = "ingredient/allspice"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "allspice" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 263, protein = 6, fat = 8.7, carb = 72, fiber = 22, sugar = 0, sodium_mg = 77 }
+flavor = { spicy = 0.3, sweet = 0.2 }
+potency = 40
+density = 0.5
+unit_g = 40
+cents_per_kg = 4000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+cuisines = ["caribbean"]
+snack = 0
+
+[[def]]
+id = "ingredient/oregano"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "dried oregano" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 265, protein = 9, fat = 4.3, carb = 69, fiber = 43, sugar = 4, sodium_mg = 25 }
+flavor = { bitter = 0.3 }
+potency = 40
+density = 0.5
+unit_g = 20
+cents_per_kg = 8000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["dried_herb"]
+cuisines = ["greek", "italian"]
+snack = 0
+subs = [{ kind = "ingredient/thyme", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/thyme"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "dried thyme" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 276, protein = 9, fat = 7.4, carb = 64, fiber = 37, sugar = 2, sodium_mg = 55 }
+flavor = { bitter = 0.3 }
+potency = 40
+density = 0.5
+unit_g = 20
+cents_per_kg = 8000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["dried_herb"]
+snack = 0
+subs = [{ kind = "ingredient/oregano", fit = 0.8 }]
+
+[[def]]
+id = "ingredient/caraway"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "caraway seeds" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 333, protein = 20, fat = 15, carb = 50, fiber = 38, sugar = 0.6, sodium_mg = 17 }
+flavor = { bitter = 0.2, sweet = 0.1 }
+potency = 40
+density = 0.5
+unit_g = 40
+cents_per_kg = 4000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+cuisines = ["german"]
+snack = 0
+
+[[def]]
+id = "ingredient/berbere"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "berbere" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 300, protein = 13, fat = 10, carb = 50, fiber = 20, sugar = 10, sodium_mg = 100 }
+flavor = { spicy = 0.8 }
+potency = 25
+density = 0.5
+unit_g = 50
+cents_per_kg = 5000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+cuisines = ["ethiopian"]
+snack = 0
+subs = [{ kind = "ingredient/chili_powder", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/baking_powder"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "baking powder" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 53, protein = 0, fat = 0, carb = 28, fiber = 0.2, sugar = 0, sodium_mg = 10600 }
+flavor = { salty = 0.4, bitter = 0.3 }
+potency = 10
+density = 0.5
+unit_g = 100
+cents_per_kg = 1500
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["leavening"]
+snack = 0
+
+[[def]]
+id = "ingredient/yeast"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "dried yeast" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 325, protein = 40, fat = 7.6, carb = 41, fiber = 27, sugar = 0, sodium_mg = 51 }
+flavor = { umami = 0.3, bitter = 0.1 }
+potency = 5
+density = 0.5
+unit_g = 50
+cents_per_kg = 4000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["yeast"]
+snack = 0
+
+[[def]]
+id = "ingredient/cocoa"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "cocoa powder" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 228, protein = 20, fat = 14, carb = 58, fiber = 33, sugar = 1.8, sodium_mg = 21 }
+flavor = { bitter = 0.8, rich = 0.3 }
+potency = 8
+density = 0.5
+unit_g = 250
+cents_per_kg = 2000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+snack = 0
+
+[[def]]
+id = "ingredient/nori"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "nori" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 35, protein = 5.8, fat = 0.3, carb = 5, fiber = 0.3, sugar = 0.5, sodium_mg = 48 }
+flavor = { umami = 0.5, salty = 0.3 }
+potency = 3
+density = 0.5
+unit_g = 25
+cents_per_kg = 8000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+cuisines = ["japanese"]
+snack = 0
+
+[[def]]
+id = "ingredient/wakame"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "dried wakame" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 45, protein = 3, fat = 0.6, carb = 9, fiber = 0.5, sugar = 0.7, sodium_mg = 872 }
+flavor = { umami = 0.4, salty = 0.4 }
+potency = 3
+density = 0.5
+unit_g = 50
+cents_per_kg = 6000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+cuisines = ["japanese"]
+snack = 0
+
+[[def]]
+id = "ingredient/kombu"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "kombu" }
+[def.components."food:Food"]
+category = "spice"
+nutrition = { kcal = 43, protein = 1.7, fat = 0.6, carb = 9.6, fiber = 1.3, sugar = 0.6, sodium_mg = 233 }
+flavor = { umami = 0.8 }
+potency = 3
+density = 0.5
+unit_g = 50
+cents_per_kg = 6000
+aw = 0.5
+ph = 6
+raw_ok = true
+keep = "dry"
+cuisines = ["japanese"]
+snack = 0
+
+[[def]]
+id = "ingredient/basil"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "fresh basil" }
+[def.components."food:Food"]
+category = "herb"
+nutrition = { kcal = 23, protein = 3.2, fat = 0.6, carb = 2.7, fiber = 1.6, sugar = 0.3, sodium_mg = 4 }
+flavor = { sweet = 0.1, spicy = 0.1 }
+potency = 6
+density = 0.2
+unit_g = 30
+cents_per_kg = 4000
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 7.5
+raw_ok = true
+keep = "chill"
+classes = ["herb_soft"]
+cuisines = ["italian", "thai"]
+snack = 0
+subs = [{ kind = "ingredient/parsley", fit = 0.5 }]
+
+[[def]]
+id = "ingredient/coriander"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "fresh coriander" }
+[def.components."food:Food"]
+category = "herb"
+nutrition = { kcal = 23, protein = 2.1, fat = 0.5, carb = 3.7, fiber = 2.8, sugar = 0.9, sodium_mg = 46 }
+flavor = { sour = 0.1, bitter = 0.1 }
+potency = 6
+density = 0.2
+unit_g = 30
+cents_per_kg = 4000
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 7.5
+raw_ok = true
+keep = "chill"
+classes = ["herb_soft"]
+cuisines = ["mexican", "thai", "vietnamese", "indian"]
+snack = 0
+subs = [{ kind = "ingredient/parsley", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/parsley"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "fresh parsley" }
+[def.components."food:Food"]
+category = "herb"
+nutrition = { kcal = 36, protein = 3, fat = 0.8, carb = 6.3, fiber = 3.3, sugar = 0.9, sodium_mg = 56 }
+flavor = { bitter = 0.15 }
+potency = 6
+density = 0.2
+unit_g = 30
+cents_per_kg = 4000
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 7.5
+raw_ok = true
+keep = "chill"
+classes = ["herb_soft"]
+snack = 0
+subs = [{ kind = "ingredient/coriander", fit = 0.6 }]
+
+[[def]]
+id = "ingredient/mint"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "fresh mint" }
+[def.components."food:Food"]
+category = "herb"
+nutrition = { kcal = 70, protein = 3.8, fat = 0.9, carb = 15, fiber = 8, sugar = 0, sodium_mg = 31 }
+flavor = { sweet = 0.1 }
+potency = 6
+density = 0.2
+unit_g = 30
+cents_per_kg = 4000
+aw = 0.98
+ph = 6
+flora = "microbe/pseudomonas"
+flora_log = 3.5
+spoil_log = 7.5
+raw_ok = true
+keep = "chill"
+classes = ["herb_soft"]
+snack = 0
+subs = [{ kind = "ingredient/parsley", fit = 0.5 }]
+
+[[def]]
+id = "ingredient/chocolate"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "dark chocolate" }
+[def.components."food:Food"]
+category = "sweet"
+nutrition = { kcal = 546, protein = 4.9, fat = 31, carb = 61, fiber = 7, sugar = 48, sodium_mg = 24 }
+flavor = { sweet = 0.6, bitter = 0.5, rich = 0.7 }
+density = 1.2
+unit_g = 100
+cents_per_kg = 1500
+aw = 0.4
+ph = 6
+raw_ok = true
+keep = "dry"
+classes = ["chocolate"]
+satiety = 0.6
+snack = 0.9
+
+[[def]]
+id = "ingredient/crisps"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "crisps" }
+[def.components."food:Food"]
+category = "sweet"
+nutrition = { kcal = 536, protein = 7, fat = 35, carb = 53, fiber = 4.4, sugar = 0.3, sodium_mg = 525 }
+flavor = { salty = 0.6, rich = 0.6 }
+density = 0.1
+unit_g = 150
+cents_per_kg = 1200
+aw = 0.4
+ph = 6
+raw_ok = true
+keep = "dry"
+satiety = 0.6
+snack = 1
+
+[[def]]
+id = "ingredient/coffee"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "espresso" }
+components."body:Contains" = { substances = [{ substance = "body:substance/caffeine", mg_per_g = 0.4 }] }
+[def.components."food:Food"]
+category = "beverage"
+nutrition = { kcal = 9, protein = 0.1, fat = 0.2, carb = 1.7, fiber = 0, sugar = 0, sodium_mg = 14 }
+flavor = { bitter = 0.8 }
+density = 1
+unit_g = 250
+cents_per_kg = 1600
+aw = 0.99
+ph = 5
+raw_ok = true
+keep = "dry"
+snack = 0.5
+
+[[def]]
+id = "ingredient/apple"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "apples" }
+[def.components."food:Food"]
+category = "fruit"
+nutrition = { kcal = 52, protein = 0.3, fat = 0.2, carb = 14, fiber = 2.4, sugar = 10, sodium_mg = 1 }
+flavor = { sweet = 0.5, sour = 0.2 }
+density = 0.8
+piece_g = 180
+unit_g = 1000
+cents_per_kg = 250
+aw = 0.97
+ph = 3.8
+flora = "microbe/mould"
+flora_log = 2
+spoil_log = 6.5
+intact = 0.5
+raw_ok = true
+keep = "any"
+snack = 1
+
+[[def]]
+id = "ingredient/sandwich"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "sandwich" }
+[def.components."food:Food"]
+category = "prepared"
+nutrition = { kcal = 250, protein = 11, fat = 10, carb = 28, fiber = 2.5, sugar = 4, sodium_mg = 500 }
+flavor = { salty = 0.3, umami = 0.3, rich = 0.4 }
+density = 0.9
+unit_g = 220
+cents_per_kg = 2500
+aw = 0.97
+ph = 6
+flora = "microbe/spoilage_cooked"
+flora_log = 3
+spoil_log = 7
+staling = 0.02
+raw_ok = true
+keep = "chill"
+traits = ["gluten"]
+snack = 1
+
+[[def]]
+id = "ingredient/leftovers"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "leftover stew" }
+[def.components."food:Food"]
+category = "dish"
+nutrition = { kcal = 140, protein = 9, fat = 6, carb = 12, fiber = 2, sugar = 3, sodium_mg = 350 }
+flavor = { salty = 0.3, umami = 0.4, rich = 0.4 }
+density = 0.9
+unit_g = 400
+cents_per_kg = 0
+aw = 0.97
+ph = 6
+flora = "microbe/spoilage_cooked"
+flora_log = 2
+spoil_log = 7
+raw_ok = true
+serve_hot = true
+keep = "chill"
+snack = 1
+
+[[def]]
+id = "ingredient/ready_meal"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "frozen ready meal" }
+[def.components."food:Food"]
+category = "dish"
+nutrition = { kcal = 120, protein = 6, fat = 4.5, carb = 14, fiber = 1.5, sugar = 3, sodium_mg = 400 }
+flavor = { salty = 0.35, umami = 0.4, rich = 0.4 }
+density = 0.9
+unit_g = 400
+cents_per_kg = 900
+aw = 0.97
+ph = 6
+flora = "microbe/spoilage_cooked"
+flora_log = 2
+spoil_log = 7
+raw_ok = false
+serve_hot = true
+keep = "freeze"
+traits = ["gluten", "dairy", "animal"]
+snack = 0.2
+
+[[def]]
+id = "ingredient/pub_meal"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "pub meal" }
+[def.components."food:Food"]
+category = "dish"
+nutrition = { kcal = 180, protein = 9, fat = 9, carb = 16, fiber = 2, sugar = 2, sodium_mg = 450 }
+flavor = { salty = 0.4, umami = 0.5, rich = 0.6 }
+density = 0.9
+unit_g = 550
+cents_per_kg = 0
+aw = 0.97
+ph = 6
+flora = "microbe/spoilage_cooked"
+flora_log = 2
+spoil_log = 7
+raw_ok = true
+serve_hot = true
+keep = "chill"
+traits = ["meat", "animal", "gluten"]
+snack = 1
+

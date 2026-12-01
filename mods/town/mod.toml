@@ -1,0 +1,5 @@
+id = "town"
+version = "0.1.0"
+depends = ["base", "needs", "society", "mind", "body", "social", "clothing", "food"]
+code = false
+description = "A small modern-day neighbourhood: two households, a teacher and her son, a café, a school, a park, and a population of neighbours at coarse resolution."

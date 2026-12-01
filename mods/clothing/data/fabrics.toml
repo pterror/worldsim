@@ -1,0 +1,253 @@
+# Fabrics: materials garments are made of. Numbers where they are measured (friction coefficient against
+# skin, grams per square metre, hours to dry spread out at 20 °C, shrinkage); grades where people judge.
+
+[[def]]
+id = "fabric/cotton_jersey"
+prefab = true
+components."base:Name" = { text = "cotton jersey" }
+components."base:Material" = { density_kg_m3 = 1540.0 }
+components."clothing:Fabric" = { stretch = "moderate", recovery = "fair", friction = 0.45, gsm = 160.0, opacity = "opaque", wets_sheer = true, dry_hours = 3.0, strength = "fair", wear_per_wash = 0.004, shrink_hot = 0.04 }
+
+[[def]]
+id = "fabric/thin_jersey"
+prefab = true
+components."base:Name" = { text = "fine jersey" }
+components."base:Material" = { density_kg_m3 = 1520.0 }
+components."clothing:Fabric" = { stretch = "high", recovery = "fair", friction = 0.42, gsm = 120.0, opacity = "thin", wets_sheer = true, dry_hours = 2.0, strength = "poor", wear_per_wash = 0.006, shrink_hot = 0.03 }
+
+[[def]]
+id = "fabric/stretch_jersey"
+prefab = true
+components."base:Name" = { text = "cotton-elastane jersey" }
+components."base:Material" = { density_kg_m3 = 1450.0 }
+components."clothing:Fabric" = { stretch = "high", recovery = "good", friction = 0.55, gsm = 190.0, opacity = "opaque", wets_sheer = true, dry_hours = 3.0, strength = "fair", wear_per_wash = 0.004, shrink_hot = 0.02 }
+
+[[def]]
+id = "fabric/rib_knit"
+prefab = true
+components."base:Name" = { text = "rib knit" }
+components."base:Material" = { density_kg_m3 = 1500.0 }
+components."clothing:Fabric" = { stretch = "high", stretch_length = "slight", recovery = "good", friction = 0.5, gsm = 200.0, opacity = "opaque", wets_sheer = true, dry_hours = 4.0, strength = "fair", wear_per_wash = 0.004, shrink_hot = 0.04 }
+
+[[def]]
+id = "fabric/poplin"
+prefab = true
+components."base:Name" = { text = "cotton poplin" }
+components."base:Material" = { density_kg_m3 = 1540.0 }
+components."clothing:Fabric" = { stretch = "none", recovery = "fair", friction = 0.4, gsm = 115.0, opacity = "thin", wets_sheer = true, dry_hours = 2.5, strength = "fair", wear_per_wash = 0.004, shrink_hot = 0.03 }
+
+[[def]]
+id = "fabric/oxford"
+prefab = true
+components."base:Name" = { text = "oxford cloth" }
+components."base:Material" = { density_kg_m3 = 1540.0 }
+components."clothing:Fabric" = { stretch = "none", recovery = "fair", friction = 0.42, gsm = 140.0, opacity = "opaque", wets_sheer = true, dry_hours = 3.0, strength = "good", wear_per_wash = 0.003, shrink_hot = 0.03 }
+
+[[def]]
+id = "fabric/linen"
+prefab = true
+components."base:Name" = { text = "linen" }
+components."base:Material" = { density_kg_m3 = 1500.0 }
+components."clothing:Fabric" = { stretch = "none", recovery = "poor", friction = 0.5, gsm = 170.0, opacity = "thin", wets_sheer = true, dry_hours = 2.0, strength = "fair", wear_per_wash = 0.005, shrink_hot = 0.04 }
+
+[[def]]
+id = "fabric/denim"
+prefab = true
+components."base:Name" = { text = "denim" }
+components."base:Material" = { density_kg_m3 = 1540.0 }
+components."clothing:Fabric" = { stretch = "none", recovery = "fair", friction = 0.55, gsm = 400.0, opacity = "dense", dry_hours = 8.0, strength = "excellent", wear_per_wash = 0.003, shrink_hot = 0.03 }
+
+[[def]]
+id = "fabric/stretch_denim"
+prefab = true
+components."base:Name" = { text = "stretch denim" }
+components."base:Material" = { density_kg_m3 = 1500.0 }
+components."clothing:Fabric" = { stretch = "slight", stretch_length = "none", recovery = "fair", friction = 0.55, gsm = 340.0, opacity = "dense", dry_hours = 7.0, strength = "good", wear_per_wash = 0.004, shrink_hot = 0.02 }
+
+[[def]]
+id = "fabric/twill"
+prefab = true
+components."base:Name" = { text = "cotton twill" }
+components."base:Material" = { density_kg_m3 = 1540.0 }
+components."clothing:Fabric" = { stretch = "none", recovery = "fair", friction = 0.5, gsm = 250.0, opacity = "opaque", dry_hours = 5.0, strength = "good", wear_per_wash = 0.003, shrink_hot = 0.03 }
+
+[[def]]
+id = "fabric/wool_knit"
+prefab = true
+components."base:Name" = { text = "wool knit" }
+components."base:Material" = { density_kg_m3 = 1310.0 }
+components."clothing:Fabric" = { stretch = "moderate", recovery = "good", friction = 0.6, gsm = 300.0, opacity = "dense", dry_hours = 12.0, strength = "fair", wear_per_wash = 0.008, shrink_hot = 0.25, itch = 0.5 }
+
+[[def]]
+id = "fabric/merino"
+prefab = true
+components."base:Name" = { text = "merino" }
+components."base:Material" = { density_kg_m3 = 1310.0 }
+components."clothing:Fabric" = { stretch = "moderate", recovery = "good", friction = 0.5, gsm = 200.0, opacity = "opaque", dry_hours = 8.0, strength = "fair", wear_per_wash = 0.008, shrink_hot = 0.2, itch = 0.15 }
+
+[[def]]
+id = "fabric/wool_suiting"
+prefab = true
+components."base:Name" = { text = "wool suiting" }
+components."base:Material" = { density_kg_m3 = 1310.0 }
+components."clothing:Fabric" = { stretch = "none", recovery = "good", friction = 0.45, gsm = 260.0, opacity = "dense", dry_hours = 10.0, strength = "good", wear_per_wash = 0.006, shrink_hot = 0.1, itch = 0.2 }
+
+[[def]]
+id = "fabric/fleece"
+prefab = true
+components."base:Name" = { text = "polyester fleece" }
+components."base:Material" = { density_kg_m3 = 1380.0 }
+components."clothing:Fabric" = { stretch = "moderate", recovery = "fair", friction = 0.5, gsm = 250.0, opacity = "dense", dry_hours = 2.0, strength = "fair", wear_per_wash = 0.006 }
+
+[[def]]
+id = "fabric/sweatshirt"
+prefab = true
+components."base:Name" = { text = "sweatshirt fleece" }
+components."base:Material" = { density_kg_m3 = 1520.0 }
+components."clothing:Fabric" = { stretch = "moderate", recovery = "fair", friction = 0.5, gsm = 300.0, opacity = "dense", dry_hours = 6.0, strength = "good", wear_per_wash = 0.005, shrink_hot = 0.05 }
+
+[[def]]
+id = "fabric/satin"
+prefab = true
+components."base:Name" = { text = "polyester satin" }
+components."base:Material" = { density_kg_m3 = 1380.0 }
+components."clothing:Fabric" = { stretch = "slight", recovery = "poor", friction = 0.2, gsm = 100.0, opacity = "thin", wets_sheer = true, dry_hours = 1.5, strength = "fair", wear_per_wash = 0.004 }
+
+[[def]]
+id = "fabric/silk"
+prefab = true
+components."base:Name" = { text = "silk charmeuse" }
+components."base:Material" = { density_kg_m3 = 1340.0 }
+components."clothing:Fabric" = { stretch = "slight", recovery = "fair", friction = 0.18, gsm = 80.0, opacity = "thin", wets_sheer = true, dry_hours = 1.5, strength = "poor", wear_per_wash = 0.01, shrink_hot = 0.05 }
+
+[[def]]
+id = "fabric/chiffon"
+prefab = true
+components."base:Name" = { text = "chiffon" }
+components."base:Material" = { density_kg_m3 = 1380.0 }
+components."clothing:Fabric" = { stretch = "slight", recovery = "fair", friction = 0.25, gsm = 40.0, opacity = "sheer", wets_sheer = true, dry_hours = 0.5, strength = "poor", wear_per_wash = 0.01 }
+
+[[def]]
+id = "fabric/lace"
+prefab = true
+components."base:Name" = { text = "lace" }
+components."base:Material" = { density_kg_m3 = 1140.0 }
+components."clothing:Fabric" = { stretch = "moderate", recovery = "fair", friction = 0.45, gsm = 60.0, opacity = "sheer", wets_sheer = true, dry_hours = 1.0, strength = "poor", wear_per_wash = 0.012 }
+
+[[def]]
+id = "fabric/mesh"
+prefab = true
+components."base:Name" = { text = "mesh" }
+components."base:Material" = { density_kg_m3 = 1140.0 }
+components."clothing:Fabric" = { stretch = "high", recovery = "good", friction = 0.4, gsm = 70.0, opacity = "sheer", wets_sheer = true, dry_hours = 0.5, strength = "fair", wear_per_wash = 0.008 }
+
+[[def]]
+id = "fabric/spandex"
+prefab = true
+components."base:Name" = { text = "nylon-elastane" }
+components."base:Material" = { density_kg_m3 = 1150.0 }
+components."clothing:Fabric" = { stretch = "high", recovery = "excellent", friction = 0.6, gsm = 190.0, opacity = "opaque", dry_hours = 1.5, strength = "good", wear_per_wash = 0.006 }
+
+[[def]]
+id = "fabric/microfiber"
+prefab = true
+components."base:Name" = { text = "microfibre" }
+components."base:Material" = { density_kg_m3 = 1150.0 }
+components."clothing:Fabric" = { stretch = "high", recovery = "good", friction = 0.5, gsm = 150.0, opacity = "opaque", dry_hours = 1.5, strength = "fair", wear_per_wash = 0.005 }
+
+[[def]]
+id = "fabric/cotton_stretch_knit"
+prefab = true
+components."base:Name" = { text = "cotton stretch knit" }
+components."base:Material" = { density_kg_m3 = 1500.0 }
+components."clothing:Fabric" = { stretch = "high", recovery = "good", friction = 0.5, gsm = 170.0, opacity = "opaque", wets_sheer = true, dry_hours = 2.0, strength = "fair", wear_per_wash = 0.005, shrink_hot = 0.03 }
+
+[[def]]
+id = "fabric/foam_cup"
+prefab = true
+components."base:Name" = { text = "moulded foam" }
+components."base:Material" = { density_kg_m3 = 300.0 }
+components."clothing:Fabric" = { stretch = "slight", recovery = "good", friction = 0.5, gsm = 250.0, opacity = "dense", dry_hours = 3.0, strength = "fair", wear_per_wash = 0.006 }
+
+[[def]]
+id = "fabric/power_mesh"
+prefab = true
+components."base:Name" = { text = "power mesh" }
+components."base:Material" = { density_kg_m3 = 1150.0 }
+components."clothing:Fabric" = { stretch = "high", recovery = "excellent", friction = 0.65, gsm = 160.0, opacity = "thin", dry_hours = 1.0, strength = "good", wear_per_wash = 0.006 }
+
+[[def]]
+id = "fabric/sheer_nylon"
+prefab = true
+components."base:Name" = { text = "sheer nylon" }
+components."base:Material" = { density_kg_m3 = 1140.0 }
+components."clothing:Fabric" = { stretch = "extreme", recovery = "good", friction = 0.5, gsm = 20.0, opacity = "sheer", dry_hours = 0.5, strength = "poor", wear_per_wash = 0.03 }
+
+[[def]]
+id = "fabric/opaque_nylon"
+prefab = true
+components."base:Name" = { text = "opaque nylon" }
+components."base:Material" = { density_kg_m3 = 1140.0 }
+components."clothing:Fabric" = { stretch = "extreme", recovery = "good", friction = 0.55, gsm = 80.0, opacity = "opaque", dry_hours = 1.0, strength = "fair", wear_per_wash = 0.015 }
+
+[[def]]
+id = "fabric/leather"
+prefab = true
+components."base:Name" = { text = "leather" }
+components."base:Material" = { density_kg_m3 = 860.0 }
+components."clothing:Fabric" = { stretch = "none", recovery = "good", friction = 0.5, gsm = 900.0, opacity = "dense", dry_hours = 24.0, strength = "excellent", wear_per_wash = 0.002 }
+
+[[def]]
+id = "fabric/nylon_shell"
+prefab = true
+components."base:Name" = { text = "nylon shell" }
+components."base:Material" = { density_kg_m3 = 1140.0 }
+components."clothing:Fabric" = { stretch = "none", recovery = "good", friction = 0.35, gsm = 120.0, opacity = "dense", dry_hours = 0.5, strength = "good", wear_per_wash = 0.004 }
+
+[[def]]
+id = "fabric/terry"
+prefab = true
+components."base:Name" = { text = "terry towelling" }
+components."base:Material" = { density_kg_m3 = 1540.0 }
+components."clothing:Fabric" = { stretch = "slight", recovery = "fair", friction = 0.6, gsm = 400.0, opacity = "dense", dry_hours = 8.0, strength = "good", wear_per_wash = 0.005, shrink_hot = 0.04 }
+
+[[def]]
+id = "fabric/flannel"
+prefab = true
+components."base:Name" = { text = "cotton flannel" }
+components."base:Material" = { density_kg_m3 = 1540.0 }
+components."clothing:Fabric" = { stretch = "slight", recovery = "fair", friction = 0.5, gsm = 170.0, opacity = "opaque", dry_hours = 4.0, strength = "fair", wear_per_wash = 0.005, shrink_hot = 0.04 }
+
+[[def]]
+id = "fabric/modal"
+prefab = true
+components."base:Name" = { text = "modal" }
+components."base:Material" = { density_kg_m3 = 1520.0 }
+components."clothing:Fabric" = { stretch = "high", recovery = "fair", friction = 0.4, gsm = 150.0, opacity = "thin", wets_sheer = true, dry_hours = 2.0, strength = "fair", wear_per_wash = 0.006, shrink_hot = 0.02 }
+
+[[def]]
+id = "fabric/canvas"
+prefab = true
+components."base:Name" = { text = "canvas" }
+components."base:Material" = { density_kg_m3 = 1540.0 }
+components."clothing:Fabric" = { stretch = "none", recovery = "fair", friction = 0.6, gsm = 400.0, opacity = "dense", dry_hours = 8.0, strength = "excellent", wear_per_wash = 0.004, shrink_hot = 0.02 }
+
+[[def]]
+id = "fabric/acrylic_knit"
+prefab = true
+components."base:Name" = { text = "acrylic knit" }
+components."base:Material" = { density_kg_m3 = 1180.0 }
+components."clothing:Fabric" = { stretch = "moderate", recovery = "fair", friction = 0.6, gsm = 250.0, opacity = "dense", dry_hours = 3.0, strength = "fair", wear_per_wash = 0.008, itch = 0.3 }
+
+[[def]]
+id = "fabric/absorbent"
+prefab = true
+components."base:Name" = { text = "absorbent pad" }
+components."base:Material" = { density_kg_m3 = 500.0 }
+components."clothing:Fabric" = { stretch = "slight", recovery = "fair", friction = 0.5, gsm = 300.0, opacity = "dense", dry_hours = 6.0, strength = "poor", wear_per_wash = 0.05 }
+
+[[def]]
+id = "fabric/metal"
+prefab = true
+components."base:Name" = { text = "surgical steel" }
+components."base:Material" = { density_kg_m3 = 7900.0 }

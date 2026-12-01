@@ -1,0 +1,77 @@
+# Microbes that grow in food: pathogens and spoilage floras.
+#
+# Growth: cardinal temperatures (°C), the maximum rate in log10 CFU/g per hour at the optimum, and the
+# lowest water activity and pH that allow growth. Death above t_max: D-value (minutes for a tenfold
+# reduction) at t_ref, changing tenfold every z °C. Values are typical of the food microbiology
+# literature (ComBase, ICMSF); strains vary widely.
+
+[[def]]
+id = "microbe/salmonella"
+components."base:Name" = { text = "Salmonella" }
+components."food:Microbe" = { t_min = 5.2, t_opt = 37.0, t_max = 46.2, rate = 0.9, aw_min = 0.94, ph_min = 3.8, max_log = 9.5, death = { t_ref = 60.0, d_min = 2.5, z = 5.5 }, pathogen = true, illness = "body:pathogen/salmonella", id50 = 30000.0 }
+
+[[def]]
+id = "microbe/campylobacter"
+components."base:Name" = { text = "Campylobacter" }
+components."food:Microbe" = { t_min = 30.0, t_opt = 42.0, t_max = 45.0, rate = 0.6, aw_min = 0.987, ph_min = 4.9, max_log = 8.0, death = { t_ref = 55.0, d_min = 1.0, z = 6.0 }, pathogen = true, illness = "pathogen/campylobacter", id50 = 800.0 }
+
+[[def]]
+id = "microbe/listeria"
+components."base:Name" = { text = "Listeria monocytogenes" }
+components."food:Microbe" = { t_min = -0.4, t_opt = 37.0, t_max = 45.0, rate = 0.75, aw_min = 0.92, ph_min = 4.4, max_log = 9.0, death = { t_ref = 60.0, d_min = 5.0, z = 6.0 }, pathogen = true, illness = "pathogen/listeria", id50 = 10000000.0 }
+
+[[def]]
+id = "microbe/e_coli_stec"
+components."base:Name" = { text = "Shiga toxin-producing E. coli" }
+components."food:Microbe" = { t_min = 7.0, t_opt = 40.0, t_max = 46.0, rate = 0.9, aw_min = 0.95, ph_min = 4.0, max_log = 9.0, death = { t_ref = 60.0, d_min = 1.0, z = 5.0 }, pathogen = true, illness = "pathogen/e_coli_stec", id50 = 100.0 }
+
+# Spores survive cooking; the emetic toxin cereulide forms in food at high counts and survives reheating.
+# Toxins act through the body area's substances.
+[[def]]
+id = "microbe/bacillus_cereus"
+components."base:Name" = { text = "Bacillus cereus" }
+components."food:Microbe" = { t_min = 8.0, t_opt = 35.0, t_max = 50.0, rate = 0.8, aw_min = 0.93, ph_min = 4.9, max_log = 8.5, death = { t_ref = 60.0, d_min = 1.0, z = 10.0 }, spore_offset = 1.5, toxin = { from_log = 5.5, ug_g_h = 0.05, heat_stable = true, substance = "body:substance/cereulide" }, pathogen = true }
+
+# Grows fastest of all in slowly cooling stews and roasts.
+[[def]]
+id = "microbe/clostridium_perfringens"
+components."base:Name" = { text = "Clostridium perfringens" }
+components."food:Microbe" = { t_min = 12.0, t_opt = 43.0, t_max = 50.0, rate = 1.6, aw_min = 0.95, ph_min = 5.5, max_log = 8.5, death = { t_ref = 60.0, d_min = 1.0, z = 8.0 }, spore_offset = 2.0, pathogen = true }
+
+[[def]]
+id = "microbe/staph_aureus"
+components."base:Name" = { text = "Staphylococcus aureus" }
+components."food:Microbe" = { t_min = 7.0, t_opt = 37.0, t_max = 48.0, rate = 0.7, aw_min = 0.86, ph_min = 4.0, max_log = 9.0, death = { t_ref = 60.0, d_min = 2.0, z = 6.0 }, toxin = { from_log = 5.0, ug_g_h = 0.02, heat_stable = true, substance = "body:substance/staph_enterotoxin" }, pathogen = true }
+
+# A virus: carried by food, never grows in it.
+[[def]]
+id = "microbe/norovirus"
+components."base:Name" = { text = "norovirus" }
+components."food:Microbe" = { t_min = 0.0, t_opt = 0.0, t_max = 50.0, rate = 0.0, max_log = 6.0, death = { t_ref = 60.0, d_min = 20.0, z = 12.0 }, pathogen = true, illness = "body:pathogen/norovirus", id50 = 20.0 }
+
+[[def]]
+id = "microbe/vibrio"
+components."base:Name" = { text = "Vibrio parahaemolyticus" }
+components."food:Microbe" = { t_min = 10.0, t_opt = 37.0, t_max = 43.0, rate = 1.5, aw_min = 0.94, ph_min = 4.8, max_log = 9.0, death = { t_ref = 50.0, d_min = 1.0, z = 6.0 }, pathogen = true, illness = "pathogen/vibrio", id50 = 1000000.0 }
+
+# Spoilage floras.
+
+[[def]]
+id = "microbe/pseudomonas"
+components."base:Name" = { text = "psychrotrophic spoilage bacteria" }
+components."food:Microbe" = { t_min = -5.0, t_opt = 25.0, t_max = 35.0, rate = 0.45, aw_min = 0.95, ph_min = 5.0, max_log = 9.5, death = { t_ref = 60.0, d_min = 0.5, z = 6.0 } }
+
+[[def]]
+id = "microbe/spoilage_cooked"
+components."base:Name" = { text = "spoilage bacteria of cooked food" }
+components."food:Microbe" = { t_min = -3.0, t_opt = 28.0, t_max = 40.0, rate = 0.8, aw_min = 0.90, ph_min = 4.0, max_log = 9.5, death = { t_ref = 60.0, d_min = 1.0, z = 6.0 } }
+
+[[def]]
+id = "microbe/lactic"
+components."base:Name" = { text = "lactic acid bacteria" }
+components."food:Microbe" = { t_min = 1.0, t_opt = 30.0, t_max = 42.0, rate = 0.4, aw_min = 0.93, ph_min = 3.5, max_log = 9.5, death = { t_ref = 60.0, d_min = 1.0, z = 6.0 } }
+
+[[def]]
+id = "microbe/mould"
+components."base:Name" = { text = "moulds and yeasts" }
+components."food:Microbe" = { t_min = 0.0, t_opt = 25.0, t_max = 35.0, rate = 0.12, aw_min = 0.80, ph_min = 2.5, max_log = 8.0, death = { t_ref = 60.0, d_min = 2.0, z = 5.0 } }

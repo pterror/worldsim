@@ -1,0 +1,310 @@
+# Millbrook's economy: the council, businesses, their positions, shops and prices. Money is in cents.
+
+[singleton."society:Economy"]
+outside = "society:org/outside"
+treasury = "org/council"
+income_tax_permille = 160
+household_share_permille = 600
+pension_age = 67
+pension_cents_per_month = 115000
+jobseeker_cents_per_month = 62000
+child_benefit_cents_per_month = 9500
+kcal_per_person_day = 2200.0
+
+[[def]]
+id = "org/council"
+tags = ["society:Sovereign"]
+components."base:Name" = { text = "Millbrook Town Council" }
+components."society:Funds" = { cents = 10000000 }
+
+# ----- landlords ---------------------------------------------------------------------------------------
+
+[[def]]
+id = "biz/hargreave"
+relations = [["society:OwnedBy", "society:org/outside"]]
+components."society:Business" = { name = "Hargreave Lettings", draw_permille = 500, reserve_cents = 500000 }
+components."society:Funds" = { cents = 1000000 }
+
+[[def]]
+id = "biz/housing"
+relations = [["society:OwnedBy", "org/council"]]
+components."society:Business" = { name = "Elm Estates Housing Association", draw_permille = 300, reserve_cents = 2000000 }
+components."society:Funds" = { cents = 2000000 }
+
+# ----- shops ---------------------------------------------------------------------------------------------
+
+[[def]]
+id = "biz/corner_market"
+relations = [["society:OwnedBy", "household/kowalski"]]
+components."society:Business" = { name = "Kowalski's Corner Market", premises = ["place/corner_market", "place/market_stockroom"], hours = [{ days = "daily", start = "07:00", end = "21:00" }], draw_permille = 400, reserve_cents = 600000 }
+components."society:Funds" = { cents = 900000 }
+components."society:Shop".shelf = "object/market_shelves"
+components."society:Shop".lines = [
+  { kind = "item/bread", price_cents = 260, cost_cents = 140, target = 40 },
+  { kind = "item/pasta", price_cents = 190, cost_cents = 90, target = 30 },
+  { kind = "item/rice", price_cents = 240, cost_cents = 120, target = 20 },
+  { kind = "item/eggs", price_cents = 210, cost_cents = 120, target = 20 },
+  { kind = "item/milk", price_cents = 150, cost_cents = 85, target = 30 },
+  { kind = "item/cheese", price_cents = 420, cost_cents = 250, target = 15 },
+  { kind = "item/apple", price_cents = 60, cost_cents = 30, target = 40 },
+  { kind = "item/frozen_meal", price_cents = 380, cost_cents = 210, target = 30 },
+  { kind = "item/beans", price_cents = 110, cost_cents = 55, target = 30 },
+  { kind = "item/cereal", price_cents = 330, cost_cents = 180, target = 15 },
+  { kind = "body:item/instant_coffee", price_cents = 450, cost_cents = 250, target = 12 },
+  { kind = "body:item/beer", price_cents = 180, cost_cents = 90, target = 48 },
+  { kind = "body:item/wine", price_cents = 750, cost_cents = 420, target = 12 },
+  { kind = "body:item/spirits", price_cents = 1600, cost_cents = 950, target = 6 },
+  { kind = "body:item/cigarettes", price_cents = 1100, cost_cents = 900, target = 20 },
+  { kind = "body:item/paracetamol", price_cents = 80, cost_cents = 30, target = 10 },
+  { kind = "body:item/ibuprofen", price_cents = 120, cost_cents = 50, target = 10 },
+]
+
+[[def]]
+id = "biz/rise_bakery"
+relations = [["society:OwnedBy", "society:org/outside"]]
+components."society:Business" = { name = "Rise Bakery", premises = ["place/bakery"], hours = [{ days = "mon-sat", start = "06:30", end = "17:00" }], draw_permille = 500, reserve_cents = 300000 }
+components."society:Funds" = { cents = 500000 }
+components."society:Shop".shelf = "object/bakery_counter"
+components."society:Shop".lines = [
+  { kind = "item/bread", price_cents = 320, cost_cents = 120, target = 30 },
+  { kind = "item/bread_roll", price_cents = 90, cost_cents = 30, target = 40 },
+  { kind = "item/pastry", price_cents = 240, cost_cents = 80, target = 30 },
+]
+
+[[def]]
+id = "biz/cafe"
+relations = [["society:OwnedBy", "person/sam"]]
+components."society:Business" = { name = "Okafor's café", premises = ["place/cafe"], hours = [{ days = "mon-sat", start = "07:30", end = "16:00" }, { days = "sun", start = "09:00", end = "15:00" }], draw_permille = 600, reserve_cents = 150000 }
+components."society:Funds" = { cents = 300000 }
+components."society:Shop".shelf = "object/cafe_counter"
+components."society:Shop".lines = [
+  { kind = "item/sandwich", price_cents = 550, cost_cents = 230, target = 40 },
+  { kind = "item/pastry", price_cents = 290, cost_cents = 100, target = 20 },
+]
+
+[[def]]
+id = "biz/the_fox"
+relations = [["society:OwnedBy", "society:org/outside"]]
+components."society:Business" = { name = "the Fox and Hound", premises = ["place/the_fox"], hours = [{ days = "daily", start = "12:00", end = "23:00" }], draw_permille = 500, reserve_cents = 400000 }
+components."society:Funds" = { cents = 600000 }
+components."society:Shop".shelf = "object/fox_kitchen"
+components."society:Shop".lines = [
+  { kind = "item/pub_meal", price_cents = 1450, cost_cents = 520, target = 30 },
+  { kind = "body:item/beer", price_cents = 450, cost_cents = 120, target = 60 },
+  { kind = "body:item/wine", price_cents = 1900, cost_cents = 500, target = 10 },
+]
+
+# ----- services and offices ----------------------------------------------------------------------------
+
+[[def]]
+id = "biz/brightline"
+relations = [["society:OwnedBy", "society:org/outside"]]
+components."society:Business" = { name = "Brightline Insurance", premises = ["place/brightline_office"], revenue_cents_per_hour = 5200, draw_permille = 800, reserve_cents = 2000000 }
+components."society:Funds" = { cents = 3000000 }
+components."society:Provision" = { store = "object/office_kitchen", lines = [{ kind = "item/apple", cost_cents = 30, target = 20 }] }
+
+[[def]]
+id = "biz/transit"
+relations = [["society:OwnedBy", "org/council"]]
+components."society:Business" = { name = "Millbrook Transit", premises = ["place/bus_depot"], revenue_cents_per_hour = 3600, draw_permille = 500, reserve_cents = 1500000 }
+components."society:Funds" = { cents = 2000000 }
+
+[[def]]
+id = "biz/clinic"
+relations = [["society:OwnedBy", "person/aisha"]]
+components."society:Business" = { name = "Millbrook Family Practice", premises = ["place/clinic"], hours = [{ days = "mon-fri", start = "08:00", end = "18:00" }], revenue_cents_per_hour = 7000, draw_permille = 500, reserve_cents = 1000000 }
+components."society:Funds" = { cents = 1500000 }
+
+[[def]]
+id = "biz/police"
+relations = [["society:OwnedBy", "org/council"]]
+components."society:Business" = { name = "Millbrook police post", premises = ["place/police_post"], hours = [{ days = "mon-fri", start = "08:00", end = "18:00" }], grant = { from = "org/council", cents_per_month = 900000 } }
+components."society:Funds" = { cents = 300000 }
+
+[[def]]
+id = "biz/library"
+relations = [["society:OwnedBy", "org/council"]]
+components."society:Business" = { name = "Millbrook Library", premises = ["place/library"], hours = [{ days = "tue-sat", start = "09:30", end = "17:30" }], grant = { from = "org/council", cents_per_month = 300000 } }
+components."society:Funds" = { cents = 100000 }
+
+[[def]]
+id = "biz/school"
+relations = [["society:OwnedBy", "org/council"]]
+components."society:Business" = { name = "Millbrook School", premises = ["place/school_yard", "place/classroom_1", "place/classroom_2", "place/classroom"], hours = [{ days = "mon-fri", start = "08:00", end = "16:30" }], grant = { from = "org/council", cents_per_month = 2100000 } }
+components."society:Funds" = { cents = 800000 }
+components."society:Provision" = { store = "object/school_canteen", lines = [{ kind = "item/sandwich", cost_cents = 180, target = 60 }, { kind = "item/apple", cost_cents = 30, target = 60 }] }
+components."society:School" = { day_start = "08:45", day_end = "15:15", subjects = ["subject/maths", "subject/english", "subject/science", "subject/humanities", "subject/art", "subject/pe"], terms = [
+  { start = "2025-09-03", end = "2025-12-19" },
+  { start = "2026-01-06", end = "2026-03-27" },
+  { start = "2026-04-13", end = "2026-07-17" },
+  { start = "2026-09-02", end = "2026-12-18" },
+  { start = "2027-01-05", end = "2027-03-26" },
+  { start = "2027-04-12", end = "2027-07-16" },
+] }
+
+[[def]]
+id = "biz/nursery"
+relations = [["society:OwnedBy", "org/council"]]
+components."society:Business" = { name = "Little Acorns nursery", premises = ["place/nursery"], hours = [{ days = "mon-fri", start = "07:30", end = "18:00" }], grant = { from = "org/council", cents_per_month = 650000 } }
+components."society:Funds" = { cents = 300000 }
+components."society:Provision" = { store = "object/nursery_kitchen", lines = [{ kind = "item/bread_roll", cost_cents = 30, target = 30 }, { kind = "item/apple", cost_cents = 30, target = 30 }, { kind = "item/milk", cost_cents = 85, target = 10 }] }
+components."society:School" = { day_start = "08:00", day_end = "17:00", subjects = [], terms = [
+  { start = "2025-09-01", end = "2026-08-21" },
+  { start = "2026-09-01", end = "2027-08-20" },
+] }
+
+# ----- school classes and subjects ------------------------------------------------------------------------
+
+[[def]]
+id = "subject/maths"
+components."society:Subject" = { name = "maths" }
+
+[[def]]
+id = "subject/english"
+components."society:Subject" = { name = "English" }
+
+[[def]]
+id = "subject/science"
+components."society:Subject" = { name = "science" }
+
+[[def]]
+id = "subject/humanities"
+components."society:Subject" = { name = "history and geography" }
+
+[[def]]
+id = "subject/art"
+components."society:Subject" = { name = "art and music" }
+
+[[def]]
+id = "subject/pe"
+components."society:Subject" = { name = "PE" }
+
+[[def]]
+id = "class/infants"
+components."base:Name" = { text = "class 1 (reception to year 3)" }
+components."society:Class" = { school = "biz/school", room = "place/classroom_1", teacher = "job/teacher_class1", years = [0, 3] }
+
+[[def]]
+id = "class/juniors"
+components."base:Name" = { text = "class 2 (years 4 to 8)" }
+components."society:Class" = { school = "biz/school", room = "place/classroom_2", teacher = "job/teacher_class2", years = [4, 8] }
+
+[[def]]
+id = "class/seniors"
+components."base:Name" = { text = "class 3 (years 9 to 13)" }
+components."society:Class" = { school = "biz/school", room = "place/classroom", teacher = "job/teacher_class3", years = [9, 13] }
+
+[[def]]
+id = "class/acorns"
+components."base:Name" = { text = "the Acorns room" }
+components."society:Class" = { school = "biz/nursery", room = "place/nursery", teacher = "job/nursery_carer", years = [-3, -1], teaches = false }
+
+# ----- positions ----------------------------------------------------------------------------------------
+
+[[def]]
+id = "job/market_morning"
+components."society:Position" = { employer = "biz/corner_market", title = "shopkeeper", workplace = "place/corner_market", wage_cents_per_hour = 1650, duty = "sell", shifts = [{ days = "mon-sat", start = "07:00", end = "14:00" }] }
+
+[[def]]
+id = "job/market_evening"
+components."society:Position" = { employer = "biz/corner_market", title = "shopkeeper", workplace = "place/corner_market", wage_cents_per_hour = 1650, duty = "sell", shifts = [{ days = "mon-sat", start = "14:00", end = "21:00" }] }
+
+[[def]]
+id = "job/market_weekend"
+components."society:Position" = { employer = "biz/corner_market", title = "weekend shop assistant", workplace = "place/corner_market", wage_cents_per_hour = 1150, duty = "sell", shifts = [{ days = "sat-sun", start = "09:00", end = "17:00" }] }
+
+[[def]]
+id = "job/market_sunday_am"
+components."society:Position" = { employer = "biz/corner_market", title = "cashier", workplace = "place/corner_market", wage_cents_per_hour = 1250, duty = "sell", shifts = [{ days = "sun", start = "07:00", end = "14:00" }] }
+
+[[def]]
+id = "job/market_sunday_pm"
+components."society:Position" = { employer = "biz/corner_market", title = "cashier", workplace = "place/corner_market", wage_cents_per_hour = 1250, duty = "sell", shifts = [{ days = "sun", start = "14:00", end = "21:00" }] }
+
+[[def]]
+id = "job/baker"
+components."society:Position" = { employer = "biz/rise_bakery", title = "baker", workplace = "place/bakery", wage_cents_per_hour = 1450, duty = "sell", shifts = [{ days = "mon-sat", start = "05:00", end = "13:00" }] }
+
+[[def]]
+id = "job/bakery_assistant"
+components."society:Position" = { employer = "biz/rise_bakery", title = "bakery assistant", workplace = "place/bakery", wage_cents_per_hour = 1200, duty = "sell", openings = 2, shifts = [{ days = "mon-sat", start = "10:00", end = "17:00" }] }
+
+[[def]]
+id = "job/cafe_owner"
+components."society:Position" = { employer = "biz/cafe", title = "café owner and cook", workplace = "place/cafe", wage_cents_per_hour = 1500, duty = "sell", shifts = [{ days = "mon-sat", start = "07:00", end = "16:00" }] }
+
+[[def]]
+id = "job/cafe_sunday"
+components."society:Position" = { employer = "biz/cafe", title = "café assistant", workplace = "place/cafe", wage_cents_per_hour = 1200, duty = "sell", shifts = [{ days = "sun", start = "08:45", end = "15:00" }] }
+
+[[def]]
+id = "job/fox_day"
+components."society:Position" = { employer = "biz/the_fox", title = "bar staff", workplace = "place/the_fox", wage_cents_per_hour = 1250, duty = "sell", shifts = [{ days = "daily", start = "11:45", end = "17:30" }] }
+
+[[def]]
+id = "job/fox_night"
+components."society:Position" = { employer = "biz/the_fox", title = "bar staff", workplace = "place/the_fox", wage_cents_per_hour = 1300, duty = "sell", openings = 2, shifts = [{ days = "daily", start = "17:30", end = "23:15" }] }
+
+[[def]]
+id = "job/accountant"
+components."society:Position" = { employer = "biz/brightline", title = "accountant", workplace = "place/brightline_office", wage_cents_per_hour = 2800, duty = "office", shifts = [{ days = "mon-fri", start = "09:00", end = "17:00" }] }
+
+[[def]]
+id = "job/developer"
+components."society:Position" = { employer = "biz/brightline", title = "software developer", workplace = "place/brightline_office", wage_cents_per_hour = 3400, duty = "office", shifts = [{ days = "mon-fri", start = "09:30", end = "17:30" }] }
+
+[[def]]
+id = "job/office_clerk"
+components."society:Position" = { employer = "biz/brightline", title = "claims clerk", workplace = "place/brightline_office", wage_cents_per_hour = 1700, duty = "office", openings = 4, shifts = [{ days = "mon-fri", start = "09:00", end = "17:00" }] }
+
+[[def]]
+id = "job/driver_early"
+components."society:Position" = { employer = "biz/transit", title = "bus driver", workplace = "place/bus_depot", wage_cents_per_hour = 1900, duty = "drive", shifts = [{ days = "mon-fri", start = "06:00", end = "14:00" }] }
+
+[[def]]
+id = "job/driver_late"
+components."society:Position" = { employer = "biz/transit", title = "bus driver", workplace = "place/bus_depot", wage_cents_per_hour = 1950, duty = "drive", openings = 2, min_age = 21, shifts = [{ days = "mon-fri", start = "14:00", end = "22:00" }] }
+
+[[def]]
+id = "job/driver_weekend"
+components."society:Position" = { employer = "biz/transit", title = "bus driver", workplace = "place/bus_depot", wage_cents_per_hour = 2000, duty = "drive", min_age = 21, shifts = [{ days = "sat-sun", start = "07:00", end = "19:00" }] }
+
+[[def]]
+id = "job/gp"
+components."society:Position" = { employer = "biz/clinic", title = "general practitioner", workplace = "place/clinic", wage_cents_per_hour = 4500, duty = "clinic", min_age = 25, shifts = [{ days = "mon-fri", start = "08:00", end = "16:00" }] }
+
+[[def]]
+id = "job/practice_nurse"
+components."society:Position" = { employer = "biz/clinic", title = "practice nurse", workplace = "place/clinic", wage_cents_per_hour = 2500, duty = "clinic", min_age = 21, shifts = [{ days = "mon-thu", start = "08:00", end = "18:00" }] }
+
+[[def]]
+id = "job/receptionist"
+components."society:Position" = { employer = "biz/clinic", title = "receptionist", workplace = "place/clinic", wage_cents_per_hour = 1500, duty = "clinic", shifts = [{ days = "mon-fri", start = "08:00", end = "14:00" }] }
+
+[[def]]
+id = "job/police_officer"
+components."society:Position" = { employer = "biz/police", title = "police officer", workplace = "place/police_post", wage_cents_per_hour = 2700, duty = "police", openings = 2, min_age = 21, shifts = [{ days = "mon-fri", start = "08:00", end = "16:00" }] }
+
+[[def]]
+id = "job/librarian"
+components."society:Position" = { employer = "biz/library", title = "librarian", workplace = "place/library", wage_cents_per_hour = 1600, duty = "sell", shifts = [{ days = "tue-sat", start = "09:15", end = "17:45" }] }
+
+[[def]]
+id = "job/teacher_class1"
+components."society:Position" = { employer = "biz/school", title = "teacher", workplace = "place/classroom_1", wage_cents_per_hour = 2600, duty = "teach", min_age = 22, shifts = [{ days = "mon-fri", start = "08:30", end = "15:30" }] }
+
+[[def]]
+id = "job/teacher_class2"
+components."society:Position" = { employer = "biz/school", title = "teacher", workplace = "place/classroom_2", wage_cents_per_hour = 2600, duty = "teach", min_age = 22, shifts = [{ days = "mon-fri", start = "08:30", end = "15:30" }] }
+
+[[def]]
+id = "job/teacher_class3"
+components."society:Position" = { employer = "biz/school", title = "teacher", workplace = "place/classroom", wage_cents_per_hour = 2600, duty = "teach", min_age = 22, shifts = [{ days = "mon-fri", start = "08:30", end = "15:30" }] }
+
+[[def]]
+id = "job/teaching_assistant"
+components."society:Position" = { employer = "biz/school", title = "teaching assistant", workplace = "place/classroom_1", wage_cents_per_hour = 1450, duty = "care", shifts = [{ days = "mon-fri", start = "08:30", end = "15:30" }] }
+
+[[def]]
+id = "job/nursery_carer"
+components."society:Position" = { employer = "biz/nursery", title = "nursery carer", workplace = "place/nursery", wage_cents_per_hour = 1350, duty = "care", openings = 3, shifts = [{ days = "mon-fri", start = "07:30", end = "18:00" }] }

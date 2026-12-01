@@ -1,0 +1,238 @@
+# Millbrook beyond Maple Street: the High Street's shops and offices, more homes, the rest of the school,
+# a nursery, a shelter, and the flats of Elm Estates. Distances are walking metres.
+# Exits are declared from the new places; the other side is added when the world loads.
+
+# ----- streets and public places -------------------------------------------------------------------------
+
+[[def]]
+id = "place/high_street"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "the High Street" }
+components."base:Exits".list = [
+  { to = "place/maple_street", distance_m = 120.0 },
+  { to = "place/corner_market", distance_m = 10.0 },
+  { to = "place/bakery", distance_m = 15.0 },
+  { to = "place/the_fox", distance_m = 25.0 },
+  { to = "place/brightline_office", distance_m = 30.0 },
+  { to = "place/clinic", distance_m = 40.0 },
+  { to = "place/police_post", distance_m = 45.0 },
+  { to = "place/library", distance_m = 60.0 },
+  { to = "place/high_street_flats", distance_m = 20.0 },
+  { to = "place/kowalski_flat", distance_m = 8.0 },
+  { to = "place/bakery_flat", distance_m = 12.0 },
+  { to = "place/st_marks_hall", distance_m = 150.0 },
+  { to = "place/bus_depot", distance_m = 300.0 },
+]
+
+[[def]]
+id = "place/st_marks_hall"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "St Mark's Hall night shelter" }
+components."society:Access" = { kind = "shelter" }
+components."society:Setting" = { privacy = "shared" }
+
+# ----- the High Street's businesses --------------------------------------------------------------------
+
+[[def]]
+id = "place/corner_market"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Kowalski's Corner Market" }
+components."base:Exits".list = [{ to = "place/market_stockroom", distance_m = 8.0 }]
+components."society:Access" = { kind = "business", business = "biz/corner_market" }
+components."society:Setting" = { privacy = "shared" }
+
+[[def]]
+id = "place/market_stockroom"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "the Corner Market's stockroom" }
+components."society:Access" = { kind = "staff", business = "biz/corner_market" }
+components."society:Setting" = { privacy = "shared" }
+
+[[def]]
+id = "place/bakery"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Rise Bakery" }
+components."society:Access" = { kind = "business", business = "biz/rise_bakery" }
+components."society:Setting" = { privacy = "shared" }
+
+[[def]]
+id = "place/the_fox"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "the Fox and Hound" }
+components."society:Access" = { kind = "business", business = "biz/the_fox" }
+components."society:Setting" = { privacy = "shared" }
+components."society:Venue" = { adults_only = true }
+
+[[def]]
+id = "place/brightline_office"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Brightline Insurance, Millbrook office" }
+components."society:Access" = { kind = "staff", business = "biz/brightline" }
+components."society:Setting" = { privacy = "shared" }
+
+[[def]]
+id = "place/clinic"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Millbrook Family Practice" }
+components."society:Access" = { kind = "business", business = "biz/clinic" }
+components."society:Setting" = { privacy = "shared" }
+
+[[def]]
+id = "place/police_post"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Millbrook police post" }
+components."society:Access" = { kind = "business", business = "biz/police" }
+components."society:Setting" = { privacy = "shared" }
+
+[[def]]
+id = "place/library"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Millbrook Library" }
+components."society:Access" = { kind = "business", business = "biz/library" }
+components."society:Setting" = { privacy = "shared" }
+components."society:Venue" = { adults_only = false }
+
+[[def]]
+id = "place/bus_depot"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Millbrook Transit bus depot" }
+components."society:Access" = { kind = "staff", business = "biz/transit" }
+components."society:Setting" = { privacy = "shared" }
+
+[[def]]
+id = "place/nursery"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Little Acorns nursery" }
+components."base:Exits".list = [{ to = "place/maple_street", distance_m = 350.0 }]
+components."society:Access" = { kind = "business", business = "biz/nursery" }
+components."society:Setting" = { privacy = "shared", norms = "society:norms/classroom" }
+
+[[def]]
+id = "place/classroom_1"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Millbrook School, classroom 1" }
+components."base:Exits".list = [{ to = "place/school_yard", distance_m = 25.0 }]
+components."society:Access" = { kind = "business", business = "biz/school" }
+components."society:Setting" = { privacy = "shared", norms = "society:norms/classroom" }
+
+[[def]]
+id = "place/classroom_2"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Millbrook School, classroom 2" }
+components."base:Exits".list = [{ to = "place/school_yard", distance_m = 28.0 }]
+components."society:Access" = { kind = "business", business = "biz/school" }
+components."society:Setting" = { privacy = "shared", norms = "society:norms/classroom" }
+
+# ----- homes --------------------------------------------------------------------------------------------
+
+[[def]]
+id = "place/novak_house"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "the Novaks' house" }
+components."base:Exits".list = [
+  { to = "place/maple_street", distance_m = 20.0 },
+  { to = "place/novak_bedroom", distance_m = 6.0 },
+]
+
+[[def]]
+id = "place/novak_bedroom"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Anna and Josef's bedroom" }
+components."society:Setting" = { privacy = "intimate" }
+
+[[def]]
+id = "place/adeyemi_house"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "the Adeyemi house" }
+components."base:Exits".list = [
+  { to = "place/maple_street", distance_m = 25.0 },
+  { to = "place/adeyemi_bedroom", distance_m = 6.0 },
+  { to = "place/adeyemi_kids_room", distance_m = 7.0 },
+]
+
+[[def]]
+id = "place/adeyemi_bedroom"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Kemi and Daniel's bedroom" }
+components."society:Setting" = { privacy = "intimate" }
+
+[[def]]
+id = "place/adeyemi_kids_room"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Ayo and Tobi's room" }
+components."society:Setting" = { privacy = "intimate" }
+
+[[def]]
+id = "place/linden_cottage"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "Linden Cottage" }
+components."base:Exits".list = [{ to = "place/park", distance_m = 60.0 }]
+
+[[def]]
+id = "place/cafe_flat"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "the flat above the café" }
+components."base:Exits".list = [{ to = "place/maple_street", distance_m = 10.0 }]
+
+[[def]]
+id = "place/kowalski_flat"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "the Kowalskis' flat above the market" }
+
+[[def]]
+id = "place/bakery_flat"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "the flat above the bakery" }
+
+[[def]]
+id = "place/high_street_flats"
+tags = ["base:Place"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "High Street flats, stairwell" }
+components."base:Exits".list = [
+  { to = "place/flat_1a", distance_m = 6.0 },
+  { to = "place/flat_2a", distance_m = 12.0 },
+  { to = "place/flat_2b", distance_m = 14.0 },
+]
+components."society:Access" = { kind = "public" }
+
+[[def]]
+id = "place/flat_1a"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "flat 1A" }
+
+[[def]]
+id = "place/flat_2a"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "flat 2A" }
+
+[[def]]
+id = "place/flat_2b"
+tags = ["base:Place", "society:Lockable"]
+relations = [["base:In", "place/town"]]
+components."base:Name" = { text = "flat 2B" }

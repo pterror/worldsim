@@ -1,0 +1,269 @@
+# Speech acts. The act is what is real; wording is generated from it in the speaker's voice. Every act
+# takes the same content (see `act/_content`), so anything an NPC can say the player can say too.
+
+[[def]]
+id = "act/_content"
+prefab = true
+components."base:Form" = { params = [
+  { key = "key", kind = "choice", options = ["sincere", "playful", "sarcastic", "flirty", "mocking", "tender", "angry"], optional = true },
+  { key = "cue", kind = "number", min = 0.0, max = 1.0, optional = true },
+  { key = "intensity", kind = "number", min = 0.0, max = 1.0, optional = true },
+  { key = "prop", kind = "named", name = "social:prop", optional = true },
+  { key = "quality", kind = "def", with_any = ["social:Quality"], optional = true },
+  { key = "expr", kind = "ref", with_any = ["social:Expression"], optional = true },
+  { key = "item", kind = "ref", with_any = ["social:Work", "social:Expression"], optional = true },
+  { key = "line", kind = "number", min = 0.0, optional = true },
+  { key = "re", kind = "pick", source = "social:turns", optional = true },
+  { key = "re_marked", kind = "flag", optional = true },
+  { key = "deed", kind = "named", name = "social:deed", optional = true },
+  { key = "deceive", kind = "flag", optional = true },
+  { key = "confide", kind = "flag", optional = true },
+] }
+
+[[def]]
+id = "act/assert"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 4.0 }
+components."social:ActForce" = { force = "assert" }
+
+[[def]]
+id = "act/greet"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 1.5 }
+components."social:ActForce" = { force = "greet" }
+
+[[def]]
+id = "act/farewell"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 1.5 }
+components."social:ActForce" = { force = "farewell" }
+
+[[def]]
+id = "act/ask"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 3.0 }
+components."social:ActForce" = { force = "ask" }
+
+[[def]]
+id = "act/request"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 3.0 }
+components."social:ActForce" = { force = "request" }
+
+[[def]]
+id = "act/propose"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 3.0 }
+components."social:ActForce" = { force = "propose" }
+
+[[def]]
+id = "act/offer"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 3.0 }
+components."social:ActForce" = { force = "offer" }
+
+[[def]]
+id = "act/promise"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 3.0 }
+components."social:ActForce" = { force = "promise" }
+
+[[def]]
+id = "act/threaten"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 3.0 }
+components."social:ActForce" = { force = "threaten" }
+
+[[def]]
+id = "act/accept"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 1.5 }
+components."social:ActForce" = { force = "accept" }
+
+[[def]]
+id = "act/refuse"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 1.5 }
+components."social:ActForce" = { force = "refuse" }
+
+[[def]]
+id = "act/agree"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 1.0 }
+components."social:ActForce" = { force = "agree" }
+
+[[def]]
+id = "act/disagree"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 2.0 }
+components."social:ActForce" = { force = "disagree" }
+
+[[def]]
+id = "act/thank"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 1.5 }
+components."social:ActForce" = { force = "thank" }
+
+[[def]]
+id = "act/apologize"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 3.0 }
+components."social:ActForce" = { force = "apologize" }
+
+[[def]]
+id = "act/compliment"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 3.0 }
+components."social:ActForce" = { force = "compliment" }
+
+[[def]]
+id = "act/insult"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 2.5 }
+components."social:ActForce" = { force = "insult" }
+
+[[def]]
+id = "act/joke"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 6.0 }
+components."social:ActForce" = { force = "joke" }
+
+[[def]]
+id = "act/react"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 1.0 }
+components."social:ActForce" = { force = "react" }
+
+[[def]]
+id = "act/backchannel"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 0.6 }
+components."social:ActForce" = { force = "backchannel" }
+
+[[def]]
+id = "act/exclaim"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 1.5 }
+components."social:ActForce" = { force = "exclaim" }
+
+[[def]]
+id = "act/comfort"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 4.0 }
+components."social:ActForce" = { force = "comfort" }
+
+[[def]]
+id = "act/complain"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 4.0 }
+components."social:ActForce" = { force = "complain" }
+
+[[def]]
+id = "act/recommend"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 4.0 }
+components."social:ActForce" = { force = "recommend" }
+
+[[def]]
+id = "act/quote"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 2.0 }
+components."social:ActForce" = { force = "quote" }
+
+[[def]]
+id = "act/call"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 1.0 }
+components."social:ActForce" = { force = "call" }
+
+[[def]]
+id = "act/silence"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 4.0 }
+components."social:ActForce" = { force = "silence" }
+
+[[def]]
+id = "act/proposition"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 4.0, sexual = true }
+components."social:ActForce" = { force = "proposition" }
+
+# Base's own speech acts, read through the same act space.
+
+[[patch]]
+id = "base:act/greet"
+components."social:ActForce" = { force = "greet" }
+
+[[patch]]
+id = "base:act/farewell"
+components."social:ActForce" = { force = "farewell" }
+
+[[patch]]
+id = "base:act/ask"
+components."social:ActForce" = { force = "ask" }
+
+[[patch]]
+id = "base:act/tell"
+components."social:ActForce" = { force = "assert" }
+
+[[patch]]
+id = "base:act/answer"
+components."social:ActForce" = { force = "assert" }
+
+[[patch]]
+id = "base:act/agree"
+components."social:ActForce" = { force = "agree" }
+
+[[patch]]
+id = "base:act/refuse"
+components."social:ActForce" = { force = "refuse" }
+
+[[patch]]
+id = "base:act/thank"
+components."social:ActForce" = { force = "thank" }
+
+[[patch]]
+id = "base:act/apologize"
+components."social:ActForce" = { force = "apologize" }
+
+[[patch]]
+id = "base:act/joke"
+components."social:ActForce" = { force = "joke", key = "playful" }
+
+[[patch]]
+id = "base:act/compliment"
+components."social:ActForce" = { force = "compliment" }
+
+[[patch]]
+id = "base:act/insult"
+components."social:ActForce" = { force = "insult" }
+
+[[patch]]
+id = "base:act/propose"
+components."social:ActForce" = { force = "propose" }
+
+[[patch]]
+id = "base:act/lie"
+components."social:ActForce" = { force = "assert", deceive = true }
+
+[[patch]]
+id = "base:act/flirt"
+components."social:ActForce" = { force = "compliment", key = "flirty" }
+
+[[patch]]
+id = "base:act/proposition"
+components."social:ActForce" = { force = "proposition", key = "flirty" }
+
+# The society mod's speech acts about homes.
+
+[[patch]]
+id = "society:act/invite_in"
+components."social:ActForce" = { force = "offer" }
+
+[[patch]]
+id = "society:act/ask_to_leave"
+components."social:ActForce" = { force = "request" }
+
+[[patch]]
+id = "society:act/invite_to_live"
+components."social:ActForce" = { force = "propose", key = "tender" }

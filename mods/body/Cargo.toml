@@ -1,0 +1,15 @@
+[package]
+name = "worldsim-body"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The body: injury, disease, reproduction, sex, hygiene, bodily basics and body measurements."
+
+[dependencies]
+worldsim-engine.workspace = true
+worldsim-base.workspace = true
+worldsim-needs.workspace = true
+flecs_ecs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true

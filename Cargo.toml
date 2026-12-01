@@ -1,0 +1,37 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "mods/*"]
+exclude = ["mods/town"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+worldsim-engine = { path = "crates/engine" }
+worldsim-base = { path = "mods/base" }
+worldsim-needs = { path = "mods/needs" }
+worldsim-society = { path = "mods/society" }
+worldsim-food = { path = "mods/food" }
+worldsim-mind = { path = "mods/mind" }
+worldsim-body = { path = "mods/body" }
+worldsim-social = { path = "mods/social" }
+worldsim-clothing = { path = "mods/clothing" }
+flecs_ecs = { version = "0.2.2", default-features = false, features = ["flecs_base", "flecs_alerts", "flecs_log", "flecs_default_to_uncached_queries"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.9"
+anyhow = "1"
+tungstenite = "0.28"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+
+# Size-optimised profile for the 512 MB target; pick with --profile pi.
+[profile.pi]
+inherits = "release"
+opt-level = "s"

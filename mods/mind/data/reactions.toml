@@ -1,0 +1,146 @@
+# How people feel about actions and speech acts they do, have done to them, or witness. On a speech act
+# def it applies to that act; elsewhere `action` names the action. Wording and interpretation (what a
+# remark meant) are the social area's; these are the plain reactions to the act itself.
+
+[[patch]]
+id = "base:act/greet"
+components."mind:Reaction" = { target = { emotion = "affection", intensity = 0.08 }, cues = ["mind:concept/meeting"] }
+
+[[patch]]
+id = "base:act/farewell"
+components."mind:Reaction" = { target = { emotion = "affection", intensity = 0.05 } }
+
+[[patch]]
+id = "base:act/ask"
+components."mind:Reaction" = {}
+
+[[patch]]
+id = "base:act/tell"
+components."mind:Reaction" = {}
+
+[[patch]]
+id = "base:act/answer"
+components."mind:Reaction" = {}
+
+[[patch]]
+id = "base:act/agree"
+components."mind:Reaction" = { target = { emotion = "joy", intensity = 0.1 } }
+
+[[patch]]
+id = "base:act/refuse"
+components."mind:Reaction" = { target = { emotion = "anger", intensity = 0.15 } }
+
+[[patch]]
+id = "base:act/thank"
+components."mind:Reaction" = { target = { emotion = "joy", intensity = 0.25 }, actor = { emotion = "affection", intensity = 0.1 } }
+
+[[patch]]
+id = "base:act/apologize"
+components."mind:Reaction" = { target = { emotion = "affection", intensity = 0.12 }, actor = { emotion = "shame", intensity = 0.2 } }
+
+[[patch]]
+id = "base:act/joke"
+components."mind:Reaction" = { target = { emotion = "joy", intensity = 0.3 }, witness = { emotion = "joy", intensity = 0.15 }, actor = { emotion = "joy", intensity = 0.2 }, cues = ["mind:concept/laughter"] }
+
+[[patch]]
+id = "base:act/compliment"
+components."mind:Reaction" = { target = { emotion = "joy", intensity = 0.4 }, actor = { emotion = "affection", intensity = 0.1 } }
+
+[[patch]]
+id = "base:act/insult"
+components."mind:Reaction" = { target = { emotion = "anger", intensity = 0.5 }, witness = { emotion = "shame", intensity = 0.1 }, actor = { emotion = "anger", intensity = 0.2 }, cues = ["mind:concept/conflict"] }
+
+[[patch]]
+id = "base:act/propose"
+components."mind:Reaction" = { target = { emotion = "joy", intensity = 0.1 } }
+
+# A lie is perceived as whatever it claims to be; only the liar knows it is one.
+[[patch]]
+id = "base:act/lie"
+components."mind:Reaction" = { actor = { emotion = "shame", intensity = 0.1 } }
+
+[[patch]]
+id = "base:act/flirt"
+components."mind:Reaction" = { target = { emotion = "joy", intensity = 0.25 }, actor = { emotion = "joy", intensity = 0.1 } }
+
+[[patch]]
+id = "base:act/proposition"
+components."mind:Reaction" = { target = { emotion = "joy", intensity = 0.2 } }
+
+[[def]]
+id = "reaction/wait"
+components."mind:Reaction" = { action = "base:wait", ignore = true }
+
+[[def]]
+id = "reaction/take"
+components."mind:Reaction" = { action = "base:take" }
+
+[[def]]
+id = "reaction/eat"
+components."mind:Reaction" = { action = "needs:eat", taste = true, cues = ["mind:smell/food"] }
+
+[[def]]
+id = "reaction/sleep"
+components."mind:Reaction" = { action = "needs:sleep", sleep = true }
+
+[[def]]
+id = "reaction/cry"
+components."mind:Reaction" = { action = "mind:cry", witness = { emotion = "affection", intensity = 0.15 } }
+
+[[def]]
+id = "reaction/compose"
+components."mind:Reaction" = { action = "mind:compose", ignore = true }
+
+[[def]]
+id = "reaction/reminisce"
+components."mind:Reaction" = { action = "mind:reminisce", ignore = true }
+
+# ----- other areas' actions -----
+
+[[def]]
+id = "reaction/food_eat"
+components."mind:Reaction" = { action = "food:eat", witness_only = true, cues = ["mind:smell/food"] }
+
+[[def]]
+id = "reaction/food_cook"
+components."mind:Reaction" = { action = "food:cook", actor = { emotion = "joy", intensity = 0.15 }, cues = ["mind:smell/food", "mind:concept/kitchen"] }
+
+[[def]]
+id = "reaction/food_serve"
+components."mind:Reaction" = { action = "food:serve", target = { emotion = "affection", intensity = 0.15 }, social = true }
+
+[[def]]
+id = "reaction/body_sex"
+components."mind:Reaction" = { action = "body:sex", actor = { emotion = "joy", intensity = 0.5 }, target = { emotion = "joy", intensity = 0.5 }, witness = { emotion = "shame", intensity = 0.3 }, social = true }
+
+[[def]]
+id = "reaction/body_strike"
+components."mind:Reaction" = { action = "body:strike", actor = { emotion = "anger", intensity = 0.3 }, target = { emotion = "fear", intensity = 0.5 }, witness = { emotion = "fear", intensity = 0.3 }, cues = ["mind:concept/conflict"] }
+
+[[def]]
+id = "reaction/body_tend"
+components."mind:Reaction" = { action = "body:tend", target = { emotion = "affection", intensity = 0.2 }, social = true }
+
+[[def]]
+id = "reaction/body_wash"
+components."mind:Reaction" = { action = "body:wash", ignore = true }
+
+[[def]]
+id = "reaction/body_groom"
+components."mind:Reaction" = { action = "body:groom", ignore = true }
+
+[[def]]
+id = "reaction/body_urinate"
+components."mind:Reaction" = { action = "body:urinate", ignore = true }
+
+[[def]]
+id = "reaction/body_defecate"
+components."mind:Reaction" = { action = "body:defecate", ignore = true }
+
+[[def]]
+id = "reaction/body_menstrual"
+components."mind:Reaction" = { action = "body:use_menstrual_product", ignore = true }
+
+[[def]]
+id = "reaction/body_medicine"
+components."mind:Reaction" = { action = "body:consume", ignore = true }

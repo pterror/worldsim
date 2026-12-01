@@ -1,0 +1,227 @@
+# Shapes of dishes people make without a recipe. Roles give the share of the dish's solids each should
+# have; required roles must be filled.
+
+[[def]]
+id = "method/stir_fry"
+components."base:Name" = { text = "stir-fry" }
+[def.components."food:Method"]
+technique = "technique/stir_fry"
+minutes = 15
+heat = { c = 80.0, min = 3.0 }
+tools = ["hob", "wok", "knife", "board"]
+yield = 0.92
+form = "form/dish"
+serve_hot = true
+roles = [
+  { role = "protein", categories = ["meat", "poultry", "seafood", "egg"], classes = ["tofu"], min = 0.15, max = 0.4, required = true },
+  { role = "vegetable", categories = ["vegetable", "herb"], min = 0.2, max = 0.6, required = true },
+  { role = "starch", classes = ["rice_cooked", "noodle"], min = 0.0, max = 0.5 },
+  { role = "fat", categories = ["oil"], min = 0.02, max = 0.08, required = true },
+  { role = "seasoning", categories = ["condiment", "spice"], min = 0.01, max = 0.06 },
+]
+
+[[def]]
+id = "method/soup"
+components."base:Name" = { text = "soup" }
+[def.components."food:Method"]
+technique = "technique/simmer"
+minutes = 30
+heat = { c = 95.0, min = 10.0 }
+tools = ["hob", "pot", "knife", "board"]
+yield = 0.9
+water = 1.5
+form = "form/soup"
+serve_hot = true
+roles = [
+  { role = "vegetable", categories = ["vegetable", "herb"], min = 0.3, max = 0.8, required = true },
+  { role = "protein", categories = ["meat", "poultry", "seafood", "egg", "legume"], classes = ["tofu"], min = 0.0, max = 0.4 },
+  { role = "starch", categories = ["grain"], min = 0.0, max = 0.3 },
+  { role = "stock", classes = ["stock", "stock_dashi"], min = 0.0, max = 0.6 },
+  { role = "fat", categories = ["oil"], classes = ["butter", "cream"], min = 0.0, max = 0.08 },
+  { role = "seasoning", categories = ["condiment", "spice"], min = 0.005, max = 0.04 },
+]
+
+[[def]]
+id = "method/salad"
+components."base:Name" = { text = "salad" }
+[def.components."food:Method"]
+technique = "technique/assemble"
+minutes = 10
+tools = ["knife", "board", "bowl"]
+yield = 1.0
+form = "form/salad"
+serve_hot = false
+roles = [
+  { role = "greens", categories = ["vegetable", "herb", "fruit"], min = 0.5, max = 0.9, required = true },
+  { role = "protein", categories = ["egg", "legume", "nut"], classes = ["cheese", "tuna", "ham", "tofu"], min = 0.0, max = 0.35 },
+  { role = "dressing", categories = ["oil", "condiment"], min = 0.03, max = 0.12, required = true },
+]
+
+[[def]]
+id = "method/omelette"
+components."base:Name" = { text = "omelette" }
+[def.components."food:Method"]
+technique = "technique/fry"
+minutes = 8
+heat = { c = 72.0, min = 2.0 }
+tools = ["hob", "pan"]
+yield = 0.95
+form = "form/dish"
+serve_hot = true
+roles = [
+  { role = "egg", categories = ["egg"], min = 0.5, max = 0.85, required = true },
+  { role = "filling", categories = ["vegetable", "meat", "herb"], classes = ["cheese", "ham", "bacon"], min = 0.0, max = 0.4 },
+  { role = "fat", categories = ["oil"], classes = ["butter"], min = 0.02, max = 0.08 },
+  { role = "seasoning", categories = ["condiment", "spice"], min = 0.003, max = 0.02 },
+]
+
+[[def]]
+id = "method/sandwich"
+components."base:Name" = { text = "sandwich" }
+[def.components."food:Method"]
+technique = "technique/assemble"
+minutes = 5
+tools = ["knife"]
+yield = 1.0
+form = "form/sandwich"
+serve_hot = false
+roles = [
+  { role = "bread", classes = ["bread", "tortilla"], min = 0.35, max = 0.65, required = true },
+  { role = "filling", categories = ["meat", "egg", "vegetable", "seafood", "dish"], classes = ["cheese", "tuna", "ham", "chicken"], min = 0.2, max = 0.55, required = true },
+  { role = "spread", categories = ["condiment"], classes = ["butter", "peanut_butter", "mayonnaise"], min = 0.0, max = 0.12 },
+]
+
+[[def]]
+id = "method/stew"
+components."base:Name" = { text = "stew" }
+[def.components."food:Method"]
+technique = "technique/braise"
+minutes = 25
+heat = { c = 95.0, min = 60.0 }
+tools = ["hob", "pot", "knife", "board"]
+yield = 0.85
+water = 0.6
+form = "form/dish"
+serve_hot = true
+roles = [
+  { role = "protein", categories = ["meat", "poultry", "legume"], min = 0.2, max = 0.5, required = true },
+  { role = "vegetable", categories = ["vegetable"], min = 0.25, max = 0.6, required = true },
+  { role = "fat", categories = ["oil"], min = 0.01, max = 0.06 },
+  { role = "seasoning", categories = ["condiment", "spice", "herb"], min = 0.01, max = 0.05 },
+]
+
+[[def]]
+id = "method/pasta"
+components."base:Name" = { text = "pasta" }
+[def.components."food:Method"]
+technique = "technique/boil"
+minutes = 18
+heat = { c = 95.0, min = 9.0 }
+tools = ["hob", "pot"]
+yield = 1.9
+form = "form/dish"
+serve_hot = true
+roles = [
+  { role = "pasta", classes = ["pasta", "noodle"], min = 0.35, max = 0.65, required = true },
+  { role = "sauce", categories = ["vegetable", "meat", "seafood"], classes = ["tomato_sauce", "tomato_canned", "cream", "cheese", "mince", "bacon"], min = 0.2, max = 0.55, required = true },
+  { role = "fat", categories = ["oil"], classes = ["butter"], min = 0.02, max = 0.1 },
+  { role = "seasoning", categories = ["condiment", "spice", "herb"], min = 0.003, max = 0.03 },
+]
+
+[[def]]
+id = "method/rice_bowl"
+components."base:Name" = { text = "rice bowl" }
+[def.components."food:Method"]
+technique = "technique/fry"
+minutes = 15
+heat = { c = 78.0, min = 3.0 }
+tools = ["hob", "pan"]
+yield = 0.95
+form = "form/dish"
+serve_hot = true
+roles = [
+  { role = "rice", classes = ["rice_cooked"], min = 0.4, max = 0.7, required = true },
+  { role = "topping", categories = ["meat", "poultry", "seafood", "egg", "vegetable", "legume"], classes = ["tofu", "kimchi"], min = 0.2, max = 0.5, required = true },
+  { role = "fat", categories = ["oil"], min = 0.01, max = 0.06 },
+  { role = "seasoning", categories = ["condiment", "spice"], min = 0.01, max = 0.05 },
+]
+
+[[def]]
+id = "method/tray_roast"
+components."base:Name" = { text = "tray roast" }
+[def.components."food:Method"]
+technique = "technique/roast"
+minutes = 15
+heat = { c = 80.0, min = 30.0 }
+tools = ["oven", "tray", "knife", "board"]
+yield = 0.8
+form = "form/dish"
+serve_hot = true
+roles = [
+  { role = "main", categories = ["meat", "poultry", "seafood", "vegetable"], min = 0.5, max = 0.9, required = true },
+  { role = "fat", categories = ["oil"], min = 0.02, max = 0.08, required = true },
+  { role = "seasoning", categories = ["condiment", "spice", "herb"], min = 0.005, max = 0.04 },
+]
+
+[[def]]
+id = "method/porridge"
+components."base:Name" = { text = "porridge" }
+[def.components."food:Method"]
+technique = "technique/simmer"
+minutes = 10
+heat = { c = 90.0, min = 4.0 }
+tools = ["hob", "pot"]
+yield = 1.0
+water = 0.0
+form = "form/dish"
+serve_hot = true
+roles = [
+  { role = "grain", classes = ["oats"], min = 0.15, max = 0.35, required = true },
+  { role = "liquid", classes = ["milk"], min = 0.5, max = 0.8 },
+  { role = "sweet", categories = ["sweet", "fruit"], min = 0.0, max = 0.15 },
+]
+
+[[def]]
+id = "method/toast"
+components."base:Name" = { text = "toast" }
+[def.components."food:Method"]
+technique = "technique/toast"
+minutes = 4
+heat = { c = 75.0, min = 1.0 }
+tools = ["toaster"]
+yield = 0.95
+form = "form/sandwich"
+serve_hot = true
+roles = [
+  { role = "bread", classes = ["bread"], min = 0.6, max = 0.95, required = true },
+  { role = "topping", categories = ["sweet", "nut", "legume", "egg", "fruit"], classes = ["butter", "cheese", "peanut_butter"], min = 0.05, max = 0.4 },
+]
+
+# Warming up what is already made: leftovers, ready meals.
+[[def]]
+id = "method/reheat_microwave"
+components."base:Name" = { text = "reheating" }
+[def.components."food:Method"]
+technique = "technique/reheat"
+minutes = 5
+heat = { c = 75.0, min = 2.0 }
+tools = ["microwave"]
+yield = 0.98
+form = "form/dish"
+serve_hot = true
+invent = false
+roles = [{ role = "food", categories = ["dish", "prepared"], min = 0.9, max = 1.0, required = true }]
+
+[[def]]
+id = "method/reheat_hob"
+components."base:Name" = { text = "reheating" }
+[def.components."food:Method"]
+technique = "technique/reheat"
+minutes = 10
+heat = { c = 75.0, min = 2.0 }
+tools = ["hob", "pan"]
+yield = 0.97
+form = "form/dish"
+serve_hot = true
+invent = false
+roles = [{ role = "food", categories = ["dish", "prepared"], min = 0.9, max = 1.0, required = true }]

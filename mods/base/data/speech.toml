@@ -1,0 +1,66 @@
+# Speech acts. The act is what is real; wording is generated from it. `sexual` acts are covered by the
+# minor/adult invariant: everyone involved or referred to must be an adult.
+
+[[def]]
+id = "act/greet"
+components."base:SpeechAct" = { seconds = 2.0 }
+
+[[def]]
+id = "act/farewell"
+components."base:SpeechAct" = { seconds = 2.0 }
+
+[[def]]
+id = "act/ask"
+components."base:SpeechAct" = { seconds = 4.0 }
+
+[[def]]
+id = "act/tell"
+components."base:SpeechAct" = { seconds = 6.0 }
+
+[[def]]
+id = "act/answer"
+components."base:SpeechAct" = { seconds = 4.0 }
+
+[[def]]
+id = "act/agree"
+components."base:SpeechAct" = { seconds = 1.5 }
+
+[[def]]
+id = "act/refuse"
+components."base:SpeechAct" = { seconds = 2.0 }
+
+[[def]]
+id = "act/thank"
+components."base:SpeechAct" = { seconds = 2.0 }
+
+[[def]]
+id = "act/apologize"
+components."base:SpeechAct" = { seconds = 3.0 }
+
+[[def]]
+id = "act/joke"
+components."base:SpeechAct" = { seconds = 6.0 }
+
+[[def]]
+id = "act/compliment"
+components."base:SpeechAct" = { seconds = 3.0 }
+
+[[def]]
+id = "act/insult"
+components."base:SpeechAct" = { seconds = 3.0 }
+
+[[def]]
+id = "act/propose"
+components."base:SpeechAct" = { seconds = 4.0 }
+
+[[def]]
+id = "act/lie"
+components."base:SpeechAct" = { seconds = 6.0 }
+
+[[def]]
+id = "act/flirt"
+components."base:SpeechAct" = { seconds = 4.0, sexual = true }
+
+[[def]]
+id = "act/proposition"
+components."base:SpeechAct" = { seconds = 5.0, sexual = true }

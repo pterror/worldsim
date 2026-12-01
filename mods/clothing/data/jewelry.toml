@@ -1,0 +1,56 @@
+# Jewelry for piercings. `reach_mm` is the bar beyond the piercing: what it can pass through besides the
+# body (about 2 mm per thin layer of fabric).
+
+[[def]]
+id = "jewelry/stud_earrings"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "stud earrings" }
+components."base:Mass" = { mg = 2000 }
+components."clothing:Jewelry" = { kind = "stud", reach_mm = 2.0, features = ["ears"] }
+
+[[def]]
+id = "jewelry/hoop_earrings"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "hoop earrings" }
+components."base:Mass" = { mg = 4000 }
+components."clothing:Jewelry" = { kind = "ring", reach_mm = 4.0, features = ["ears"] }
+
+[[def]]
+id = "jewelry/navel_bar"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "navel bar" }
+components."base:Mass" = { mg = 2000 }
+components."clothing:Jewelry" = { kind = "barbell", reach_mm = 4.0, features = ["navel"] }
+
+[[def]]
+id = "jewelry/nipple_bar"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "nipple bar" }
+components."base:Mass" = { mg = 2500 }
+components."clothing:Jewelry" = { kind = "barbell", reach_mm = 6.0, features = ["nipple"] }
+
+[[def]]
+id = "jewelry/long_nipple_bar"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "long nipple bar" }
+components."base:Mass" = { mg = 3500 }
+components."clothing:Jewelry" = { kind = "barbell", reach_mm = 10.0, features = ["nipple"] }
+
+[[def]]
+id = "jewelry/captive_ring"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "captive bead ring" }
+components."base:Mass" = { mg = 3000 }
+components."clothing:Jewelry" = { kind = "ring", reach_mm = 5.0, features = ["piercing", "navel", "nipple"] }

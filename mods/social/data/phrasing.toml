@@ -1,0 +1,300 @@
+# How each force is put into words. Slots: {to} the addressee as the speaker names them, {p} the
+# proposition as a statement, {q} as a question, {adj}/{noun} the quality, {subj}/{obj}/{is} whom it is
+# said of, {topic} what it is about, {x} the expression used, {item} a quoted cultural item, {deed} what
+# is asked or proposed, {laugh} the speaker's laugh, {intens}, {hedge}, {myname}. `{slot?}` may be left
+# out, `[a|b]` is a choice, `(...)` an optional part. A form lists the keys it is written for (none: any
+# key, with the key's audible cues added); `formal` and `cue` are the ranges it suits; `content` limits
+# it to acts with or without content, `reply` to acts that answer something or that do not, `acts` to
+# particular speech act defs (tried before the force's other forms).
+
+[[def]]
+id = "phrase/greet"
+components."social:Phrasing" = { force = "greet", forms = [
+  { t = "[hi|hello] {to?}", formal = [0.3, 1.0] },
+  { t = "[hey|heyy|yo|hiya] {to?}", formal = [0.0, 0.55] },
+  { t = "good to see you(, {to})", formal = [0.35, 1.0] },
+  { t = "good [morning|afternoon|evening](, {to})", formal = [0.55, 1.0], w = 0.5 },
+  { t = "[hi|hey], I'm {myname}", w = 8.0 },
+  { t = "[well hello|hey there] {to?}", keys = ["flirty"] },
+  { t = "oh. it's you", keys = ["angry", "mocking"] },
+  { t = "[hey|hi] {to}!", keys = ["tender", "playful"] },
+] }
+
+[[def]]
+id = "phrase/farewell"
+components."social:Phrasing" = { force = "farewell", forms = [
+  { t = "[bye|see you|later] {to?}", formal = [0.0, 0.6] },
+  { t = "goodbye(, {to})", formal = [0.5, 1.0] },
+  { t = "[catch you later|gotta go|i'm off|laters]", formal = [0.0, 0.4] },
+  { t = "take care(, {to})", keys = ["tender"] },
+  { t = "[bye then|whatever. bye]", keys = ["angry", "mocking"] },
+] }
+
+[[def]]
+id = "phrase/assert"
+components."social:Phrasing" = { force = "assert", forms = [
+  { t = "{p}", w = 3.0, content = true },
+  { t = "(you know what?) {p}", content = true, reply = false },
+  { t = "{hedge} {p}", content = true, w = 0.6 },
+  { t = "[apparently|so|guess what,|did you hear?] {p}", content = true, reply = false },
+  { t = "[well,|honestly,] {p}", content = true, reply = true },
+  { t = "{p}. {laugh}", keys = ["playful"], content = true },
+  { t = "oh yeah, {p}. sure", keys = ["sarcastic"], cue = [0.5, 1.0], content = true },
+  { t = "{p}", keys = ["sarcastic"], cue = [0.0, 0.5], content = true },
+  { t = "{p}!", keys = ["angry"], content = true },
+  { t = "honestly? {p}", keys = ["tender"], content = true },
+  { t = "[I don't know|no idea|dunno]", content = false },
+] }
+
+[[def]]
+id = "phrase/ask"
+components."social:Phrasing" = { force = "ask", forms = [
+  { t = "{q}", w = 3.0, content = true },
+  { t = "[hey,|so] {q}", content = true },
+  { t = "can I ask you something? {q}", formal = [0.4, 1.0], content = true, w = 0.4 },
+  { t = "wait, {q}", keys = ["angry", "sarcastic"], content = true },
+  { t = "[what?|huh?|sorry, what?|wait, what?]", content = false },
+  { t = "[what do you mean?|meaning what?]", keys = ["angry"], content = false },
+] }
+
+[[def]]
+id = "phrase/request"
+components."social:Phrasing" = { force = "request", forms = [
+  { t = "can you {deed}?" },
+  { t = "could you {deed}(, please)?", formal = [0.4, 1.0] },
+  { t = "{deed}(, please)", formal = [0.0, 0.5] },
+  { t = "would you mind if you {deed}?", formal = [0.65, 1.0] },
+  { t = "just {deed}", keys = ["angry"] },
+] }
+
+[[def]]
+id = "phrase/propose"
+components."social:Phrasing" = { force = "propose", forms = [
+  { t = "[want to|wanna] {deed}?", formal = [0.0, 0.6] },
+  { t = "how about we {deed}?" },
+  { t = "let's {deed}" },
+  { t = "shall we {deed}?", formal = [0.6, 1.0] },
+  { t = "we should {deed} sometime ;)", keys = ["flirty"] },
+] }
+
+[[def]]
+id = "phrase/offer"
+components."social:Phrasing" = { force = "offer", forms = [
+  { t = "[want|do you want] {topic}?" },
+  { t = "I can {deed}(, if you like)" },
+  { t = "would you like {topic}?", formal = [0.55, 1.0] },
+] }
+
+[[def]]
+id = "phrase/promise"
+components."social:Phrasing" = { force = "promise", forms = [
+  { t = "I'll {deed}(, I promise)" },
+  { t = "{p}, I promise", content = true },
+  { t = "you have my word: {p}", formal = [0.6, 1.0], content = true },
+] }
+
+[[def]]
+id = "phrase/threaten"
+components."social:Phrasing" = { force = "threaten", forms = [
+  { t = "[you'll regret this|watch it|don't push me] {to?}" },
+  { t = "{p}. I mean it", content = true },
+  { t = "keep going and see what happens", formal = [0.0, 0.6] },
+  { t = "[oh, I'm coming for you|you're dead] {laugh}", keys = ["playful"] },
+] }
+
+[[def]]
+id = "phrase/accept"
+components."social:Phrasing" = { force = "accept", forms = [
+  { t = "[sure|okay|alright|yeah|deal]", formal = [0.0, 0.7] },
+  { t = "[sounds good|why not|count me in]" },
+  { t = "[certainly|of course|with pleasure]", formal = [0.55, 1.0] },
+  { t = "I'd love to ;)", keys = ["flirty"] },
+  { t = "fine. whatever", keys = ["angry", "sarcastic"] },
+] }
+
+[[def]]
+id = "phrase/refuse"
+components."social:Phrasing" = { force = "refuse", forms = [
+  { t = "[no|nah|no thanks|I'd rather not]", formal = [0.0, 0.6] },
+  { t = "sorry, [I can't|not today|not now]" },
+  { t = "I'm afraid not", formal = [0.6, 1.0] },
+  { t = "absolutely not", keys = ["angry"] },
+  { t = "in your dreams {laugh}", keys = ["playful", "flirty"] },
+] }
+
+[[def]]
+id = "phrase/agree"
+components."social:Phrasing" = { force = "agree", forms = [
+  { t = "[yeah|totally|exactly|true|right|for real]", formal = [0.0, 0.6] },
+  { t = "{intens} true" },
+  { t = "[I agree|quite right|indeed]", formal = [0.55, 1.0] },
+  { t = "oh, sure", keys = ["sarcastic"] },
+  { t = "{p}, yeah", content = true },
+] }
+
+[[def]]
+id = "phrase/disagree"
+components."social:Phrasing" = { force = "disagree", forms = [
+  { t = "[nah|no way|I don't think so|that's not true]" },
+  { t = "that's not [fair|right|how it went]" },
+  { t = "I'm not sure that's right", formal = [0.55, 1.0] },
+  { t = "excuse me?", keys = ["angry"] },
+  { t = "rude {laugh}", keys = ["playful"] },
+] }
+
+[[def]]
+id = "phrase/thank"
+components."social:Phrasing" = { force = "thank", forms = [
+  { t = "[thanks|thank you|cheers]", formal = [0.0, 0.7] },
+  { t = "ty", formal = [0.0, 0.3], w = 0.4 },
+  { t = "thank you(, {to})", formal = [0.4, 1.0] },
+  { t = "thanks, I {intens} appreciate it" },
+  { t = "aw, thanks ;)", keys = ["flirty", "tender"] },
+  { t = "wow, thanks a lot", keys = ["sarcastic"] },
+] }
+
+[[def]]
+id = "phrase/apologize"
+components."social:Phrasing" = { force = "apologize", forms = [
+  { t = "[sorry|my bad|I'm sorry]", formal = [0.0, 0.6] },
+  { t = "I'm {intens} sorry(, {to})" },
+  { t = "I apologize", formal = [0.6, 1.0] },
+  { t = "sorry I {p}", content = true, w = 2.0 },
+  { t = "sorry you feel that way", keys = ["sarcastic", "angry"] },
+] }
+
+[[def]]
+id = "phrase/compliment"
+components."social:Phrasing" = { force = "compliment", forms = [
+  { t = "{subj} {is} [so|really|{intens}] {adj}", content = true, w = 2.0 },
+  { t = "[honestly|seriously], {subj} {is} {adj}", content = true },
+  { t = "you're [the best|amazing]", content = false },
+  { t = "{subj} {is} {adj}, you know that?", keys = ["flirty"], content = true },
+  { t = "[look at you|you look good today]", keys = ["flirty"], content = false },
+  { t = "wow, {subj} {is} {intens} {adj}", keys = ["sarcastic"], content = true },
+  { t = "{subj} {is} {adj} and I love {obj}", keys = ["tender"], content = true },
+] }
+
+[[def]]
+id = "phrase/insult"
+components."social:Phrasing" = { force = "insult", forms = [
+  { t = "{subj} {is} [such a|a real] {noun}", content = true },
+  { t = "{subj} {is} {intens} {adj}", content = true, w = 2.0 },
+  { t = "shut up, you {noun}", keys = ["playful"], content = true },
+  { t = "{subj} {is} so {adj} {laugh}", keys = ["playful"], content = true },
+  { t = "wow. {subj} {is} {adj}", keys = ["mocking"], content = true },
+  { t = "[shut up|get lost|whatever]", content = false },
+  { t = "{subj} {is} {adj}. seriously", keys = ["angry"], content = true },
+] }
+
+[[def]]
+id = "phrase/joke"
+components."social:Phrasing" = { force = "joke", forms = [
+  { t = "{p} {laugh}", content = true },
+  { t = "imagine {topic} [with a tiny hat|running for mayor|doing its taxes|at a job interview]" },
+  { t = "{topic} is basically [a lifestyle|my spirit animal|out to get me|plotting something]" },
+  { t = "what if {topic} [could talk|was in charge|had feelings]?" },
+  { t = "plot twist: {p}", content = true },
+] }
+
+[[def]]
+id = "phrase/react"
+components."social:Phrasing" = { force = "react", forms = [
+  { t = "{x}", w = 3.0 },
+  { t = "{x} {to?}", formal = [0.0, 0.5] },
+  { t = "{laugh}", content = false },
+  { t = "[ha.|very funny.]", keys = ["sarcastic", "mocking"], content = false },
+  { t = "aww", keys = ["tender"], content = false },
+] }
+
+[[def]]
+id = "phrase/backchannel"
+components."social:Phrasing" = { force = "backchannel", forms = [
+  { t = "[mhm|yeah|right|uh huh|okay]", formal = [0.0, 0.6] },
+  { t = "[I see|indeed|quite]", formal = [0.55, 1.0] },
+  { t = "[ya|yh|k]", formal = [0.0, 0.25], w = 0.5 },
+  { t = "sure, sure", keys = ["sarcastic"] },
+] }
+
+[[def]]
+id = "phrase/exclaim"
+components."social:Phrasing" = { force = "exclaim", forms = [
+  { t = "{p}!", content = true },
+  { t = "[wow|whoa|oh my god|no way]", content = false },
+  { t = "{x}!" },
+] }
+
+[[def]]
+id = "phrase/comfort"
+components."social:Phrasing" = { force = "comfort", forms = [
+  { t = "[hey,|oh no,] I'm so sorry" },
+  { t = "that's [awful|rough|so hard](, {to})" },
+  { t = "I'm here for you" },
+  { t = "it's going to be okay(, {to})" },
+  { t = "come here", keys = ["tender"] },
+] }
+
+[[def]]
+id = "phrase/complain"
+components."social:Phrasing" = { force = "complain", forms = [
+  { t = "{p}. [ugh|seriously|so annoying]", content = true },
+  { t = "[ugh|great]. just great", content = false },
+  { t = "this is ridiculous", keys = ["angry"] },
+  { t = "that wasn't [nice|funny|cool]", content = false },
+] }
+
+[[def]]
+id = "phrase/recommend"
+components."social:Phrasing" = { force = "recommend", forms = [
+  { t = "you [have to|should|need to] check out {item}" },
+  { t = "have you [seen|heard of] {item}? it's {intens} good" },
+  { t = "I think you'd [like|love] {item}" },
+] }
+
+[[def]]
+id = "phrase/quote"
+components."social:Phrasing" = { force = "quote", forms = [
+  { t = "{item}", w = 2.0 },
+  { t = "{item} {laugh}", keys = ["playful"] },
+  { t = "remember {item}?", keys = ["playful", "tender"] },
+] }
+
+[[def]]
+id = "phrase/call"
+components."social:Phrasing" = { force = "call", forms = [
+  { t = "[hey|hello?] {to?}" },
+  { t = "{to}?" },
+  { t = "hello?? {to}", keys = ["angry"] },
+] }
+
+[[def]]
+id = "phrase/proposition"
+components."social:Phrasing" = { force = "proposition", forms = [
+  { t = "[want to|wanna] come back to mine?", formal = [0.0, 0.6] },
+  { t = "would you like to spend the night?", formal = [0.5, 1.0] },
+  { t = "I want you" },
+] }
+
+# The society mod's speech acts about homes.
+
+[[def]]
+id = "phrase/society_homes"
+components."social:Phrasing" = { force = "offer", forms = [
+  { t = "come on in(, {to})", acts = ["society:act/invite_in"] },
+  { t = "[come in|do come in], [please|make yourself at home]", formal = [0.4, 1.0], acts = ["society:act/invite_in"] },
+] }
+
+[[def]]
+id = "phrase/society_leave"
+components."social:Phrasing" = { force = "request", forms = [
+  { t = "I think you should go(, {to})", acts = ["society:act/ask_to_leave"] },
+  { t = "I'd like you to leave now", formal = [0.4, 1.0], acts = ["society:act/ask_to_leave"] },
+  { t = "get out", keys = ["angry"], acts = ["society:act/ask_to_leave"] },
+] }
+
+[[def]]
+id = "phrase/society_live"
+components."social:Phrasing" = { force = "propose", forms = [
+  { t = "what if we moved in together?", acts = ["society:act/invite_to_live"] },
+  { t = "(I've been thinking...) [do you|would you] want to move in with me?", acts = ["society:act/invite_to_live"] },
+] }

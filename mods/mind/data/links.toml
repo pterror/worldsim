@@ -1,0 +1,37 @@
+# Associations the culture shares. A person's own associations take precedence; these carry whatever
+# share of a node's outflow the person has not claimed. `w` is the share of `a`'s outflow towards `b`
+# (and back).
+
+[[def]]
+id = "links/everyday"
+components."mind:Links".list = [
+  { a = "mind:smell/sunscreen", b = "mind:concept/summer", w = 0.4 },
+  { a = "mind:smell/sunscreen", b = "mind:concept/sea", w = 0.3 },
+  { a = "mind:concept/sea", b = "mind:concept/summer", w = 0.3 },
+  { a = "mind:smell/cooking_at_grandmas", b = "mind:smell/food", w = 0.3 },
+  { a = "mind:smell/food", b = "mind:concept/kitchen", w = 0.3 },
+  { a = "mind:smell/roast", b = "mind:smell/food", w = 0.3 },
+  { a = "mind:smell/roast", b = "mind:concept/winter", w = 0.2 },
+  { a = "mind:concept/hospital", b = "mind:feeling/fear", w = 0.2 },
+  { a = "mind:concept/hospital", b = "mind:concept/pain", w = 0.3 },
+  { a = "mind:concept/funeral", b = "mind:feeling/sadness", w = 0.4 },
+  { a = "mind:concept/rain", b = "mind:feeling/sadness", w = 0.1 },
+  { a = "mind:concept/music", b = "mind:feeling/joy", w = 0.15 },
+  { a = "mind:concept/laughter", b = "mind:feeling/joy", w = 0.3 },
+  { a = "mind:concept/conflict", b = "mind:feeling/anger", w = 0.3 },
+  { a = "mind:concept/shouting", b = "mind:concept/conflict", w = 0.4 },
+  { a = "mind:concept/sirens", b = "mind:feeling/fear", w = 0.3 },
+  { a = "mind:smell/smoke", b = "mind:concept/fire", w = 0.5 },
+  { a = "mind:concept/fire", b = "mind:feeling/fear", w = 0.3 },
+  { a = "mind:concept/school", b = "mind:concept/exams", w = 0.2 },
+  { a = "mind:concept/work", b = "mind:concept/money", w = 0.3 },
+  { a = "mind:concept/heartbreak", b = "mind:feeling/sadness", w = 0.4 },
+  { a = "mind:concept/night", b = "mind:concept/street", w = 0.1 },
+  { a = "mind:thing/dog", b = "mind:feeling/affection", w = 0.2 },
+  { a = "needs:eat", b = "mind:smell/food", w = 0.3 },
+  { a = "needs:sleep", b = "mind:concept/night", w = 0.3 },
+  { a = "base:act/insult", b = "mind:concept/conflict", w = 0.4 },
+  { a = "base:act/joke", b = "mind:concept/laughter", w = 0.5 },
+  { a = "base:act/compliment", b = "mind:feeling/joy", w = 0.2 },
+  { a = "mind:concept/internet", b = "mind:concept/laughter", w = 0.1 },
+]

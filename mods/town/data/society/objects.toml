@@ -1,0 +1,287 @@
+# What the new places hold, and the groceries the shops sell. Food energy (`needs:Food`) is per unit.
+
+# ----- groceries ------------------------------------------------------------------------------------------
+
+[[def]]
+id = "item/bread"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "loaf of bread" }
+components."base:Mass" = { mg = 450000 }
+components."base:Volume" = { ul = 2500000 }
+components."needs:Food" = { kcal = 1100.0 }
+
+[[def]]
+id = "item/bread_roll"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "bread roll" }
+components."base:Mass" = { mg = 85000 }
+components."base:Volume" = { ul = 400000 }
+components."needs:Food" = { kcal = 230.0 }
+
+[[def]]
+id = "item/pastry"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "pastry" }
+components."base:Mass" = { mg = 90000 }
+components."base:Volume" = { ul = 300000 }
+components."needs:Food" = { kcal = 360.0 }
+
+[[def]]
+id = "item/pasta"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "packet of pasta" }
+components."base:Mass" = { mg = 500000 }
+components."base:Volume" = { ul = 1200000 }
+components."needs:Food" = { kcal = 1750.0 }
+
+[[def]]
+id = "item/rice"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "bag of rice" }
+components."base:Mass" = { mg = 500000 }
+components."base:Volume" = { ul = 650000 }
+components."needs:Food" = { kcal = 1800.0 }
+
+[[def]]
+id = "item/eggs"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "half a dozen eggs" }
+components."base:Mass" = { mg = 380000 }
+components."base:Volume" = { ul = 900000 }
+components."needs:Food" = { kcal = 430.0 }
+
+[[def]]
+id = "item/milk"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "litre of milk" }
+components."base:Mass" = { mg = 1040000 }
+components."base:Volume" = { ul = 1050000 }
+components."needs:Food" = { kcal = 640.0 }
+
+[[def]]
+id = "item/cheese"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "block of cheese" }
+components."base:Mass" = { mg = 250000 }
+components."base:Volume" = { ul = 250000 }
+components."needs:Food" = { kcal = 1000.0 }
+
+[[def]]
+id = "item/frozen_meal"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "frozen ready meal" }
+components."base:Mass" = { mg = 400000 }
+components."base:Volume" = { ul = 600000 }
+components."needs:Food" = { kcal = 480.0 }
+
+[[def]]
+id = "item/beans"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tin of beans" }
+components."base:Mass" = { mg = 450000 }
+components."base:Volume" = { ul = 420000 }
+components."needs:Food" = { kcal = 310.0 }
+
+[[def]]
+id = "item/cereal"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "box of cereal" }
+components."base:Mass" = { mg = 500000 }
+components."base:Volume" = { ul = 3000000 }
+components."needs:Food" = { kcal = 1900.0 }
+
+[[def]]
+id = "item/pub_meal"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "pub meal" }
+components."base:Mass" = { mg = 550000 }
+components."base:Volume" = { ul = 1200000 }
+components."needs:Food" = { kcal = 950.0 }
+
+# ----- shop fittings --------------------------------------------------------------------------------------
+
+[[def]]
+id = "object/market_shelves"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/corner_market"], ["society:OwnedBy", "biz/corner_market"]]
+components."base:Name" = { text = "the market's shelves and chillers" }
+components."base:Container" = { capacity_ul = 5000000000 }
+
+[[def]]
+id = "object/bakery_counter"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/bakery"], ["society:OwnedBy", "biz/rise_bakery"]]
+components."base:Name" = { text = "the bakery counter" }
+components."base:Container" = { capacity_ul = 900000000 }
+
+[[def]]
+id = "object/fox_kitchen"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/the_fox"], ["society:OwnedBy", "biz/the_fox"]]
+components."base:Name" = { text = "the pub kitchen pass" }
+components."base:Container" = { capacity_ul = 900000000 }
+
+[[patch]]
+id = "object/cafe_counter"
+relations = [["society:OwnedBy", "biz/cafe"]]
+
+[[patch]]
+id = "object/cafe_cot"
+relations = [["society:OwnedBy", "biz/cafe"]]
+
+# ----- furniture and larders in the new homes ------------------------------------------------------------
+
+[[def]]
+id = "object/novak_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/novak_bedroom"]]
+
+[[def]]
+id = "object/novak_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/novak_house"]]
+components."base:Stock".items = [{ kind = "item/bread", count = 1 }, { kind = "item/eggs", count = 2 }, { kind = "item/leftovers", count = 4 }, { kind = "item/milk", count = 2 }]
+
+[[def]]
+id = "object/adeyemi_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/adeyemi_bedroom"]]
+
+[[def]]
+id = "object/ayo_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/adeyemi_kids_room"]]
+
+[[def]]
+id = "object/tobi_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/adeyemi_kids_room"]]
+components."base:Name" = { text = "toddler bed" }
+
+[[def]]
+id = "object/adeyemi_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/adeyemi_house"]]
+components."base:Stock".items = [{ kind = "item/leftovers", count = 4 }, { kind = "item/milk", count = 2 }, { kind = "item/rice", count = 1 }, { kind = "item/apple", count = 4 }]
+
+[[def]]
+id = "object/kowalski_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "object/kowalski_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/kowalski_flat"]]
+components."base:Stock".items = [{ kind = "item/leftovers", count = 3 }, { kind = "item/cheese", count = 1 }, { kind = "item/bread", count = 1 }]
+
+[[def]]
+id = "object/sam_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "object/sam_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/cafe_flat"]]
+components."base:Stock".items = [{ kind = "item/leftovers", count = 2 }, { kind = "item/eggs", count = 1 }]
+
+[[def]]
+id = "object/marco_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "object/marco_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/flat_2a"]]
+components."base:Stock".items = [{ kind = "item/bread", count = 1 }, { kind = "item/pasta", count = 1 }, { kind = "item/cheese", count = 1 }]
+
+[[def]]
+id = "object/paul_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "object/paul_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/flat_1a"]]
+components."base:Stock".items = [{ kind = "item/frozen_meal", count = 4 }, { kind = "item/milk", count = 1 }]
+
+[[def]]
+id = "object/aisha_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "object/aisha_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/linden_cottage"]]
+components."base:Stock".items = [{ kind = "item/leftovers", count = 3 }, { kind = "item/eggs", count = 1 }, { kind = "item/apple", count = 5 }]
+
+# Furnished flats to let: the landlord's bed and fridge.
+[[def]]
+id = "object/flat_2b_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/flat_2b"], ["society:OwnedBy", "biz/hargreave"]]
+
+[[def]]
+id = "object/flat_2b_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/flat_2b"], ["society:OwnedBy", "biz/hargreave"]]
+
+[[def]]
+id = "object/bakery_flat_bed"
+is_a = "item/bed"
+relations = [["base:In", "place/bakery_flat"], ["society:OwnedBy", "biz/hargreave"]]
+
+[[def]]
+id = "object/bakery_flat_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/bakery_flat"], ["society:OwnedBy", "biz/hargreave"]]
+
+# The shelter's beds are the council's, for anyone without a home.
+[[def]]
+id = "object/shelter_beds"
+is_a = "item/bed"
+relations = [["base:In", "place/st_marks_hall"], ["society:OwnedBy", "org/council"]]
+components."base:Name" = { text = "camp beds" }
+
+[[def]]
+id = "object/shelter_soup"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/st_marks_hall"], ["society:OwnedBy", "org/council"]]
+components."base:Name" = { text = "the shelter's soup kitchen" }
+components."base:Stock".items = [{ kind = "item/leftovers", count = 30 }]
+
+# Lunches and snacks kept for pupils and staff (`society:Provision`).
+[[def]]
+id = "object/school_canteen"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/school_yard"], ["society:OwnedBy", "biz/school"]]
+components."base:Name" = { text = "the school canteen" }
+components."base:Container" = { capacity_ul = 900000000 }
+
+[[def]]
+id = "object/nursery_kitchen"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/nursery"], ["society:OwnedBy", "biz/nursery"]]
+components."base:Name" = { text = "the nursery kitchen" }
+
+[[def]]
+id = "object/office_kitchen"
+is_a = "base:item/fridge"
+relations = [["base:In", "place/brightline_office"], ["society:OwnedBy", "biz/brightline"]]
+components."base:Name" = { text = "the office kitchen" }

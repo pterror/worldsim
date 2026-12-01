@@ -1,0 +1,147 @@
+# The modern-day defaults of the society mod: the wider economy's account, speech acts about homes,
+# norms of conduct and dress, and laws. A setting may override any of them.
+
+[[def]]
+id = "org/outside"
+tags = ["society:Sovereign"]
+components."base:Name" = { text = "the wider economy" }
+components."society:Funds" = { cents = 0 }
+
+# ----- speech acts ---------------------------------------------------------------------------------------
+
+[[def]]
+id = "act/invite_in"
+components."base:SpeechAct" = { seconds = 3.0 }
+
+[[def]]
+id = "act/ask_to_leave"
+components."base:SpeechAct" = { seconds = 3.0 }
+
+[[def]]
+id = "act/invite_to_live"
+components."base:SpeechAct" = { seconds = 20.0 }
+
+# ----- norms ---------------------------------------------------------------------------------------------
+# Judgments: fine < odd < rude < offensive < illegal. `before`: always (even alone), anyone (someone else
+# present), outsider (someone not of the actor's household), minor (a child present).
+
+[[def]]
+id = "norms/public"
+components."society:NormSet".dress_min = "dressed"
+components."society:NormSet".conduct = [
+  { class = "sexual_talk", judgment = "rude", before = "minor" },
+  { class = "sexual", judgment = "illegal", before = "anyone" },
+  { class = "nude", judgment = "illegal", before = "anyone" },
+  { class = "underdressed", judgment = "offensive", before = "anyone" },
+  { class = "underdressed", judgment = "illegal", before = "minor" },
+  { class = "undress", judgment = "offensive", before = "anyone" },
+  { class = "sleep", judgment = "odd", before = "anyone" },
+  { class = "use_others", judgment = "illegal", before = "always" },
+  { class = "trespass", judgment = "illegal", before = "always" },
+  { class = "force_entry", judgment = "illegal", before = "always" },
+]
+
+# Workplaces, shops, school: as public, and stricter about sleeping and eating in the wrong places.
+[[def]]
+id = "norms/shared"
+components."society:NormSet".dress_min = "dressed"
+components."society:NormSet".conduct = [
+  { class = "sexual_talk", judgment = "odd", before = "anyone" },
+  { class = "sexual_talk", judgment = "offensive", before = "minor" },
+  { class = "sexual", judgment = "illegal", before = "anyone" },
+  { class = "nude", judgment = "illegal", before = "anyone" },
+  { class = "underdressed", judgment = "offensive", before = "anyone" },
+  { class = "underdressed", judgment = "illegal", before = "minor" },
+  { class = "undress", judgment = "offensive", before = "anyone" },
+  { class = "sleep", judgment = "rude", before = "anyone" },
+  { class = "use_others", judgment = "illegal", before = "always" },
+  { class = "trespass", judgment = "illegal", before = "always" },
+  { class = "force_entry", judgment = "illegal", before = "always" },
+]
+
+[[def]]
+id = "norms/classroom"
+components."society:NormSet".dress_min = "dressed"
+components."society:NormSet".conduct = [
+  { class = "sexual_talk", judgment = "offensive", before = "anyone" },
+  { class = "sexual", judgment = "illegal", before = "always" },
+  { class = "nude", judgment = "illegal", before = "anyone" },
+  { class = "underdressed", judgment = "illegal", before = "anyone" },
+  { class = "undress", judgment = "offensive", before = "anyone" },
+  { class = "sleep", judgment = "rude", before = "anyone" },
+  { class = "eat", judgment = "odd", before = "anyone" },
+  { class = "use_others", judgment = "illegal", before = "always" },
+  { class = "trespass", judgment = "illegal", before = "always" },
+]
+
+# Home: anything goes among the household, within limits before guests and children.
+[[def]]
+id = "norms/home"
+components."society:NormSet".conduct = [
+  { class = "sexual_talk", judgment = "rude", before = "minor" },
+  { class = "sexual", judgment = "offensive", before = "outsider" },
+  { class = "sexual", judgment = "illegal", before = "minor" },
+  { class = "nude", judgment = "odd", before = "outsider" },
+  { class = "underdressed", judgment = "odd", before = "outsider" },
+  { class = "use_household", judgment = "rude", before = "always" },
+  { class = "use_others", judgment = "illegal", before = "always" },
+  { class = "trespass", judgment = "illegal", before = "always" },
+  { class = "force_entry", judgment = "illegal", before = "always" },
+]
+
+# Bedrooms and bathrooms.
+[[def]]
+id = "norms/intimate"
+components."society:NormSet".conduct = [
+  { class = "sexual", judgment = "illegal", before = "minor" },
+  { class = "sexual", judgment = "rude", before = "outsider" },
+  { class = "use_household", judgment = "rude", before = "always" },
+  { class = "use_others", judgment = "illegal", before = "always" },
+  { class = "trespass", judgment = "illegal", before = "always" },
+  { class = "force_entry", judgment = "illegal", before = "always" },
+]
+
+[singleton."society:NormDefaults"]
+public = "norms/public"
+shared = "norms/shared"
+home = "norms/home"
+intimate = "norms/intimate"
+
+[singleton."society:ConductMap"]
+actions = [
+  { action = "needs:sleep", class = "sleep" },
+  { action = "needs:eat", class = "eat" },
+  { action = "society:force_entry", class = "force_entry" },
+]
+
+# ----- laws ----------------------------------------------------------------------------------------------
+# What a place's norms judge illegal is an offence; these are the penalties. `report_permille` is the
+# chance an ordinary adult witness reports it; victims and police on duty always do.
+
+[[def]]
+id = "law/theft"
+components."society:Law" = { class = "use_others", fine_cents = 25000, report_permille = 600, delay_hours = 24 }
+
+[[def]]
+id = "law/trespass"
+components."society:Law" = { class = "trespass", fine_cents = 15000, report_permille = 400, delay_hours = 24 }
+
+[[def]]
+id = "law/burglary"
+components."society:Law" = { class = "force_entry", fine_cents = 100000, report_permille = 900, delay_hours = 12 }
+
+[[def]]
+id = "law/public_sex"
+components."society:Law" = { class = "sexual", fine_cents = 40000, report_permille = 500, delay_hours = 48 }
+
+[[def]]
+id = "law/indecent_exposure"
+components."society:Law" = { class = "nude", fine_cents = 30000, report_permille = 500, delay_hours = 48 }
+
+[[def]]
+id = "law/indecency_before_minors"
+components."society:Law" = { class = "underdressed", fine_cents = 50000, report_permille = 800, delay_hours = 24 }
+
+[[def]]
+id = "law/truancy"
+components."society:Law" = { class = "truancy", fine_cents = 12000, after = 5 }
