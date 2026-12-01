@@ -17,16 +17,22 @@ pub mod agency;
 pub mod body;
 pub mod builtin;
 pub mod calendar;
+pub mod carry;
+pub mod closure;
 pub mod decide;
 pub mod form;
+pub mod interact;
 pub mod invariant;
 pub mod life;
 pub mod matter;
 pub mod perceive;
 pub mod population;
+pub mod present;
 pub mod quantity;
 pub mod refer;
+pub mod rich;
 pub mod rng;
+pub mod rooms;
 pub mod space;
 
 use flecs_ecs::prelude::*;
@@ -36,11 +42,15 @@ use worldsim_engine::modhost::Mod;
 use worldsim_engine::{Ent, Sim, Time};
 
 /// Why something was refused. `code` is a namespaced identifier (`"base:out_of_reach"`) that clients
-/// and other mods match on; `detail` is for people reading logs.
+/// and other mods match on; `detail` is for people reading logs. `say` is what the refused person is
+/// told, when the refusing code knows better than the code's general explanation
+/// ([`present::Reason`]).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Refusal {
     pub code: String,
     pub detail: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub say: String,
 }
 
 impl Refusal {
@@ -48,7 +58,12 @@ impl Refusal {
         Refusal {
             code: code.to_string(),
             detail: detail.into(),
+            say: String::new(),
         }
+    }
+    pub fn say(mut self, s: impl Into<String>) -> Self {
+        self.say = s.into();
+        self
     }
 }
 
@@ -100,6 +115,15 @@ pub struct PersonSpec {
 
 /// Creates a person, with a body from their plan, in a place, and lets them start deciding.
 pub fn spawn_person(sim: &mut Sim, spec: PersonSpec) -> Ent {
+    let e = create_person(sim, spec);
+    setup_person(sim, e);
+    e
+}
+
+/// Creates a person as [`spawn_person`] does but does not set them up, so that whoever decides things
+/// about them (a character creator, as data does) can set those first; [`setup_person`] then lets every
+/// mod invent the rest.
+pub fn create_person(sim: &mut Sim, spec: PersonSpec) -> Ent {
     let e: Ent = sim
         .world
         .entity()
@@ -112,7 +136,6 @@ pub fn spawn_person(sim: &mut Sim, spec: PersonSpec) -> Ent {
         })
         .into();
     space::put_in(sim, e, spec.place);
-    setup_person(sim, e);
     e
 }
 
@@ -167,17 +190,30 @@ impl Mod for Base {
         sim.component::<life::Born>("base:Born")?;
         sim.component::<life::Name>("base:Name")?;
         sim.component::<life::PersonName>("base:PersonName")?;
+        sim.component::<life::Pronouns>("base:Pronouns")?;
 
         sim.component::<body::BodyPlan>("base:BodyPlan")?;
         sim.component::<body::PartKind>("base:PartKind")?;
         sim.component::<body::Body>("base:Body")?;
         sim.component::<body::BodyPart>("base:BodyPart")?;
+        sim.component::<body::Regions>("base:Regions")?;
+        sim.component::<body::Figure>("base:Figure")?;
 
         sim.tag::<space::Place>("base:Place")?;
         sim.relation::<space::In>("base:In")?;
-        sim.world.component::<space::In>().add(flecs::Exclusive).add(flecs::DontFragment);
+        sim.world
+            .component::<space::In>()
+            .add(flecs::Exclusive)
+            .add(flecs::DontFragment);
         space::register(sim);
         sim.component::<space::Exits>("base:Exits")?;
+        sim.component::<space::Storey>("base:Storey")?;
+        sim.component::<space::Belongs>("base:Belongs")?;
+        sim.component::<matter::Measure>("base:Measure")?;
+        sim.component::<matter::Make>("base:Make")?;
+        sim.component::<matter::Wear>("base:Wear")?;
+        sim.component::<matter::Specs>("base:Specs")?;
+        sim.component::<matter::Origin>("base:Origin")?;
 
         sim.tag::<matter::Item>("base:Item")?;
         sim.component::<matter::Material>("base:Material")?;
@@ -190,9 +226,16 @@ impl Mod for Base {
         // Kind-level data is shared by instances rather than copied into each.
         inherit::<body::BodyPlan>(sim);
         inherit::<body::PartKind>(sim);
+        inherit::<body::Regions>(sim);
+        inherit::<body::Figure>(sim);
         inherit::<matter::Material>(sim);
+        inherit::<space::Belongs>(sim);
+        inherit::<matter::Measure>(sim);
+        inherit::<matter::Make>(sim);
+        inherit::<matter::Specs>(sim);
         inherit::<builtin::SpeechAct>(sim);
         inherit::<life::Name>(sim);
+        inherit::<life::Pronouns>(sim);
 
         let violations = invariant::Violations::default();
         let guard = invariant::Guard::new(sim, violations.clone());
@@ -207,7 +250,12 @@ impl Mod for Base {
         refer::register(sim);
         form::register(sim)?;
         perceive::register(sim);
+        present::register(sim)?;
+        interact::register(sim);
+        closure::register(sim)?;
+        rooms::register(sim)?;
         access::register(sim);
+        carry::register(sim)?;
         sim.observable::<life::Birth>("base:Birth")?;
 
         sim.on_ready(ready);
@@ -222,6 +270,7 @@ fn ready(sim: &mut Sim) -> anyhow::Result<()> {
     }
     space::mirror_exits(sim);
     matter::expand_stock(sim);
+    space::settle_all(sim);
     let mut people = Vec::new();
     sim.world
         .query::<()>()
@@ -232,5 +281,6 @@ fn ready(sim: &mut Sim) -> anyhow::Result<()> {
         setup_person(sim, p);
     }
     population::update_resolution(sim);
+    rooms::update_resolution(sim);
     Ok(())
 }

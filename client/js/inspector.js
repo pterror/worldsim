@@ -86,7 +86,18 @@ export class Inspector {
     }
   }
 
+  /** The omniscient view names everything by its own name, not as the player perceives it. */
   render() {
+    const w = this.app.world;
+    w.rawNames = true;
+    try {
+      return this.renderRaw();
+    } finally {
+      w.rawNames = false;
+    }
+  }
+
+  renderRaw() {
     if (!this.open) return '';
     const app = this.app;
     const w = app.world;

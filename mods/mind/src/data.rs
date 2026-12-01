@@ -61,6 +61,30 @@ pub struct Episode {
     /// Features it makes liked (positive) or disliked (negative): `[["mind:taste/home_cooking", 0.6]]`.
     #[serde(default)]
     pub likes: Vec<(String, f32)>,
+    /// How the person recounts it, in the second person. An episode without it is left out of a
+    /// recounted past ([`crate::past::recount`]).
+    #[serde(default)]
+    pub told: Vec<ToldPart>,
+}
+
+/// Part of how an episode is recounted.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(untagged)]
+pub enum ToldPart {
+    Words(String),
+    /// Someone in it by role: `as` (what they are to the person, "your dad") then their name, unless
+    /// `name` is false (a stranger).
+    Role {
+        role: String,
+        #[serde(rename = "as")]
+        what: String,
+        #[serde(default = "yes")]
+        name: bool,
+    },
+}
+
+fn yes() -> bool {
+    true
 }
 
 /// A cultural item of its time.

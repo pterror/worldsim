@@ -30,6 +30,7 @@ pub struct Decision {
     /// Each hook with its profiling label: the registering mod and the hook's place among that mod's.
     proposers: Vec<(Rc<str>, Proposer)>,
     appraisers: Vec<(Rc<str>, Appraiser)>,
+    remedies: Vec<Remedy>,
     kind: Option<EventKind>,
 }
 
@@ -42,13 +43,37 @@ fn hook_label<T>(sim: &Sim, kind: &str, hooks: &[(Rc<str>, T)]) -> Rc<str> {
 
 pub fn add_proposer(sim: &mut Sim, f: impl Fn(&Sim, Ent, &mut Vec<ActionRequest>) + 'static) {
     let label = hook_label(sim, "propose", &sim.res::<Decision>().proposers);
-    sim.res_mut::<Decision>().proposers.push((label, Rc::new(f)));
+    sim.res_mut::<Decision>()
+        .proposers
+        .push((label, Rc::new(f)));
+}
+
+/// What would let `actor` do `blocked`, refused for `why`: a request that removes the obstacle (putting
+/// down what fills one's hands), or `None`.
+pub type Remedy = Rc<dyn Fn(&Sim, Ent, &ActionRequest, &crate::Refusal) -> Option<ActionRequest>>;
+
+/// The param a remedy carries: the request it clears the way for. A remedy is worth what that request is,
+/// less the bother.
+pub const REMEDY_OF: &str = "remedy_of";
+
+/// The bother of clearing the way, against what it clears the way for: a small want is not worth it.
+const REMEDY_COST: f64 = 0.25;
+
+/// Adds a way of clearing what stands in the way of a proposal: proposals refused for a reason a remedy
+/// knows become the remedy, scored as what they clear the way for.
+pub fn add_remedy(
+    sim: &mut Sim,
+    f: impl Fn(&Sim, Ent, &ActionRequest, &crate::Refusal) -> Option<ActionRequest> + 'static,
+) {
+    sim.res_mut::<Decision>().remedies.push(Rc::new(f));
 }
 
 /// Adds a term to every candidate's score. Return 0 for requests the appraiser has no view on.
 pub fn add_appraiser(sim: &mut Sim, f: impl Fn(&Sim, Ent, &ActionRequest) -> f64 + 'static) {
     let label = hook_label(sim, "appraise", &sim.res::<Decision>().appraisers);
-    sim.res_mut::<Decision>().appraisers.push((label, Rc::new(f)));
+    sim.res_mut::<Decision>()
+        .appraisers
+        .push((label, Rc::new(f)));
 }
 
 /// Proposed requests for `actor` that the registry would accept now.
@@ -66,13 +91,32 @@ pub fn options(sim: &Sim, actor: Ent) -> Vec<ActionRequest> {
     }
     let t = profiling.then(std::time::Instant::now);
     let mut seen = Vec::with_capacity(out.len());
+    let mut remedies = Vec::new();
+    let fixes = sim.res::<Decision>().remedies.clone();
     out.retain(|r| {
-        if seen.contains(r) || agency::check(sim, actor, r).is_err() {
+        if seen.contains(r) {
             return false;
         }
         seen.push(r.clone());
-        true
+        match agency::check(sim, actor, r) {
+            Ok(_) => true,
+            Err(refusal) => {
+                for f in &fixes {
+                    if let Some(fix) = f(sim, actor, r, &refusal) {
+                        remedies.push(
+                            fix.param(REMEDY_OF, serde_json::to_value(r).unwrap_or_default()),
+                        );
+                    }
+                }
+                false
+            }
+        }
     });
+    for fix in remedies {
+        if !out.contains(&fix) && agency::check(sim, actor, &fix).is_ok() {
+            out.push(fix);
+        }
+    }
     if let Some(t) = t {
         sim.record_span("decide check", t.elapsed());
     }
@@ -80,6 +124,13 @@ pub fn options(sim: &Sim, actor: Ent) -> Vec<ActionRequest> {
 }
 
 pub fn appraise(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
+    if let Some(blocked) = req
+        .params
+        .get(REMEDY_OF)
+        .and_then(|v| serde_json::from_value::<ActionRequest>(v.clone()).ok())
+    {
+        return appraise(sim, actor, &blocked) - REMEDY_COST;
+    }
     let d = sim.res::<Decision>();
     if !sim.profiling() {
         return d.appraisers.iter().map(|(_, a)| a(sim, actor, req)).sum();

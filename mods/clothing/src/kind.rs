@@ -419,21 +419,46 @@ pub struct Hood {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum JewelryKind {
+    /// Through a piercing: a stud.
     #[default]
     Stud,
+    /// Through a piercing: a hoop or captive ring.
     Ring,
+    /// Through a piercing: a bar.
     Barbell,
+    /// Round a finger: a ring. `inner_mm` is its inner circumference.
+    Band,
+    /// Clasped round the neck, a wrist or an ankle. `inner_mm` is its length.
+    Chain,
+    /// Rigid round a wrist, slid over the hand. `inner_mm` is its inner circumference.
+    Bangle,
 }
 
-/// Jewelry worn in a piercing.
+impl JewelryKind {
+    /// Whether it goes through a piercing.
+    pub fn pierces(self) -> bool {
+        matches!(
+            self,
+            JewelryKind::Stud | JewelryKind::Ring | JewelryKind::Barbell
+        )
+    }
+}
+
+/// Jewelry: through a piercing, or round a finger, the neck, a wrist or an ankle.
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct Jewelry {
     pub kind: JewelryKind,
     /// How much it can pass through besides the body: bar length beyond the piercing, mm.
+    #[serde(default)]
     pub reach_mm: f32,
-    /// Piercing features it is made for (`ears`, `navel`, `nipple`).
+    /// Features it is made for: piercings (`ears`, `navel`, `nipple`), or where it goes round (`ring_finger`,
+    /// `throat`, `wrist`, `ankle`); any of a kind's features for bands (`thumb`…`little_finger`).
     #[serde(default)]
     pub features: Vec<String>,
+    /// Inner circumference (bands, bangles) or length (chains) of the reference size, mm; instances scale it
+    /// by `clothing:Sized.girth`.
+    #[serde(default)]
+    pub inner_mm: f32,
 }
 
 /// Colours a kind comes in. Display only, apart from whether a colour is light (light thin fabric
@@ -494,7 +519,7 @@ pub struct Look {
 pub enum DamageKind {
     /// Worn through.
     #[default]
-    Hole,
+    Spot,
     /// Torn by force.
     Tear,
     /// A seam or zip that gave way under tension.
@@ -666,27 +691,52 @@ pub struct Cycle {
     pub event: EventId,
 }
 
-/// A body feature with a piercing.
+/// A place on a body: a part key of its plan (`left_breast`) and a feature of it.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Hash, Default)]
-pub struct Hole {
-    /// Part key in the body plan (`left_breast`).
+pub struct Spot {
     pub part: String,
     pub feature: String,
+}
+
+/// A piercing still healing, and when it will have healed.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Healing {
+    pub spot: Spot,
+    #[serde(with = "worldsim_base::calendar::serde_time")]
+    pub healed_at: Time,
+}
+
+/// A piercing left empty, closing up unless something goes back in by `at`.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Closing {
+    pub spot: Spot,
+    #[serde(with = "worldsim_base::calendar::serde_time")]
+    pub at: Time,
+    pub event: EventId,
 }
 
 /// A person's piercings.
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct Piercings {
-    pub holes: Vec<Hole>,
+    pub holes: Vec<Spot>,
+    #[serde(default)]
+    pub healing: Vec<Healing>,
+    #[serde(default)]
+    pub closing: Vec<Closing>,
 }
 
-/// Jewelry in a piercing, and the garments it passes through.
+/// Jewelry being worn: where (`at`), and the garments it passes through (piercings through clothing).
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
-pub struct InPiercing {
+pub struct WornJewelry {
     pub by: Ent,
-    pub hole: Hole,
+    pub at: Spot,
+    #[serde(default)]
     pub through: Vec<Ent>,
 }
+
+/// A needle and the things for piercing.
+#[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, Default)]
+pub struct PiercingNeedle;
 
 /// Air temperature of a place, °C. Outdoors it swings over the day around `celsius`, warmest at 15:00.
 #[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Default)]

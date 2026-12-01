@@ -24,7 +24,7 @@ use serde::{Deserialize, Serialize};
 use std::rc::Rc;
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
 use worldsim_base::matter::{self, CARRY_LIMIT_MG};
-use worldsim_base::{Refusal, life, space};
+use worldsim_base::{Refusal, carry, life, space};
 use worldsim_engine::{Duration, Ent, Sim, Time};
 
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
@@ -114,10 +114,16 @@ pub fn prescribed(sim: &Sim, who: Ent, kind: Ent) -> bool {
 pub fn sale_forbidden(sim: &Sim, buyer: Ent, item: Ent) -> Option<Refusal> {
     let r = item.view(&sim.world).try_cloned::<&Restricted>()?;
     if r.min_age > 0 && life::age_years(sim, buyer).is_none_or(|a| a < r.min_age) {
-        return Some(Refusal::new("society:underage", life::display_name(sim, item)));
+        return Some(Refusal::new(
+            "society:underage",
+            life::display_name(sim, item),
+        ));
     }
     if r.prescription && !kind_of(sim, item).is_some_and(|k| prescribed(sim, buyer, k)) {
-        return Some(Refusal::new("society:prescription_only", life::display_name(sim, item)));
+        return Some(Refusal::new(
+            "society:prescription_only",
+            life::display_name(sim, item),
+        ));
     }
     None
 }
@@ -426,11 +432,12 @@ fn validate_buy(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refusa
             life::display_name(sim, shop_e),
         ));
     }
-    let carried: i64 = space::contents(sim, actor)
+    let carried = carry::load_mg(sim, actor);
+    let adding: i64 = req
+        .targets
         .iter()
-        .map(|e| matter::mass_mg(sim, *e))
+        .map(|e| carry::total_mass_mg(sim, *e))
         .sum();
-    let adding: i64 = req.targets.iter().map(|e| matter::mass_mg(sim, *e)).sum();
     if carried + adding > CARRY_LIMIT_MG {
         return Err(Refusal::new("base:too_heavy", "more than can be carried"));
     }
@@ -467,8 +474,8 @@ fn do_buy(sim: &mut Sim, actor: Ent, req: &ActionRequest) {
     }
     for &i in &req.targets {
         property::set_owner(sim, i, owner);
-        space::put_in(sim, i, actor);
     }
+    pack(sim, actor, owner, shop_e, &req.targets);
     sim.emit(Purchased {
         buyer: actor,
         owner,
@@ -478,11 +485,80 @@ fn do_buy(sim: &mut Sim, actor: Ent, req: &ActionRequest) {
     });
 }
 
-/// The containers in a dwelling food is kept in, largest first.
+/// Carrier bags a shop packs what it sells in, at its till: the kind, what it charges for one and what one
+/// costs it. On a shop's business.
+#[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Default)]
+pub struct Till {
+    pub bag: Ent,
+    #[serde(default)]
+    pub price_cents: i64,
+    #[serde(default)]
+    pub cost_cents: i64,
+}
+
+/// Hands what was bought to the buyer the way it can be carried: into a bag or pocket they have, into their
+/// hands if all of it fits there, and otherwise packed into the shop's carrier bags (charged to `payer`),
+/// which they then carry; whatever is left is an armful.
+fn pack(sim: &mut Sim, buyer: Ent, payer: Ent, shop_e: Ent, goods: &[Ent]) {
+    let mut loose = Vec::new();
+    for &i in goods {
+        match carry::stow_for(sim, buyer, i) {
+            Some(bag) => space::put_in(sim, i, bag),
+            None => loose.push(i),
+        }
+    }
+    let need: f32 = loose.iter().map(|i| carry::load(sim, *i)).sum();
+    let till = shop_e.view(&sim.world).try_cloned::<&Till>();
+    let Some(till) = till.filter(|_| need > carry::free_hands(sim, buyer, &[]) + 1e-3) else {
+        for i in loose {
+            carry::receive(sim, buyer, i);
+        }
+        return;
+    };
+    let Some(shelf) = shop(sim, shop_e).map(|s| s.shelf) else {
+        return;
+    };
+    let mut bags: Vec<Ent> = Vec::new();
+    for i in loose {
+        let into = bags
+            .iter()
+            .copied()
+            .find(|b| carry::fits_in(sim, i, *b).is_ok());
+        let bag = match into {
+            Some(b) => b,
+            None => {
+                let b = matter::spawn_item(sim, till.bag, shelf);
+                if carry::fits_in(sim, i, b).is_err() {
+                    sim.delete(b);
+                    carry::receive(sim, buyer, i);
+                    continue;
+                }
+                property::set_owner(sim, b, payer);
+                bags.push(b);
+                b
+            }
+        };
+        space::put_in(sim, i, bag);
+    }
+    let n = bags.len() as i64;
+    if n > 0 {
+        money::transfer_upto(sim, payer, shop_e, till.price_cents * n, "society:bag");
+        let out = money::outside(sim);
+        money::transfer_upto(sim, shop_e, out, till.cost_cents * n, "society:wholesale");
+    }
+    for b in bags {
+        carry::receive(sim, buyer, b);
+    }
+}
+
+/// The containers in a dwelling food is kept in, largest first: fixtures, not things one carries about.
 pub fn larders(sim: &Sim, dwelling: Ent) -> Vec<Ent> {
     let mut out = Vec::new();
     for p in property::dwelling_places(sim, dwelling) {
         for e in space::contents(sim, p) {
+            if matter::is_item(sim, e) {
+                continue;
+            }
             if let Some(c) = e.view(&sim.world).try_cloned::<&matter::Container>() {
                 out.push((c.capacity_ul, e));
             }
@@ -630,6 +706,7 @@ pub(crate) fn nightly(sim: &mut Sim) {
 pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.component::<Business>("society:Business")?;
     sim.component::<Shop>("society:Shop")?;
+    sim.component::<Till>("society:Till")?;
     sim.component::<Restricted>("society:Restricted")?;
     sim.world
         .component::<Restricted>()
@@ -646,6 +723,10 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:buy")
+            .form(
+                worldsim_base::form::Form::new()
+                    .slot(worldsim_base::form::Slot::object("what", &["base:Item"]).many()),
+            )
             .validate(validate_buy)
             .duration(|_, _, req, _| Duration::secs(60 + 8 * req.targets.len() as u64))
             .effect(|sim, actor, req, _| {
@@ -659,6 +740,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:put_away")
+            .form(worldsim_base::form::Form::new())
             .validate(|sim, actor, _| {
                 let home = household::home_of(sim, actor)
                     .ok_or_else(|| Refusal::new("society:homeless", "no home"))?;
@@ -715,7 +797,10 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
 /// What `actor` would put away at home, each with where it is kept (none: a larder).
 fn to_put_away(sim: &Sim, actor: Ent) -> Vec<(Ent, Ent)> {
     let mut out: Vec<(Ent, Ent)> = crate::supplies::carried(sim, actor);
-    if sim.try_res::<crate::routine::GroceriesElsewhere>().is_none() {
+    if sim
+        .try_res::<crate::routine::GroceriesElsewhere>()
+        .is_none()
+    {
         let groceries: Vec<(Ent, Ent)> = groceries_carried(sim, actor)
             .into_iter()
             .filter(|g| !out.iter().any(|(e, _)| e == g))
@@ -729,7 +814,7 @@ fn to_put_away(sim: &Sim, actor: Ent) -> Vec<(Ent, Ent)> {
 /// Food the actor carries that was bought for their household.
 pub fn groceries_carried(sim: &Sim, actor: Ent) -> Vec<Ent> {
     let h = household::household_of(sim, actor);
-    space::contents(sim, actor)
+    carry::at_hand(sim, actor)
         .into_iter()
         .filter(|e| {
             kcal(sim, *e).is_some() && h.is_some() && property::explicit_owner(sim, *e) == h

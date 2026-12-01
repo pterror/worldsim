@@ -304,7 +304,7 @@ pub fn add_wear(sim: &mut Sim, g: Ent, amount: f32) {
     if before < 1.0 && c.wear >= 1.0 {
         let (face, at) = wears_at(role);
         c.damage.push(Damage {
-            kind: DamageKind::Hole,
+            kind: DamageKind::Spot,
             face,
             at,
             size_mm: 25.0,
@@ -520,13 +520,13 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         Ok(())
     });
 
-    let garments_slot = || Slot::new("garments", &["clothing:Garment"]).many();
+    let garments_slot = || Slot::object("garments", &["clothing:Garment"]).many();
     agency::define(
         sim,
         ActionDef::new("clothing:wash")
             .form(
                 Form::new()
-                    .target("machine", &["clothing:Washer"])
+                    .object("machine", &["clothing:Washer"])
                     .slot(garments_slot().optional())
                     .param(
                         "temperature",
@@ -596,7 +596,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         ActionDef::new("clothing:dry")
             .form(
                 Form::new()
-                    .target("dryer or rack", &["clothing:Dryer", "clothing:Rack"])
+                    .object("dryer or rack", &["clothing:Dryer", "clothing:Rack"])
                     .slot(garments_slot().optional()),
             )
             .validate(|sim, actor, req| {
@@ -712,7 +712,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         ActionDef::new("clothing:hand_wash")
             .form(
                 Form::new()
-                    .target("basin", &["clothing:Basin"])
+                    .object("basin", &["clothing:Basin"])
                     .slot(garments_slot()),
             )
             .validate(|sim, actor, req| {
@@ -759,8 +759,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         ActionDef::new("clothing:mend")
             .form(
                 Form::new()
-                    .target("garment", &["clothing:Garment"])
-                    .target("kit", &["clothing:SewingKit"]),
+                    .object("garment", &["clothing:Garment"])
+                    .object("kit", &["clothing:SewingKit"]),
             )
             .validate(|sim, actor, req| {
                 let [g, kit] = req.targets.as_slice() else {

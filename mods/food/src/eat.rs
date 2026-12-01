@@ -107,13 +107,19 @@ fn validate(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refusal> {
         return Err(Refusal::new("base:bad_request", "expects [food]"));
     };
     if !state::is_food(sim, *food) {
-        return Err(Refusal::new("food:not_food", life::display_name(sim, *food)));
+        return Err(Refusal::new(
+            "food:not_food",
+            life::display_name(sim, *food),
+        ));
     }
     if food.view(&sim.world).has(crate::cook::Batch::id()) {
         return Err(Refusal::new("food:not_food", "a dish in progress"));
     }
     if !kitchen::reachable(sim, actor, *food) {
-        return Err(Refusal::new("base:out_of_reach", life::display_name(sim, *food)));
+        return Err(Refusal::new(
+            "base:out_of_reach",
+            life::display_name(sim, *food),
+        ));
     }
     if let Some(g) = req.params.get("grams")
         && !g.as_f64().is_some_and(|g| g > 0.0)
@@ -221,9 +227,17 @@ fn eat(sim: &mut Sim, who: Ent, req: &ActionRequest) {
             })
             .unwrap_or_default();
         for d in &doses {
-            let Some(m) = state::microbe(&sim.world, d.microbe) else { continue };
+            let Some(m) = state::microbe(&sim.world, d.microbe) else {
+                continue;
+            };
             if !m.illness.is_none() && d.cfu > 0.0 {
-                disease::expose(sim, who, m.illness, d.cfu * std::f64::consts::LN_2 / m.id50.max(1.0), Via::FecalOral);
+                disease::expose(
+                    sim,
+                    who,
+                    m.illness,
+                    d.cfu * std::f64::consts::LN_2 / m.id50.max(1.0),
+                    Via::FecalOral,
+                );
             }
             if let Some(tx) = m.toxin
                 && !tx.substance.is_none()
@@ -277,7 +291,11 @@ pub(crate) fn take_contamination(sim: &Sim, food: Ent, share: f64) -> Vec<(Ent, 
     let Some(mut c) = v.try_cloned::<&disease::Contamination>() else {
         return Vec::new();
     };
-    let eaten = c.list.iter().map(|u| (u.pathogen, u.amount * share)).collect();
+    let eaten = c
+        .list
+        .iter()
+        .map(|u| (u.pathogen, u.amount * share))
+        .collect();
     for u in c.list.iter_mut() {
         u.amount *= 1.0 - share;
     }
@@ -289,13 +307,19 @@ pub(crate) fn take_contamination(sim: &Sim, food: Ent, share: f64) -> Vec<(Ent, 
 /// `food:serve` splits a dish into equal portions, one for each person in targets after it.
 fn validate_serve(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refusal> {
     let Some((&dish, people)) = req.targets.split_first() else {
-        return Err(Refusal::new("base:bad_request", "expects [dish, person, ...]"));
+        return Err(Refusal::new(
+            "base:bad_request",
+            "expects [dish, person, ...]",
+        ));
     };
     if !state::is_food(sim, dish) {
         return Err(Refusal::new("food:not_food", life::display_name(sim, dish)));
     }
     if !kitchen::reachable(sim, actor, dish) {
-        return Err(Refusal::new("base:out_of_reach", life::display_name(sim, dish)));
+        return Err(Refusal::new(
+            "base:out_of_reach",
+            life::display_name(sim, dish),
+        ));
     }
     if people.is_empty() || people.iter().any(|p| !life::is_person(sim, *p)) {
         return Err(Refusal::new("base:bad_request", "serve to people"));
@@ -324,8 +348,14 @@ fn serve(sim: &mut Sim, actor: Ent, req: &ActionRequest) {
             dish
         } else {
             let e = matter::spawn_item(sim, kind, place);
-            if let Some(n) = dish.view(&sim.world).try_cloned::<&worldsim_base::life::Name>() {
+            if let Some(n) = dish
+                .view(&sim.world)
+                .try_cloned::<&worldsim_base::life::Name>()
+            {
                 set_owned(e.view(&sim.world), n);
+            }
+            if let Some(o) = dish.view(&sim.world).try_cloned::<&matter::Origin>() {
+                set_owned(e.view(&sim.world), o);
             }
             e.view(&sim.world).set(s.clone());
             e
@@ -413,7 +443,10 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                     return Err(Refusal::new("base:bad_request", "expects [food]"));
                 };
                 if !state::is_food(sim, *food) {
-                    return Err(Refusal::new("food:not_food", life::display_name(sim, *food)));
+                    return Err(Refusal::new(
+                        "food:not_food",
+                        life::display_name(sim, *food),
+                    ));
                 }
                 if !kitchen::reachable(sim, actor, *food) {
                     return Err(Refusal::new(
@@ -445,7 +478,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
 /// Whether `who` would refuse `food` outright: diet, belief, allergy, or visibly off.
 pub fn refuses(sim: &Sim, who: Ent, food: Ent) -> bool {
     if let Some(p) = get::<Palate>(sim, who) {
-        let traits = state::profile(sim, food).map(|p| p.traits).unwrap_or_default();
+        let traits = state::profile(sim, food)
+            .map(|p| p.traits)
+            .unwrap_or_default();
         if traits
             .iter()
             .any(|t| p.avoid.contains(t) || p.allergies.contains(t))

@@ -87,6 +87,14 @@ pub fn shopping_list(sim: &Sim, kitchen: Ent) -> Vec<(Ent, f32)> {
             }
         }
     }
+    // What a coarse larder keeps is stock as much as objects are.
+    for (kind, mg) in crate::larder::coarse_stock(sim, kitchen) {
+        for (i, l) in staples.lines.iter().enumerate() {
+            if kind == l.kind || kind.view(&sim.world).has((flecs::IsA::ID, l.kind.0)) {
+                have[i] += mg as f32 / 1000.0;
+            }
+        }
+    }
     staples
         .lines
         .iter()
@@ -249,4 +257,3 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.subscribe::<business::Restocked>(delivered);
     Ok(())
 }
-

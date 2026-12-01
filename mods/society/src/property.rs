@@ -111,21 +111,67 @@ pub fn owned_by(sim: &Sim, owner: Ent) -> Vec<Ent> {
     out
 }
 
-/// The dwelling a place belongs to, if any.
+/// The dwelling a place belongs to, if any: itself, the dwelling that lists it, or the nearest place it is
+/// within that is one (the rooms of a house).
 pub fn dwelling_of(sim: &Sim, place: Ent) -> Option<Ent> {
-    let v = place.view(&sim.world);
-    if v.has(Dwelling::id()) {
-        return Some(place);
+    let mut cur = place;
+    for _ in 0..16 {
+        let v = cur.view(&sim.world);
+        if v.has(Dwelling::id()) {
+            return Some(cur);
+        }
+        if let Some(d) = v.target(PartOf::id(), 0) {
+            return Some(Ent::from(d));
+        }
+        cur = space::container(sim, cur).filter(|c| space::is_place(sim, *c))?;
     }
-    v.target(PartOf::id(), 0).map(Ent::from)
+    None
 }
 
+/// Every place of a dwelling: the ones it lists and every place within them.
 pub fn dwelling_places(sim: &Sim, dwelling: Ent) -> Vec<Ent> {
     let mut out = vec![dwelling];
     if let Some(d) = dwelling.view(&sim.world).try_cloned::<&Dwelling>() {
         out.extend(d.places.into_iter().filter(|p| *p != dwelling));
     }
+    let mut i = 0;
+    while i < out.len() {
+        for p in space::sub_places(sim, out[i]) {
+            if !out.contains(&p) {
+                out.push(p);
+            }
+        }
+        i += 1;
+    }
     out
+}
+
+/// `place` and the places it is within, innermost first.
+fn place_chain(sim: &Sim, place: Ent) -> Vec<Ent> {
+    let mut out = vec![place];
+    while out.len() < 16 {
+        match space::container(sim, out[out.len() - 1]).filter(|c| space::is_place(sim, *c)) {
+            Some(c) => out.push(c),
+            None => break,
+        }
+    }
+    out
+}
+
+/// The access rule of the nearest of `place` and the places it is within that has one: a room of a shop
+/// is open when the shop is.
+fn access_rule(sim: &Sim, place: Ent) -> Option<Rule> {
+    place_chain(sim, place)
+        .into_iter()
+        .find_map(|p| p.view(&sim.world).try_cloned::<&Access>())
+        .map(|a| a.rule)
+}
+
+/// The explicit owner of `place` or of the nearest place it is within that has one.
+fn place_owner(sim: &Sim, place: Ent) -> Option<Ent> {
+    place_chain(sim, place)
+        .into_iter()
+        .find_map(|p| explicit_owner(sim, p))
 }
 
 /// Who has the use of a place: the tenant of its dwelling if let, else its owner.
@@ -137,11 +183,11 @@ pub fn possessor(sim: &Sim, place: Ent) -> Option<Ent> {
         {
             return Some(tenant);
         }
-        if let Some(o) = explicit_owner(sim, place).or_else(|| explicit_owner(sim, d)) {
+        if let Some(o) = place_owner(sim, place).or_else(|| explicit_owner(sim, d)) {
             return Some(o);
         }
     }
-    explicit_owner(sim, place)
+    place_owner(sim, place)
 }
 
 /// Whose a thing is: its own owner, else whoever carries it, else whoever possesses its place.
@@ -221,10 +267,7 @@ pub fn has_home(sim: &Sim, who: Ent) -> bool {
 
 /// Whether `who` may enter `place`.
 pub fn may_enter(sim: &Sim, who: Ent, place: Ent) -> bool {
-    let rule = place
-        .view(&sim.world)
-        .try_cloned::<&Access>()
-        .map(|a| a.rule);
+    let rule = access_rule(sim, place);
     let possessor = possessor(sim, place);
     let rule = match rule {
         Some(r) => r,
@@ -265,11 +308,8 @@ pub fn assigned_to(sim: &Sim, room: Ent) -> Vec<Ent> {
 
 /// Whether `who` may use the thing `item`.
 pub fn may_use(sim: &Sim, who: Ent, item: Ent) -> bool {
-    let shelter = space::place_of(sim, item).is_some_and(|p| {
-        p.view(&sim.world)
-            .try_cloned::<&Access>()
-            .is_some_and(|a| a.rule == Rule::Shelter)
-    });
+    let shelter =
+        space::place_of(sim, item).is_some_and(|p| access_rule(sim, p) == Some(Rule::Shelter));
     if shelter {
         return !has_home(sim, who);
     }
@@ -322,13 +362,23 @@ fn locked_against(sim: &Sim, who: Ent, place: Ent) -> bool {
         .is_some_and(|f| f.entries.iter().any(|(w, until)| *w == who && *until > now))
 }
 
-/// The first locked place on the way from `who`'s place to `to`, if any.
+/// The first locked place on the way from `who`'s place to `to`, if any: a place entered on the way, or a
+/// place it is within that the way enters from outside (the front door of a house is the house's lock).
 pub fn locked_on_route(sim: &Sim, who: Ent, to: Ent) -> Option<Ent> {
     let here = space::place_of(sim, who)?;
-    space::route(sim, here, to)?
-        .into_iter()
-        .map(|(p, _)| p)
-        .find(|p| locked_against(sim, who, *p))
+    let mut prev = here;
+    for (p, _) in space::route(sim, here, to)? {
+        let entered = place_chain(sim, p)
+            .into_iter()
+            .take_while(|c| !space::arrives(sim, prev, *c));
+        for c in entered {
+            if locked_against(sim, who, c) {
+                return Some(c);
+            }
+        }
+        prev = p;
+    }
+    None
 }
 
 /// Grants entry to guests of `household` for `hours`.
@@ -400,6 +450,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:force_entry")
+            .form(worldsim_base::form::Form::new().target("into", &["base:Place"]))
             .validate(|sim, actor, req| {
                 let [place] = req.targets.as_slice() else {
                     return Err(Refusal::new("base:bad_request", "expects [place]"));

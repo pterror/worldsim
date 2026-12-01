@@ -103,6 +103,7 @@ pub type Interrupted = Rc<dyn Fn(&mut Sim, Ent, &ActionRequest, Duration)>;
 pub type Classifier = Rc<dyn Fn(&Sim, Ent, &ActionRequest) -> bool>;
 pub type Constraint = Rc<dyn Fn(&Sim, Ent, &ActionRequest) -> Result<(), Refusal>>;
 pub type Pace = Rc<dyn Fn(&Sim, Ent, &ActionRequest) -> f64>;
+pub type Infer = Rc<dyn Fn(&Sim, Ent, &mut ActionRequest)>;
 
 /// The shortest step. Keeps a misbehaving action from looping at one instant.
 pub const MIN_STEP: Duration = Duration::ms(100);
@@ -124,6 +125,7 @@ pub struct ActionDef {
     effect: Effect,
     on_start: Option<Hook>,
     on_interrupt: Option<Interrupted>,
+    infer: Option<Infer>,
     /// The shape of its requests, for clients composing them.
     pub form: Option<crate::form::Form>,
 }
@@ -142,8 +144,15 @@ impl ActionDef {
             effect: Rc::new(|_, _, _, _| Step::Done),
             on_start: None,
             on_interrupt: None,
+            infer: None,
             form: None,
         }
+    }
+    /// Fills in what a request leaves out that the actor would never state (the form's `implicit`
+    /// params), from the actor's situation. It runs before validation, in [`check`] and [`act`].
+    pub fn infer(mut self, f: impl Fn(&Sim, Ent, &mut ActionRequest) + 'static) -> Self {
+        self.infer = Some(Rc::new(f));
+        self
     }
     pub fn form(mut self, form: crate::form::Form) -> Self {
         self.form = Some(form);
@@ -310,6 +319,16 @@ pub fn check(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<Rc<ActionDef>
             return Err(Refusal::new("base:no_such_entity", format!("#{}", e.0)));
         }
     }
+    let filled;
+    let req = match &def.infer {
+        Some(f) => {
+            let mut r = req.clone();
+            f(sim, actor, &mut r);
+            filled = r;
+            &filled
+        }
+        None => req,
+    };
     if is_sexual(sim, actor, req) {
         invariant::check(sim, std::iter::once(actor).chain(req.involved()))?;
     }
@@ -331,8 +350,21 @@ pub fn is_busy(sim: &Sim, actor: Ent) -> bool {
     sim.world.is_alive(Entity::new(actor.0)) && actor.view(&sim.world).has(Doing::id())
 }
 
+/// The request with what it leaves out inferred by its action ([`ActionDef::infer`]).
+pub fn completed(sim: &Sim, actor: Ent, mut req: ActionRequest) -> ActionRequest {
+    if let Some(f) = sim
+        .res::<Actions>()
+        .get(&req.action)
+        .and_then(|d| d.infer.clone())
+    {
+        f(sim, actor, &mut req);
+    }
+    req
+}
+
 /// Starts an action. Refused if the actor is busy; call [`interrupt`] first to switch.
 pub fn act(sim: &mut Sim, actor: Ent, req: ActionRequest) -> Result<(), Refusal> {
+    let req = completed(sim, actor, req);
     let def = check(sim, actor, &req)?;
     if is_busy(sim, actor) {
         return Err(Refusal::new("base:busy", "already doing something"));

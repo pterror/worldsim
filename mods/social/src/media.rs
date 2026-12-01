@@ -227,6 +227,11 @@ pub fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("social:consume")
+            .form(
+                worldsim_base::form::Form::new()
+                    .target("on", &["social:Device", "social:CopyOf"])
+                    .refs(worldsim_base::form::Slot::object("what", &["social:Work"]).optional()),
+            )
             .wakeable()
             .validate(|sim, actor, req| consumed_work(sim, actor, req).map(|_| ()))
             .duration(|sim, actor, req, _| sitting(sim, actor, req))
@@ -250,6 +255,7 @@ pub fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("social:browse")
+            .form(worldsim_base::form::Form::new().target("on", &["social:Device"]))
             .wakeable()
             .validate(|sim, actor, req| {
                 let [d] = req.targets.as_slice() else {
@@ -281,6 +287,17 @@ pub fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("social:post")
+            .form(
+                worldsim_base::form::Form::new()
+                    .target("on", &["social:Device"])
+                    .param(
+                        "act",
+                        worldsim_base::form::ParamKind::Def {
+                            with_any: vec!["base:SpeechAct".into()],
+                        },
+                        false,
+                    ),
+            )
             .validate(|sim, actor, req| {
                 let [d] = req.targets.as_slice() else {
                     return Err(Refusal::new("base:bad_request", "expects [device]"));

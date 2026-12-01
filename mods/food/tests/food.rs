@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use worldsim_base::agency::{self, ActionRequest};
 use worldsim_base::{Base, decide, life, matter, space};
+use worldsim_body::BodyMod;
 use worldsim_engine::modhost::{self, ModSource};
 use worldsim_engine::{Duration, Ent, Sim, Until};
 use worldsim_food::cook::{Batch, Cooked};
@@ -12,11 +13,10 @@ use worldsim_food::larder::{self, Larder, Wasted};
 use worldsim_food::person::{Cook, Intake, Palate};
 use worldsim_food::recipe::Cookbook;
 use worldsim_food::state::{self, FoodState};
-use worldsim_body::BodyMod;
 use worldsim_food::{FoodMod, stock};
+use worldsim_needs::NeedsMod;
 use worldsim_society::SocietyMod;
 use worldsim_society::business::Purchased;
-use worldsim_needs::NeedsMod;
 
 fn world() -> Sim {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -93,17 +93,27 @@ fn things(sim: &Sim, place: Ent, kind: &str) -> Vec<Ent> {
 fn library_loads_with_dish_kinds_and_sane_nominal_profiles() {
     let sim = world();
     let book = sim.res::<Cookbook>();
-    assert!(book.recipes.len() >= 90, "only {} recipes", book.recipes.len());
+    assert!(
+        book.recipes.len() >= 90,
+        "only {} recipes",
+        book.recipes.len()
+    );
     assert!(book.cuisines.len() >= 15, "cuisines {:?}", book.cuisines);
     assert!(book.methods.len() >= 8);
-    let dish = sim.def("food:dish/egg_fried_rice").expect("generated dish kind");
+    let dish = sim
+        .def("food:dish/egg_fried_rice")
+        .expect("generated dish kind");
     let f = state::food_of(&sim.world, dish).unwrap();
     assert!(
         (120.0..260.0).contains(&f.nutrition.kcal),
         "fried rice {} kcal/100 g",
         f.nutrition.kcal
     );
-    assert!(f.flavor.salty > 0.1 && f.flavor.salty < 0.9, "{:?}", f.flavor);
+    assert!(
+        f.flavor.salty > 0.1 && f.flavor.salty < 0.9,
+        "{:?}",
+        f.flavor
+    );
     let carbonara = sim.def("food:dish/carbonara").unwrap();
     let c = state::food_of(&sim.world, carbonara).unwrap();
     assert!(c.traits.iter().any(|t| t == "pork") && c.traits.iter().any(|t| t == "egg"));
@@ -186,7 +196,10 @@ fn cooked_rice_becomes_day_old_overnight_in_the_fridge_and_dangerous_on_the_coun
     let cooked = things(&sim, kitchen, "food:ingredient/rice_cooked");
     assert_eq!(cooked.len(), 1, "one pot of cooked rice");
     let pot = cooked[0];
-    assert!(state::state(&sim, pot).unwrap().temp_c > 60.0, "fresh from the pot");
+    assert!(
+        state::state(&sim, pot).unwrap().temp_c > 60.0,
+        "fresh from the pot"
+    );
     let total = matter::mass_mg(&sim, pot);
     // Half goes in the fridge, half stays out overnight.
     state::set_mass(&sim, pot, total / 2);
@@ -380,7 +393,10 @@ fn improvising_makes_a_dish_and_a_recipe_the_cook_knows() {
     assert_eq!(done.len(), 1);
     assert!(done[0].quality > 0.2, "quality {}", done[0].quality);
     let known = sim.world.entity_from_id(ana.0).cloned::<&Cook>().known;
-    assert!(known.contains(&done[0].recipe), "the improvisation is a recipe now");
+    assert!(
+        known.contains(&done[0].recipe),
+        "the improvisation is a recipe now"
+    );
     // A silly combination comes out worse than a sensible one.
     let more_oil = spawn(&mut sim, "food:ingredient/oil", kitchen, 500.0);
     let salt = spawn(&mut sim, "food:ingredient/salt", kitchen, 250.0);
@@ -400,7 +416,10 @@ fn eating_feeds_hunger_and_reports_what_came_in() {
     hold_everyone(&mut sim);
     let ana = e(&sim, "ana");
     let kitchen = e(&sim, "kitchen");
-    let before = worldsim_needs::needs(&sim, ana).unwrap().hunger.at(sim.now());
+    let before = worldsim_needs::needs(&sim, ana)
+        .unwrap()
+        .hunger
+        .at(sim.now());
     let ingested: Rc<RefCell<Vec<Ingested>>> = Default::default();
     let i = ingested.clone();
     sim.subscribe::<Ingested>(move |_, s| i.borrow_mut().push(s.clone()));
@@ -425,20 +444,21 @@ fn eating_feeds_hunger_and_reports_what_came_in() {
         Duration::hours(1)
     ));
     assert!(!sim.is_alive(banana));
-    let after = worldsim_needs::needs(&sim, ana).unwrap().hunger.at(sim.now());
+    let after = worldsim_needs::needs(&sim, ana)
+        .unwrap()
+        .hunger
+        .at(sim.now());
     assert!(after < before, "hunger {before} -> {after}");
     let intake = sim.world.entity_from_id(ana.0).cloned::<&Intake>();
     assert!(intake.kcal > 1000.0);
-    assert!(
-        act(
-            &mut sim,
-            ana,
-            ActionRequest::new("food:eat")
-                .target(chicken)
-                .param("grams", 100.0),
-            Duration::hours(1)
-        )
-    );
+    assert!(act(
+        &mut sim,
+        ana,
+        ActionRequest::new("food:eat")
+            .target(chicken)
+            .param("grams", 100.0),
+        Duration::hours(1)
+    ));
     let got = ingested.borrow();
     let dose = got
         .iter()
@@ -478,7 +498,11 @@ fn proper_cooking_kills_pathogens() {
     state::heat(&sim.world, &food, &mut s, 75.0, 2.0);
     state::heat(&sim.world, &food, &mut under, 52.0, 2.0);
     let log = |s: &FoodState, m: Ent| s.loads.iter().find(|l| l.microbe == m).map(|l| l.log);
-    assert!(log(&s, sal).is_none(), "salmonella survives 75 °C: {:?}", log(&s, sal));
+    assert!(
+        log(&s, sal).is_none(),
+        "salmonella survives 75 °C: {:?}",
+        log(&s, sal)
+    );
     assert!(log(&under, sal).unwrap() > 4.0, "52 °C barely touches it");
     let spores = log(&s, bc).unwrap();
     assert!((3.0..4.0).contains(&spores), "spores survive: {spores}");
@@ -505,7 +529,10 @@ fn shops_sell_food_that_arrives_some_days_old() {
     let s = state::state(&sim, on_shelf[0]).unwrap();
     let age_h = (sim.now() - s.made).as_hours_f64();
     assert!((12.0..80.0).contains(&age_h), "eggs packed {age_h} h ago");
-    assert!(stock::kcal(&sim, on_shelf[0]).unwrap() > 800.0, "a dozen eggs");
+    assert!(
+        stock::kcal(&sim, on_shelf[0]).unwrap() > 800.0,
+        "a dozen eggs"
+    );
 
     // Shop food is not anyone's to eat or cook with until bought.
     space::put_in(&sim, ana, shop);
@@ -642,7 +669,6 @@ fn a_household_feeds_itself_for_days() {
     assert_eq!(v, 0);
 }
 
-
 /// Puts `item` past the point of spoiling, as if it had been left out for days.
 fn spoil(sim: &mut Sim, item: Ent) {
     let food = state::food_of(&sim.world, item).unwrap();
@@ -679,14 +705,21 @@ fn a_kitchen_with_food_gone_off_coarsens_and_refines_for_days() {
         space::put_in(&sim, who, shop);
     }
     larder::update_scope(&mut sim, kitchen);
-    assert!(sim.world.entity_from_id(kitchen.0).has(Larder::id()), "kitchen coarse");
+    assert!(
+        sim.world.entity_from_id(kitchen.0).has(Larder::id()),
+        "kitchen coarse"
+    );
     let now = larder::coarse_stock(&sim, kitchen);
     assert_eq!(now.get(&chicken), Some(&1_000_000), "conserved, off or not");
     assert_eq!(now.get(&milk), Some(&1_000_000));
 
     run(&mut sim, Duration::hours(1));
     let later = larder::coarse_stock(&sim, kitchen);
-    assert_eq!(later.get(&chicken), Some(&500_000), "only the good chicken is kept: {later:?}");
+    assert_eq!(
+        later.get(&chicken),
+        Some(&500_000),
+        "only the good chicken is kept: {later:?}"
+    );
     assert_eq!(later.get(&milk), None);
     assert_eq!(later.get(&rice), Some(&1_000_000));
 
@@ -698,7 +731,11 @@ fn a_kitchen_with_food_gone_off_coarsens_and_refines_for_days() {
         run(&mut sim, Duration::hours(6));
     }
     let end = larder::coarse_stock(&sim, kitchen);
-    assert_eq!(end.get(&chicken), None, "chicken a week old in the fridge went: {end:?}");
+    assert_eq!(
+        end.get(&chicken),
+        None,
+        "chicken a week old in the fridge went: {end:?}"
+    );
     assert_eq!(end.get(&rice), Some(&1_000_000));
 }
 
@@ -708,7 +745,10 @@ fn a_coarse_population_eats_from_its_home_and_throws_out_what_went_off() {
     let mut sim = world();
     let estate = e(&sim, "estate");
     let fridge = e(&sim, "estate_fridge");
-    assert_eq!(worldsim_society::coarse::population_home(&sim, estate), Some(estate));
+    assert_eq!(
+        worldsim_society::coarse::population_home(&sim, estate),
+        Some(estate)
+    );
     let milk = e(&sim, "food:ingredient/milk");
     let off = space::contents(&sim, fridge)
         .into_iter()
@@ -716,7 +756,10 @@ fn a_coarse_population_eats_from_its_home_and_throws_out_what_went_off() {
         .unwrap();
     spoil(&mut sim, off);
     let food_before = worldsim_society::coarse::home_food(&sim, estate).len();
-    assert!(food_before >= 10, "food in the fridge and pantry counts as home food");
+    assert!(
+        food_before >= 10,
+        "food in the fridge and pantry counts as home food"
+    );
     let thrown: Rc<RefCell<Vec<WrittenOff>>> = Default::default();
     let t = thrown.clone();
     sim.subscribe::<WrittenOff>(move |_, w| t.borrow_mut().push(w.clone()));
@@ -733,7 +776,10 @@ fn a_coarse_population_eats_from_its_home_and_throws_out_what_went_off() {
         "and some of the rest was eaten"
     );
     assert!(
-        sim.world.entity_from_id(estate.0).try_cloned::<&Larder>().is_none(),
+        sim.world
+            .entity_from_id(estate.0)
+            .try_cloned::<&Larder>()
+            .is_none(),
         "their kitchen stays objects"
     );
 }
@@ -761,10 +807,21 @@ fn shops_write_off_what_went_off_and_restock() {
     let thrown: Rc<RefCell<Vec<WrittenOff>>> = Default::default();
     let t = thrown.clone();
     sim.subscribe::<WrittenOff>(move |_, w| t.borrow_mut().push(w.clone()));
-    run(&mut sim, Duration::days(1));
+    // Up to just after the nightly restock at 00:05: what is on the shelf then has just been checked. Eggs
+    // kept warm can still go off later in the day, before the next night.
+    run(&mut sim, Duration::hours(16) + Duration::mins(10));
     assert!(!sim.is_alive(off));
-    assert!(thrown.borrow().iter().any(|w| w.owner == grocer && w.kind == eggs));
-    assert!(on_shelf(&sim).iter().all(|x| !state::looks_spoiled(&sim, *x)));
+    assert!(
+        thrown
+            .borrow()
+            .iter()
+            .any(|w| w.owner == grocer && w.kind == eggs)
+    );
+    assert!(
+        on_shelf(&sim)
+            .iter()
+            .all(|x| !state::looks_spoiled(&sim, *x))
+    );
 }
 
 #[test]
@@ -782,7 +839,10 @@ fn whole_produce_keeps_for_weeks_and_bread_for_days() {
         ("food:ingredient/bread", 2.0, 7.0),
     ] {
         let d = days(id);
-        assert!((lo..hi).contains(&d), "{id} keeps {d:.1} days at room temperature");
+        assert!(
+            (lo..hi).contains(&d),
+            "{id} keeps {d:.1} days at room temperature"
+        );
     }
 }
 
@@ -795,7 +855,9 @@ fn careless_knife_work_cuts_the_cook() {
     let chop = e(&sim, "food:technique/chop");
     let mut t = sim.world.entity_from_id(chop.0).cloned::<&Technique>();
     assert!(
-        t.hazards.iter().any(|h| h.kind == "cut" && (0.02..0.5).contains(&h.per_hour)),
+        t.hazards
+            .iter()
+            .any(|h| h.kind == "cut" && (0.02..0.5).contains(&h.per_hour)),
         "chopping cuts a novice a few times in a hundred hours"
     );
     // Make the knife certain to slip, to see where it lands.
@@ -817,4 +879,46 @@ fn careless_knife_work_cuts_the_cook() {
         .collect();
     assert!(!cuts.is_empty(), "the cook was cut");
     assert!(cuts.iter().all(|c| c.part == "left_hand"));
+}
+
+#[test]
+fn a_cook_cooks_a_dish_and_how_much_follows_from_who_eats() {
+    let mut sim = world();
+    hold_everyone(&mut sim);
+    let ana = e(&sim, "ana");
+    let ben = e(&sim, "ben");
+    let omelette = e(&sim, "food:recipe/omelette");
+    // Nobody named: the cook and whoever of the household would eat now.
+    let req = agency::completed(&sim, ana, ActionRequest::new("food:cook").about(omelette));
+    assert_eq!(req.refs[0], omelette);
+    assert!(req.refs.contains(&ana), "the cook eats too");
+    let eaters = req.refs.len() - 1;
+    assert_eq!(req.params["servings"].as_f64(), Some(eaters as f64));
+    // Cooking for oneself alone.
+    let mine = agency::completed(
+        &sim,
+        ana,
+        ActionRequest::new("food:cook").about(omelette).about(ana),
+    );
+    assert_eq!(mine.refs, vec![omelette, ana]);
+    assert_eq!(mine.params["servings"].as_f64(), Some(1.0));
+    let said = worldsim_base::present::phrase(&sim, ana, &mine)
+        .unwrap()
+        .plain();
+    assert_eq!(said, "cook French omelette for you");
+    // For someone else and oneself: two servings, nobody stated a number.
+    let both = agency::completed(
+        &sim,
+        ana,
+        ActionRequest::new("food:cook")
+            .about(omelette)
+            .about(ben)
+            .about(ana),
+    );
+    assert_eq!(both.params["servings"].as_f64(), Some(2.0));
+    // A loaf is made as the recipe makes it, whoever is about.
+    let bread = e(&sim, "food:recipe/white_bread");
+    let loaf = agency::completed(&sim, ana, ActionRequest::new("food:cook").about(bread));
+    assert_eq!(loaf.refs, vec![bread]);
+    assert!(loaf.params.get("servings").is_none());
 }

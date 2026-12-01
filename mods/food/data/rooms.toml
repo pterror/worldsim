@@ -1,0 +1,38 @@
+# A kitchen room is where food is cooked and kept, whoever's it is.
+[[patch]]
+id = "base:room/kitchen"
+tags = ["food:Kitchen"]
+
+# How readily food catches on what pans are made of. A non-stick coating loses it as it is scratched; cast iron
+# and carbon steel are seasoned and only get better, which their wear does not undo.
+[[patch]]
+id = "base:material/ptfe"
+components."food:Cookware" = { stick = 0.1, worn_stick = 0.9 }
+
+[[patch]]
+id = "base:material/stainless_steel"
+components."food:Cookware" = { stick = 0.85 }
+
+[[patch]]
+id = "base:material/steel"
+components."food:Cookware" = { stick = 0.9 }
+
+[[patch]]
+id = "base:material/cast_iron"
+components."food:Cookware" = { stick = 0.4, worn_stick = 0.3 }
+
+[[patch]]
+id = "base:material/carbon_steel"
+components."food:Cookware" = { stick = 0.45, worn_stick = 0.3 }
+
+[[patch]]
+id = "base:material/aluminium"
+components."food:Cookware" = { stick = 0.8 }
+
+[[patch]]
+id = "base:material/copper"
+components."food:Cookware" = { stick = 0.75 }
+
+[[patch]]
+id = "base:material/enamel"
+components."food:Cookware" = { stick = 0.6, worn_stick = 0.8 }

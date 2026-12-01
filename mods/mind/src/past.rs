@@ -22,7 +22,7 @@
 
 use crate::affect::Emotion;
 use crate::culture;
-use crate::data::{Catalog, Episode};
+use crate::data::{Catalog, Episode, ToldPart};
 use crate::lexicon::{Minutes, NO_TIME, NodeId, Statement, fnv, key_of};
 use crate::memory::{Mind, NO_CHAPTER, Ref, Source, SourceKind, Trace, flags, minutes};
 use crate::personality::Personality;
@@ -31,6 +31,7 @@ use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::rc::Rc;
+use worldsim_base::rich::{Rich, Span, Tone};
 use worldsim_base::rng::Rng;
 use worldsim_base::{Problem, calendar, life, space};
 use worldsim_engine::{Ent, Ledger, Plan, Sim, Time, Transition};
@@ -249,6 +250,33 @@ fn cast_node(sim: &mut Sim, who: Ent, role: &str) -> NodeId {
     n
 }
 
+/// The world's place an event of a chapter happened in, when it happened locally (always, in the current
+/// chapter) and the world has a place of its kind.
+fn setting_place(
+    sim: &Sim,
+    key: u64,
+    home: Option<Ent>,
+    chapter: u8,
+    kind: &str,
+    current: bool,
+) -> Option<Ent> {
+    let c = &minds(sim).catalog;
+    let mut rng = Rng::keyed(c.seed, &[key, chapter as u64, 0x10CA1]);
+    let local = current || rng.unit() < 0.35;
+    if !local {
+        return None;
+    }
+    if kind == "home"
+        && let Some(h) = home
+    {
+        return Some(h);
+    }
+    let places = c.settings.get(kind)?;
+    Rng::keyed(c.seed, &[key, fnv(kind.as_bytes())])
+        .pick(places)
+        .copied()
+}
+
 /// Where an event of a chapter happened.
 fn setting_node(
     sim: &mut Sim,
@@ -262,23 +290,8 @@ fn setting_node(
         return NodeId::NONE;
     }
     let key = minds(sim).people[&who].key;
-    let seed = minds(sim).catalog.seed;
-    let mut rng = Rng::keyed(seed, &[key, chapter as u64, 0x10CA1]);
-    let local = current || rng.unit() < 0.35;
-    if local {
-        if kind == "home"
-            && let Some(h) = home
-        {
-            return node_of(sim, h);
-        }
-        let places = minds(sim).catalog.settings.get(kind).cloned();
-        if let Some(places) = places
-            && let Some(p) = Rng::keyed(seed, &[key, fnv(kind.as_bytes())])
-                .pick(&places)
-                .copied()
-        {
-            return node_of(sim, p);
-        }
+    if let Some(p) = setting_place(sim, key, home, chapter, kind, current) {
+        return node_of(sim, p);
     }
     let m = minds_mut(sim);
     let class = m.lex.concept(&format!("mind:setting/{kind}"));
@@ -402,8 +415,16 @@ pub struct PastUntil {
     pub home: Ent,
 }
 
-/// Sets up the mind of a person who has just come into being: personality, generated past, likes and
-/// the state their past leaves them in. Does nothing if they already have a mind.
+/// The personality a person's mind invents for them when it is set up, unless one is already set.
+pub fn invent_personality(sim: &mut Sim, who: Ent) -> Personality {
+    ensure_loaded(sim);
+    let key = entity_key(sim, who);
+    Personality::generate(&mut Rng::keyed(minds(sim).catalog.seed, &[key, 0x9E450]))
+}
+
+/// Sets up the mind of a person who has just come into being: personality (unless already set, as a
+/// character creator does), generated past, likes and the state their past leaves them in. Does nothing
+/// if they already have a mind.
 pub fn setup(sim: &mut Sim, who: Ent) {
     if !sim.is_alive(who) || !life::is_person(sim, who) || minds(sim).people.contains_key(&who) {
         return;
@@ -414,7 +435,10 @@ pub fn setup(sim: &mut Sim, who: Ent) {
     let key = entity_key(sim, who);
     let me = node_of(sim, who);
     let catalog = minds(sim).catalog.clone();
-    let personality = Personality::generate(&mut Rng::keyed(catalog.seed, &[key, 0x9E450]));
+    let personality = match who.view(&sim.world).try_cloned::<&Personality>() {
+        Some(p) => p,
+        None => invent_personality(sim, who),
+    };
     who.view(&sim.world).set(personality);
     let home = space::place_of(sim, who);
     who.view(&sim.world).set(PastUntil {
@@ -1037,6 +1061,192 @@ pub fn drop_chapters(sim: &mut Sim, chapters: &[Ent]) {
     for &ch in chapters {
         sim.delete(ch);
     }
+}
+
+// ----- the past in words ---------------------------------------------------------------------------------
+
+/// What each of [`BANDS`] is called.
+pub const BAND_WORDS: [&str; 8] = [
+    "Early childhood",
+    "Childhood",
+    "Adolescence",
+    "Young adulthood",
+    "Adulthood",
+    "Middle age",
+    "Later adulthood",
+    "Old age",
+];
+
+/// A person's generated past as they would recount it.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct Recounted {
+    /// Where they live as their past ends.
+    pub home: Option<Rich>,
+    pub chapters: Vec<RecountedChapter>,
+    /// The people of the world they share a past with, each with what they are to them where known.
+    pub people: Vec<Rich>,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct RecountedChapter {
+    pub label: String,
+    /// Ages in whole years the chapter spans (to their age now, for the current one).
+    pub ages: [u32; 2],
+    /// Its events in order, each a sentence with when it happened and where.
+    pub events: Vec<Rich>,
+}
+
+/// Who a role is in `who`'s past: the world entity a shared past names, or the name invented for it.
+fn cast_of(sim: &Sim, who: Ent, role: &str) -> Option<Rich> {
+    let m = minds(sim);
+    let mind = m.people.get(&who)?;
+    let &(_, n) = mind
+        .cast
+        .0
+        .iter()
+        .find(|(r, _)| m.lex.concept_name(*r) == Some(role))?;
+    if let Some(e) = m.lex.ent_of(n).filter(|e| sim.is_alive(*e)) {
+        return Some(Rich::ent(e, life::display_name(sim, e)));
+    }
+    match m.lex.get(n) {
+        crate::lexicon::NodeData::Abstract { label, .. } => Some(Rich::text(label.to_string())),
+        _ => None,
+    }
+}
+
+/// What someone in a role is to the person, as the episodes put it ("your mum"), if they say.
+fn role_word(c: &Catalog, role: &str) -> Option<String> {
+    c.episodes
+        .iter()
+        .flat_map(|(_, ep)| &ep.told)
+        .find_map(|p| match p {
+            ToldPart::Role { role: r, what, .. } if r == role => {
+                let w = what.trim_end_matches(',').to_lowercase();
+                w.starts_with("your ").then_some(w)
+            }
+            _ => None,
+        })
+}
+
+fn told(sim: &Sim, who: Ent, parts: &[ToldPart]) -> Rich {
+    Rich::seq(parts.iter().map(|p| match p {
+        ToldPart::Words(w) => Rich::text(w.clone()),
+        ToldPart::Role { role, what, name } => match cast_of(sim, who, role).filter(|_| *name) {
+            Some(n) => Rich::seq([Rich::text(format!("{what} ")), n]),
+            None => Rich::text(what.clone()),
+        },
+    }))
+}
+
+/// `who`'s generated past, chapter by chapter, as they would recount it; none if they have no mind or
+/// no past. Episodes whose data does not say how they are told are left out.
+pub fn recount(sim: &Sim, who: Ent) -> Option<Recounted> {
+    let (plan, until) = plan_of(sim, who)?;
+    let born = person_born(sim, who)?;
+    let m = minds(sim);
+    let key = m.people.get(&who)?.key;
+    let c = &m.catalog;
+    let home = who_home(sim, who);
+    let last = plan.chapters.len().saturating_sub(1);
+    let years = |t: Time| age_at(born, t).max(0.0) as u32;
+    let mut chapters = Vec::new();
+    for (i, &(start, end)) in plan.chapters.iter().enumerate() {
+        let mut events = Vec::new();
+        for e in plan.in_chapter(i as u8) {
+            let ep = &c.episodes[e.template].1;
+            if ep.told.is_empty() {
+                continue;
+            }
+            let when = if ep.recurring > 0 && years(e.until) > years(e.at) {
+                format!("ages {}–{}", years(e.at), years(e.until))
+            } else {
+                format!("age {}", years(e.at))
+            };
+            let mut line = vec![
+                Span::new().text(when).tone(Tone::Dim).into(),
+                Rich::text(" "),
+            ];
+            let words = told(sim, who, &ep.told);
+            let valence = ep.feel.map_or(0.0, |f| {
+                if f.valence == 0.0 {
+                    f.emotion.valence()
+                } else {
+                    f.valence
+                }
+            });
+            let salient = e.intensity as f32 >= crate::perceive::SALIENT_INTENSITY * 255.0;
+            let mut s = Span::new().of(words);
+            if salient {
+                s = s.strong();
+            }
+            if valence > 0.0 && salient {
+                s = s.tone(Tone::Good);
+            } else if valence < 0.0 && salient {
+                s = s.tone(Tone::Warn);
+            }
+            line.push(s.into());
+            if let Some(p) = setting_place(sim, key, home, i as u8, &ep.setting, i == last) {
+                line.push(Rich::text(" "));
+                line.push(
+                    Span::new()
+                        .icon("mdi:map-marker")
+                        .text(life::display_name(sim, p))
+                        .ent(p)
+                        .tone(Tone::Dim)
+                        .into(),
+                );
+            }
+            if e.trauma {
+                line.push(Rich::text(" "));
+                line.push(
+                    Span::new()
+                        .text("left its mark")
+                        .tag()
+                        .tone(Tone::Bad)
+                        .into(),
+                );
+            }
+            events.push(Rich::seq(line));
+        }
+        chapters.push(RecountedChapter {
+            label: BAND_WORDS[i].to_string(),
+            ages: [years(start), years(end.min(until))],
+            events,
+        });
+    }
+    let mind = m.people.get(&who)?;
+    let mut people = Vec::new();
+    let mut seen = Vec::new();
+    for &(role, n) in &mind.cast.0 {
+        let Some(e) = m.lex.ent_of(n).filter(|e| sim.is_alive(*e) && *e != who) else {
+            continue;
+        };
+        seen.push(e);
+        let word = m.lex.concept_name(role).and_then(|r| role_word(c, r));
+        let name = Rich::ent(e, life::display_name(sim, e));
+        people.push(match word {
+            Some(w) => Rich::seq([
+                name,
+                Span::new().text(format!(" ({w})")).tone(Tone::Dim).into(),
+            ]),
+            None => name,
+        });
+    }
+    for &n in &mind.shared_with {
+        if let Some(e) = m
+            .lex
+            .ent_of(n)
+            .filter(|e| sim.is_alive(*e) && *e != who && !seen.contains(e))
+        {
+            seen.push(e);
+            people.push(Rich::ent(e, life::display_name(sim, e)));
+        }
+    }
+    Some(Recounted {
+        home: home.map(|h| Rich::ent(h, life::display_name(sim, h))),
+        chapters,
+        people,
+    })
 }
 
 pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {

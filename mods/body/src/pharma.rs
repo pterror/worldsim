@@ -1254,7 +1254,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:consume")
-            .form(Form::new().slot(Slot::new("what", &["body:Drug"])))
+            .form(Form::new().slot(Slot::object("what", &["body:Drug"])))
             .validate(|sim, actor, req| {
                 let [item] = req.targets.as_slice() else {
                     return Err(Refusal::new("base:bad_request", "expects [substance]"));

@@ -14,7 +14,11 @@ use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashSet, VecDeque};
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
+use worldsim_base::form::Form;
+use worldsim_base::interact::{self, Offer};
+use worldsim_base::perceive::{self, Percept};
 use worldsim_base::quantity::Level;
+use worldsim_base::rich::{Span, Tone};
 use worldsim_base::{Appeared, Refusal, WorldRng, access, calendar, decide, life, space};
 use worldsim_engine::modhost::Mod;
 use worldsim_engine::{Duration, Ent, EventId, EventKind, Sim, Time};
@@ -281,6 +285,7 @@ impl Mod for NeedsMod {
         agency::define(
             sim,
             ActionDef::new("needs:eat")
+                .form(Form::new().object("food", &["needs:Food"]))
                 .validate(|sim, actor, req| {
                     let [food] = req.targets.as_slice() else {
                         return Err(Refusal::new("base:bad_request", "expects [food]"));
@@ -325,6 +330,7 @@ impl Mod for NeedsMod {
         agency::define(
             sim,
             ActionDef::new("needs:sleep")
+                .form(Form::new().target("in", &["needs:Bed"]))
                 .asleep()
                 .clock_bound()
                 .validate(|sim, actor, req| {
@@ -356,6 +362,22 @@ impl Mod for NeedsMod {
                     }
                 }),
         )?;
+        perceive::add_view(sim, felt);
+        worldsim_base::carry::set_hands(sim, "needs:eat", 1.0);
+        interact::add_offers(sim, |sim, _actor, thing, out| {
+            let v = thing.view(&sim.world);
+            if v.has(Bed::id()) {
+                out.push(Offer::new(
+                    ActionRequest::new("needs:sleep").target(thing),
+                    6.0,
+                ));
+            } else if v.has(Food::id()) {
+                out.push(Offer::new(
+                    ActionRequest::new("needs:eat").target(thing),
+                    6.0,
+                ));
+            }
+        });
         // Waking up, however it happens, puts the rates back to those of being awake.
         sim.subscribe::<agency::ActionCompleted>(|sim, s| {
             if s.request.action == "needs:sleep"
@@ -380,9 +402,11 @@ impl Mod for NeedsMod {
             let now = sim.now();
             if n.hunger.at(now) >= 0.35 {
                 let food = item_with::<Food>(sim, actor, here).or_else(|| {
-                    space::contents(sim, actor).into_iter().find(|f| {
-                        f.view(&sim.world).has(Food::id()) && access::permitted(sim, actor, *f)
-                    })
+                    worldsim_base::carry::at_hand(sim, actor)
+                        .into_iter()
+                        .find(|f| {
+                            f.view(&sim.world).has(Food::id()) && access::permitted(sim, actor, *f)
+                        })
                 });
                 match food {
                     Some(f) => out.push(ActionRequest::new("needs:eat").target(f)),
@@ -425,5 +449,31 @@ impl Mod for NeedsMod {
             }
         });
         Ok(())
+    }
+}
+
+/// How hungry and tired someone feels, in their own words, once it is worth noticing.
+fn felt(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
+    if observer != seen {
+        return;
+    }
+    let Some(n) = needs(sim, seen) else {
+        return;
+    };
+    let now = sim.now();
+    let say = |v: f64, words: [&str; 3]| -> Option<Span> {
+        let (text, tone) = match v {
+            v if v >= 0.85 => (words[2], Tone::Bad),
+            v if v >= 0.6 => (words[1], Tone::Warn),
+            v if v >= 0.35 => (words[0], Tone::Dim),
+            _ => return None,
+        };
+        Some(Span::new().text(text).tone(tone).gauge(v as f32))
+    };
+    if let Some(s) = say(n.hunger.at(now), ["peckish", "hungry", "starving"]) {
+        p.glance("needs:hunger", "", s);
+    }
+    if let Some(s) = say(n.fatigue.at(now), ["a little tired", "tired", "exhausted"]) {
+        p.glance("needs:fatigue", "", s);
     }
 }

@@ -932,8 +932,9 @@ fn laundry(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
         .unwrap_or(99);
     let due = dirty.len() >= 10 || (clean_left < 2 && !dirty.is_empty());
     // A machine they can load now: theirs to use, not running, empty.
-    let free_washer =
-        |e: Ent| e.view(&sim.world).has(Washer::id()) && !running(e) && machine_contents_empty(sim, e);
+    let free_washer = |e: Ent| {
+        e.view(&sim.world).has(Washer::id()) && !running(e) && machine_contents_empty(sim, e)
+    };
     let washer = near.iter().copied().find(|e| free_washer(*e));
     let movable = h.view(&sim.world).has(worldsim_base::matter::Item::id());
     match (due, washer) {
@@ -951,9 +952,7 @@ fn laundry(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
                         .target(h)
                         .param(PURPOSE, "clothing:laundry"),
                 );
-            } else if let Some(to) = here
-                .and_then(|p| nearest_with(sim, who, p, free_washer))
-            {
+            } else if let Some(to) = here.and_then(|p| nearest_with(sim, who, p, free_washer)) {
                 out.push(
                     ActionRequest::new("base:go")
                         .target(to)

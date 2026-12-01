@@ -1,0 +1,82 @@
+# How the town's places and things look and read: icons, and a few lines of description for whoever looks.
+
+[[patch]]
+id = "place/town"
+components."base:Look" = { icon = "mdi:city-variant-outline", prose = ["A small town of terraced streets, a few shops and a primary school."] }
+
+[[patch]]
+id = "place/maple_street"
+components."base:Look" = { icon = "mdi:road-variant", prose = ["A quiet residential street of brick houses with small front gardens."] }
+
+[[patch]]
+id = "place/elm_estates"
+components."base:Look" = { icon = "mdi:office-building", prose = ["Low blocks of council flats around a patch of grass."] }
+
+[[patch]]
+id = "place/ortiz_hall"
+components."base:Look" = { icon = "mdi:door", prose = ["A narrow hallway with coats on hooks and shoes kicked off by the door."] }
+
+[[patch]]
+id = "place/ortiz_kitchen"
+components."base:Look" = { icon = "mdi:countertop", prose = ["A family kitchen, a bit cramped, with school drawings stuck to the fridge."] }
+
+[[patch]]
+id = "place/ortiz_living"
+components."base:Look" = { icon = "mdi:sofa", prose = ["A lived-in living room: a worn sofa, a television, toys in a basket."] }
+
+[[patch]]
+id = "place/ortiz_bedroom"
+components."base:Look" = { icon = "mdi:bed", prose = ["A double bed, a wardrobe and a chest of drawers under the window."] }
+
+[[patch]]
+id = "place/ortiz_kids_room"
+components."base:Look" = { icon = "mdi:teddy-bear", prose = ["Two small beds and a floor that is mostly toys."] }
+
+[[patch]]
+id = "place/flat_4b"
+components."base:Look" = { icon = "mdi:door", prose = ["A shared flat: a small kitchen, a living area and two bedrooms."] }
+
+[[patch]]
+id = "place/flat_4b_room_wei"
+components."base:Look" = { icon = "mdi:bed" }
+
+[[patch]]
+id = "place/flat_4b_room_priya"
+components."base:Look" = { icon = "mdi:bed" }
+
+[[patch]]
+id = "place/berg_house"
+components."base:Look" = { icon = "mdi:home" }
+
+[[patch]]
+id = "place/berg_bedroom"
+components."base:Look" = { icon = "mdi:bed" }
+
+[[patch]]
+id = "place/jordan_room"
+components."base:Look" = { icon = "mdi:bed" }
+
+[[patch]]
+id = "place/cafe"
+components."base:Look" = { icon = "mdi:coffee", prose = ["A small café with a counter, half a dozen tables and a smell of coffee."] }
+
+[[patch]]
+id = "place/park"
+components."base:Look" = { icon = "mdi:pine-tree", prose = ["A green with paths, a playground and benches under old trees."] }
+
+[[patch]]
+id = "place/school_yard"
+components."base:Look" = { icon = "mdi:school", prose = ["The playground of the primary school."] }
+
+[[patch]]
+id = "place/classroom"
+components."base:Look" = { icon = "mdi:school", prose = ["A classroom of small desks, with work pinned to the walls."] }
+
+[[patch]]
+id = "place/linden_cottage"
+components."base:Look" = { icon = "mdi:home", prose = ["A small cottage with a low ceiling and a garden at the back."] }
+
+[[patch]]
+id = "place/greengrocer"
+components."base:Look" = { icon = "mdi:store", prose = ["A greengrocer's: crates of fruit and vegetables out front, more inside."] }
+

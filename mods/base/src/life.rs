@@ -83,3 +83,78 @@ pub fn display_name(sim: &Sim, e: Ent) -> String {
         .map(str::to_string)
         .unwrap_or_else(|| format!("#{}", e.0))
 }
+
+/// How someone is referred to: pronouns, and what people call someone like them young and grown up. On
+/// body plans (inherited) or on a person.
+#[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Pronouns {
+    pub subj: String,
+    pub obj: String,
+    pub poss: String,
+    /// Takes plural verb agreement ("they are").
+    #[serde(default)]
+    pub plural: bool,
+    /// A child of this kind ("girl"); "child" when empty.
+    #[serde(default)]
+    pub young: String,
+    /// An adult of this kind ("woman"); "person" when empty.
+    #[serde(default)]
+    pub grown: String,
+}
+
+impl Default for Pronouns {
+    fn default() -> Self {
+        Pronouns {
+            subj: "they".into(),
+            obj: "them".into(),
+            poss: "their".into(),
+            plural: true,
+            young: String::new(),
+            grown: String::new(),
+        }
+    }
+}
+
+/// How `e` is referred to: its own pronouns, its body plan's, or "it".
+pub fn pronouns(sim: &Sim, e: Ent) -> Pronouns {
+    let v = e.view(&sim.world);
+    if let Some(p) = v.try_cloned::<&Pronouns>() {
+        return p;
+    }
+    if let Some(b) = v.try_cloned::<&crate::body::Body>()
+        && sim.is_alive(b.plan)
+        && let Some(p) = b.plan.view(&sim.world).try_cloned::<&Pronouns>()
+    {
+        return p;
+    }
+    Pronouns {
+        subj: "it".into(),
+        obj: "it".into(),
+        poss: "its".into(),
+        plural: false,
+        young: String::new(),
+        grown: String::new(),
+    }
+}
+
+/// What one would call `e` on sight, by age: "baby", "girl", "woman".
+pub fn noun(sim: &Sim, e: Ent) -> String {
+    let p = pronouns(sim, e);
+    match age_years(sim, e) {
+        Some(a) if a < 2 => "baby".into(),
+        Some(a) if a < 18 => {
+            if p.young.is_empty() {
+                "child".into()
+            } else {
+                p.young
+            }
+        }
+        _ => {
+            if p.grown.is_empty() {
+                "person".into()
+            } else {
+                p.grown
+            }
+        }
+    }
+}

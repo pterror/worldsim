@@ -10,8 +10,8 @@
 
 use crate::act::{Act, Force, Frame, Key, Prop, Tense, Term, Wh};
 use serde::{Deserialize, Serialize};
+use worldsim_base::life;
 use worldsim_base::rng::Rng;
-use worldsim_base::{body::Body, life};
 use worldsim_engine::flecs_ecs::prelude::*;
 use worldsim_engine::{Ent, Sim};
 
@@ -96,27 +96,7 @@ pub struct ActionPhrase {
     pub vp: String,
 }
 
-/// How someone is referred to. On body plans (inherited) or on a person.
-#[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq)]
-pub struct Pronouns {
-    pub subj: String,
-    pub obj: String,
-    pub poss: String,
-    /// Takes plural verb agreement ("they are").
-    #[serde(default)]
-    pub plural: bool,
-}
-
-impl Default for Pronouns {
-    fn default() -> Self {
-        Pronouns {
-            subj: "they".into(),
-            obj: "them".into(),
-            poss: "their".into(),
-            plural: true,
-        }
-    }
-}
+pub use worldsim_base::life::Pronouns;
 
 /// What a reaction expresses.
 #[derive(
@@ -314,22 +294,7 @@ pub fn reaction_expression(sim: &Sim, e: Ent, reaction: Reaction) -> Option<Expr
 }
 
 pub fn pronouns(sim: &Sim, e: Ent) -> Pronouns {
-    let v = e.view(&sim.world);
-    if let Some(p) = v.try_cloned::<&Pronouns>() {
-        return p;
-    }
-    if let Some(b) = v.try_cloned::<&Body>()
-        && sim.is_alive(b.plan)
-        && let Some(p) = b.plan.view(&sim.world).try_cloned::<&Pronouns>()
-    {
-        return p;
-    }
-    Pronouns {
-        subj: "it".into(),
-        obj: "it".into(),
-        poss: "its".into(),
-        plural: false,
-    }
+    life::pronouns(sim, e)
 }
 
 // ----- morphology -----------------------------------------------------------------------------------------

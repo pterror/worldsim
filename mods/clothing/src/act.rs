@@ -1,15 +1,14 @@
 //! Dressing, undressing and adjusting, for the player and NPCs alike.
 //!
 //! - `clothing:put_on` `[garment]` or `[garment, wearer]`; `mode` (`normal`, `waist`, `waist_front`,
-//!   `draped`), `fastened` (default true), `pull` (mm).
-//! - `clothing:take_off` `[garment]`, optionally `[garment, into]`.
+//!   `draped`), `fastened` (default true), `pull` (mm). The same for jewelry (see [`crate::jewelry`]; refs
+//!   `[body part]` says where) and for something in the hair (`body:HairAccessory`).
+//! - `clothing:take_off` `[garment]`, optionally `[garment, into]`; the same for jewelry and hair things.
 //! - `clothing:change` `[garments…]` with `off`: takes off the first `off` garments (outermost first),
 //!   then puts on the rest (innermost first); a wardrobe or hamper among the targets gets what comes off.
 //! - `clothing:adjust` `[garment]` with `how`: `pull_down`, `pull_up` (`mm`), `restore`, `off_shoulder`
 //!   and `on_shoulder` (`side`: left, right, both), `under_breasts`, `over_breasts`, `fasten`, `unfasten`
 //!   (`to`: a level to undo down to), `hood_up`, `hood_down`.
-//! - `clothing:insert_jewelry` `[jewelry]` or `[jewelry, wearer]` with `part` and `feature`; through
-//!   whatever covers the piercing unless `through` is false. `clothing:remove_jewelry` `[jewelry]`.
 //! - `clothing:look` `[person]`: a deliberate look, close and from in front (or `view`).
 //!
 //! Whether a garment can go on is physical: its opening must pass the head, hips, hands or feet at its
@@ -22,6 +21,7 @@
 use crate::care;
 use crate::figure::{Figure, Lv};
 use crate::fit::{self, Flag, Spec};
+use crate::jewelry;
 use crate::kind::*;
 use crate::look::{Distance, View};
 use crate::wear::{self, Cause};
@@ -431,6 +431,29 @@ pub struct Dressed {
     pub on: bool,
 }
 
+/// What kind of worn thing something is, for putting it on and taking it off.
+enum Wearable {
+    Garment,
+    Jewelry,
+    Hair,
+    Not,
+}
+
+impl Wearable {
+    fn of(sim: &Sim, e: Ent) -> Wearable {
+        let v = e.view(&sim.world);
+        if wear::is_garment(sim, e) {
+            Wearable::Garment
+        } else if v.has(Jewelry::id()) {
+            Wearable::Jewelry
+        } else if v.has(worldsim_body::looks::HairAccessory::id()) {
+            Wearable::Hair
+        } else {
+            Wearable::Not
+        }
+    }
+}
+
 fn erotic(sim: &Sim, g: Ent) -> bool {
     wear::garment(sim, g).is_some_and(|k| k.erotic)
 }
@@ -667,7 +690,7 @@ fn apply_adjust(sim: &mut Sim, actor: Ent, req: &ActionRequest) {
 }
 
 /// Garments covering a piercing on `who`, innermost first.
-pub fn covering_hole(sim: &Sim, who: Ent, hole: &Hole) -> Vec<Ent> {
+pub fn covering_hole(sim: &Sim, who: Ent, hole: &Spot) -> Vec<Ent> {
     let Some(fig) = wear::figure(sim, who) else {
         return Vec::new();
     };
@@ -688,77 +711,6 @@ pub fn covering_hole(sim: &Sim, who: Ent, hole: &Hole) -> Vec<Ent> {
         .collect()
 }
 
-fn hole_param(req: &ActionRequest) -> Option<Hole> {
-    Some(Hole {
-        part: req.params.get("part")?.as_str()?.to_string(),
-        feature: req.params.get("feature")?.as_str()?.to_string(),
-    })
-}
-
-fn validate_jewelry(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refusal> {
-    let j = *req
-        .targets
-        .first()
-        .ok_or_else(|| refuse("base:bad_request", "expects [jewelry]"))?;
-    let jw = j
-        .view(&sim.world)
-        .try_cloned::<&Jewelry>()
-        .ok_or_else(|| refuse("clothing:not_jewelry", name(sim, j)))?;
-    if j.view(&sim.world).has(InPiercing::id()) {
-        return Err(refuse("clothing:being_worn", name(sim, j)));
-    }
-    if !care::reachable(sim, actor, j) {
-        return Err(refuse("base:out_of_reach", name(sim, j)));
-    }
-    let who = wearer(sim, actor, req);
-    present(sim, actor, who)?;
-    let hole =
-        hole_param(req).ok_or_else(|| refuse("base:bad_request", "expects part and feature"))?;
-    let holes = who
-        .view(&sim.world)
-        .try_cloned::<&Piercings>()
-        .unwrap_or_default();
-    if !holes.holes.contains(&hole) {
-        return Err(refuse(
-            "clothing:no_piercing",
-            format!("{} {}", hole.part, hole.feature),
-        ));
-    }
-    if wear::jewelry_worn(sim, who)
-        .iter()
-        .any(|(_, p)| p.hole == hole)
-    {
-        return Err(refuse(
-            "clothing:piercing_in_use",
-            format!("{} {}", hole.part, hole.feature),
-        ));
-    }
-    let through = covering_hole(sim, who, &hole);
-    let allow = req
-        .params
-        .get("through")
-        .and_then(|v| v.as_bool())
-        .unwrap_or(true);
-    if !through.is_empty() && !allow {
-        return Err(refuse("clothing:covered", name(sim, through[0])));
-    }
-    let mut thickness = 0.0;
-    for g in &through {
-        let f = wear::fabric(sim, *g).unwrap_or_default();
-        if f.gsm > 350.0 || f.opacity == Opacity::Dense {
-            return Err(refuse("clothing:too_thick", name(sim, *g)));
-        }
-        thickness += (f.gsm / 150.0).max(0.5);
-    }
-    if thickness > jw.reach_mm / 2.0 {
-        return Err(refuse(
-            "clothing:too_thick",
-            "too many layers for the jewelry to reach through",
-        ));
-    }
-    Ok(())
-}
-
 pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.observable::<Dressed>("clothing:Dressed")?;
 
@@ -777,19 +729,25 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         ) {
             return Ok(());
         }
-        for t in &req.targets {
-            if wear::worn_by(sim, *t).is_some() || t.view(&sim.world).has(InPiercing::id()) {
+        // What base:put moves is its first target; the second is where it goes (a worn garment's pocket).
+        let moved = if req.action == "base:put" {
+            &req.targets[..req.targets.len().min(1)]
+        } else {
+            &req.targets[..]
+        };
+        for t in moved {
+            if wear::worn_by(sim, *t).is_some() || t.view(&sim.world).has(WornJewelry::id()) {
                 return Err(refuse("clothing:being_worn", name(sim, *t)));
             }
         }
         Ok(())
     });
 
-    // Sexual: erotic garments, baring someone else's breasts, and jewelry in someone's genitals or
-    // another person's nipples.
+    // Sexual: erotic garments, baring someone else's breasts, and jewelry at someone's genitals or in another
+    // person's nipples.
     agency::add_sexual_classifier(sim, |sim, actor, req| match req.action.as_str() {
         "clothing:put_on" | "clothing:take_off" | "clothing:change" => {
-            req.targets.iter().any(|g| erotic(sim, *g))
+            req.targets.iter().any(|g| erotic(sim, *g)) || jewelry::sexual(sim, actor, req)
         }
         "clothing:adjust" => {
             let how = req.params.get("how").and_then(|v| v.as_str()).unwrap_or("");
@@ -799,36 +757,29 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 .is_some_and(|w| w.by != actor);
             g.is_some_and(|g| erotic(sim, g)) || (other && how == "under_breasts")
         }
-        "clothing:insert_jewelry" | "clothing:remove_jewelry" => {
-            let part = req
-                .params
-                .get("part")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .to_string();
-            let held = req
-                .targets
-                .first()
-                .and_then(|j| j.view(&sim.world).try_cloned::<&InPiercing>());
-            let part = held.as_ref().map(|h| h.hole.part.clone()).unwrap_or(part);
-            let who = held
-                .map(|h| h.by)
-                .unwrap_or_else(|| wearer(sim, actor, req));
-            part == "genitals" || (part.ends_with("breast") && who != actor)
-        }
+        "clothing:pierce" => jewelry::sexual(sim, actor, req),
         _ => false,
     });
 
-    let garment = || Slot::new("garment", &["clothing:Garment"]);
-    let person = || Slot::new("wearer", &["base:Person"]).optional();
+    let wearable = || {
+        Slot::object(
+            "clothes or jewelry",
+            &["clothing:Garment", "clothing:Jewelry", "body:HairAccessory"],
+        )
+    };
+    let person = || Slot::new("on", &["base:Person"]).optional();
+    let garment = || Slot::object("garment", &["clothing:Garment"]);
 
+    // Putting on anything worn: a garment, jewelry (in a piercing, on a finger, round the neck), or something
+    // in the hair. Where jewelry goes is inferred unless the request names a body part.
     agency::define(
         sim,
         ActionDef::new("clothing:put_on")
             .form(
                 Form::new()
-                    .slot(garment())
+                    .slot(wearable())
                     .slot(person())
+                    .refs(Slot::new("in", &["base:BodyPart"]).optional())
                     .param(
                         "mode",
                         ParamKind::Choice {
@@ -851,38 +802,81 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                             default: Some(0.0),
                         },
                         true,
-                    ),
+                    )
+                    .param("through", ParamKind::Flag, true)
+                    .implicit("part", ParamKind::Text)
+                    .implicit("feature", ParamKind::Text),
             )
+            .infer(|sim, actor, req| {
+                let who = wearer(sim, actor, req);
+                jewelry::infer_spot(sim, who, req);
+            })
             .validate(|sim, actor, req| {
                 let g = *req
                     .targets
                     .first()
                     .ok_or_else(|| refuse("base:bad_request", "expects [garment]"))?;
-                check_put_on(sim, actor, wearer(sim, actor, req), g, mode_of(req))
+                let who = wearer(sim, actor, req);
+                present(sim, actor, who)?;
+                match Wearable::of(sim, g) {
+                    Wearable::Garment => check_put_on(sim, actor, who, g, mode_of(req)),
+                    Wearable::Jewelry => {
+                        let through = req
+                            .params
+                            .get("through")
+                            .and_then(|v| v.as_bool())
+                            .unwrap_or(true);
+                        jewelry::check_on(
+                            sim,
+                            actor,
+                            who,
+                            g,
+                            jewelry::spot_param(req).as_ref(),
+                            through,
+                        )
+                    }
+                    Wearable::Hair => worldsim_body::styling::check_in_hair(sim, actor, who, g),
+                    Wearable::Not => Err(refuse("clothing:not_garment", name(sim, g))),
+                }
             })
             .duration(|sim, actor, req, _| {
-                wear::dressing_time(sim, actor, wearer(sim, actor, req), req.targets[0])
+                let g = req.targets[0];
+                match Wearable::of(sim, g) {
+                    Wearable::Garment => {
+                        wear::dressing_time(sim, actor, wearer(sim, actor, req), g)
+                    }
+                    Wearable::Jewelry => {
+                        let pierced = jewelry::jewelry(sim, g).is_some_and(|j| j.kind.pierces());
+                        Duration::secs(if pierced { 45 } else { 12 })
+                    }
+                    _ => Duration::secs(20),
+                }
             })
             .effect(|sim, actor, req, _| {
-                let fastened = req
-                    .params
-                    .get("fastened")
-                    .and_then(|v| v.as_bool())
-                    .unwrap_or(true);
-                let pull = req
-                    .params
-                    .get("pull")
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(0.0) as f32;
-                put_on_now(
-                    sim,
-                    actor,
-                    wearer(sim, actor, req),
-                    req.targets[0],
-                    mode_of(req),
-                    fastened,
-                    pull,
-                );
+                let g = req.targets[0];
+                let who = wearer(sim, actor, req);
+                match Wearable::of(sim, g) {
+                    Wearable::Garment => {
+                        let fastened = req
+                            .params
+                            .get("fastened")
+                            .and_then(|v| v.as_bool())
+                            .unwrap_or(true);
+                        let pull = req
+                            .params
+                            .get("pull")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or(0.0) as f32;
+                        put_on_now(sim, actor, who, g, mode_of(req), fastened, pull);
+                    }
+                    Wearable::Jewelry => {
+                        if let Some(spot) = jewelry::spot_param(req) {
+                            jewelry::put_on(sim, actor, who, g, spot);
+                        }
+                    }
+                    Wearable::Hair => worldsim_body::styling::put_in_hair(sim, who, g),
+                    Wearable::Not => {}
+                }
                 Step::Done
             }),
     )?;
@@ -891,20 +885,31 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         sim,
         ActionDef::new("clothing:take_off")
             .form(
-                Form::new().slot(garment()).slot(
-                    Slot::new(
-                        "into",
-                        &["clothing:Wardrobe", "clothing:Hamper", "base:Container"],
-                    )
-                    .optional(),
-                ),
+                Form::new()
+                    .slot(Slot::object(
+                        "what you're wearing",
+                        &["clothing:Worn", "clothing:WornJewelry", "body:InHair"],
+                    ))
+                    .slot(
+                        Slot::new(
+                            "into",
+                            &["clothing:Wardrobe", "clothing:Hamper", "base:Container"],
+                        )
+                        .optional(),
+                    ),
             )
             .validate(|sim, actor, req| {
                 let g = *req
                     .targets
                     .first()
                     .ok_or_else(|| refuse("base:bad_request", "expects [garment]"))?;
-                check_take_off(sim, actor, g)?;
+                if jewelry::worn_jewelry(sim, g).is_some() {
+                    jewelry::check_off(sim, actor, g)?;
+                } else if let Some(by) = worldsim_body::styling::worn_in_hair(sim, g) {
+                    present(sim, actor, by)?;
+                } else {
+                    check_take_off(sim, actor, g)?;
+                }
                 if let Some(into) = into_of(sim, req)
                     && !care::reachable(sim, actor, into)
                 {
@@ -914,11 +919,25 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             })
             .duration(|sim, actor, req, _| {
                 let g = req.targets[0];
+                if jewelry::worn_jewelry(sim, g).is_some() {
+                    return Duration::secs(20);
+                }
+                if worldsim_body::styling::worn_in_hair(sim, g).is_some() {
+                    return Duration::secs(10);
+                }
                 let who = wear::worn_by(sim, g).map(|w| w.by).unwrap_or(actor);
                 scaled(wear::dressing_time(sim, actor, who, g), 0.6)
             })
             .effect(|sim, actor, req, _| {
-                take_off_now(sim, actor, req.targets[0], into_of(sim, req));
+                let g = req.targets[0];
+                let into = into_of(sim, req);
+                if jewelry::worn_jewelry(sim, g).is_some() {
+                    jewelry::take_off(sim, actor, g, into);
+                } else if worldsim_body::styling::worn_in_hair(sim, g).is_some() {
+                    worldsim_body::styling::take_from_hair(sim, g, into.unwrap_or(actor));
+                } else {
+                    take_off_now(sim, actor, g, into);
+                }
                 Step::Done
             }),
     )?;
@@ -1045,87 +1064,6 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             )
             .effect(|sim, actor, req, _| {
                 apply_adjust(sim, actor, req);
-                Step::Done
-            }),
-    )?;
-
-    agency::define(
-        sim,
-        ActionDef::new("clothing:insert_jewelry")
-            .form(
-                Form::new()
-                    .target("jewelry", &["clothing:Jewelry"])
-                    .slot(person())
-                    .param("part", ParamKind::Text, false)
-                    .param("feature", ParamKind::Text, false)
-                    .param("through", ParamKind::Flag, true),
-            )
-            .validate(validate_jewelry)
-            .duration(|_, _, _, _| Duration::secs(45))
-            .effect(|sim, actor, req, _| {
-                let j = req.targets[0];
-                let who = wearer(sim, actor, req);
-                let Some(hole) = hole_param(req) else {
-                    return Step::Done;
-                };
-                let through = covering_hole(sim, who, &hole);
-                for g in &through {
-                    let mut c = care::care(sim, *g);
-                    let (face, at) = (crate::figure::Face::FrontLeft, Lv::Bust);
-                    c.damage.push(Damage {
-                        kind: DamageKind::Pinhole,
-                        face,
-                        at,
-                        size_mm: 1.0,
-                        what: String::new(),
-                    });
-                    g.view(&sim.world).set(c);
-                }
-                space::put_in(sim, j, who);
-                j.view(&sim.world).set(InPiercing {
-                    by: who,
-                    hole,
-                    through,
-                });
-                let cause = if actor == who {
-                    Cause::Themselves
-                } else {
-                    Cause::Other
-                };
-                wear::refit(sim, who, cause);
-                Step::Done
-            }),
-    )?;
-
-    agency::define(
-        sim,
-        ActionDef::new("clothing:remove_jewelry")
-            .form(Form::new().target("jewelry", &["clothing:InPiercing"]))
-            .validate(|sim, actor, req| {
-                let j = *req
-                    .targets
-                    .first()
-                    .ok_or_else(|| refuse("base:bad_request", "expects [jewelry]"))?;
-                let p = j
-                    .view(&sim.world)
-                    .try_cloned::<&InPiercing>()
-                    .ok_or_else(|| refuse("clothing:not_worn", name(sim, j)))?;
-                present(sim, actor, p.by)
-            })
-            .duration(|_, _, _, _| Duration::secs(25))
-            .effect(|sim, actor, req, _| {
-                let j = req.targets[0];
-                let Some(p) = j.view(&sim.world).try_cloned::<&InPiercing>() else {
-                    return Step::Done;
-                };
-                j.view(&sim.world).remove(InPiercing::id());
-                space::put_in(sim, j, actor);
-                let cause = if actor == p.by {
-                    Cause::Themselves
-                } else {
-                    Cause::Other
-                };
-                wear::refit(sim, p.by, cause);
                 Step::Done
             }),
     )?;

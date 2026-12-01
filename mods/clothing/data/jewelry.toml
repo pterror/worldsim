@@ -54,3 +54,125 @@ relations = [["base:MadeOf", "fabric/metal"]]
 components."base:Name" = { text = "captive bead ring" }
 components."base:Mass" = { mg = 3000 }
 components."clothing:Jewelry" = { kind = "ring", reach_mm = 5.0, features = ["piercing", "navel", "nipple"] }
+
+# ----- worn round the body ------------------------------------------------------------------------------
+# `inner_mm` is the reference size: a ring's or bangle's inner circumference, a chain's length. Instances
+# are sized with `clothing:Sized.girth`. Bands go on the fingers they name (any finger if none).
+
+[[def]]
+id = "jewelry/wedding_band"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "wedding ring" }
+components."base:Mass" = { mg = 4000 }
+components."clothing:Jewelry" = { kind = "band", features = ["ring_finger"], inner_mm = 56.0 }
+components."base:Look" = { icon = "mdi:ring", color = "#d4af37", tags = ["tag/jewelry"] }
+
+[[def]]
+id = "jewelry/engagement_ring"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "engagement ring" }
+components."base:Mass" = { mg = 3500 }
+components."clothing:Jewelry" = { kind = "band", features = ["ring_finger"], inner_mm = 54.0 }
+components."base:Look" = { icon = "mdi:diamond-stone", color = "#e5e4e2", tags = ["tag/jewelry"] }
+
+[[def]]
+id = "jewelry/silver_ring"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "silver ring" }
+components."base:Mass" = { mg = 3000 }
+components."clothing:Jewelry" = { kind = "band", features = ["index_finger", "middle_finger", "ring_finger", "little_finger"], inner_mm = 57.0 }
+components."base:Look" = { icon = "mdi:ring", color = "#c0c0c0", tags = ["tag/jewelry"] }
+
+[[def]]
+id = "jewelry/signet_ring"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "signet ring" }
+components."base:Mass" = { mg = 9000 }
+components."clothing:Jewelry" = { kind = "band", features = ["little_finger", "ring_finger"], inner_mm = 56.0 }
+components."base:Look" = { icon = "mdi:ring", color = "#d4af37", tags = ["tag/jewelry"] }
+
+[[def]]
+id = "jewelry/thumb_ring"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "thumb ring" }
+components."base:Mass" = { mg = 5000 }
+components."clothing:Jewelry" = { kind = "band", features = ["thumb"], inner_mm = 66.0 }
+components."base:Look" = { icon = "mdi:ring", color = "#c0c0c0", tags = ["tag/jewelry"] }
+
+[[def]]
+id = "jewelry/pendant_necklace"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "pendant necklace" }
+components."base:Mass" = { mg = 6000 }
+components."clothing:Jewelry" = { kind = "chain", features = ["throat"], inner_mm = 450.0 }
+components."base:Look" = { icon = "mdi:necklace", color = "#d4af37", tags = ["tag/jewelry"] }
+
+[[def]]
+id = "jewelry/chain_necklace"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "chain necklace" }
+components."base:Mass" = { mg = 9000 }
+components."clothing:Jewelry" = { kind = "chain", features = ["throat"], inner_mm = 500.0 }
+components."base:Look" = { icon = "mdi:necklace", color = "#c0c0c0", tags = ["tag/jewelry"] }
+
+[[def]]
+id = "jewelry/choker"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "choker" }
+components."base:Mass" = { mg = 5000 }
+components."clothing:Jewelry" = { kind = "chain", features = ["throat"], inner_mm = 360.0 }
+components."base:Look" = { icon = "mdi:necklace", color = "#2b2b2b", tags = ["tag/jewelry"] }
+
+[[def]]
+id = "jewelry/chain_bracelet"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "chain bracelet" }
+components."base:Mass" = { mg = 5000 }
+components."clothing:Jewelry" = { kind = "chain", features = ["wrist"], inner_mm = 185.0 }
+components."base:Look" = { icon = "mdi:link-variant", color = "#c0c0c0", tags = ["tag/jewelry"] }
+
+[[def]]
+id = "jewelry/bangle"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "bangle" }
+components."base:Mass" = { mg = 18000 }
+components."clothing:Jewelry" = { kind = "bangle", features = ["wrist"], inner_mm = 205.0 }
+components."base:Look" = { icon = "mdi:circle-outline", color = "#d4af37", tags = ["tag/jewelry"] }
+
+[[def]]
+id = "jewelry/anklet"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "fabric/metal"]]
+components."base:Name" = { text = "anklet" }
+components."base:Mass" = { mg = 4000 }
+components."clothing:Jewelry" = { kind = "chain", features = ["ankle"], inner_mm = 245.0 }
+components."base:Look" = { icon = "mdi:link-variant", color = "#c0c0c0", tags = ["tag/jewelry"] }
+
+[[def]]
+id = "item/piercing_needle"
+prefab = true
+tags = ["base:Item", "clothing:PiercingNeedle"]
+components."base:Name" = { text = "sterile piercing needles" }
+components."base:Mass" = { mg = 20000 }
+components."base:Volume" = { ul = 50000 }
+components."base:Look" = { icon = "mdi:needle" }

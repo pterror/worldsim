@@ -479,12 +479,16 @@ pub fn complete_work(sim: &mut Sim, e: Ent) -> Result<(), String> {
                     obj: "her".into(),
                     poss: "her".into(),
                     plural: false,
+                    young: "girl".into(),
+                    grown: "woman".into(),
                 },
                 "he" => crate::word::Pronouns {
                     subj: "he".into(),
                     obj: "him".into(),
                     poss: "his".into(),
                     plural: false,
+                    young: "boy".into(),
+                    grown: "man".into(),
                 },
                 _ => crate::word::Pronouns::default(),
             };

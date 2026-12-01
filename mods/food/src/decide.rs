@@ -54,7 +54,9 @@ pub fn as_is(sim: &Sim, food: Ent) -> f32 {
     if state::made(sim, food).is_some_and(|_| !food.view(&sim.world).has(Part::id())) {
         return 1.0;
     }
-    state::food_of(&sim.world, food).map(|f| f.snack).unwrap_or(0.0)
+    state::food_of(&sim.world, food)
+        .map(|f| f.snack)
+        .unwrap_or(0.0)
 }
 
 fn edible_now(sim: &Sim, who: Ent, food: Ent, h: f64) -> bool {
@@ -97,7 +99,7 @@ fn eat_candidates(sim: &Sim, who: Ent, pool: &[Ent], h: f64) -> Vec<(f32, Ent)> 
 }
 
 /// Eaters for a meal cooked here now: the cook and household members nearby who could eat.
-fn eaters(sim: &Sim, cook: Ent, kitchen: Ent, here: Ent) -> Vec<Ent> {
+pub(crate) fn eaters(sim: &Sim, cook: Ent, kitchen: Ent, here: Ent) -> Vec<Ent> {
     let mut places = vec![here];
     places.extend(space::exits(sim, here).into_iter().map(|x| x.to));
     let mut out = vec![cook];
@@ -131,7 +133,10 @@ fn recipe_liking(sim: &Sim, palate: &Palate, r: Ent, rec: &recipe::Recipe) -> f3
         return 0.0;
     };
     let p = recipe::kind_profile(&f);
-    if p.traits.iter().any(|t| palate.avoid.contains(t) || palate.allergies.contains(t)) {
+    if p.traits
+        .iter()
+        .any(|t| palate.avoid.contains(t) || palate.allergies.contains(t))
+    {
         return -3.0;
     }
     let mut l = palate.flavor_fit(&p.flavor) * 0.6 + palate.learned(r) * 0.5;
@@ -142,7 +147,7 @@ fn recipe_liking(sim: &Sim, palate: &Palate, r: Ent, rec: &recipe::Recipe) -> f3
 }
 
 /// Whether a course is something to cook as a meal (not a sauce, stock or bread made for later).
-fn is_meal(course: &str) -> bool {
+pub(crate) fn is_meal(course: &str) -> bool {
     !matches!(course, "sauce" | "component" | "bread" | "drink")
 }
 
@@ -158,7 +163,14 @@ fn course_fits(course: &str, t: Time) -> f32 {
     }
 }
 
-fn propose_cooking(sim: &Sim, actor: Ent, here: Ent, kitchen: Ent, pool: &[Ent], out: &mut Vec<ActionRequest>) {
+fn propose_cooking(
+    sim: &Sim,
+    actor: Ent,
+    here: Ent,
+    kitchen: Ent,
+    pool: &[Ent],
+    out: &mut Vec<ActionRequest>,
+) {
     let Some(cook) = get::<Cook>(sim, actor) else {
         return;
     };
@@ -211,12 +223,20 @@ fn propose_cooking(sim: &Sim, actor: Ent, here: Ent, kitchen: Ent, pool: &[Ent],
         let total_min: f32 = rec
             .steps
             .iter()
-            .map(|s| s.minutes + if s.wait <= cook::ATTENDED_WAIT_MIN && !s.chill { s.wait } else { 0.0 })
+            .map(|s| {
+                s.minutes
+                    + if s.wait <= cook::ATTENDED_WAIT_MIN && !s.chill {
+                        s.wait
+                    } else {
+                        0.0
+                    }
+            })
             .sum();
         let detour = if plan.0 == r { 0.0 } else { 0.15 };
-        let score = recipe_liking(sim, &palate, r, &rec) + fit * 0.4 + course_fits(&rec.course, now)
-            - total_min / 240.0
-            - detour;
+        let score =
+            recipe_liking(sim, &palate, r, &rec) + fit * 0.4 + course_fits(&rec.course, now)
+                - total_min / 240.0
+                - detour;
         scored.push((score, plan.0, plan.1));
     }
     scored.sort_by(|a, b| b.0.total_cmp(&a.0));
@@ -272,7 +292,8 @@ fn improvisation(
             continue;
         };
         let probe = probe_profile(sim, &m, &picked);
-        let score = cook::composition_score(sim, &m, &picked, &probe) + palate.flavor_fit(&probe.flavor) * 0.3;
+        let score = cook::composition_score(sim, &m, &picked, &probe)
+            + palate.flavor_fit(&probe.flavor) * 0.3;
         if best.as_ref().is_none_or(|(s, _, _)| score > *s) {
             best = Some((score, mid, picked));
         }
@@ -295,7 +316,9 @@ fn probe_profile(sim: &Sim, m: &Method, picked: &[(Ent, f32)]) -> state::Profile
     let mut mixer = recipe::Mixer::default();
     for &(i, g) in picked {
         let p = state::profile(sim, i).unwrap_or_default();
-        let pot = state::food_of(&sim.world, i).map(|f| f.potency).unwrap_or(1.0);
+        let pot = state::food_of(&sim.world, i)
+            .map(|f| f.potency)
+            .unwrap_or(1.0);
         mixer.add(&p, g, pot);
     }
     let solids: f32 = picked.iter().map(|(_, g)| *g).sum();
@@ -358,7 +381,11 @@ fn propose_prep(sim: &Sim, actor: Ent, pool: &[Ent], out: &mut Vec<ActionRequest
             continue;
         }
         for s in &rec.steps {
-            for i in s.inputs.iter().filter(|i| i.stale_min > 0.0 && !i.kind.is_none()) {
+            for i in s
+                .inputs
+                .iter()
+                .filter(|i| i.stale_min > 0.0 && !i.kind.is_none())
+            {
                 let ready = pool.iter().any(|f| {
                     stock::is_kind(sim, *f, i.kind)
                         && state::state(sim, *f).is_some_and(|st| st.stale >= i.stale_min * 0.6)
@@ -377,7 +404,8 @@ fn propose_prep(sim: &Sim, actor: Ent, pool: &[Ent], out: &mut Vec<ActionRequest
                     let need_g = i.g * 1.1;
                     let made_g = recipe::nominal(sim, &mrec, &mut Default::default()).1;
                     let scale = (need_g / made_g.max(1.0)).max(0.5);
-                    let (missing, _) = feasibility_with(sim, &caps, &st, &mrec, scale, &[], None, &[]);
+                    let (missing, _) =
+                        feasibility_with(sim, &caps, &st, &mrec, scale, &[], None, &[]);
                     if missing.is_empty() {
                         out.push(
                             ActionRequest::new("food:cook")
@@ -395,7 +423,7 @@ fn propose_prep(sim: &Sim, actor: Ent, pool: &[Ent], out: &mut Vec<ActionRequest
 
 fn propose_stowing(sim: &Sim, actor: Ent, here: Ent, out: &mut Vec<ActionRequest>) {
     let now = sim.now();
-    for item in space::contents(sim, actor) {
+    for item in worldsim_base::carry::at_hand(sim, actor) {
         let Some(f) = state::food_of(&sim.world, item) else {
             continue;
         };
@@ -448,8 +476,9 @@ fn propose_discard(sim: &Sim, actor: Ent, here: Ent, out: &mut Vec<ActionRequest
             continue;
         }
         let old_leftover = state::made(sim, item).is_some()
-            && state::state(sim, item)
-                .is_some_and(|s| (now - s.made).as_hours_f64() > 24.0 * (6.0 - 3.0 * caution as f64));
+            && state::state(sim, item).is_some_and(|s| {
+                (now - s.made).as_hours_f64() > 24.0 * (6.0 - 3.0 * caution as f64)
+            });
         if state::looks_spoiled(sim, item) || old_leftover {
             out.push(
                 ActionRequest::new("food:discard")
@@ -483,7 +512,7 @@ fn still_to_buy(sim: &Sim, actor: Ent, kitchen: Ent) -> Vec<(Ent, f32)> {
 fn propose_shopping(sim: &Sim, actor: Ent, here: Ent, kitchen: Ent, out: &mut Vec<ActionRequest>) {
     let now = sim.now();
     let go_home = here != kitchen
-        && space::contents(sim, actor)
+        && worldsim_base::carry::at_hand(sim, actor)
             .iter()
             .any(|e| state::is_food(sim, *e));
     let home = |out: &mut Vec<ActionRequest>| {
@@ -515,7 +544,11 @@ fn propose_shopping(sim: &Sim, actor: Ent, here: Ent, kitchen: Ent, out: &mut Ve
     {
         let mut items = Vec::new();
         for (kind, grams) in &list {
-            items.extend(stock::units_on_shelf(sim, shop, *kind, *grams).into_iter().filter(|i| space::place_of(sim, *i) == Some(here)));
+            items.extend(
+                stock::units_on_shelf(sim, shop, *kind, *grams)
+                    .into_iter()
+                    .filter(|i| space::place_of(sim, *i) == Some(here)),
+            );
         }
         if !items.is_empty() {
             let mut req = ActionRequest::new("society:buy")
@@ -566,8 +599,7 @@ fn propose_finding_food(sim: &Sim, actor: Ent, here: Ent, h: f64, out: &mut Vec<
             && worldsim_base::access::permitted(sim, actor, f)
             && is_mine(sim, actor, f, h)
             && edible_now(sim, actor, f, h)
-    })
-    {
+    }) {
         out.push(
             ActionRequest::new("base:go")
                 .target(k)
@@ -598,8 +630,8 @@ fn proposer(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
         let Some(rec) = recipe::recipe(sim, bb.recipe) else {
             continue;
         };
-        meal_underway |= is_meal(&rec.course)
-            && (bb.for_whom.is_empty() || bb.for_whom.contains(&actor));
+        meal_underway |=
+            is_meal(&rec.course) && (bb.for_whom.is_empty() || bb.for_whom.contains(&actor));
         // Carrying on with a batch whose wait is over, unless someone else is at it now.
         if cook_age
             && !being_cooked_by_other(sim, actor, b, &bb)
@@ -694,7 +726,9 @@ fn appraiser(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
                 return 0.0;
             };
             let liking = get::<Palate>(sim, actor)
-                .and_then(|pal| state::profile(sim, food).map(|pr| liking_of(sim, actor, &pal, food, &pr)))
+                .and_then(|pal| {
+                    state::profile(sim, food).map(|pr| liking_of(sim, actor, &pal, food, &pr))
+                })
                 .unwrap_or(0.0) as f64;
             let served = state::made(sim, food).is_some_and(|m| m.for_whom.contains(&actor));
             let plain = (as_is(sim, food) as f64 - 0.8) * 0.6;
@@ -703,7 +737,11 @@ fn appraiser(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
         ("food:cook", Some("food:resume")) => 1.0,
         ("food:cook", Some("food:prep")) => 0.25 - h * 0.3,
         ("food:cook", _) => {
-            let expect = req.params.get("expect").and_then(|e| e.as_f64()).unwrap_or(0.0);
+            let expect = req
+                .params
+                .get("expect")
+                .and_then(|e| e.as_f64())
+                .unwrap_or(0.0);
             let skill = get::<Cook>(sim, actor).map(|c| c.skill).unwrap_or(0.3) as f64;
             let others = req.refs.len().saturating_sub(2) as f64;
             h * 1.7 - 0.45 + meal * 0.35 + expect * 0.3 + skill * 0.2 + others * 0.08
@@ -714,12 +752,16 @@ fn appraiser(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
         ("society:buy", Some("food:shop")) => 0.7,
         ("base:go", Some("food:shop")) => 0.3,
         ("base:go", Some("food:home")) => {
-            let carrying = space::contents(sim, actor)
+            let carrying = worldsim_base::carry::at_hand(sim, actor)
                 .iter()
                 .any(|e| state::is_food(sim, *e));
             // Taking food home to put away matters whether or not one is hungry; going home to eat, as hungry.
             let to_eat = h * 1.6 - 0.6;
-            if carrying { 0.6 + to_eat.max(0.0) } else { to_eat }
+            if carrying {
+                0.6 + to_eat.max(0.0)
+            } else {
+                to_eat
+            }
         }
         _ => 0.0,
     }

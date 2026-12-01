@@ -1,0 +1,592 @@
+# What bodies look like: skin tones with the hair and eye colors that go with them, hair shades (with the
+# colorist's depth level, 1 black to 10 lightest blonde), eye colors, haircuts, hairstyles, birthmarks and
+# tattoo motifs; and the things people change their looks with (dyes, hair accessories, toothbrushes,
+# tattoo machines).
+
+# ----- hair shades --------------------------------------------------------------------------------------
+
+[[def]]
+id = "hair/black"
+components."body:HairShade" = { label = "black", color = "#1c1a19", depth = 1 }
+
+[[def]]
+id = "hair/dark_brown"
+components."body:HairShade" = { label = "dark brown", color = "#3b2a20", depth = 3 }
+
+[[def]]
+id = "hair/brown"
+components."body:HairShade" = { label = "brown", color = "#5a3d2b", depth = 4 }
+
+[[def]]
+id = "hair/light_brown"
+components."body:HairShade" = { label = "light brown", color = "#7b5b3e", depth = 5 }
+
+[[def]]
+id = "hair/dark_blonde"
+components."body:HairShade" = { label = "dark blonde", color = "#9c7b52", depth = 6 }
+
+[[def]]
+id = "hair/blonde"
+components."body:HairShade" = { label = "blonde", color = "#c9a86a", depth = 8 }
+
+[[def]]
+id = "hair/platinum"
+components."body:HairShade" = { label = "platinum blonde", color = "#e6dcc0", depth = 10 }
+
+[[def]]
+id = "hair/auburn"
+components."body:HairShade" = { label = "auburn", color = "#7a3b22", depth = 5, warm = true }
+
+[[def]]
+id = "hair/red"
+components."body:HairShade" = { label = "red", color = "#a9471f", depth = 6, warm = true }
+
+[[def]]
+id = "hair/strawberry_blonde"
+components."body:HairShade" = { label = "strawberry blonde", color = "#c98e5e", depth = 8, warm = true }
+
+[[def]]
+id = "hair/brassy"
+components."body:HairShade" = { label = "brassy orange", color = "#c47a35", depth = 6, warm = true }
+
+[[def]]
+id = "hair/yellow_blonde"
+components."body:HairShade" = { label = "yellowish blonde", color = "#d9bd6a", depth = 8, warm = true }
+
+# Fashion shades: dyed onto pre-lightened hair.
+[[def]]
+id = "hair/pink"
+components."body:HairShade" = { label = "pink", color = "#e27aa8", depth = 9, fashion = true }
+
+[[def]]
+id = "hair/blue"
+components."body:HairShade" = { label = "blue", color = "#3a6fd1", depth = 7, fashion = true }
+
+[[def]]
+id = "hair/purple"
+components."body:HairShade" = { label = "purple", color = "#7a4bb3", depth = 6, fashion = true }
+
+[[def]]
+id = "hair/green"
+components."body:HairShade" = { label = "green", color = "#3f9c6b", depth = 7, fashion = true }
+
+[[def]]
+id = "hair/silver"
+components."body:HairShade" = { label = "silver", color = "#c7c9cc", depth = 10, fashion = true }
+
+[[def]]
+id = "hair/burgundy"
+components."body:HairShade" = { label = "burgundy", color = "#6b1f2e", depth = 3, warm = true, fashion = true }
+
+# ----- eye colors --------------------------------------------------------------------------------------
+
+[[def]]
+id = "eyes/dark_brown"
+components."body:EyeShade" = { label = "dark brown", color = "#3b2416" }
+
+[[def]]
+id = "eyes/brown"
+components."body:EyeShade" = { label = "brown", color = "#6b4226" }
+
+[[def]]
+id = "eyes/amber"
+components."body:EyeShade" = { label = "amber", color = "#a8742d" }
+
+[[def]]
+id = "eyes/hazel"
+components."body:EyeShade" = { label = "hazel", color = "#8a7440" }
+
+[[def]]
+id = "eyes/green"
+components."body:EyeShade" = { label = "green", color = "#5d7f4a" }
+
+[[def]]
+id = "eyes/grey"
+components."body:EyeShade" = { label = "grey", color = "#8a9399" }
+
+[[def]]
+id = "eyes/blue"
+components."body:EyeShade" = { label = "blue", color = "#5c84b1" }
+
+[[def]]
+id = "eyes/light_blue"
+components."body:EyeShade" = { label = "pale blue", color = "#8fb3d6" }
+
+# A newborn's eyes before their color settles, over the first year.
+[[def]]
+id = "eyes/newborn"
+components."body:EyeShade" = { label = "slate blue-grey", color = "#6f7f8f" }
+
+# ----- skin tones ---------------------------------------------------------------------------------------
+# `weight` is how common a tone is in the setting; `hair` and `eyes` how common each natural shade is among
+# people of that tone; `freckling` the mean tendency to freckle (0 to 1); `moles` the mean count of
+# noticeable moles on an adult.
+
+[[def]]
+id = "skin/porcelain"
+components."body:SkinTone" = { label = "very pale", color = "#f3dccb", weight = 4.0, freckling = 0.55, moles = 6.0, hair = [
+  { of = "hair/red", weight = 3.0 }, { of = "hair/strawberry_blonde", weight = 2.0 }, { of = "hair/auburn", weight = 2.0 },
+  { of = "hair/blonde", weight = 3.0 }, { of = "hair/light_brown", weight = 3.0 }, { of = "hair/brown", weight = 2.0 },
+], eyes = [
+  { of = "eyes/blue", weight = 4.0 }, { of = "eyes/light_blue", weight = 2.0 }, { of = "eyes/green", weight = 3.0 },
+  { of = "eyes/grey", weight = 2.0 }, { of = "eyes/hazel", weight = 1.0 },
+] }
+
+[[def]]
+id = "skin/fair"
+components."body:SkinTone" = { label = "fair", color = "#eccbb0", weight = 14.0, freckling = 0.3, moles = 5.0, hair = [
+  { of = "hair/blonde", weight = 3.0 }, { of = "hair/dark_blonde", weight = 4.0 }, { of = "hair/light_brown", weight = 5.0 },
+  { of = "hair/brown", weight = 5.0 }, { of = "hair/dark_brown", weight = 3.0 }, { of = "hair/auburn", weight = 0.6 },
+  { of = "hair/red", weight = 0.4 }, { of = "hair/platinum", weight = 0.3 },
+], eyes = [
+  { of = "eyes/blue", weight = 4.0 }, { of = "eyes/grey", weight = 1.5 }, { of = "eyes/green", weight = 1.5 },
+  { of = "eyes/hazel", weight = 2.0 }, { of = "eyes/brown", weight = 3.0 }, { of = "eyes/light_blue", weight = 1.0 },
+] }
+
+[[def]]
+id = "skin/light"
+components."body:SkinTone" = { label = "light", color = "#ddb491", weight = 14.0, freckling = 0.15, moles = 4.0, hair = [
+  { of = "hair/brown", weight = 5.0 }, { of = "hair/dark_brown", weight = 6.0 }, { of = "hair/light_brown", weight = 2.0 },
+  { of = "hair/black", weight = 2.0 }, { of = "hair/dark_blonde", weight = 1.0 },
+], eyes = [
+  { of = "eyes/brown", weight = 5.0 }, { of = "eyes/hazel", weight = 2.5 }, { of = "eyes/green", weight = 1.0 },
+  { of = "eyes/blue", weight = 1.0 }, { of = "eyes/dark_brown", weight = 2.0 }, { of = "eyes/amber", weight = 0.5 },
+] }
+
+[[def]]
+id = "skin/olive"
+components."body:SkinTone" = { label = "olive", color = "#c49a6c", weight = 12.0, freckling = 0.06, moles = 3.0, hair = [
+  { of = "hair/dark_brown", weight = 6.0 }, { of = "hair/black", weight = 5.0 }, { of = "hair/brown", weight = 2.0 },
+], eyes = [
+  { of = "eyes/brown", weight = 4.0 }, { of = "eyes/dark_brown", weight = 4.0 }, { of = "eyes/hazel", weight = 1.5 },
+  { of = "eyes/green", weight = 0.5 }, { of = "eyes/amber", weight = 0.5 },
+] }
+
+[[def]]
+id = "skin/tan"
+components."body:SkinTone" = { label = "golden brown", color = "#a97a50", weight = 10.0, freckling = 0.03, moles = 2.0, hair = [
+  { of = "hair/black", weight = 7.0 }, { of = "hair/dark_brown", weight = 4.0 },
+], eyes = [
+  { of = "eyes/dark_brown", weight = 6.0 }, { of = "eyes/brown", weight = 3.0 }, { of = "eyes/amber", weight = 0.5 },
+  { of = "eyes/hazel", weight = 0.5 },
+] }
+
+[[def]]
+id = "skin/brown"
+components."body:SkinTone" = { label = "brown", color = "#7e5434", weight = 10.0, freckling = 0.02, moles = 1.5, hair = [
+  { of = "hair/black", weight = 9.0 }, { of = "hair/dark_brown", weight = 2.0 },
+], eyes = [
+  { of = "eyes/dark_brown", weight = 8.0 }, { of = "eyes/brown", weight = 2.0 }, { of = "eyes/amber", weight = 0.3 },
+] }
+
+[[def]]
+id = "skin/dark"
+components."body:SkinTone" = { label = "dark brown", color = "#5a3a24", weight = 9.0, freckling = 0.01, moles = 1.0, hair = [
+  { of = "hair/black", weight = 10.0 }, { of = "hair/dark_brown", weight = 1.0 },
+], eyes = [
+  { of = "eyes/dark_brown", weight = 9.0 }, { of = "eyes/brown", weight = 1.0 },
+] }
+
+[[def]]
+id = "skin/deep"
+components."body:SkinTone" = { label = "deep brown", color = "#3d281b", weight = 6.0, freckling = 0.01, moles = 1.0, hair = [
+  { of = "hair/black", weight = 1.0 },
+], eyes = [
+  { of = "eyes/dark_brown", weight = 1.0 },
+] }
+
+# ----- haircuts -----------------------------------------------------------------------------------------
+# A cut keeps its shape while the hair is between `min_mm` and `max_mm` long; past that it has grown out.
+# `typical_mm` is the length it is cut to. `textures` limits a cut to hair it suits (empty: any).
+
+[[def]]
+id = "cut/shaved"
+components."body:HairCut" = { label = "shaved head", min_mm = 0.0, max_mm = 3.0, typical_mm = 0.5, icon = "mdi:face-man-shimmer" }
+
+[[def]]
+id = "cut/buzz"
+components."body:HairCut" = { label = "buzz cut", min_mm = 2.0, max_mm = 14.0, typical_mm = 6.0, icon = "mdi:content-cut" }
+
+[[def]]
+id = "cut/crew"
+components."body:HairCut" = { label = "crew cut", min_mm = 8.0, max_mm = 35.0, typical_mm = 20.0, icon = "mdi:content-cut" }
+
+[[def]]
+id = "cut/fade"
+components."body:HairCut" = { label = "fade", min_mm = 10.0, max_mm = 45.0, typical_mm = 25.0, icon = "mdi:content-cut" }
+
+[[def]]
+id = "cut/short_back_sides"
+components."body:HairCut" = { label = "short back and sides", min_mm = 20.0, max_mm = 75.0, typical_mm = 45.0, icon = "mdi:content-cut" }
+
+[[def]]
+id = "cut/undercut"
+components."body:HairCut" = { label = "undercut", min_mm = 40.0, max_mm = 160.0, typical_mm = 90.0, icon = "mdi:content-cut" }
+
+[[def]]
+id = "cut/pixie"
+components."body:HairCut" = { label = "pixie cut", min_mm = 20.0, max_mm = 80.0, typical_mm = 50.0, icon = "mdi:content-cut" }
+
+[[def]]
+id = "cut/bob"
+components."body:HairCut" = { label = "bob", min_mm = 90.0, max_mm = 200.0, typical_mm = 150.0, icon = "mdi:content-cut" }
+
+[[def]]
+id = "cut/lob"
+components."body:HairCut" = { label = "long bob", min_mm = 180.0, max_mm = 290.0, typical_mm = 240.0, icon = "mdi:content-cut" }
+
+[[def]]
+id = "cut/curtain_bangs"
+components."body:HairCut" = { label = "curtain-bang cut", min_mm = 200.0, max_mm = 650.0, typical_mm = 380.0, icon = "mdi:content-cut" }
+
+[[def]]
+id = "cut/layered"
+components."body:HairCut" = { label = "layered cut", min_mm = 220.0, max_mm = 700.0, typical_mm = 420.0, icon = "mdi:content-cut" }
+
+[[def]]
+id = "cut/blunt"
+components."body:HairCut" = { label = "blunt cut", min_mm = 200.0, max_mm = 750.0, typical_mm = 450.0, icon = "mdi:content-cut" }
+
+[[def]]
+id = "cut/tapered_afro"
+components."body:HairCut" = { label = "tapered cut", min_mm = 15.0, max_mm = 90.0, typical_mm = 40.0, textures = ["coily"], icon = "mdi:content-cut" }
+
+# ----- hairstyles ---------------------------------------------------------------------------------------
+# How hair is worn, as arranged (not cut). `hold` styles need something to hold them (a hair tie, pins or
+# a clip). `lasts_h` is how long it stays neat; sleeping or washing the hair undoes styles that last under
+# two days. `textures` limits a style to hair it works with (empty: any).
+
+[[def]]
+id = "style/loose"
+components."body:HairStyle" = { label = "worn loose", min_mm = 0.0, lasts_h = 0.0, icon = "mdi:hair-dryer" }
+
+[[def]]
+id = "style/ponytail"
+components."body:HairStyle" = { label = "in a ponytail", min_mm = 120.0, hold = true, lasts_h = 14.0, icon = "mdi:hair-dryer" }
+
+[[def]]
+id = "style/high_ponytail"
+components."body:HairStyle" = { label = "in a high ponytail", min_mm = 160.0, hold = true, lasts_h = 12.0, icon = "mdi:hair-dryer" }
+
+[[def]]
+id = "style/bun"
+components."body:HairStyle" = { label = "in a bun", min_mm = 180.0, hold = true, lasts_h = 12.0, icon = "mdi:hair-dryer" }
+
+[[def]]
+id = "style/messy_bun"
+components."body:HairStyle" = { label = "in a messy bun", min_mm = 160.0, hold = true, lasts_h = 10.0, icon = "mdi:hair-dryer" }
+
+[[def]]
+id = "style/braid"
+components."body:HairStyle" = { label = "in a braid", min_mm = 200.0, hold = true, lasts_h = 30.0, icon = "mdi:hair-dryer" }
+
+[[def]]
+id = "style/two_braids"
+components."body:HairStyle" = { label = "in two braids", min_mm = 180.0, hold = true, lasts_h = 30.0, icon = "mdi:hair-dryer" }
+
+[[def]]
+id = "style/pigtails"
+components."body:HairStyle" = { label = "in pigtails", min_mm = 120.0, hold = true, lasts_h = 14.0, icon = "mdi:hair-dryer" }
+
+[[def]]
+id = "style/half_up"
+components."body:HairStyle" = { label = "half up", min_mm = 150.0, hold = true, lasts_h = 14.0, icon = "mdi:hair-dryer" }
+
+[[def]]
+id = "style/slicked_back"
+components."body:HairStyle" = { label = "slicked back", min_mm = 30.0, lasts_h = 14.0, icon = "mdi:hair-dryer" }
+
+[[def]]
+id = "style/side_part"
+components."body:HairStyle" = { label = "parted at the side", min_mm = 30.0, lasts_h = 20.0, icon = "mdi:hair-dryer" }
+
+[[def]]
+id = "style/cornrows"
+components."body:HairStyle" = { label = "in cornrows", min_mm = 50.0, lasts_h = 1000.0, textures = ["curly", "coily"], icon = "mdi:hair-dryer" }
+
+[[def]]
+id = "style/box_braids"
+components."body:HairStyle" = { label = "in box braids", min_mm = 60.0, lasts_h = 1300.0, textures = ["wavy", "curly", "coily"], icon = "mdi:hair-dryer" }
+
+[[def]]
+id = "style/locs"
+components."body:HairStyle" = { label = "in locs", min_mm = 80.0, lasts_h = 1000000.0, textures = ["curly", "coily"], icon = "mdi:hair-dryer" }
+
+[[def]]
+id = "style/afro"
+components."body:HairStyle" = { label = "in an afro", min_mm = 40.0, lasts_h = 30.0, textures = ["coily"], icon = "mdi:hair-dryer" }
+
+# ----- birthmarks ---------------------------------------------------------------------------------------
+# `weight` is the share of people born with one. `fades_by` is the age it has gone by in most people; `grows`
+# the age it grows until before fading.
+
+[[def]]
+id = "birthmark/stork_bite"
+components."body:Birthmark" = { label = "salmon patch", color = "#e8a39a", weight = 0.3, size_mm = [10.0, 30.0], fades_by = 2.0, sites = [["neck", "nape"], ["head", "face"]] }
+
+[[def]]
+id = "birthmark/strawberry"
+components."body:Birthmark" = { label = "strawberry mark", color = "#d2443f", weight = 0.05, size_mm = [8.0, 40.0], grows = 0.75, fades_by = 9.0, sites = [["head", "face"], ["torso", "chest"], ["left_upper_arm", "bicep"], ["torso", "upper_back"]] }
+
+[[def]]
+id = "birthmark/port_wine"
+components."body:Birthmark" = { label = "port-wine stain", color = "#7d2a3e", weight = 0.004, size_mm = [20.0, 90.0], sites = [["head", "face"], ["neck", "throat"], ["left_upper_arm", "bicep"], ["torso", "chest"]] }
+
+[[def]]
+id = "birthmark/cafe_au_lait"
+components."body:Birthmark" = { label = "café-au-lait spot", color = "#b98d62", weight = 0.08, size_mm = [5.0, 35.0], sites = [["torso", "lower_back"], ["abdomen", "hip_bone"], ["left_thigh", "upper_thigh"], ["torso", "chest"], ["right_upper_arm", "bicep"]] }
+
+[[def]]
+id = "birthmark/slate_grey"
+components."body:Birthmark" = { label = "slate-grey patch", color = "#5f6b7a", weight = 0.15, size_mm = [20.0, 100.0], fades_by = 6.0, sites = [["torso", "lower_back"], ["pelvis", "buttocks"]] }
+
+[[def]]
+id = "birthmark/congenital_mole"
+components."body:Birthmark" = { label = "large mole", color = "#4a3326", weight = 0.01, size_mm = [10.0, 40.0], sites = [["torso", "upper_back"], ["left_thigh", "upper_thigh"], ["head", "face"], ["abdomen", "lower_abdomen"]] }
+
+# ----- tattoo motifs ------------------------------------------------------------------------------------
+# `size_mm` the usual size; `sites` where people usually put it; `weight` how often it is chosen.
+
+[[def]]
+id = "motif/rose"
+components."body:Motif" = { label = "rose", icon = "mdi:flower", size_mm = 70.0, weight = 3.0, colorful = true, sites = [["left_forearm", "wrist"], ["right_upper_arm", "bicep"], ["left_shoulder", "top"], ["left_thigh", "upper_thigh"]] }
+
+[[def]]
+id = "motif/script"
+components."body:Motif" = { label = "line of script", icon = "mdi:format-text", size_mm = 90.0, weight = 3.0, sites = [["left_forearm", "wrist"], ["torso", "ribcage"], ["torso", "upper_back"], ["neck", "nape"]] }
+
+[[def]]
+id = "motif/initials"
+components."body:Motif" = { label = "set of initials", icon = "mdi:alphabetical", size_mm = 30.0, weight = 2.0, sites = [["left_forearm", "wrist"], ["left_hand", "fingers"], ["torso", "chest"]] }
+
+[[def]]
+id = "motif/swallow"
+components."body:Motif" = { label = "swallow", icon = "mdi:bird", size_mm = 60.0, weight = 1.5, colorful = true, sites = [["torso", "chest"], ["left_hand", "palm"], ["neck", "throat"]] }
+
+[[def]]
+id = "motif/anchor"
+components."body:Motif" = { label = "anchor", icon = "mdi:anchor", size_mm = 70.0, weight = 1.5, sites = [["right_forearm", "elbow"], ["left_upper_arm", "bicep"]] }
+
+[[def]]
+id = "motif/geometric"
+components."body:Motif" = { label = "geometric design", icon = "mdi:hexagon-outline", size_mm = 80.0, weight = 2.0, sites = [["left_forearm", "elbow"], ["right_lower_leg", "calf"], ["torso", "upper_back"]] }
+
+[[def]]
+id = "motif/floral_sleeve"
+components."body:Motif" = { label = "floral sleeve", icon = "mdi:flower-tulip", size_mm = 450.0, weight = 0.8, colorful = true, sites = [["right_upper_arm", "bicep"], ["left_upper_arm", "bicep"]] }
+
+[[def]]
+id = "motif/tribal"
+components."body:Motif" = { label = "tribal band", icon = "mdi:vector-curve", size_mm = 120.0, weight = 1.0, sites = [["left_upper_arm", "bicep"], ["torso", "lower_back"]] }
+
+[[def]]
+id = "motif/heart"
+components."body:Motif" = { label = "small heart", icon = "mdi:heart-outline", size_mm = 15.0, weight = 2.0, colorful = true, sites = [["left_forearm", "wrist"], ["left_hand", "fingers"], ["left_foot", "toes"]] }
+
+[[def]]
+id = "motif/butterfly"
+components."body:Motif" = { label = "butterfly", icon = "mdi:butterfly-outline", size_mm = 50.0, weight = 2.0, colorful = true, sites = [["torso", "lower_back"], ["left_lower_leg", "ankle"], ["left_shoulder", "top"]] }
+
+[[def]]
+id = "motif/portrait"
+components."body:Motif" = { label = "portrait", icon = "mdi:account-box-outline", size_mm = 140.0, weight = 0.5, sites = [["right_upper_arm", "bicep"], ["right_thigh", "upper_thigh"]] }
+
+[[def]]
+id = "motif/skull"
+components."body:Motif" = { label = "skull", icon = "mdi:skull-outline", size_mm = 90.0, weight = 1.0, sites = [["right_forearm", "elbow"], ["right_lower_leg", "calf"]] }
+
+[[def]]
+id = "motif/mandala"
+components."body:Motif" = { label = "mandala", icon = "mdi:flower-pollen-outline", size_mm = 110.0, weight = 1.2, sites = [["torso", "upper_back"], ["left_thigh", "upper_thigh"], ["left_shoulder", "point"]] }
+
+[[def]]
+id = "motif/star"
+components."body:Motif" = { label = "star", icon = "mdi:star-outline", size_mm = 20.0, weight = 1.5, sites = [["left_forearm", "wrist"], ["neck", "nape"], ["left_lower_leg", "ankle"]] }
+
+[[def]]
+id = "motif/koi"
+components."body:Motif" = { label = "koi fish", icon = "mdi:fish", size_mm = 200.0, weight = 0.6, colorful = true, sites = [["right_upper_arm", "bicep"], ["left_thigh", "upper_thigh"], ["torso", "upper_back"]] }
+
+[[def]]
+id = "motif/semicolon"
+components."body:Motif" = { label = "semicolon", icon = "mdi:format-text-variant", size_mm = 12.0, weight = 0.8, sites = [["left_forearm", "wrist"]] }
+
+# ----- things people change their looks with -----------------------------------------------------------
+
+[[def]]
+id = "item/hair_dye_black"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "box of black hair dye" }
+components."base:Mass" = { mg = 180000 }
+components."base:Volume" = { ul = 450000 }
+components."body:HairDye" = { shade = "hair/black", kind = "permanent" }
+
+[[def]]
+id = "item/hair_dye_dark_brown"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "box of dark brown hair dye" }
+components."base:Mass" = { mg = 180000 }
+components."base:Volume" = { ul = 450000 }
+components."body:HairDye" = { shade = "hair/dark_brown", kind = "permanent" }
+
+[[def]]
+id = "item/hair_dye_brown"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "box of brown hair dye" }
+components."base:Mass" = { mg = 180000 }
+components."base:Volume" = { ul = 450000 }
+components."body:HairDye" = { shade = "hair/brown", kind = "permanent" }
+
+[[def]]
+id = "item/hair_dye_auburn"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "box of auburn hair dye" }
+components."base:Mass" = { mg = 180000 }
+components."base:Volume" = { ul = 450000 }
+components."body:HairDye" = { shade = "hair/auburn", kind = "permanent" }
+
+[[def]]
+id = "item/hair_dye_blonde"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "box of blonde hair dye" }
+components."base:Mass" = { mg = 180000 }
+components."base:Volume" = { ul = 450000 }
+components."body:HairDye" = { shade = "hair/blonde", kind = "permanent" }
+
+[[def]]
+id = "item/hair_bleach"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "hair bleach kit" }
+components."base:Mass" = { mg = 200000 }
+components."base:Volume" = { ul = 500000 }
+components."body:HairDye" = { shade = "hair/platinum", kind = "bleach", lift = 4 }
+
+[[def]]
+id = "item/hair_dye_pink"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tub of pink semi-permanent dye" }
+components."base:Mass" = { mg = 120000 }
+components."base:Volume" = { ul = 200000 }
+components."body:HairDye" = { shade = "hair/pink", kind = "semi" }
+
+[[def]]
+id = "item/hair_dye_blue"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tub of blue semi-permanent dye" }
+components."base:Mass" = { mg = 120000 }
+components."base:Volume" = { ul = 200000 }
+components."body:HairDye" = { shade = "hair/blue", kind = "semi" }
+
+[[def]]
+id = "item/hair_dye_purple"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "tub of purple semi-permanent dye" }
+components."base:Mass" = { mg = 120000 }
+components."base:Volume" = { ul = 200000 }
+components."body:HairDye" = { shade = "hair/purple", kind = "semi" }
+
+[[def]]
+id = "item/hair_chalk_green"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "green hair chalk" }
+components."base:Mass" = { mg = 30000 }
+components."base:Volume" = { ul = 40000 }
+components."body:HairDye" = { shade = "hair/green", kind = "temporary" }
+
+[[def]]
+id = "item/hair_tie"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "hair tie" }
+components."base:Mass" = { mg = 1000 }
+components."base:Volume" = { ul = 2000 }
+components."body:HairAccessory" = { holds = true }
+
+[[def]]
+id = "item/scrunchie"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "scrunchie" }
+components."base:Mass" = { mg = 6000 }
+components."base:Volume" = { ul = 20000 }
+components."body:HairAccessory" = { holds = true, shows = true }
+
+[[def]]
+id = "item/bobby_pins"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "bobby pins" }
+components."base:Mass" = { mg = 4000 }
+components."base:Volume" = { ul = 3000 }
+components."body:HairAccessory" = { holds = true }
+
+[[def]]
+id = "item/claw_clip"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "claw clip" }
+components."base:Mass" = { mg = 15000 }
+components."base:Volume" = { ul = 40000 }
+components."body:HairAccessory" = { holds = true, shows = true }
+
+[[def]]
+id = "item/hair_clip"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "hair clip" }
+components."base:Mass" = { mg = 5000 }
+components."base:Volume" = { ul = 8000 }
+components."body:HairAccessory" = { shows = true }
+
+[[def]]
+id = "item/headband"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "headband" }
+components."base:Mass" = { mg = 20000 }
+components."base:Volume" = { ul = 60000 }
+components."body:HairAccessory" = { shows = true }
+
+[[def]]
+id = "item/toothbrush"
+prefab = true
+tags = ["base:Item", "body:Toothbrush"]
+components."base:Name" = { text = "toothbrush" }
+components."base:Mass" = { mg = 18000 }
+components."base:Volume" = { ul = 25000 }
+
+[[def]]
+id = "item/hairbrush"
+prefab = true
+tags = ["base:Item", "body:Hairbrush"]
+components."base:Name" = { text = "hairbrush" }
+components."base:Mass" = { mg = 90000 }
+components."base:Volume" = { ul = 200000 }
+
+[[def]]
+id = "item/tattoo_machine"
+prefab = true
+tags = ["base:Item", "body:TattooKit"]
+components."base:Name" = { text = "tattoo machine and inks" }
+components."base:Mass" = { mg = 900000 }
+components."base:Volume" = { ul = 2500000 }
+
+[[def]]
+id = "item/toiletry_bag"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "toiletry bag" }
+components."base:Mass" = { mg = 120000 }
+components."base:Volume" = { ul = 1500000 }
+components."base:Container" = { capacity_ul = 3000000 }
+components."base:Look" = { icon = "mdi:bag-personal-outline" }

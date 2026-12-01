@@ -10,6 +10,8 @@ import { esc, entLink, fmtDur, fmtNum, nsOf } from "./present.js";
 import { actionLabel, defLabel } from './world.js';
 import { morph } from './morph.js';
 import * as build from './build.js';
+import { icon } from './icons.js';
+import { rich } from './rich.js';
 
 const SOURCE_ORDER = ['base:here', 'base:carried', 'base:nearby'];
 const MAX_CANDS = 40;
@@ -29,7 +31,7 @@ export class Composer {
         <span class="c-prompt" aria-hidden="true">›</span>
         <div class="c-chips"></div>
         <input class="c-input" data-keep spellcheck="false" autocomplete="off"
-          placeholder="What do you do? Type a verb, or click anyone or anything" />
+          placeholder="type what you do…" />
         <div class="c-status"></div>
         <button class="c-do" type="button" title="Do it (Enter)">Do <kbd>⏎</kbd></button>
       </div>
@@ -79,18 +81,25 @@ export class Composer {
     return list;
   }
 
-  async buildVerbs() {
+  async buildVerbs(presented = []) {
+    const look = (action, def) => presented.find((p) => p.action === action && (p.with || null) === (def || null));
     const verbs = [];
     for (const a of this.app.world.actions.values()) {
       const form = a.form || null;
+      const own = look(a.id, null);
+      // A def param makes a verb of each def when the action is presented that way (a verb `with` a def, as
+      // speech acts are); otherwise the def is a part of the request like any other.
       const defParam = form && form.params.find((p) => p.kind === 'def');
-      if (defParam) {
+      if (defParam && presented.some((p) => p.action === a.id && p.with)) {
         for (const d of await this.loadDefs(defParam.with_any)) {
           const sexual = !!this.app.world.comp(d, "base:SpeechAct")?.sexual;
+          const p = look(a.id, d.def);
           verbs.push({
             key: `${a.id}|${d.def}`,
-            label: this.app.world.comp(d, 'base:Name')?.text || defLabel(d.def),
-            via: actionLabel(a.id),
+            label: p?.label || this.app.world.comp(d, 'base:Name')?.text || defLabel(d.def),
+            icon: p?.icon || '',
+            group: own?.group || null,
+            rank: p ? p.rank : -100,
             action: a.id,
             fixed: { [defParam.key]: d.def },
             form: mergeForms(form, this.app.world.comp(d, "base:Form")),
@@ -98,17 +107,28 @@ export class Composer {
           });
         }
       } else {
-        verbs.push({ key: a.id, label: actionLabel(a.id), via: '', action: a.id, fixed: {}, form, sexual: a.sexual });
+        verbs.push({
+          key: a.id,
+          label: own?.label || actionLabel(a.id),
+          icon: own?.icon || '',
+          group: own?.group || null,
+          rank: own ? own.rank : -100,
+          action: a.id,
+          fixed: {},
+          form,
+          sexual: a.sexual,
+        });
       }
     }
-    // Verbs that read the same (a speech act defined by two mods) are told apart by the defining mod.
-    const count = new Map();
-    for (const v of verbs) count.set(v.label, (count.get(v.label) || 0) + 1);
+    // A verb that reads the same as another of the same action (a speech act two mods define) is offered
+    // once: the one presented as more prominent.
+    const best = new Map();
     for (const v of verbs) {
-      const def = v.fixed && Object.values(v.fixed)[0];
-      if (count.get(v.label) > 1 && typeof def === "string") v.via = `${v.via ? `${v.via} · ` : ""}${nsOf(def)}`;
+      const k = `${v.action}|${v.label}`;
+      const b = best.get(k);
+      if (!b || v.rank > b.rank) best.set(k, v);
     }
-    this.verbs = verbs;
+    this.verbs = [...best.values()];
   }
 
   slotsOf(verb) {
@@ -120,9 +140,11 @@ export class Composer {
       ];
     }
     const slots = verb.form.targets.map((s) => ({ kind: 'target', ...s }));
-    if (verb.form.refs) slots.push({ kind: 'refs', ...verb.form.refs });
+    const refs = Array.isArray(verb.form.refs) ? verb.form.refs : verb.form.refs ? [verb.form.refs] : [];
+    for (const r of refs) slots.push({ kind: 'refs', ...r });
+    // What a person would never state (how much of a meal a dish is) the action infers; it is not asked.
     for (const p of verb.form.params) {
-      if (!(p.key in verb.fixed))
+      if (!(p.key in verb.fixed) && !p.implicit)
         slots.push({ ...p, kind: 'param', role: p.key.replace(/_/g, ' '), pkind: p.kind, schema: p, structured: build.STRUCTURED.has(p.kind) });
     }
     return slots;
@@ -141,11 +163,23 @@ export class Composer {
     this.undo = [];
     this.cursor = null;
     this.extra = {};
-    this.active = this.firstOpenSlot(0);
+    this.active = this.startSlot();
     this.text = '';
     this.input.value = '';
     this.highlight = 0;
     this.changed();
+  }
+
+  /**
+   * Where filling a verb starts: its first required part still open; else, when every part is optional, the
+   * first that takes one thing (what a recipe is cooked from is a choice of one; whom it is for is a list).
+   */
+  startSlot() {
+    const open = this.firstOpenSlot(0);
+    if (open >= 0) return open;
+    const order = this.readingOrder();
+    const one = order.find((i) => !this.slots[i].many && !this.fills[i].length);
+    return one !== undefined ? one : order.length ? order[0] : -1;
   }
 
   firstOpenSlot(from) {
@@ -155,8 +189,9 @@ export class Composer {
   }
 
   /** Loads a whole request (a suggestion, a reply) into the composer. */
-  load(req) {
+  load(req, as = null) {
     const verb =
+      as ||
       this.verbs.find(
         (v) => v.action === req.action && Object.entries(v.fixed).every(([k, x]) => req.params && req.params[k] === x),
       ) || this.verbs.find((v) => v.action === req.action);
@@ -168,13 +203,19 @@ export class Composer {
       if (s.kind === 'target') {
         if (s.many) this.fills[i] = targets.splice(0);
         else if (targets.length) this.fills[i] = [targets.shift()];
-      } else if (s.kind === 'refs') this.fills[i] = [...(req.refs || [])];
+      } else if (s.kind === 'refs') this.fills[i] = [];
       else if (s.kind === "param" && req.params && req.params[s.key] !== undefined) {
         const v = req.params[s.key];
         if (s.structured) this.fills[i] = [build.fromWire(this.app.world, s.schema, v, req.refs || [])];
         else this.fills[i] = s.many && Array.isArray(v) ? [...v] : [v];
       }
     });
+    // Each ref goes to the first refs slot it fits with room left, in order: a recipe, then whom it is for.
+    for (const r of req.refs || []) {
+      const ent = this.app.world.get(r);
+      const i = slots.findIndex((s, j) => s.kind === 'refs' && (s.many || !this.fills[j].length) && (!ent || this.fits(s, ent)));
+      if (i >= 0) this.fills[i].push(r);
+    }
     const known = new Set([...Object.keys(verb.fixed), ...slots.filter((s) => s.key).map((s) => s.key)]);
     if (req.params && typeof req.params === 'object') {
       for (const [k, x] of Object.entries(req.params)) if (!known.has(k)) this.extra[k] = x;
@@ -282,29 +323,19 @@ export class Composer {
     return false;
   }
 
-  /** Verbs that can start with `id` as their first target, and verbs that can be about it. */
-  verbsFor(id) {
-    const ent = this.app.world.get(id);
-    const acting = [];
-    const about = [];
-    for (const v of this.verbs) {
-      const slots = this.slotsOf(v);
-      const t = slots.find((s) => s.kind === 'target');
-      if (t && v.form && this.fits(t, ent)) acting.push(v);
-      const r = slots.find((s) => s.kind === 'refs');
-      if (r && v.form && this.fits(r, ent) && !(t && this.fits(t, ent))) about.push(v);
+  /**
+   * Loads an offer for `thing` (see `base::interact`) as `verb`: what the offer fills, and the thing in the
+   * slot the offer names when the request does not name it yet. Filling goes on from the first part left.
+   */
+  loadOffer(verb, offer, thing) {
+    this.load({ ...offer.request, params: { ...(offer.request.params || {}), ...verb.fixed } }, verb);
+    if (offer.at) {
+      const kind = offer.at.kind === 'target' ? 'target' : 'refs';
+      const slot = this.slots.map((s, i) => [s, i]).filter(([s]) => s.kind === kind)[offer.at.index];
+      if (slot && !this.fills[slot[1]].includes(thing)) this.fills[slot[1]].push(thing);
     }
-    return { acting, about };
-  }
-
-  startWith(verb, id, asRef) {
-    this.setVerb(verb);
-    const slots = this.slots;
-    const i = slots.findIndex((s) => (asRef ? s.kind === 'refs' : s.kind === 'target'));
-    if (i >= 0) this.fills[i].push(id);
-    this.active = this.firstOpenSlot(0);
+    this.active = this.startSlot();
     this.changed();
-    this.input.focus();
   }
 
   // ----- candidates -------------------------------------------------------------------------------
@@ -385,10 +416,7 @@ export class Composer {
       this.text = '';
       this.input.value = '';
       this.highlight = 0;
-      if (!slot.many) {
-        const next = this.firstOpenSlot(0);
-        this.active = next;
-      }
+      if (!slot.many) this.active = this.afterFilling(at);
       this.changed();
     }
     this.input.focus();
@@ -417,17 +445,24 @@ export class Composer {
         return;
       }
       case 'Tab': {
+        // Tab only ever moves between the parts of the act, in the order they read; the hint names where.
         ev.preventDefault();
-        if (typed && cands[this.highlight]) {
-          this.accept(cands[this.highlight]);
-          return;
-        }
-        const n = this.slots.length;
-        if (!n) return;
-        this.active = ((this.active < 0 ? -1 : this.active) + (ev.shiftKey ? n - 1 : 1)) % n;
+        if (!this.slots.length) return;
+        this.active = this.nextSlot(ev.shiftKey ? -1 : 1);
+        this.text = '';
+        this.input.value = '';
         this.cursor = null;
         this.highlight = 0;
         this.render();
+        return;
+      }
+      case ' ': {
+        // A verb typed out in full, then a space, starts filling it in.
+        if (this.verb) return;
+        const v = this.typedVerb();
+        if (!v) return;
+        ev.preventDefault();
+        this.setVerb(v);
         return;
       }
       case 'Backspace': {
@@ -465,6 +500,42 @@ export class Composer {
           this.accept(cands[Number(ev.key) - 1]);
         }
     }
+  }
+
+  /**
+   * The order the parts read in: what the verb acts on first, then the parts joined by a word ("for", "with"),
+   * each group in the form's order. Tab and the sentence follow it.
+   */
+  readingOrder(slots = this.slots) {
+    return slots.map((s, i) => [s, i]).sort(([a, i], [b, j]) => (a.role ? 1 : 0) - (b.role ? 1 : 0) || i - j).map(([, i]) => i);
+  }
+
+  /** The slot `step` places on from the active one in reading order, wrapping round. */
+  nextSlot(step) {
+    const order = this.readingOrder();
+    const n = order.length;
+    const at = order.indexOf(this.active);
+    const from = at < 0 ? (step > 0 ? -1 : 0) : at;
+    return order[(from + step + n) % n];
+  }
+
+  /** Where filling goes on after slot `at` gets its one value: a required part still open, else the next empty part. */
+  afterFilling(at) {
+    const open = this.firstOpenSlot(0);
+    if (open >= 0) return open;
+    const order = this.readingOrder();
+    const later = order.slice(order.indexOf(at) + 1).find((j) => !this.fills[j].length);
+    return later === undefined ? -1 : later;
+  }
+
+  /** The verb the text names exactly, unless a longer verb starts with it (`put` could be `put on`). */
+  typedVerb() {
+    const q = this.text.trim().toLowerCase();
+    if (!q) return null;
+    const exact = this.verbs.filter((v) => v.label.toLowerCase() === q);
+    if (exact.length !== 1) return null;
+    if (this.verbs.some((v) => v.label.toLowerCase().startsWith(`${q} `))) return null;
+    return exact[0];
   }
 
   click(ev) {
@@ -564,6 +635,11 @@ export class Composer {
       groups.set(key, c);
       out.push(c);
     }
+    // A slot the actor may fill themselves (whom a dish is for) offers them too, first.
+    if (slot.actor && !exclude.includes(world.player)) {
+      const s = Math.max(score(q, 'yourself'), score(q, 'me'), score(q, 'you'));
+      if (s > -Infinity) out.push({ value: world.player, label: 'yourself', note: '', count: 1, score: s + 1 });
+    }
     out.sort((a, b) => b.score - a.score);
     return out.slice(0, MAX_CANDS);
   }
@@ -630,93 +706,100 @@ export class Composer {
   // ----- rendering --------------------------------------------------------------------------------
 
   valueChip(slot, v) {
-    const world = this.app.world;
-    if (slot.kind === 'target' || slot.kind === 'refs') return `<span class="cv ent-chip">${esc(world.name(v))}</span>`;
+    if (slot.kind === 'target' || slot.kind === 'refs') return `<span class="cv ent-chip">${this.app.thingHtml(v)}</span>`;
     if (slot.kind === 'free') return `<span class="cv">${esc(v[0])}=${esc(JSON.stringify(v[1]))}</span>`;
     if (slot.pkind === 'number') return `<span class="cv">${esc(numLabel(v, slot.unit))}</span>`;
+    if (slot.pkind === 'def' && typeof v === 'string') {
+      const d = [...this.defs.values()].flat().find((x) => x.def === v);
+      return `<span class="cv">${esc(d ? this.app.world.comp(d, 'base:Name')?.text || defLabel(v) : defLabel(v))}</span>`;
+    }
     if (slot.pkind === "pick") {
       const c = (this.choices.get(slot.source) || []).find((x) => JSON.stringify(x.value) === JSON.stringify(v));
-      return `<span class="cv">${esc(c ? c.label : JSON.stringify(v))}</span>`;
+      return `<span class="cv">${esc(c ? c.label : '…')}</span>`;
     }
+    if (slot.pkind === 'flag') return `<span class="cv">${v ? 'yes' : 'no'}</span>`;
     return `<span class="cv">${esc(typeof v === 'string' ? v : JSON.stringify(v))}</span>`;
+  }
+
+  /** Whether a slot shows in the sentence: what it needs, what is filled, and where one is choosing. */
+  shown(s, i) {
+    return !s.optional || this.fills[i].length > 0 || i === this.active;
   }
 
   render() {
     const world = this.app.world;
     let chips = '';
     if (this.verb) {
-      chips += `<button class="chip verb ${this.verb.sexual ? 'sexual' : ''}" data-c="verb" title="${esc(
-        this.verb.via ? `${this.verb.via}: ${this.verb.label}` : this.verb.action,
-      )} — click to change">${esc(this.verb.label)}</button>`;
-      this.slots.forEach((s, i) => {
+      chips += `<button class="chip verb ${this.verb.sexual ? 'sexual' : ''}" data-c="verb" title="start again">${icon(
+        this.verb.icon,
+      )}${esc(this.verb.label)}</button>`;
+      const extra = [];
+      for (const i of this.readingOrder()) {
+        const s = this.slots[i];
         const vals = this.fills[i];
-        // Optional slots stay out of the way until used or chosen.
-        if (s.optional && !vals.length && i !== this.active) return;
+        if (!this.shown(s, i)) {
+          extra.push(`<button class="slot-add" data-c="slot" data-i="${i}">+ ${esc(s.role || s.hint)}</button>`);
+          continue;
+        }
         const active = i === this.active ? 'active' : '';
-        const req = s.optional ? 'opt' : 'req';
         const inner = s.structured
           ? build.render(world, s.schema, vals[0], [], i, i === this.active ? this.cursorPath() : null, (k, v) => this.leafLabel(k, v))
           : vals.length
           ? vals
               .map((v, j) => `${this.valueChip(s, v)}<a class="x" data-c="unfill" data-i="${i}" data-j="${j}" title="remove">×</a>`)
               .join('')
-          : `<span class="ph">${s.optional ? '…' : '?'}</span>`;
-        chips += `<span class="slot ${active} ${req} ${vals.length ? 'filled' : ''}" data-c="slot" data-i="${i}"><span class="role">${esc(
-          s.role,
-        )}</span>${inner}</span>`;
-      });
-      for (const [k, v] of Object.entries(this.extra)) {
-        chips += `<span class="slot filled"><span class="role">${esc(k)}</span><span class="cv">${esc(
-          JSON.stringify(v),
-        )}</span><a class="x" data-c="unextra" data-k="${esc(k)}">×</a></span>`;
+          : `<span class="ph">${esc(s.hint || "…")}</span>`;
+        chips += `<span class="slot ${active} ${s.optional ? 'opt' : 'req'} ${vals.length ? 'filled' : ''}" data-c="slot" data-i="${i}">${s.role ? `<span class="role">${esc(s.role)}</span>` : ""}${inner}</span>`;
       }
+      chips += extra.join('');
     }
     morph(this.chipsEl, chips);
 
     let status = '';
     const busy = this.app.doing();
-    if (this.verb && !this.complete()) {
-      const missing = this.slots.filter((s, i) => !this.slotDone(s, i)).map((s) => s.role);
-      status = `<span class="st pending">needs ${esc(missing.join(', '))}</span>`;
-    } else if (this.check && this.check.ok) {
-      status = `<span class="st ok">✓ ${busy ? `will interrupt ${esc(actionLabel(busy.request.action))}` : 'can do'}</span>`;
-    } else if (this.check && !this.check.ok) {
-      status = `<span class="st no" title="${esc(this.check.code)}">✗ ${esc(refusalText(this.check))}</span>`;
-    } else if (this.verb) status = '<span class="st pending">checking…</span>';
+    const started = this.fills.some((f) => f.length);
+    if (this.verb && this.complete() && this.check && (this.check.ok || started)) {
+      status = this.check.ok
+        ? `<span class="st ok">${busy ? `stops ${esc(verbLabel(this.app, busy.request))}` : ''}</span>`
+        : `<span class="st no">${esc(refusalText(this.check))}</span>`;
+    }
     morph(this.statusEl, status);
     this.root.querySelector('.c-do').disabled = !(this.complete() && (!this.check || this.check.ok));
+    this.root.classList.toggle('composing', !!this.verb);
 
-    const focused = document.activeElement === this.input;
-    const cands = focused || this.text ? this.candidates() : [];
+    const cands = this.verb || this.text ? this.candidates() : [];
     if (this.highlight >= cands.length) this.highlight = Math.max(0, cands.length - 1);
     const slot = this.slots[this.active];
-    let head = '';
-    if (!this.verb) head = 'verbs';
-    else if (slot) head = `${slot.role}${slot.many ? ' (any number)' : ''}${slot.optional ? ' — optional, Tab to skip' : ''}`;
-    else head = this.complete() ? 'add to it, or ⏎ to do it' : 'add to it';
     let body = cands
       .map((c, i) => {
         const hl = i === this.highlight ? 'hl' : '';
         if (c.kind === 'verb')
-          return `<button class="cand ${hl} ${c.verb.sexual ? 'sexual' : ''}" data-c="cand" data-i="${i}"><b>${esc(
+          return `<button class="cand ${hl} ${c.verb.sexual ? 'sexual' : ''}" data-c="cand" data-i="${i}">${icon(c.verb.icon)}<b>${esc(
             c.verb.label,
-          )}</b>${c.verb.via ? `<small>${esc(c.verb.via)}</small>` : ''}</button>`;
+          )}</b></button>`;
         const note = c.note || c.group;
-        return `<button class="cand ${hl}" data-c="cand" data-i="${i}"><b>${esc(c.label)}</b>${c.count > 1 ? `<span class="count">×${c.count}</span>` : ''}${note ? `<small>${esc(note)}</small>` : ''}</button>`;
+        const label = c.kind === 'ent' ? this.app.thingHtml(c.id) : `<b>${esc(c.label)}</b>`;
+        return `<button class="cand ${hl}" data-c="cand" data-i="${i}">${label}${c.count > 1 ? `<span class="count">×${c.count}</span>` : ''}${
+          note ? `<small>${esc(note)}</small>` : ''
+        }</button>`;
       })
       .join('');
-    if (slot && slot.kind === 'free' && !cands.length) body = '<span class="hint">type key=value (JSON values allowed)</span>';
-    if (slot && slot.pkind === 'text' && !cands.length) body = '<span class="hint">type the text</span>';
-    const hints = this.verb
-      ? '<span class="keys"><kbd>Tab</kbd> next slot · <kbd>⌫</kbd> undo · <kbd>Esc</kbd> clear · <kbd>⏎</kbd> do</span>'
-      : '<span class="keys"><kbd>↑↓</kbd> choose · <kbd>⏎</kbd> pick</span>';
+    if (slot && slot.pkind === 'text' && !cands.length) body = '<span class="hint">type it</span>';
+    if (this.verb && slot && !cands.length && !body) body = `<span class="hint">nothing you know of fits</span>`;
+    const head = !this.verb ? "" : slot ? esc(slot.hint || slot.role) : "";
+    const keys = [];
+    if (this.verb && this.slots.length > 1) {
+      const next = this.slots[this.nextSlot(1)];
+      if (next) keys.push(`<kbd>Tab</kbd> → ${esc(next.role || next.hint)}`);
+    }
+    if (this.complete()) keys.push('<kbd>⏎</kbd> do it');
     morph(
       this.candsEl,
-      cands.length || (slot && (slot.kind === 'free' || slot.pkind === 'text'))
-        ? `<div class="c-head"><span>${esc(head)}</span>${hints}</div><div class="c-list">${body}</div>`
+      body
+        ? `<div class="c-head"><span>${head}</span><span class="keys">${keys.join(' · ')}</span></div><div class="c-list">${body}</div>`
         : '',
     );
-    this.root.classList.toggle('open', !!this.candsEl.innerHTML);
+    this.root.classList.toggle('open', !!body);
   }
 }
 
@@ -764,43 +847,58 @@ export function sourceLabel(source) {
     case 'base:nearby':
       return 'nearby';
     default:
-      return defLabel(source);
+      return "";
   }
 }
 
+/** What a refusal means to the person refused, in their terms; the code and detail are for logs. */
 export function refusalText(r) {
-  const code = defLabel(r.code || '');
-  return r.detail ? `${code}: ${r.detail}` : code;
+  return r.say || "You can't do that right now.";
 }
 
-/** A request as a short phrase of chips, for suggestions and status. */
+/**
+ * A request as the sentence the composer would build: the verb, then each part in the order its form reads,
+ * by role. What the action infers and what a proposer noted for itself are not part of it.
+ */
 export function requestPhrase(app, req) {
   const world = app.world;
-  const verb = app.composer.verbs.find(
-    (v) => v.action === req.action && Object.entries(v.fixed).every(([k, x]) => req.params && req.params[k] === x),
-  );
+  const verb = findVerb(app, req);
   const label = verb ? verb.label : actionLabel(req.action);
-  const parts = [`<b class="verbw">${esc(label)}</b>`];
+  const parts = [`<b class="verbw">${icon(verb?.icon || '')}${esc(label)}</b>`];
+  const said = app.phrases.get(JSON.stringify(req));
+  // A mod that words its own requests (cooking, eating) says the whole of it, verb included.
+  if (said && req.action !== 'base:speak') return `${icon(verb?.icon || '')}<span class="phrased">${rich(said)}</span>`;
+  if (said) {
+    const to = (req.targets || []).map((id) => (id === world.player ? `<b class="you">you</b>` : entLink(world, id)));
+    return `${parts[0]}${to.length ? ` ${to.join(", ")}` : ""} <span class="said-words">${rich(said)}</span>`;
+  }
   const slots = verb ? app.composer.slotsOf(verb) : [];
-  const roleOf = (kind) => (slots.find((s) => s.kind === kind) || {}).role;
-  const tRole = roleOf('target');
   const who = (id) => (id === world.player ? `<b class="you">you</b>` : entLink(world, id));
-  for (const t of req.targets || []) parts.push(`${tRole ? `<i>${esc(tRole)}</i> ` : ""}${who(t)}`);
+  const targets = [...(req.targets || [])];
   const inContent = contentEnts(app, req);
   const refs = (req.refs || []).filter((r) => !inContent.has(r));
-  if (refs.length) parts.push(`<i>${esc(roleOf("refs") || "about")}</i> ${refs.map(who).join(", ")}`);
-  if (req.params && typeof req.params === 'object') {
-    for (const [k, v] of Object.entries(req.params)) {
-      if (verb && k in verb.fixed) continue;
-      if (k === 'purpose' && typeof v === 'string') {
-        parts.push(`<small class="why" title="${esc(v)}">for ${esc(defLabel(v))}</small>`);
-        continue;
+  const role = (s) => (s.role ? `<i>${esc(s.role)}</i> ` : '');
+  const pieces = new Map();
+  slots.forEach((s, i) => {
+    const put = (x) => pieces.set(i, x);
+    if (s.kind === "target") {
+      const vals = s.many ? targets.splice(0) : targets.length ? [targets.shift()] : [];
+      if (vals.length) put(`${role(s)}${vals.map(who).join(', ')}`);
+    } else if (s.kind === 'refs') {
+      const vals = [];
+      for (let k = 0; k < refs.length; ) {
+        const e = world.get(refs[k]);
+        if ((s.many || !vals.length) && (!e || app.composer.fits(s, e))) vals.push(...refs.splice(k, 1));
+        else k++;
       }
-      const slot = slots.find((s) => s.key === k);
-      const united = slot && slot.pkind === "number" && slot.unit;
-      parts.push(`${united ? "" : `<i>${esc(k)}</i> `}${esc(paramText(app, slot, v, req.refs || []))}`);
+      if (vals.length) put(`${role(s)}${vals.map(who).join(', ')}`);
+    } else if (s.kind === 'param' && req.params && req.params[s.key] !== undefined) {
+      const united = s.pkind === 'number' && s.unit;
+      put(`${united ? "" : role(s)}${esc(paramText(app, s, req.params[s.key], req.refs || []))}`);
     }
-  }
+  });
+  for (const i of app.composer.readingOrder(slots)) if (pieces.has(i)) parts.push(pieces.get(i));
+  if (!verb) for (const t of targets) parts.push(who(t));
   return parts.join(' ');
 }
 
@@ -847,9 +945,9 @@ export function paramParts(app, req) {
   const out = [];
   if (!req.params || typeof req.params !== 'object') return out;
   for (const [k, v] of Object.entries(req.params)) {
-    if (verb && k in verb.fixed) continue;
-    const slot = slots.find((s) => s.key === k);
-    const united = slot && slot.pkind === 'number' && slot.unit;
+    const slot = slots.find((s) => s.kind === "param" && s.key === k);
+    if (!slot) continue;
+    const united = slot.pkind === "number" && slot.unit;
     out.push([united ? "" : k, paramText(app, slot, v, req.refs || [])]);
   }
   return out;

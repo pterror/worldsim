@@ -23,7 +23,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
 use worldsim_base::life::{self, Name};
-use worldsim_base::matter::{self, Container, Item};
+use worldsim_base::matter::{self, Container, Item, Origin};
 use worldsim_base::space;
 use worldsim_base::{Refusal, WorldRng};
 use worldsim_engine::store::set_owned;
@@ -115,9 +115,18 @@ pub fn parts(sim: &Sim, b: Ent) -> Vec<(Ent, Part)> {
 }
 
 /// The next step that can run now, or the time the earliest blocked one becomes ready.
-pub fn next_step(sim: &Sim, r: &Recipe, b: Option<&Batch>, bent: Ent) -> Result<usize, Option<Time>> {
+pub fn next_step(
+    sim: &Sim,
+    r: &Recipe,
+    b: Option<&Batch>,
+    bent: Ent,
+) -> Result<usize, Option<Time>> {
     let done: Vec<String> = b.map(|b| b.done.clone()).unwrap_or_default();
-    let ps = if b.is_some() { parts(sim, bent) } else { Vec::new() };
+    let ps = if b.is_some() {
+        parts(sim, bent)
+    } else {
+        Vec::new()
+    };
     let now = sim.now();
     let mut earliest: Option<Time> = None;
     for (i, s) in r.steps.iter().enumerate() {
@@ -258,11 +267,7 @@ pub fn allocate(
             ratio,
         ));
     }
-    cands.sort_by(|a, b| {
-        b.0.cmp(&a.0)
-            .then(b.1.total_cmp(&a.1))
-            .then(a.2.cmp(&b.2))
-    });
+    cands.sort_by(|a, b| b.0.cmp(&a.0).then(b.1.total_cmp(&a.1)).then(a.2.cmp(&b.2)));
     let mut out = Vec::new();
     let mut got = 0.0;
     for (_, _, _, mut t, ratio) in cands {
@@ -424,6 +429,8 @@ struct Worked {
     stale: (f32, f32),
     /// What handling put on the ingredients (body pathogens, units).
     handled: Vec<(Ent, f64)>,
+    /// The kinds that went in, with grams, for where the result came from.
+    from: Vec<(Ent, f32)>,
 }
 
 impl Worked {
@@ -434,7 +441,30 @@ impl Worked {
             quality: (0.0, 0.0),
             stale: (0.0, 0.0),
             handled: Vec::new(),
+            from: Vec::new(),
         }
+    }
+
+    /// Notes what went in: a made thing passes on what it was made from, anything else its own kind.
+    fn note(&mut self, sim: &Sim, item: Ent, g: f32) {
+        let kinds: Vec<Ent> = match item.view(&sim.world).try_cloned::<&Origin>() {
+            Some(o) if !o.from.is_empty() => o.from,
+            _ => state::kind_of(&sim.world, item).into_iter().collect(),
+        };
+        let share = g / kinds.len().max(1) as f32;
+        for k in kinds {
+            match self.from.iter_mut().find(|(x, _)| *x == k) {
+                Some((_, a)) => *a += share,
+                None => self.from.push((k, share)),
+            }
+        }
+    }
+
+    /// What went in, the most first.
+    fn made_from(&self) -> Vec<Ent> {
+        let mut v = self.from.clone();
+        v.sort_by(|a, b| b.1.total_cmp(&a.1));
+        v.into_iter().map(|(k, _)| k).collect()
     }
 
     fn handle(&mut self, sim: &Sim, item: Ent, grams: f32) {
@@ -473,6 +503,7 @@ impl Worked {
         let made_q = state::made(sim, item).map(|m| m.quality).unwrap_or(1.0);
         let fresh = state::freshness(&sim.world, &food, &s);
         self.handle(sim, item, t.grams);
+        self.note(sim, item, t.grams);
         let g = consume(sim, item, t.grams);
         self.mixer.add(&profile, g, food.potency);
         self.quality.0 += weight * made_q * fresh * t.fit * t.condition;
@@ -494,6 +525,7 @@ impl Worked {
         let fresh = state::freshness(&sim.world, &food, &s);
         let g = state::mass_g(&sim.world, item);
         self.handle(sim, item, g);
+        self.note(sim, item, g);
         sim.delete(item);
         self.mixer.add(&profile, g, 1.0);
         self.quality.0 += weight * 1.5 * q * fresh;
@@ -517,18 +549,20 @@ impl Worked {
     }
 }
 
-/// How a piece of work went: the cook's execution 0..1, and the core temperature reached.
+/// How a piece of work went: the cook's execution 0..1, and the core temperature reached. `catches` scales
+/// the risk of burning by how readily food catches in the pan ([`kitchen::catch_factor`]).
 fn execute(
     sim: &mut Sim,
     ability: f32,
     difficulty: f32,
     t: &Technique,
     heat: Option<Heat>,
+    catches: f32,
 ) -> (f32, Option<(f32, f32)>) {
     let rng = &mut sim.res_mut::<WorldRng>().0;
     let slip = rng.unit() as f32;
     let mut exec = 1.0 - (difficulty - ability).max(0.0) * 1.3 - (1.0 - ability) * 0.2 * slip;
-    if t.burn_risk > 0.0 && (rng.unit() as f32) < t.burn_risk * (1.0 - ability).powi(2) {
+    if t.burn_risk > 0.0 && (rng.unit() as f32) < t.burn_risk * (1.0 - ability).powi(2) * catches {
         exec -= 0.35;
     }
     let reached = heat.map(|h| {
@@ -538,16 +572,38 @@ fn execute(
     (exec.clamp(0.0, 1.0), reached)
 }
 
-fn spawn_food(
-    sim: &mut Sim,
+/// Food that a piece of work produced, to be made an object.
+struct Produce {
     kind: Ent,
     into: Ent,
     grams: f32,
-    mut s: FoodState,
+    state: FoodState,
     made: Made,
     label: Option<String>,
-) -> Ent {
+    /// What went into it, the most first.
+    from: Vec<Ent>,
+}
+
+fn spawn_food(sim: &mut Sim, p: Produce) -> Ent {
+    let Produce {
+        kind,
+        into,
+        grams,
+        state: mut s,
+        made,
+        label,
+        from,
+    } = p;
     let e = matter::spawn_item(sim, kind, into);
+    let origin = Origin {
+        how: "made".into(),
+        by: made.cook,
+        at: space::place_of(sim, into).unwrap_or(Ent::NONE),
+        when: sim.now(),
+        of: Ent::NONE,
+        from,
+    };
+    set_owned(e.view(&sim.world), origin);
     state::set_mass(sim, e, (grams * 1000.0).round() as i64);
     let v = e.view(&sim.world);
     if !v.has(Item::id()) {
@@ -563,7 +619,13 @@ fn spawn_food(
     e
 }
 
-fn mixed_state(world: &World, food: &Food, w: &Worked, now: Time, reached: Option<(f32, f32)>) -> FoodState {
+fn mixed_state(
+    world: &World,
+    food: &Food,
+    w: &Worked,
+    now: Time,
+    reached: Option<(f32, f32)>,
+) -> FoodState {
     let parts: Vec<(&FoodState, f32)> = w.states.iter().map(|(s, g)| (s, *g)).collect();
     let (flora_log, loads) = state::mix_loads(&parts);
     let total: f32 = parts.iter().map(|(_, g)| *g).sum::<f32>().max(1e-3);
@@ -594,10 +656,11 @@ fn mixed_state(world: &World, food: &Food, w: &Worked, now: Time, reached: Optio
 /// Runs step `idx` of the batch's recipe.
 /// Whether `minutes` of a technique's work hurt the cook: each hazard strikes at its rate, less with
 /// ability, as a small cut to the fingers or a burn, mostly first degree.
-fn hurt(sim: &mut Sim, actor: Ent, t: &Technique, minutes: f32, ability: f32) {
+fn hurt(sim: &mut Sim, actor: Ent, t: &Technique, minutes: f32, ability: f32, slips: f32) {
     use worldsim_body::injury::{self, Injury, Mechanism};
     for h in &t.hazards {
-        let rate = h.per_hour * (0.15 + 0.85 * (1.0 - ability).powi(2));
+        let tool = if h.kind == "cut" { slips } else { 1.0 };
+        let rate = h.per_hour * (0.15 + 0.85 * (1.0 - ability).powi(2)) * tool;
         let p = 1.0 - (-(rate * minutes / 60.0) as f64).exp();
         let rng = &mut sim.res_mut::<WorldRng>().0;
         if rng.unit() >= p || h.parts.is_empty() {
@@ -612,7 +675,11 @@ fn hurt(sim: &mut Sim, actor: Ent, t: &Technique, minutes: f32, ability: f32) {
                 feature: Some("fingers".into()),
                 mechanism: Mechanism::Cut,
                 length_mm: 4.0 + 16.0 * size,
-                depth_mm: if deep { 3.0 + 3.0 * size } else { 0.5 + 1.5 * size },
+                depth_mm: if deep {
+                    3.0 + 3.0 * size
+                } else {
+                    0.5 + 1.5 * size
+                },
                 ..Default::default()
             },
             "burn" => Injury {
@@ -639,11 +706,10 @@ fn run_step(sim: &mut Sim, actor: Ent, bent: Ent, idx: usize) {
     let mut cook = get::<Cook>(sim, actor).unwrap_or_default();
     let ability = cook.ability(s.technique, b.recipe);
     let t = tech(sim, s.technique);
-    let caps = capabilities(sim, actor);
     let tool_fit = s
         .tools
         .iter()
-        .map(|c| fit(&caps, c).unwrap_or(0.5))
+        .map(|c| kitchen::tool_for(sim, actor, c).map_or(0.5, |(_, f)| f))
         .fold(1.0f32, |a, f| a * f);
     let pool = stuff(sim, &food_at_hand(sim, actor));
     let now = sim.now();
@@ -674,8 +740,14 @@ fn run_step(sim: &mut Sim, actor: Ent, bent: Ent, idx: usize) {
         }
     }
     let difficulty = t.difficulty;
-    let (exec, reached) = execute(sim, ability, difficulty, &t, s.heat);
-    hurt(sim, actor, &t, s.minutes, ability);
+    let catches = kitchen::catch_factor(sim, actor, &s.tools);
+    let (exec, reached) = execute(sim, ability, difficulty, &t, s.heat, catches);
+    let slips = if s.tools.iter().any(|c| c == "knife") {
+        kitchen::knife_hazard(sim, actor)
+    } else {
+        1.0
+    };
+    hurt(sim, actor, &t, s.minutes, ability, slips);
     let in_q = w.input_quality() * (1.0 - 0.4 * shortfall.min(1.0));
     let quality = (exec * in_q * tool_fit.min(1.0)).clamp(0.0, 1.0);
     let out_g = w.mixer.mass_g * s.yield_;
@@ -702,7 +774,18 @@ fn run_step(sim: &mut Sim, actor: Ent, bent: Ent, idx: usize) {
         life::display_name(sim, b.recipe),
         s.id.replace('_', " ")
     );
-    let part = spawn_food(sim, kind, bent, out_g.max(0.001), fs, made, Some(label));
+    let part = spawn_food(
+        sim,
+        Produce {
+            kind,
+            into: bent,
+            grams: out_g.max(0.001),
+            state: fs,
+            made,
+            label: Some(label),
+            from: w.made_from(),
+        },
+    );
     w.pass_on(sim, part, reached.is_some_and(|(c, _)| c >= 70.0));
     let attended = s.wait <= ATTENDED_WAIT_MIN && !s.chill;
     let ready_at = if attended {
@@ -786,7 +869,18 @@ fn finish(sim: &mut Sim, actor: Ent, bent: Ent) -> Option<Ent> {
             servings: r.serves * b.scale,
             for_whom: b.for_whom.clone(),
         };
-        let dish = spawn_food(sim, r.product, dest, out_g.max(0.001), fs, made, None);
+        let dish = spawn_food(
+            sim,
+            Produce {
+                kind: r.product,
+                into: dest,
+                grams: out_g.max(0.001),
+                state: fs,
+                made,
+                label: None,
+                from: w.made_from(),
+            },
+        );
         w.pass_on(sim, dish, false);
         dish
     };
@@ -833,10 +927,16 @@ pub struct Job {
     pub scale: f32,
 }
 
+/// The dish in progress a request carries on with: its first target or first ref, if that is one.
+fn requested_batch(sim: &Sim, req: &ActionRequest) -> Option<(Ent, Batch)> {
+    req.targets
+        .first()
+        .or(req.refs.first())
+        .and_then(|&t| batch(sim, t).map(|b| (t, b)))
+}
+
 fn job(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<Job, Refusal> {
-    if let Some(&t) = req.targets.first()
-        && let Some(b) = batch(sim, t)
-    {
+    if let Some((t, b)) = requested_batch(sim, req) {
         let r = recipe::recipe(sim, b.recipe)
             .ok_or_else(|| Refusal::new("food:no_recipe", "batch of an unknown recipe"))?;
         return Ok(Job {
@@ -846,10 +946,9 @@ fn job(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<Job, Refusal> {
             scale: b.scale,
         });
     }
-    let rid = *req
-        .refs
-        .first()
-        .ok_or_else(|| Refusal::new("base:bad_request", "food:cook needs refs [recipe, ...]"))?;
+    let rid = *req.refs.first().ok_or_else(|| {
+        Refusal::new("food:no_dish", "food:cook names no dish").say("Cook what? Choose a dish.")
+    })?;
     let r = recipe::recipe(sim, rid)
         .ok_or_else(|| Refusal::new("food:no_recipe", life::display_name(sim, rid)))?;
     let servings = req
@@ -884,17 +983,17 @@ fn validate_cook(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refus
     if let Some(e) = j.batch
         && space::place_of(sim, e) != Some(here)
     {
-        return Err(Refusal::new("base:out_of_reach", life::display_name(sim, e)));
+        return Err(Refusal::new(
+            "base:out_of_reach",
+            life::display_name(sim, e),
+        ));
     }
     match next_step(sim, &j.r, b.as_ref(), j.batch.unwrap_or(Ent::NONE)) {
         Ok(_) => {}
         Err(Some(t)) => {
             return Err(Refusal::new(
                 "food:waiting",
-                format!(
-                    "ready at {}",
-                    worldsim_base::calendar::format(t)
-                ),
+                format!("ready at {}", worldsim_base::calendar::format(t)),
             ));
         }
         Err(None) => return Err(Refusal::new("food:nothing_to_do", "every step is done")),
@@ -915,7 +1014,8 @@ fn validate_cook(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refus
                 Missing::Part(_) => "food:missing_part",
             },
             detail,
-        ));
+        )
+        .say(missing_words(sim, m)));
     }
     Ok(())
 }
@@ -930,7 +1030,8 @@ fn step_minutes(sim: &Sim, actor: Ent, j: &Job, s: &RecipeStep) -> f32 {
     } else {
         0.0
     };
-    (s.minutes * scale * pace + attended).max(0.5)
+    let heat = kitchen::heat_pace(sim, actor, &s.tools);
+    (s.minutes * scale * pace * heat + attended).max(0.5)
 }
 
 fn new_batch(sim: &mut Sim, actor: Ent, req: &ActionRequest, j: &Job) -> Ent {
@@ -1155,7 +1256,10 @@ fn validate_improvise(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), 
             return Err(Refusal::new("food:not_food", life::display_name(sim, t)));
         }
         if !kitchen::reachable(sim, actor, t) {
-            return Err(Refusal::new("base:out_of_reach", life::display_name(sim, t)));
+            return Err(Refusal::new(
+                "base:out_of_reach",
+                life::display_name(sim, t),
+            ));
         }
     }
     let caps = capabilities(sim, actor);
@@ -1195,7 +1299,9 @@ fn improvise_effect(sim: &mut Sim, actor: Ent, req: &ActionRequest) -> Step {
     let mut probe = Mixer::default();
     for &(i, g) in &items {
         let p = state::profile(sim, i).unwrap_or_default();
-        let pot = state::food_of(&sim.world, i).map(|f| f.potency).unwrap_or(1.0);
+        let pot = state::food_of(&sim.world, i)
+            .map(|f| f.potency)
+            .unwrap_or(1.0);
         probe.add(&p, g, pot);
     }
     let solids: f32 = items.iter().map(|(_, g)| *g).sum();
@@ -1231,13 +1337,31 @@ fn improvise_effect(sim: &mut Sim, actor: Ent, req: &ActionRequest) -> Step {
     let mut cook = get::<Cook>(sim, actor).unwrap_or_default();
     let ability = cook.ability(m.technique, mid);
     let t = tech(sim, m.technique);
-    let (exec, reached) = execute(sim, ability, t.difficulty + 0.1, &t, m.heat);
-    hurt(sim, actor, &t, m.minutes, ability);
+    let (exec, reached) = execute(
+        sim,
+        ability,
+        t.difficulty + 0.1,
+        &t,
+        m.heat,
+        kitchen::catch_factor(sim, actor, &m.tools),
+    );
+    hurt(
+        sim,
+        actor,
+        &t,
+        m.minutes,
+        ability,
+        kitchen::knife_hazard(sim, actor),
+    );
     let quality = (exec * w.input_quality() * composition).clamp(0.0, 1.0);
     let out_g = w.mixer.mass_g * m.yield_;
     let cuisine = probe_profile.cuisines.first().cloned().unwrap_or_default();
     let profile = w.mixer.finish(out_g, Some(&cuisine));
-    let food = m.form.view(&sim.world).try_cloned::<&Food>().unwrap_or_default();
+    let food = m
+        .form
+        .view(&sim.world)
+        .try_cloned::<&Food>()
+        .unwrap_or_default();
     let now = sim.now();
     let fs = mixed_state(&sim.world, &food, &w, now, reached);
     let method_name = life::display_name(sim, mid);
@@ -1292,7 +1416,18 @@ fn improvise_effect(sim: &mut Sim, actor: Ent, req: &ActionRequest) -> Step {
         servings: (out_g / 350.0).max(0.5),
         for_whom: Vec::new(),
     };
-    let dish = spawn_food(sim, m.form, here, out_g.max(0.001), fs, made, Some(label));
+    let dish = spawn_food(
+        sim,
+        Produce {
+            kind: m.form,
+            into: here,
+            grams: out_g.max(0.001),
+            state: fs,
+            made,
+            label: Some(label),
+            from: w.made_from(),
+        },
+    );
     w.pass_on(sim, dish, reached.is_some_and(|(c, _)| c >= 70.0));
     cook.practise(m.technique, Ent::NONE, t.difficulty);
     if let Some(rent) = rent {
@@ -1317,14 +1452,20 @@ fn improvise_effect(sim: &mut Sim, actor: Ent, req: &ActionRequest) -> Step {
 /// A recipe of their own the cook already knows that is made the same way from the same kinds.
 fn same_custom(sim: &Sim, cook: &Cook, r: &Recipe) -> Option<Ent> {
     let kinds = |r: &Recipe| {
-        let mut k: Vec<Ent> = r.steps.iter().flat_map(|s| s.inputs.iter().map(|i| i.kind)).collect();
+        let mut k: Vec<Ent> = r
+            .steps
+            .iter()
+            .flat_map(|s| s.inputs.iter().map(|i| i.kind))
+            .collect();
         k.sort();
         k.dedup();
         k
     };
     let want = kinds(r);
     cook.known.iter().copied().find(|&k| {
-        sim.defs.name_of(k).is_some_and(|n| n.starts_with("food:custom/"))
+        sim.defs
+            .name_of(k)
+            .is_some_and(|n| n.starts_with("food:custom/"))
             && recipe::recipe(sim, k).is_some_and(|o| {
                 o.steps.len() == 1
                     && o.steps[0].technique == r.steps[0].technique
@@ -1372,12 +1513,12 @@ fn resolve_refs(v: &mut serde_json::Value, refs: &[Ent]) -> Result<(), Refusal> 
         serde_json::Value::Object(map) => {
             for (k, x) in map.iter_mut() {
                 if ENTITY_FIELDS.contains(&k.as_str()) {
-                    let i = x
-                        .as_u64()
-                        .ok_or_else(|| Refusal::new("base:bad_request", format!("{k} must be a ref index")))?;
-                    let e = refs
-                        .get(i as usize)
-                        .ok_or_else(|| Refusal::new("base:bad_request", format!("{k}: no ref {i}")))?;
+                    let i = x.as_u64().ok_or_else(|| {
+                        Refusal::new("base:bad_request", format!("{k} must be a ref index"))
+                    })?;
+                    let e = refs.get(i as usize).ok_or_else(|| {
+                        Refusal::new("base:bad_request", format!("{k}: no ref {i}"))
+                    })?;
                     *x = serde_json::Value::from(e.0);
                 } else {
                     resolve_refs(x, refs)?;
@@ -1395,13 +1536,13 @@ fn resolve_refs(v: &mut serde_json::Value, refs: &[Ent]) -> Result<(), Refusal> 
 }
 
 fn written(req: &ActionRequest) -> Result<(Recipe, String), Refusal> {
-    let mut v = req
-        .params
-        .get("recipe")
-        .cloned()
-        .ok_or_else(|| Refusal::new("base:bad_request", "food:write_recipe needs params.recipe"))?;
+    let mut v =
+        req.params.get("recipe").cloned().ok_or_else(|| {
+            Refusal::new("base:bad_request", "food:write_recipe needs params.recipe")
+        })?;
     resolve_refs(&mut v, &req.refs)?;
-    let r: Recipe = serde_json::from_value(v).map_err(|e| Refusal::new("base:bad_request", e.to_string()))?;
+    let r: Recipe =
+        serde_json::from_value(v).map_err(|e| Refusal::new("base:bad_request", e.to_string()))?;
     let name = req
         .params
         .get("name")
@@ -1415,17 +1556,27 @@ fn validate_write(sim: &Sim, _actor: Ent, req: &ActionRequest) -> Result<(), Ref
     let (r, _) = written(req)?;
     recipe::check(&r).map_err(|e| Refusal::new("food:bad_recipe", e))?;
     for s in &r.steps {
-        if s.technique.view(&sim.world).try_cloned::<&Technique>().is_none() {
+        if s.technique
+            .view(&sim.world)
+            .try_cloned::<&Technique>()
+            .is_none()
+        {
             return Err(Refusal::new("food:bad_recipe", "unknown technique"));
         }
         for i in &s.inputs {
             if !i.kind.is_none() && i.kind.view(&sim.world).try_cloned::<&Food>().is_none() {
-                return Err(Refusal::new("food:bad_recipe", "an input is not a food kind"));
+                return Err(Refusal::new(
+                    "food:bad_recipe",
+                    "an input is not a food kind",
+                ));
             }
         }
     }
     if !r.product.is_none() && r.product.view(&sim.world).try_cloned::<&Food>().is_none() {
-        return Err(Refusal::new("food:bad_recipe", "product is not a food kind"));
+        return Err(Refusal::new(
+            "food:bad_recipe",
+            "product is not a food kind",
+        ));
     }
     Ok(())
 }
@@ -1468,6 +1619,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         sim,
         ActionDef::new("food:cook")
             .form(crate::forms::cook())
+            .infer(infer_eaters)
             .validate(validate_cook)
             .duration(|sim, actor, req, _| {
                 let Ok(j) = job(sim, actor, req) else {
@@ -1475,7 +1627,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 };
                 let b = j.batch.and_then(|e| batch(sim, e));
                 match next_step(sim, &j.r, b.as_ref(), j.batch.unwrap_or(Ent::NONE)) {
-                    Ok(i) => Duration::from_secs_f64(step_minutes(sim, actor, &j, &j.r.steps[i]) as f64 * 60.0),
+                    Ok(i) => Duration::from_secs_f64(
+                        step_minutes(sim, actor, &j, &j.r.steps[i]) as f64 * 60.0,
+                    ),
                     Err(_) => Duration::mins(1),
                 }
             })
@@ -1541,4 +1695,52 @@ pub fn load_of(sim: &Sim, item: Ent, microbe: Ent) -> Option<Load> {
         .loads
         .into_iter()
         .find(|l| l.microbe == microbe)
+}
+
+/// Who a dish is for and so how much of it to make. Named people are who it is for; with nobody named it is
+/// for whoever would eat it now: the cook and those of the household at home who could eat
+/// ([`crate::decide::eaters`]). A serving each, unless the request already says how much.
+fn infer_eaters(sim: &Sim, actor: Ent, req: &mut ActionRequest) {
+    if requested_batch(sim, req).is_some() || req.refs.is_empty() {
+        return;
+    }
+    let named = req.refs.iter().skip(1).any(|e| life::is_person(sim, *e));
+    // What is made for later (a loaf, a stock, a sauce) is made as the recipe makes it, not by the mouth.
+    let meal = recipe::recipe(sim, req.refs[0]).is_none_or(|r| crate::decide::is_meal(&r.course));
+    if !named && !meal {
+        return;
+    }
+    if !named && let Some(here) = space::place_of(sim, actor) {
+        let kitchen = crate::person::home_kitchen(sim, actor).unwrap_or(here);
+        req.refs
+            .extend(crate::decide::eaters(sim, actor, kitchen, here));
+    }
+    if req.params.get("servings").is_none() {
+        let eaters = req
+            .refs
+            .iter()
+            .skip(1)
+            .filter(|e| life::is_person(sim, **e))
+            .count()
+            .max(1);
+        *req = std::mem::take(req).param("servings", eaters as f64);
+    }
+}
+
+/// What is missing for a recipe, as the cook would be told.
+fn missing_words(sim: &Sim, m: &Missing) -> String {
+    let named = |s: &str| match sim.def(s) {
+        Some(e) => life::display_name(sim, e),
+        None => s.rsplit('/').next().unwrap_or(s).replace('_', " "),
+    };
+    match m {
+        Missing::Ingredient { input, grams } => {
+            format!(
+                "You don't have the {} it needs (about {grams:.0} g).",
+                named(input)
+            )
+        }
+        Missing::Tool(t) => format!("You'd need a {} for it here.", named(t)),
+        Missing::Part(p) => format!("Part of it isn't ready: the {}.", named(p)),
+    }
 }

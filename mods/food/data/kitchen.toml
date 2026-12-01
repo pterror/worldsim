@@ -118,6 +118,7 @@ id = "kitchen/cooker"
 prefab = true
 relations = [["base:MadeOf", "base:material/steel"]]
 components."base:Name" = { text = "cooker" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 45000000 }
 components."food:Tool".provides = [{ cap = "hob" }, { cap = "oven" }, { cap = "grill", fit = 0.85 }]
 [[def]]
@@ -125,24 +126,28 @@ id = "kitchen/hotplate"
 prefab = true
 tags = ["base:Item"]
 components."base:Name" = { text = "portable hotplate" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 2500000 }
 components."food:Tool".provides = [{ cap = "hob", fit = 0.8 }]
 [[def]]
 id = "kitchen/microwave"
 prefab = true
 components."base:Name" = { text = "microwave" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 12000000 }
 components."food:Tool".provides = [{ cap = "microwave" }, { cap = "steamer", fit = 0.5 }]
 [[def]]
 id = "kitchen/sink"
 prefab = true
 components."base:Name" = { text = "sink" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."food:Tool".provides = [{ cap = "water" }]
 [[def]]
 id = "kitchen/kettle"
 prefab = true
 tags = ["base:Item"]
 components."base:Name" = { text = "kettle" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 1200000 }
 components."food:Tool".provides = [{ cap = "kettle" }]
 [[def]]
@@ -150,6 +155,7 @@ id = "kitchen/toaster"
 prefab = true
 tags = ["base:Item"]
 components."base:Name" = { text = "toaster" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 1800000 }
 components."food:Tool".provides = [{ cap = "toaster" }]
 [[def]]
@@ -157,6 +163,7 @@ id = "kitchen/rice_cooker"
 prefab = true
 tags = ["base:Item"]
 components."base:Name" = { text = "rice cooker" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 3000000 }
 components."food:Tool".provides = [{ cap = "rice_cooker" }, { cap = "steamer", fit = 0.7 }]
 [[def]]
@@ -165,6 +172,7 @@ prefab = true
 tags = ["base:Item"]
 relations = [["base:MadeOf", "base:material/steel"]]
 components."base:Name" = { text = "saucepan" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 1500000 }
 components."food:Tool".provides = [{ cap = "pot" }, { cap = "steamer", fit = 0.6 }, { cap = "rice_cooker", fit = 0.8 }]
 [[def]]
@@ -173,6 +181,7 @@ prefab = true
 tags = ["base:Item"]
 relations = [["base:MadeOf", "base:material/steel"]]
 components."base:Name" = { text = "stockpot" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 3000000 }
 components."food:Tool".provides = [{ cap = "pot" }]
 [[def]]
@@ -181,6 +190,7 @@ prefab = true
 tags = ["base:Item"]
 relations = [["base:MadeOf", "base:material/steel"]]
 components."base:Name" = { text = "frying pan" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 1300000 }
 components."food:Tool".provides = [{ cap = "pan" }, { cap = "wok", fit = 0.7 }]
 [[def]]
@@ -189,6 +199,7 @@ prefab = true
 tags = ["base:Item"]
 relations = [["base:MadeOf", "base:material/steel"]]
 components."base:Name" = { text = "wok" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 1600000 }
 components."food:Tool".provides = [{ cap = "wok" }, { cap = "pan", fit = 0.85 }, { cap = "pot", fit = 0.6 }]
 [[def]]
@@ -197,6 +208,7 @@ prefab = true
 tags = ["base:Item"]
 relations = [["base:MadeOf", "base:material/steel"]]
 components."base:Name" = { text = "kitchen knife" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 180000 }
 components."food:Tool".provides = [{ cap = "knife" }]
 [[def]]
@@ -205,6 +217,7 @@ prefab = true
 tags = ["base:Item"]
 relations = [["base:MadeOf", "base:material/wood"]]
 components."base:Name" = { text = "chopping board" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 900000 }
 components."food:Tool".provides = [{ cap = "board" }]
 [[def]]
@@ -213,6 +226,7 @@ prefab = true
 tags = ["base:Item"]
 relations = [["base:MadeOf", "base:material/glass"]]
 components."base:Name" = { text = "mixing bowl" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 700000 }
 components."food:Tool".provides = [{ cap = "bowl" }]
 [[def]]
@@ -221,6 +235,7 @@ prefab = true
 tags = ["base:Item"]
 relations = [["base:MadeOf", "base:material/steel"]]
 components."base:Name" = { text = "baking tray" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 600000 }
 components."food:Tool".provides = [{ cap = "tray" }]
 [[def]]
@@ -228,6 +243,7 @@ id = "kitchen/blender"
 prefab = true
 tags = ["base:Item"]
 components."base:Name" = { text = "blender" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 2000000 }
 components."food:Tool".provides = [{ cap = "blender" }]
 [[def]]
@@ -236,6 +252,7 @@ prefab = true
 tags = ["base:Item"]
 relations = [["base:MadeOf", "base:material/steel"]]
 components."base:Name" = { text = "grater" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
 components."base:Mass" = { mg = 200000 }
 components."food:Tool".provides = [{ cap = "grater" }, { cap = "knife", fit = 0.4 }]
 
@@ -248,6 +265,8 @@ id = "kitchen/freezer"
 prefab = true
 relations = [["base:MadeOf", "base:material/steel"]]
 components."base:Name" = { text = "freezer" }
+components."base:Belongs".rooms = ["base:room/kitchen", "base:room/utility", "base:room/garage"]
+components."base:Closure" = { open = false }
 components."base:Mass" = { mg = 40000000 }
 components."base:Volume" = { ul = 300000000 }
 components."base:Container" = { capacity_ul = 200000000 }
@@ -257,6 +276,8 @@ id = "kitchen/pantry"
 prefab = true
 relations = [["base:MadeOf", "base:material/wood"]]
 components."base:Name" = { text = "kitchen cupboard" }
+components."base:Belongs".rooms = ["base:room/kitchen"]
+components."base:Closure" = { open = false }
 components."base:Mass" = { mg = 30000000 }
 components."base:Volume" = { ul = 500000000 }
 components."base:Container" = { capacity_ul = 400000000 }
@@ -277,42 +298,49 @@ id = "form/dish"
 prefab = true
 tags = ["base:Item"]
 components."base:Name" = { text = "dish" }
+components."base:Measure" = { by = "count", piece = "portion", pieces = "portions", piece_mg = 350000 }
 components."food:Food" = { category = "dish", density = 0.9, unit_g = 400, aw = 0.97, ph = 6.0, flora = "microbe/spoilage_cooked", flora_log = 2.0, spoil_log = 7.0, raw_ok = true, serve_hot = true, keep = "chill", snack = 1.0 }
 [[def]]
 id = "form/preparation"
 prefab = true
 tags = ["base:Item"]
 components."base:Name" = { text = "food in preparation" }
+components."base:Measure" = { by = "mass" }
 components."food:Food" = { category = "prepared", density = 0.9, unit_g = 300, aw = 0.97, ph = 6.0, flora = "microbe/spoilage_cooked", flora_log = 2.5, spoil_log = 7.0, raw_ok = true, keep = "chill", snack = 0.3 }
 [[def]]
 id = "form/soup"
 prefab = true
 tags = ["base:Item"]
 components."base:Name" = { text = "soup" }
+components."base:Measure" = { by = "count", piece = "bowlful", pieces = "bowlfuls", piece_mg = 350000 }
 components."food:Food" = { category = "dish", density = 1.0, unit_g = 500, aw = 0.99, ph = 6.0, flora = "microbe/spoilage_cooked", flora_log = 2.0, spoil_log = 7.0, raw_ok = true, serve_hot = true, keep = "chill", satiety = 1.3, snack = 1.0 }
 [[def]]
 id = "form/salad"
 prefab = true
 tags = ["base:Item"]
 components."base:Name" = { text = "salad" }
+components."base:Measure" = { by = "count", piece = "portion", pieces = "portions", piece_mg = 350000 }
 components."food:Food" = { category = "dish", density = 0.5, unit_g = 300, aw = 0.98, ph = 5.0, flora = "microbe/pseudomonas", flora_log = 4.0, spoil_log = 7.5, raw_ok = true, keep = "chill", snack = 1.0 }
 [[def]]
 id = "form/baked"
 prefab = true
 tags = ["base:Item"]
 components."base:Name" = { text = "baked goods" }
+components."base:Measure" = { by = "count", piece = "piece", pieces = "pieces", piece_mg = 80000 }
 components."food:Food" = { category = "baked", density = 0.4, unit_g = 500, aw = 0.94, ph = 5.8, flora = "microbe/mould", flora_log = 1.5, spoil_log = 6.5, staling = 0.02, raw_ok = true, keep = "any", snack = 0.9 }
 [[def]]
 id = "form/dessert"
 prefab = true
 tags = ["base:Item"]
 components."base:Name" = { text = "dessert" }
+components."base:Measure" = { by = "count", piece = "portion", pieces = "portions", piece_mg = 350000 }
 components."food:Food" = { category = "dish", density = 0.9, unit_g = 400, aw = 0.95, ph = 6.0, flora = "microbe/spoilage_cooked", flora_log = 2.0, spoil_log = 7.0, raw_ok = true, keep = "chill", snack = 1.0 }
 [[def]]
 id = "form/sandwich"
 prefab = true
 tags = ["base:Item"]
 components."base:Name" = { text = "sandwich" }
+components."base:Measure" = { by = "count", piece = "sandwich", pieces = "sandwiches", piece_mg = 200000 }
 components."food:Food" = { category = "dish", density = 0.5, unit_g = 250, aw = 0.96, ph = 5.8, flora = "microbe/spoilage_cooked", flora_log = 3.0, spoil_log = 7.0, staling = 0.02, raw_ok = true, keep = "chill", snack = 1.0 }
 [[def]]
 id = "technique/reheat"

@@ -1,0 +1,130 @@
+# How society's verbs read and look, and what its refusals mean.
+
+[[def]]
+id = "verb/buy"
+components."base:Verb" = { action = "society:buy", label = "buy", icon = "mdi:cart", group = "base:verbs/work", rank = 100 }
+
+[[def]]
+id = "verb/work"
+components."base:Verb" = { action = "society:work", label = "work", icon = "mdi:briefcase", group = "base:verbs/work", rank = 90 }
+
+[[def]]
+id = "verb/apply"
+components."base:Verb" = { action = "society:apply", label = "apply for a job", icon = "mdi:file-document-edit", group = "base:verbs/work", rank = 50 }
+
+[[def]]
+id = "verb/quit"
+components."base:Verb" = { action = "society:quit", label = "quit a job", icon = "mdi:exit-run", group = "base:verbs/work", rank = 20 }
+
+[[def]]
+id = "verb/attend"
+components."base:Verb" = { action = "society:attend", label = "attend class", icon = "mdi:school", group = "base:verbs/work", rank = 80 }
+
+[[def]]
+id = "verb/study"
+components."base:Verb" = { action = "society:study", label = "study", icon = "mdi:book-open-variant", group = "base:verbs/work", rank = 70 }
+
+[[def]]
+id = "verb/put_away"
+components."base:Verb" = { action = "society:put_away", label = "put the shopping away", icon = "mdi:cupboard", group = "base:verbs/home", rank = 80 }
+
+[[def]]
+id = "verb/rent_home"
+components."base:Verb" = { action = "society:rent_home", label = "rent a home", icon = "mdi:home-plus", group = "base:verbs/home", rank = 20 }
+
+[[def]]
+id = "verb/move_in"
+components."base:Verb" = { action = "society:move_in", label = "move in", icon = "mdi:home-import-outline", group = "base:verbs/home", rank = 30 }
+
+[[def]]
+id = "verb/force_entry"
+components."base:Verb" = { action = "society:force_entry", label = "break in", icon = "mdi:door-open", group = "base:verbs/move", rank = 5 }
+
+[[def]]
+id = "reason/not_for_sale"
+components."base:Reason" = { code = "society:not_for_sale", say = "That isn't for sale." }
+
+[[def]]
+id = "reason/insufficient_funds"
+components."base:Reason" = { code = "society:insufficient_funds", say = "You can't afford it." }
+
+[[def]]
+id = "reason/closed"
+components."base:Reason" = { code = "society:closed", say = "It's closed." }
+
+[[def]]
+id = "reason/unstaffed"
+components."base:Reason" = { code = "society:unstaffed", say = "There's nobody to serve you." }
+
+[[def]]
+id = "reason/several_shops"
+components."base:Reason" = { code = "society:several_shops", say = "You can only pay one shop at a time." }
+
+[[def]]
+id = "reason/prescription_only"
+components."base:Reason" = { code = "society:prescription_only", say = "You need a prescription for that." }
+
+[[def]]
+id = "reason/underage"
+components."base:Reason" = { code = "society:underage", say = "You're too young to buy that." }
+
+[[def]]
+id = "reason/too_young"
+components."base:Reason" = { code = "society:too_young", say = "You're too young for that." }
+
+[[def]]
+id = "reason/locked"
+components."base:Reason" = { code = "society:locked", say = "It's locked." }
+
+[[def]]
+id = "reason/not_employed"
+components."base:Reason" = { code = "society:not_employed", say = "You don't work there." }
+
+[[def]]
+id = "reason/off_shift"
+components."base:Reason" = { code = "society:off_shift", say = "It isn't your shift." }
+
+[[def]]
+id = "reason/on_leave"
+components."base:Reason" = { code = "society:on_leave", say = "You're on leave." }
+
+[[def]]
+id = "reason/not_enrolled"
+components."base:Reason" = { code = "society:not_enrolled", say = "You aren't in that class." }
+
+[[def]]
+id = "reason/not_in_session"
+components."base:Reason" = { code = "society:not_in_session", say = "There's no class on just now." }
+
+[[def]]
+id = "reason/homeless"
+components."base:Reason" = { code = "society:homeless", say = "You don't have a home to put things away in." }
+
+[[def]]
+id = "reason/not_vacant"
+components."base:Reason" = { code = "society:not_vacant", say = "Someone lives there already." }
+
+[[def]]
+id = "reason/not_for_rent"
+components."base:Reason" = { code = "society:not_for_rent", say = "It isn't for rent." }
+
+[[def]]
+id = "reason/not_invited"
+components."base:Reason" = { code = "society:not_invited", say = "Nobody has invited you to live there." }
+
+[[def]]
+id = "reason/no_vacancy"
+components."base:Reason" = { code = "society:no_vacancy", say = "There's no opening." }
+
+[[def]]
+id = "reason/already_employed"
+components."base:Reason" = { code = "society:already_employed", say = "You already have that job." }
+
+[[def]]
+id = "reason/no_account"
+components."base:Reason" = { code = "society:no_account", say = "You don't have the money set up for that." }
+
+[[def]]
+id = "reason/minor"
+components."base:Reason" = { code = "society:minor", say = "You're too young for that." }
+

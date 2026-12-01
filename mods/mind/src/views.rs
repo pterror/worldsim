@@ -3,7 +3,8 @@
 //! about it, and how a person they look at visibly feels.
 
 use crate::state::{find_node, minds};
-use worldsim_base::perceive::{self, Fact};
+use worldsim_base::perceive::{self, Percept};
+use worldsim_base::rich::{Rich, Span, Tone};
 use worldsim_base::space::Place;
 use worldsim_base::{life, refer};
 use worldsim_engine::flecs_ecs::prelude::*;
@@ -31,16 +32,12 @@ fn known(sim: &Sim, actor: Ent, out: &mut Vec<(Ent, String)>) {
         .collect();
     found.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
     for (_, e, person) in found.into_iter().take(MAX_KNOWN) {
-        let label = if person { "mind:known" } else { "mind:known_place" };
+        let label = if person {
+            "mind:known"
+        } else {
+            "mind:known_place"
+        };
         out.push((e, label.to_string()));
-    }
-}
-
-fn fact(label: &str, value: &str) -> Fact {
-    Fact {
-        label: label.into(),
-        value: value.into(),
-        group: "mind".into(),
     }
 }
 
@@ -89,9 +86,10 @@ fn looks(sim: &Sim, seen: Ent) -> Option<&'static str> {
     }
 }
 
-fn view(sim: &Sim, observer: Ent, seen: Ent, out: &mut Vec<Fact>) {
-    // How someone looks to the observer, whom they recognise: not how one knows oneself.
+fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     if seen == observer {
+        own_mood(sim, seen, p);
+        own_past(sim, seen, p);
         return;
     }
     let m = minds(sim);
@@ -101,16 +99,17 @@ fn view(sim: &Sim, observer: Ent, seen: Ent, out: &mut Vec<Fact>) {
     let person = life::is_person(sim, seen);
     let attitude = find_node(sim, seen).and_then(|n| mind.attitudes.get(n));
     if person {
-        out.push(fact(
-            "recognised",
+        p.detail(
+            "mind:recognised",
+            "",
             recognition(attitude.map(|a| a.exposure).unwrap_or(0)),
-        ));
+        );
         if let Some(l) = looks(sim, seen) {
-            out.push(fact("looks", l));
+            p.glance("mind:looks", "looks", l);
         }
     }
     if let Some(w) = feeling_word(crate::liking(sim, observer, seen), person) {
-        out.push(fact("feeling", w));
+        p.glance("mind:feeling", "", Span::new().text(w).em());
     }
     if person && let Some(n) = find_node(sim, seen) {
         let s = crate::salience(sim, observer, n);
@@ -122,7 +121,7 @@ fn view(sim: &Sim, observer: Ent, seen: Ent, out: &mut Vec<Fact>) {
             } else {
                 "something about them"
             };
-            out.push(fact("on your mind", w));
+            p.detail("mind:on_your_mind", "on your mind", w);
         }
     }
 }
@@ -130,4 +129,63 @@ fn view(sim: &Sim, observer: Ent, seen: Ent, out: &mut Vec<Fact>) {
 pub(crate) fn register(sim: &mut Sim) {
     refer::add_source(sim, known);
     perceive::add_view(sim, view);
+}
+
+/// One's own past, chapter by chapter, as one would recount it.
+fn own_past(sim: &Sim, who: Ent, p: &mut Percept) {
+    let Some(r) = crate::past::recount(sim, who) else {
+        return;
+    };
+    let mut parts: Vec<Rich> = Vec::new();
+    for ch in r.chapters.iter().filter(|c| !c.events.is_empty()) {
+        parts.push(
+            Span::new()
+                .text(format!("{} ({}–{}). ", ch.label, ch.ages[0], ch.ages[1]))
+                .strong()
+                .into(),
+        );
+        parts.push(Rich::join(ch.events.iter().cloned(), " "));
+        parts.push(Rich::text(" "));
+    }
+    if !parts.is_empty() {
+        p.detail("mind:past", "your past", Rich::seq(parts));
+    }
+}
+
+/// How someone feels in themselves, when it is strong enough to notice.
+fn own_mood(sim: &Sim, who: Ent, p: &mut Percept) {
+    let Some(w) = crate::wellbeing(sim, who) else {
+        return;
+    };
+    if w.feeling_level >= 0.35
+        && let Some(f) = w.feeling.as_deref()
+    {
+        let (text, tone) = match f {
+            "joy" => ("happy", Tone::Good),
+            "sadness" => ("sad", Tone::Warn),
+            "anger" => ("angry", Tone::Bad),
+            "fear" => ("frightened", Tone::Bad),
+            "disgust" => ("disgusted", Tone::Warn),
+            "shame" => ("embarrassed", Tone::Warn),
+            "affection" => ("warm towards someone", Tone::Good),
+            _ => ("", Tone::Dim),
+        };
+        if !text.is_empty() {
+            p.glance(
+                "mind:feeling",
+                "",
+                Span::new().text(text).tone(tone).gauge(w.feeling_level),
+            );
+            return;
+        }
+    }
+    match w.mood {
+        m if m > 0.45 => p.glance(
+            "mind:mood",
+            "",
+            Span::new().text("in good spirits").tone(Tone::Good),
+        ),
+        m if m < -0.45 => p.glance("mind:mood", "", Span::new().text("low").tone(Tone::Warn)),
+        _ => {}
+    }
 }

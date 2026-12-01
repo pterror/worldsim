@@ -1,0 +1,116 @@
+# Pockets: a garment with pockets is a container for what fits them, all its pockets together. The opening
+# is the mouth of the largest pocket (thickness and width, mm) and how deep it is; a thing a little longer
+# than a pocket is deep still goes in, sticking out. Variants inherit their base kind's pockets unless they
+# say otherwise. Women's trousers have the small front pockets they are notorious for.
+
+[[patch]]
+id = "garment/jeans"
+components."base:Container" = { capacity_ul = 300000 }
+components."base:Opening" = { mm = [30, 110], depth_mm = 110 }
+
+[[patch]]
+id = "garment/jeans_mens"
+components."base:Container" = { capacity_ul = 600000 }
+components."base:Opening" = { mm = [35, 140], depth_mm = 180 }
+
+[[patch]]
+id = "garment/chinos"
+components."base:Container" = { capacity_ul = 500000 }
+components."base:Opening" = { mm = [35, 140], depth_mm = 170 }
+
+[[patch]]
+id = "garment/suit_trousers"
+components."base:Container" = { capacity_ul = 400000 }
+components."base:Opening" = { mm = [30, 140], depth_mm = 170 }
+
+[[patch]]
+id = "garment/school_trousers"
+components."base:Container" = { capacity_ul = 250000 }
+components."base:Opening" = { mm = [30, 110], depth_mm = 120 }
+
+[[patch]]
+id = "garment/trousers_womens"
+components."base:Container" = { capacity_ul = 250000 }
+components."base:Opening" = { mm = [25, 120], depth_mm = 120 }
+
+[[patch]]
+id = "garment/sweatpants"
+components."base:Container" = { capacity_ul = 500000 }
+components."base:Opening" = { mm = [30, 150], depth_mm = 160 }
+
+[[patch]]
+id = "garment/sweatpants_mens"
+components."base:Container" = { capacity_ul = 600000 }
+components."base:Opening" = { mm = [35, 160], depth_mm = 180 }
+
+[[patch]]
+id = "garment/kids_shorts"
+components."base:Container" = { capacity_ul = 150000 }
+components."base:Opening" = { mm = [25, 90], depth_mm = 90 }
+
+[[patch]]
+id = "garment/shorts_denim"
+components."base:Container" = { capacity_ul = 200000 }
+components."base:Opening" = { mm = [25, 100], depth_mm = 90 }
+
+[[patch]]
+id = "garment/shorts_mens"
+components."base:Container" = { capacity_ul = 600000 }
+components."base:Opening" = { mm = [35, 150], depth_mm = 170 }
+
+# A chest pocket.
+[[patch]]
+id = "garment/shirt_mens"
+components."base:Container" = { capacity_ul = 80000 }
+components."base:Opening" = { mm = [15, 100], depth_mm = 120 }
+
+# A hoodie's pouch pocket, open at both sides.
+[[patch]]
+id = "garment/hoodie"
+components."base:Container" = { capacity_ul = 1000000 }
+components."base:Opening" = { mm = [60, 220], depth_mm = 150 }
+
+[[patch]]
+id = "garment/cardigan"
+components."base:Container" = { capacity_ul = 400000 }
+components."base:Opening" = { mm = [30, 140], depth_mm = 130 }
+
+[[patch]]
+id = "garment/fleece_jacket"
+components."base:Container" = { capacity_ul = 900000 }
+components."base:Opening" = { mm = [40, 170], depth_mm = 180 }
+
+[[patch]]
+id = "garment/denim_jacket"
+components."base:Container" = { capacity_ul = 800000 }
+components."base:Opening" = { mm = [40, 150], depth_mm = 150 }
+
+[[patch]]
+id = "garment/blazer"
+components."base:Container" = { capacity_ul = 500000 }
+components."base:Opening" = { mm = [30, 150], depth_mm = 150 }
+
+[[patch]]
+id = "garment/blazer_womens"
+components."base:Container" = { capacity_ul = 300000 }
+components."base:Opening" = { mm = [25, 130], depth_mm = 130 }
+
+[[patch]]
+id = "garment/rain_jacket"
+components."base:Container" = { capacity_ul = 1000000 }
+components."base:Opening" = { mm = [40, 170], depth_mm = 180 }
+
+[[patch]]
+id = "garment/puffer"
+components."base:Container" = { capacity_ul = 1200000 }
+components."base:Opening" = { mm = [50, 180], depth_mm = 190 }
+
+[[patch]]
+id = "garment/puffer_womens"
+components."base:Container" = { capacity_ul = 1000000 }
+components."base:Opening" = { mm = [45, 170], depth_mm = 180 }
+
+[[patch]]
+id = "garment/wool_coat"
+components."base:Container" = { capacity_ul = 1200000 }
+components."base:Opening" = { mm = [45, 180], depth_mm = 200 }

@@ -915,6 +915,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:rent_home")
+            .form(worldsim_base::form::Form::new().object("home", &["society:Dwelling"]))
             .validate(|sim, actor, req| {
                 let d = first_target(req)?;
                 let l = lease(sim, d).ok_or_else(|| {
@@ -964,6 +965,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:move_in")
+            .form(worldsim_base::form::Form::new().target("into", &["society:Dwelling"]))
             .validate(|sim, actor, req| {
                 let d = first_target(req)?;
                 let inv = invite_of(sim, actor).ok_or_else(|| {

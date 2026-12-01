@@ -15,6 +15,11 @@
 //! - [`repro`]: menstrual cycle, fertility, conception, pregnancy, labor, birth, postpartum, lactation;
 //! - [`sex`]: arousal, drive, consent as participation, sexual acts, contraception and their consequences;
 //! - [`appear`]: what an observer perceives of a body from where they are, past what covers it;
+//! - [`carry`]: hands an injury leaves unable to hold, and what fits in the mouth, vagina and anus;
+//! - [`chosen`]: what a character creator chose about a body, which its generation keeps;
+//! - [`looks`]: skin, eyes, hair (colour, greying, loss, cut, style, dye), freckles, moles, birthmarks,
+//!   tattoos, teeth and gums, the scalp; [`styling`]: shaving, haircuts, dyeing, doing hair, brushing
+//!   teeth, tattooing, and the upkeep people do;
 //! - [`coarse`]: the population-level forms (incidence, prevalence, pregnancies, births, deaths), as a
 //!   stage of `base:population`.
 //!
@@ -22,13 +27,17 @@
 
 pub mod appear;
 pub mod basics;
+pub mod carry;
+pub mod chosen;
 pub mod coarse;
 pub mod disease;
 pub mod injury;
+pub mod looks;
 pub mod measure;
 pub mod pharma;
 pub mod repro;
 pub mod sex;
+pub mod styling;
 
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -445,6 +454,7 @@ pub fn refresh(sim: &mut Sim, who: Ent) {
     repro::contribute(sim, who, &mut c);
     basics::contribute(sim, who, &mut c);
     pharma::contribute(sim, who, &mut c);
+    carry::contribute(sim, who, &mut c);
     c.mobility = c.mobility.clamp(0.0, 1.0);
     c.dexterity = c.dexterity.clamp(0.0, 1.0);
     c.malaise = c.malaise.clamp(0.0, 1.0);
@@ -584,6 +594,8 @@ fn appeared(sim: &mut Sim, who: Ent) {
     }
     measure::setup(sim, who);
     basics::setup(sim, who);
+    looks::setup(sim, who, &[]);
+    chosen::done(sim, who);
     injury::setup(sim, who);
     pharma::setup(sim, who);
     disease::setup(sim, who);
@@ -630,12 +642,23 @@ impl Mod for BodyMod {
         disease::register(sim)?;
         repro::register(sim)?;
         sex::register(sim)?;
+        looks::register(sim)?;
+        chosen::register(sim)?;
+        styling::register(sim)?;
         coarse::register(sim)?;
+        carry::register(sim)?;
 
         agency::add_constraint(sim, constraint);
         agency::add_pace(sim, pace);
 
         sim.subscribe::<Appeared>(|sim, a| appeared(sim, a.who));
+        // A newborn takes after their parents.
+        sim.subscribe::<life::Birth>(|sim, b| {
+            let parents: Vec<Ent> = std::iter::once(b.mother).chain(b.father).collect();
+            if let Some(l) = looks::generate(sim, b.child, &parents) {
+                b.child.view(&sim.world).set(l);
+            }
+        });
         sim.subscribe::<Leaving>(|sim, l| {
             disease::leaving(sim, l.who);
             stop_processes(sim, l.who);

@@ -330,6 +330,22 @@ pub struct Provides {
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct Tool {
     pub provides: Vec<Provides>,
+    /// Heat output of its largest ring or element, watts, for what heats (a hob, a kettle). Zero where it
+    /// does not apply.
+    #[serde(default)]
+    pub power_w: f32,
+}
+
+/// Heat output of an ordinary hob ring, watts: what recipe times assume.
+pub const TYPICAL_RING_W: f32 = 2000.0;
+
+/// On a material food is cooked against: how readily food catches on it, 0 (nothing sticks) to 1 (bare
+/// steel), and how far that rises as it wears (a non-stick coating scratched through).
+#[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Default)]
+pub struct Cookware {
+    pub stick: f32,
+    #[serde(default)]
+    pub worn_stick: Option<f32>,
 }
 
 /// A cooking technique def: chopping, stir-frying, baking. Skill is learned per technique.

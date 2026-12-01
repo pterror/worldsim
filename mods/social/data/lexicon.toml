@@ -5,11 +5,11 @@
 
 [[patch]]
 id = "base:body/human_female"
-components."social:Pronouns" = { subj = "she", obj = "her", poss = "her" }
+components."base:Pronouns" = { subj = "she", obj = "her", poss = "her", young = "girl", grown = "woman" }
 
 [[patch]]
 id = "base:body/human_male"
-components."social:Pronouns" = { subj = "he", obj = "him", poss = "his" }
+components."base:Pronouns" = { subj = "he", obj = "him", poss = "his", young = "boy", grown = "man" }
 
 # ----- predicates -----------------------------------------------------------------------------------------
 

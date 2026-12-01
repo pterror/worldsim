@@ -290,9 +290,14 @@ impl Transition for LarderTransition {
             let mut left = lot.mg;
             let mut j = 0u64;
             while left > 0 {
-                let mg = if left > unit_mg * 3 / 2 { unit_mg } else { left };
+                let mg = if left > unit_mg * 3 / 2 {
+                    unit_mg
+                } else {
+                    left
+                };
                 left -= mg;
-                let mut rng = Rng::keyed(seed, &[0x1A2D, state::stable_key(sim, scope), i as u64, j]);
+                let mut rng =
+                    Rng::keyed(seed, &[0x1A2D, state::stable_key(sim, scope), i as u64, j]);
                 j += 1;
                 let temp = store_temp(sim, lot.store);
                 let mut s = FoodState {
@@ -315,13 +320,7 @@ impl Transition for LarderTransition {
                     }
                 }
                 let s = state::advance(&sim.world, &f, &s, now);
-                items.push((
-                    Lot {
-                        mg,
-                        ..lot.clone()
-                    },
-                    s,
-                ));
+                items.push((Lot { mg, ..lot.clone() }, s));
             }
         }
         let strays = self.measure_fine(sim, scope);
@@ -339,7 +338,8 @@ impl Transition for LarderTransition {
         let items = stock_items(sim, scope);
         let mut lots: Vec<Lot> = Vec::new();
         for &e in &items {
-            let (Some(kind), Some(store)) = (state::kind_of(&sim.world, e), space::container(sim, e))
+            let (Some(kind), Some(store)) =
+                (state::kind_of(&sim.world, e), space::container(sim, e))
             else {
                 return Err(format!("food #{} has no kind or store", e.0));
             };
@@ -387,10 +387,24 @@ impl Transition for LarderTransition {
     }
 }
 
-/// Whether an individual person is in `place` or one exit from it.
+/// The places from which someone bears on a kitchen's resolution: every room of its home or building
+/// (anyone there may walk in any moment), and one exit from it.
+fn near_places(sim: &Sim, place: Ent) -> Vec<Ent> {
+    let mut places = space::rooms(sim, space::unit_of(sim, place));
+    if !places.contains(&place) {
+        places.push(place);
+    }
+    for x in space::exits(sim, place) {
+        if !places.contains(&x.to) {
+            places.push(x.to);
+        }
+    }
+    places
+}
+
+/// Whether an individual person is anywhere near `place` ([`near_places`]).
 fn people_near(sim: &Sim, place: Ent) -> bool {
-    let mut places = vec![place];
-    places.extend(space::exits(sim, place).into_iter().map(|x| x.to));
+    let places = near_places(sim, place);
     places.into_iter().any(|p| {
         space::contents(sim, p)
             .into_iter()
@@ -398,18 +412,14 @@ fn people_near(sim: &Sim, place: Ent) -> bool {
     })
 }
 
-/// Kitchens at any of `places` or one exit from them: those whose resolution someone there bears on.
+/// Kitchens whose resolution someone at any of `places` bears on ([`near_places`]).
 fn kitchens_near(sim: &Sim, places: &[Option<Ent>]) -> Vec<Ent> {
     let mut out = Vec::new();
     for &place in places.iter().flatten() {
-        let mut add = |p: Ent| {
+        for p in near_places(sim, place) {
             if p.view(&sim.world).has(Kitchen::id()) && !out.contains(&p) {
                 out.push(p);
             }
-        };
-        add(place);
-        for x in space::exits(sim, place) {
-            add(x.to);
         }
     }
     out
@@ -419,8 +429,8 @@ fn kitchens_near(sim: &Sim, places: &[Option<Ent>]) -> Vec<Ent> {
 /// otherwise.
 pub fn update_scope(sim: &mut Sim, scope: Ent) {
     let fine = LarderTransition.is_fine(sim, scope);
-    let near = people_near(sim, scope)
-        || worldsim_society::coarse::population_home(sim, scope).is_some();
+    let near =
+        people_near(sim, scope) || worldsim_society::coarse::population_home(sim, scope).is_some();
     let result = match (near, fine) {
         (true, false) => sim.refine(TRANSITION, scope),
         (false, true) => sim.coarsen(TRANSITION, scope),

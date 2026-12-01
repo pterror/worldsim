@@ -13,7 +13,7 @@ components."needs:Food" = { kcal = 450.0 }
 id = "item/leftovers"
 prefab = true
 tags = ["base:Item"]
-components."base:Name" = { text = "container of leftovers" }
+components."base:Name" = { text = "stew" }
 components."base:Mass" = { mg = 400000 }
 components."base:Volume" = { ul = 600000 }
 components."needs:Food" = { kcal = 600.0 }
@@ -35,9 +35,9 @@ tags = ["needs:Bed"]
 
 [[def]]
 id = "object/ortiz_fridge"
-is_a = "base:item/fridge"
+is_a = "goods/beko_fridge_freezer"
 relations = [["base:In", "place/ortiz_kitchen"]]
-components."base:Stock".items = [{ kind = "item/leftovers", count = 20 }, { kind = "item/sandwich", count = 12 }, { kind = "item/apple", count = 10 }]
+components."base:Stock".items = [{ kind = "item/sandwich", count = 12 }, { kind = "item/apple", count = 10 }]
 
 [[def]]
 id = "object/ortiz_bed"
@@ -56,9 +56,9 @@ relations = [["base:In", "place/ortiz_kids_room"]]
 
 [[def]]
 id = "object/flat_fridge"
-is_a = "base:item/fridge"
+is_a = "goods/hotpoint_undercounter_fridge"
 relations = [["base:In", "place/flat_4b"]]
-components."base:Stock".items = [{ kind = "item/leftovers", count = 10 }, { kind = "item/sandwich", count = 6 }]
+components."base:Stock".items = [{ kind = "item/sandwich", count = 6 }]
 
 [[def]]
 id = "object/wei_bed"
@@ -72,9 +72,9 @@ relations = [["base:In", "place/flat_4b_room_priya"]]
 
 [[def]]
 id = "object/berg_fridge"
-is_a = "base:item/fridge"
+is_a = "goods/beko_fridge_freezer"
 relations = [["base:In", "place/berg_house"]]
-components."base:Stock".items = [{ kind = "item/leftovers", count = 14 }, { kind = "item/apple", count = 6 }]
+components."base:Stock".items = [{ kind = "item/apple", count = 6 }]
 
 [[def]]
 id = "object/hannah_bed"

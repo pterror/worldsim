@@ -1,0 +1,18 @@
+# How needs' verbs read and look.
+
+[[def]]
+id = "verb/eat"
+components."base:Verb" = { action = "needs:eat", label = "eat", icon = "mdi:silverware-fork-knife", group = "base:verbs/eat", rank = 90 }
+
+[[def]]
+id = "verb/sleep"
+components."base:Verb" = { action = "needs:sleep", label = "sleep", icon = "mdi:sleep", group = "base:verbs/rest", rank = 100 }
+
+[[def]]
+id = "reason/no_bed"
+components."base:Reason" = { code = "needs:no_bed", say = "There's no bed you can sleep in here." }
+
+[[def]]
+id = "reason/not_food"
+components."base:Reason" = { code = "needs:not_food", say = "That isn't something you can eat." }
+

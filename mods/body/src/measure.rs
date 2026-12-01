@@ -163,16 +163,48 @@ const MASS_SEMINAL: [(f64, f64); 12] = [
 const PUBERTY_UTERINE: [(f64, f64); 4] = [(0.0, 0.0), (9.5, 0.0), (13.0, 0.6), (16.0, 1.0)];
 const PUBERTY_SEMINAL: [(f64, f64); 4] = [(0.0, 0.0), (11.5, 0.0), (14.5, 0.6), (18.0, 1.0)];
 
-/// Samples adult measurements. Lengths scale with height; circumferences with height and build.
-pub fn sample_adult(rng: &mut worldsim_base::rng::Rng, role: Option<Reproductive>) -> Measurements {
-    let uterine = role != Some(Reproductive::Seminal);
-    let (h_mean, h_sd) = if uterine {
+/// Adult standing height in mm: mean and standard deviation, by anatomy. Heights are drawn within
+/// [`HEIGHT_SDS`] standard deviations of the mean.
+pub fn adult_height(role: Option<Reproductive>) -> (f64, f64) {
+    if role != Some(Reproductive::Seminal) {
         (1640.0, 70.0)
     } else {
         (1770.0, 75.0)
-    };
-    let h = (h_mean + h_sd * rng.normal()).clamp(h_mean - 3.5 * h_sd, h_mean + 3.5 * h_sd);
-    let bmi = (25.5 + 4.5 * rng.normal()).clamp(17.0, 42.0);
+    }
+}
+
+pub const HEIGHT_SDS: f64 = 3.5;
+
+/// Adult body mass index: mean, standard deviation and the range drawn from.
+pub const BMI: (f64, f64, [f64; 2]) = (25.5, 4.5, [17.0, 42.0]);
+
+/// An adult size chosen rather than drawn: height in mm and body mass index.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Size {
+    pub height_mm: Option<f64>,
+    pub bmi: Option<f64>,
+}
+
+/// Samples adult measurements. Lengths scale with height; circumferences with height and build.
+pub fn sample_adult(rng: &mut worldsim_base::rng::Rng, role: Option<Reproductive>) -> Measurements {
+    sample_sized(rng, role, Size::default())
+}
+
+/// Samples adult measurements of a given height and build where `size` gives them; everything else is
+/// drawn as [`sample_adult`] draws it, from the same stream.
+pub fn sample_sized(
+    rng: &mut worldsim_base::rng::Rng,
+    role: Option<Reproductive>,
+    size: Size,
+) -> Measurements {
+    let uterine = role != Some(Reproductive::Seminal);
+    let (h_mean, h_sd) = adult_height(role);
+    let (lo, hi) = (h_mean - HEIGHT_SDS * h_sd, h_mean + HEIGHT_SDS * h_sd);
+    let h = (h_mean + h_sd * rng.normal()).clamp(lo, hi);
+    let h = size.height_mm.map_or(h, |c| c.clamp(lo, hi));
+    let (bmi_mean, bmi_sd, [bmi_lo, bmi_hi]) = BMI;
+    let bmi = (bmi_mean + bmi_sd * rng.normal()).clamp(bmi_lo, bmi_hi);
+    let bmi = size.bmi.map_or(bmi, |c| c.clamp(bmi_lo, bmi_hi));
     let hs = h / h_mean;
     let build = (bmi / 24.0).powf(0.62);
     // Bust over underbust: breast tissue, which grows with body fat as well.
@@ -224,6 +256,15 @@ pub fn sample_adult(rng: &mut worldsim_base::rng::Rng, role: Option<Reproductive
     m.chest_mm = (underbust + breast) as u32;
     m.abdomen_mm = (m.waist_mm as f64 * n(1.06, 0.02)) as u32;
     m
+}
+
+/// The fraction of adult height someone of this anatomy has at `age_years`.
+pub fn height_fraction(role: Option<Reproductive>, age_years: f64) -> f64 {
+    if role != Some(Reproductive::Seminal) {
+        interp(&HEIGHT_UTERINE, age_years)
+    } else {
+        interp(&HEIGHT_SEMINAL, age_years)
+    }
 }
 
 /// The frame scaled for age, plus a bump.
@@ -395,7 +436,8 @@ fn schedule_growth(sim: &mut Sim, who: Ent) {
 pub(crate) fn setup(sim: &mut Sim, who: Ent) {
     if frame(sim, who).is_none() {
         let r = role(sim, who);
-        let adult = sample_adult(&mut crate::person_rng(sim, who, 1), r);
+        let size = crate::chosen::size(sim, who, r);
+        let adult = sample_sized(&mut crate::person_rng(sim, who, 1), r, size);
         who.view(&sim.world).set(Frame {
             adult,
             birth_mass_g: None,

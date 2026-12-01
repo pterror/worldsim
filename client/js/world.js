@@ -12,6 +12,8 @@ export class World {
     this.player = null;
     /** Per entity: the latest of each kind of thing it was seen doing, from signals (omniscient). */
     this.seen = new Map();
+    /** What the player perceives of things, by id (`base::perceive`). */
+    this.percepts = new Map();
   }
 
   welcome(msg) {
@@ -71,9 +73,13 @@ export class World {
     return this.has(e, 'base:Person');
   }
 
+  /** How the player names something: as they perceive it when they do, else by its own name. */
   name(idOrEnt) {
-    const e = typeof idOrEnt === 'object' ? idOrEnt : this.get(idOrEnt);
-    if (!e) return `#${idOrEnt}`;
+    const id = typeof idOrEnt === "object" ? idOrEnt.id : idOrEnt;
+    const p = this.rawNames ? undefined : this.percepts.get(id);
+    if (p) return plainText(p.name);
+    const e = typeof idOrEnt === "object" ? idOrEnt : this.get(idOrEnt);
+    if (!e) return "something";
     const pn = this.comp(e, 'base:PersonName');
     if (pn) return pn.family ? `${pn.given} ${pn.family}` : pn.given;
     const n = this.comp(e, 'base:Name');
@@ -81,7 +87,7 @@ export class World {
     if (e.def) return defLabel(e.def);
     const part = this.partKey(e);
     if (part) return part;
-    return `#${e.id}`;
+    return "something";
   }
 
   /** A body part's key in its owner's plan (`left hand`), if the owner and plan are known. */
@@ -161,4 +167,11 @@ export function isLevel(v) {
 export function levelAt(l, t) {
   const hours = (t - l.at) / 3_600_000;
   return Math.min(l.max, Math.max(l.min, l.value + l.per_hour * hours));
+}
+
+function plainText(r) {
+  if (r === null || r === undefined) return '';
+  if (typeof r === 'string') return r;
+  if (Array.isArray(r)) return r.map(plainText).join('');
+  return `${r.text || ''}${(r.of || []).map(plainText).join('')}`;
 }

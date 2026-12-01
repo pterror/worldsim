@@ -1,0 +1,250 @@
+# How body's verbs read and look, its fixtures and medicines, and what its refusals mean.
+
+[[def]]
+id = "verb/pee"
+components."base:Verb" = { action = "body:pee", label = "pee", icon = "mdi:toilet", group = "base:verbs/body", rank = 100 }
+
+[[def]]
+id = "verb/poop"
+components."base:Verb" = { action = "body:poop", label = "poop", icon = "mdi:toilet", group = "base:verbs/body", rank = 99 }
+
+[[def]]
+id = "verb/wash"
+components."base:Verb" = { action = "body:wash", label = "wash", icon = "mdi:shower", group = "base:verbs/body", rank = 90 }
+
+[[def]]
+id = "verb/shave"
+components."base:Verb" = { action = "body:shave", label = "shave", icon = "mdi:razor-double-edge", group = "base:verbs/body", rank = 60 }
+
+[[def]]
+id = "verb/cut_hair"
+components."base:Verb" = { action = "body:cut_hair", label = "cut hair", icon = "mdi:content-cut", group = "base:verbs/body", rank = 40 }
+
+[[def]]
+id = "verb/do_hair"
+components."base:Verb" = { action = "body:do_hair", label = "do hair", icon = "mdi:hair-dryer", group = "base:verbs/body", rank = 70 }
+
+[[def]]
+id = "verb/dye_hair"
+components."base:Verb" = { action = "body:dye_hair", label = "dye hair", icon = "mdi:palette", group = "base:verbs/body", rank = 25 }
+
+[[def]]
+id = "verb/brush_teeth"
+components."base:Verb" = { action = "body:brush_teeth", label = "brush teeth", icon = "mdi:toothbrush", group = "base:verbs/body", rank = 95 }
+
+[[def]]
+id = "verb/tattoo"
+components."base:Verb" = { action = "body:tattoo", label = "tattoo", icon = "mdi:fountain-pen-tip", group = "base:verbs/body", rank = 15 }
+
+[[def]]
+id = "verb/use_menstrual_product"
+components."base:Verb" = { action = "body:use_menstrual_product", label = "use a pad or tampon", icon = "mdi:water", group = "base:verbs/body", rank = 50 }
+
+[[def]]
+id = "verb/consume"
+components."base:Verb" = { action = "body:consume", label = "take", icon = "mdi:pill", group = "base:verbs/care", rank = 90 }
+
+[[def]]
+id = "verb/tend"
+components."base:Verb" = { action = "body:tend", label = "tend to", icon = "mdi:bandage", group = "base:verbs/care", rank = 80 }
+
+[[def]]
+id = "verb/strike"
+components."base:Verb" = { action = "body:strike", label = "hit", icon = "mdi:hand-back-right", group = "base:verbs/talk", rank = 5 }
+
+[[def]]
+id = "verb/engage"
+components."base:Verb" = { action = "body:engage", label = "make a move", icon = "mdi:heart", group = "base:verbs/intimate", rank = 60 }
+
+[[def]]
+id = "verb/sex"
+components."base:Verb" = { action = "body:sex", label = "have sex", icon = "mdi:heart-multiple", group = "base:verbs/intimate", rank = 50 }
+
+[[patch]]
+id = "fixture/toilet"
+components."base:Look" = { icon = "mdi:toilet" }
+
+[[patch]]
+id = "fixture/sink"
+components."base:Look" = { icon = "mdi:faucet" }
+
+[[patch]]
+id = "fixture/shower"
+components."base:Look" = { icon = "mdi:shower" }
+
+[[patch]]
+id = "fixture/bath"
+components."base:Look" = { icon = "mdi:bathtub" }
+
+[[patch]]
+id = "fixture/cabinet"
+components."base:Look" = { icon = "mdi:medical-bag" }
+
+[[patch]]
+id = "fixture/drinks_cupboard"
+components."base:Look" = { icon = "mdi:glass-wine" }
+
+[[patch]]
+id = "item/ibuprofen"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/paracetamol"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/amoxicillin"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/doxycycline"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/oseltamivir"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/valacyclovir"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/ondansetron"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/loperamide"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/codeine"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/diazepam"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/contraceptive_pill"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/emergency_contraceptive"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/metformin"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/amlodipine"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/propranolol"
+components."base:Look" = { icon = "mdi:pill" }
+
+[[patch]]
+id = "item/first_aid_kit"
+components."base:Look" = { icon = "mdi:medical-bag" }
+
+[[patch]]
+id = "item/condoms"
+components."base:Look" = { icon = "mdi:package-variant-closed" }
+
+[[patch]]
+id = "item/razor"
+components."base:Look" = { icon = "mdi:razor-double-edge" }
+
+[[def]]
+id = "reason/no_toilet"
+components."base:Reason" = { code = "body:no_toilet", say = "There's no toilet here." }
+
+[[def]]
+id = "reason/cannot_walk"
+components."base:Reason" = { code = "body:cannot_walk", say = "You can't walk." }
+
+[[def]]
+id = "reason/unconscious"
+components."base:Reason" = { code = "body:unconscious", say = "You're not conscious." }
+
+[[def]]
+id = "reason/in_labor"
+components."base:Reason" = { code = "body:in_labor", say = "You're in labor." }
+
+[[def]]
+id = "reason/no_consent"
+components."base:Reason" = { code = "body:no_consent", say = "They haven't agreed to that." }
+
+[[def]]
+id = "reason/cannot_wash_here"
+components."base:Reason" = { code = "body:cannot_wash_here", say = "You can't wash here." }
+
+[[def]]
+id = "reason/not_consumable"
+components."base:Reason" = { code = "body:not_consumable", say = "That isn't something you take." }
+
+[[def]]
+id = "reason/nothing_to_tend"
+components."base:Reason" = { code = "body:nothing_to_tend", say = "There's nothing to tend to." }
+
+[[def]]
+id = "reason/no_tool"
+components."base:Reason" = { code = "body:no_tool", say = "You don't have the right thing for that." }
+
+[[def]]
+id = "reason/no_supplies"
+components."base:Reason" = { code = "body:no_supplies", say = "You don't have the supplies." }
+
+[[def]]
+id = "reason/anatomy"
+components."base:Reason" = { code = "body:anatomy", say = "Bodies don't work that way." }
+
+[[def]]
+id = "reason/wrong_partners"
+components."base:Reason" = { code = "body:wrong_partners", say = "That doesn't work with who's involved." }
+
+
+[[def]]
+id = "reason/no_such_hair"
+components."base:Reason" = { code = "body:no_such_hair", say = "There's no hair there to speak of." }
+
+[[def]]
+id = "reason/hair_too_short"
+components."base:Reason" = { code = "body:hair_too_short", say = "The hair's too short for that." }
+
+[[def]]
+id = "reason/wrong_hair"
+components."base:Reason" = { code = "body:wrong_hair", say = "That doesn't work with this kind of hair." }
+
+[[def]]
+id = "reason/nothing_to_hold_hair"
+components."base:Reason" = { code = "body:nothing_to_hold_hair", say = "You need something to hold it up: a hair tie, pins or a clip." }
+
+[[def]]
+id = "reason/not_for_hair"
+components."base:Reason" = { code = "body:not_for_hair", say = "That doesn't go in hair." }
+
+[[def]]
+id = "reason/not_dye"
+components."base:Reason" = { code = "body:not_dye", say = "That isn't hair dye." }
+
+[[def]]
+id = "reason/not_toothbrush"
+components."base:Reason" = { code = "body:not_toothbrush", say = "That isn't a toothbrush." }
+
+[[def]]
+id = "reason/no_sink"
+components."base:Reason" = { code = "body:no_sink", say = "There's no sink here." }
+
+[[def]]
+id = "reason/too_young"
+components."base:Reason" = { code = "body:too_young", say = "They're too young for that." }
+
+[[def]]
+id = "reason/covered"
+components."base:Reason" = { code = "body:covered", say = "That part of them is covered." }
+
+[[def]]
+id = "reason/no_room_for_tattoo"
+components."base:Reason" = { code = "body:no_room", say = "There's already a tattoo there." }

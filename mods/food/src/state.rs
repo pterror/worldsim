@@ -174,7 +174,8 @@ pub fn growth_rate(m: &Microbe, t: f32, aw: f32, ph: f32) -> f32 {
     // Rosso's cardinal temperature model with inflection.
     let (tmin, topt, tmax) = (m.t_min, m.t_opt, m.t_max);
     let num = (t - tmax) * (t - tmin).powi(2);
-    let den = (topt - tmin) * ((topt - tmin) * (t - topt) - (topt - tmax) * (topt + tmin - 2.0 * t));
+    let den =
+        (topt - tmin) * ((topt - tmin) * (t - topt) - (topt - tmax) * (topt + tmin - 2.0 * t));
     let gt = if den.abs() < 1e-6 {
         0.0
     } else {
@@ -243,7 +244,8 @@ pub fn advance(world: &World, food: &Food, s: &FoodState, to: Time) -> FoodState
         (tau_h * 6.0).min(total_h)
     };
     let flora = microbe(world, food.flora);
-    let microbes: Vec<Option<Microbe>> = s.loads.iter().map(|l| microbe(world, l.microbe)).collect();
+    let microbes: Vec<Option<Microbe>> =
+        s.loads.iter().map(|l| microbe(world, l.microbe)).collect();
     let mut flora_load = Load {
         microbe: food.flora,
         log: s.flora_log,
@@ -277,7 +279,8 @@ pub fn advance(world: &World, food: &Food, s: &FoodState, to: Time) -> FoodState
         &mut flora_load,
     );
     out.flora_log = flora_load.log;
-    out.loads.retain(|l| l.log > ABSENT_LOG || l.toxin_ug_g > 0.0);
+    out.loads
+        .retain(|l| l.log > ABSENT_LOG || l.toxin_ug_g > 0.0);
     out.temp_c = temp_after(s, total_h);
     out.at = to;
     out
@@ -292,7 +295,13 @@ pub fn surroundings(world: &World, e: Ent) -> (f32, f32) {
             break;
         };
         let v = c.view(world);
-        if let Some(st) = v.try_cloned::<&Storage>() {
+        // A fridge or freezer left open keeps nothing cold: what is in it takes the air of the room.
+        let open = v
+            .try_cloned::<&worldsim_base::closure::Closure>()
+            .is_some_and(|c| c.open);
+        if let Some(st) = v.try_cloned::<&Storage>()
+            && !open
+        {
             return (st.temp_c, st.tau_min);
         }
         if v.has(Place::id()) {
@@ -401,6 +410,14 @@ pub fn ensure(world: &World, e: Ent, now: Time) {
     if v.has(FoodState::id()) || !v.has(Item::id()) {
         return;
     }
+    // Food placed while data loads, before the clock is set to the world's start, gets its state when the
+    // world is ready; made now it would be as old as the gap.
+    if world
+        .try_cloned::<&WorldStart>()
+        .is_some_and(|w| now < w.at)
+    {
+        return;
+    }
     let Some(food) = food_of(world, e) else {
         return;
     };
@@ -428,7 +445,6 @@ pub fn ensure(world: &World, e: Ent, now: Time) {
     }
     v.set(s);
 }
-
 
 /// Rebases every food object at or inside `e` after `e` moved.
 pub fn relocated(world: &World, e: Ent, now: Time) {
@@ -535,8 +551,7 @@ pub fn heat(world: &World, food: &Food, s: &mut FoodState, core_c: f32, minutes:
             }
         }
     }
-    s.loads
-        .retain(|l| l.log > ABSENT_LOG || l.toxin_ug_g > 0.0);
+    s.loads.retain(|l| l.log > ABSENT_LOG || l.toxin_ug_g > 0.0);
     s.temp_c = s.temp_c.max(core_c);
 }
 
@@ -560,8 +575,10 @@ pub fn looks_spoiled(sim: &Sim, e: Ent) -> bool {
         return false;
     };
     let now = sim.now();
-    with_food(&sim.world, e, |food| spoilage(&sim.world, food, &advance(&sim.world, food, &s, now)) >= 1.0)
-        .unwrap_or(false)
+    with_food(&sim.world, e, |food| {
+        spoilage(&sim.world, food, &advance(&sim.world, food, &s, now)) >= 1.0
+    })
+    .unwrap_or(false)
 }
 
 /// Freshness as it bears on taste: 1 fresh, falling as spoilage nears and passes the point of spoiling.

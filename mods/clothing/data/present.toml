@@ -1,0 +1,282 @@
+# How clothes are presented: an icon and tag per role, icons for jewelry, the colours garments come in as
+# CSS colours, furniture, clothing's verbs and what its refusals mean.
+
+[[def]]
+id = "tag/underwear"
+components."base:TagDef" = { label = "underwear", icon = "mdi:underwear-outline", color = "#c48aa8" }
+
+[[def]]
+id = "tag/top"
+components."base:TagDef" = { label = "top", icon = "mdi:tshirt-crew", color = "#7a9cc6" }
+
+[[def]]
+id = "tag/bottom"
+components."base:TagDef" = { label = "bottoms", icon = "ph:pants-fill", color = "#6b7fa8" }
+
+[[def]]
+id = "tag/dress"
+components."base:TagDef" = { label = "dress", icon = "ph:dress-fill", color = "#b47ab8" }
+
+[[def]]
+id = "tag/outerwear"
+components."base:TagDef" = { label = "outerwear", icon = "tabler:jacket", color = "#8a7a62" }
+
+[[def]]
+id = "tag/nightwear"
+components."base:TagDef" = { label = "nightwear", icon = "game-icons:robe", color = "#7a74a8" }
+
+[[def]]
+id = "tag/legwear"
+components."base:TagDef" = { label = "legwear", icon = "ph:sock-fill", color = "#8a8a8a" }
+
+[[def]]
+id = "tag/footwear"
+components."base:TagDef" = { label = "footwear", icon = "mdi:shoe-sneaker", color = "#8a7a62" }
+
+[[def]]
+id = "tag/accessory"
+components."base:TagDef" = { label = "accessory", icon = "mdi:tie", color = "#a08a5a" }
+
+[[def]]
+id = "tag/jewelry"
+components."base:TagDef" = { label = "jewelry", icon = "mdi:diamond-stone", color = "#c9b037" }
+
+[[def]]
+id = "presentation"
+[def.components."clothing:Presentation"]
+roles = [
+  { role = "bra", icon = "mdi:lingerie", tag = "tag/underwear" },
+  { role = "underpants", icon = "mdi:underwear-outline", tag = "tag/underwear" },
+  { role = "undershirt", icon = "game-icons:tank-top", tag = "tag/underwear" },
+  { role = "top", icon = "mdi:tshirt-crew", tag = "tag/top" },
+  { role = "bottom", icon = "ph:pants-fill", tag = "tag/bottom" },
+  { role = "dress", icon = "ph:dress-fill", tag = "tag/dress" },
+  { role = "body", icon = "game-icons:sleeveless-top", tag = "tag/top" },
+  { role = "outer", icon = "tabler:jacket", tag = "tag/outerwear" },
+  { role = "sleepwear", icon = "game-icons:robe", tag = "tag/nightwear" },
+  { role = "legwear", icon = "ph:sock-fill", tag = "tag/legwear" },
+  { role = "footwear", icon = "mdi:shoe-sneaker", tag = "tag/footwear" },
+  { role = "headwear", icon = "ph:baseball-cap-fill", tag = "tag/accessory" },
+  { role = "handwear", icon = "mdi:glove", tag = "tag/accessory" },
+  { role = "neckwear", icon = "mdi:tie", tag = "tag/accessory" },
+  { role = "nappy", icon = "tabler:diaper", tag = "tag/underwear" },
+]
+jewelry = [
+  { kind = "stud", icon = "game-icons:pearl-earring" },
+  { kind = "ring", icon = "mdi:ring" },
+  { kind = "barbell", icon = "game-icons:earrings" },
+  { kind = "band", icon = "mdi:ring" },
+  { kind = "chain", icon = "mdi:necklace" },
+  { kind = "bangle", icon = "mdi:circle-outline" },
+]
+colors = [
+  { name = "white", css = "#f2f2ee" }, { name = "black", css = "#3a3a3e" }, { name = "grey", css = "#9a9a9e" },
+  { name = "heather grey", css = "#b4b4b8" }, { name = "charcoal", css = "#55575c" }, { name = "navy", css = "#4a5f8f" },
+  { name = "blue", css = "#4a7bd0" }, { name = "pale blue", css = "#a8c8ec" }, { name = "sky blue", css = "#7cb8e8" },
+  { name = "indigo", css = "#4b5aa8" }, { name = "light wash", css = "#9ab4d4" }, { name = "olive", css = "#7d7d3c" },
+  { name = "khaki", css = "#b4a46a" }, { name = "green", css = "#4caf50" }, { name = "bottle green", css = "#2e6b4a" },
+  { name = "burgundy", css = "#9b2d4a" }, { name = "maroon", css = "#8a3040" }, { name = "red", css = "#d64541" },
+  { name = "pink", css = "#f08cb4" }, { name = "blush", css = "#e8b4b8" }, { name = "nude", css = "#d8b49a" },
+  { name = "cream", css = "#efe4c8" }, { name = "beige", css = "#d6c4a0" }, { name = "camel", css = "#c19a6b" },
+  { name = "yellow", css = "#f2d14c" }, { name = "orange", css = "#f0943c" }, { name = "purple", css = "#9a62c0" },
+]
+
+[[patch]]
+id = "jewelry/stud_earrings"
+components."base:Look" = { tags = ["tag/jewelry"] }
+
+[[patch]]
+id = "jewelry/hoop_earrings"
+components."base:Look" = { tags = ["tag/jewelry"] }
+
+[[patch]]
+id = "jewelry/navel_bar"
+components."base:Look" = { tags = ["tag/jewelry"] }
+
+[[patch]]
+id = "jewelry/nipple_bar"
+components."base:Look" = { tags = ["tag/jewelry"] }
+
+[[patch]]
+id = "jewelry/long_nipple_bar"
+components."base:Look" = { tags = ["tag/jewelry"] }
+
+[[patch]]
+id = "jewelry/captive_ring"
+components."base:Look" = { tags = ["tag/jewelry"] }
+
+[[patch]]
+id = "item/wardrobe"
+components."base:Look" = { icon = "mdi:wardrobe" }
+
+[[patch]]
+id = "item/chest_of_drawers"
+components."base:Look" = { icon = "mdi:dresser" }
+
+[[patch]]
+id = "item/hamper"
+components."base:Look" = { icon = "mdi:basket" }
+
+[[patch]]
+id = "item/washing_machine"
+components."base:Look" = { icon = "mdi:washing-machine" }
+
+[[patch]]
+id = "item/tumble_dryer"
+components."base:Look" = { icon = "mdi:tumble-dryer" }
+
+[[patch]]
+id = "item/drying_rack"
+components."base:Look" = { icon = "mdi:hanger" }
+
+[[patch]]
+id = "item/sink"
+components."base:Look" = { icon = "mdi:faucet" }
+
+[[patch]]
+id = "item/sewing_kit"
+components."base:Look" = { icon = "mdi:needle" }
+
+# ----- verbs ----------------------------------------------------------------------------------------------
+
+[[def]]
+id = "verb/put_on"
+components."base:Verb" = { action = "clothing:put_on", label = "put on", icon = "mdi:tshirt-crew", group = "base:verbs/dress", rank = 100 }
+
+[[def]]
+id = "verb/take_off"
+components."base:Verb" = { action = "clothing:take_off", label = "take off", icon = "mdi:hanger", group = "base:verbs/dress", rank = 99 }
+
+[[def]]
+id = "verb/change"
+components."base:Verb" = { action = "clothing:change", label = "get changed", icon = "mdi:wardrobe", group = "base:verbs/dress", rank = 90 }
+
+[[def]]
+id = "verb/adjust"
+components."base:Verb" = { action = "clothing:adjust", label = "adjust", icon = "mdi:tune", group = "base:verbs/dress", rank = 60 }
+
+[[def]]
+id = "verb/pierce"
+components."base:Verb" = { action = "clothing:pierce", label = "pierce", icon = "mdi:needle", group = "base:verbs/body", rank = 20 }
+
+[[def]]
+id = "verb/look"
+components."base:Verb" = { action = "clothing:look", label = "look at", icon = "mdi:eye", group = "base:verbs/talk", rank = 20 }
+
+[[def]]
+id = "verb/put_away"
+components."base:Verb" = { action = "clothing:put_away", label = "put clothes away", icon = "mdi:wardrobe", group = "base:verbs/home", rank = 60 }
+
+[[def]]
+id = "verb/wash"
+components."base:Verb" = { action = "clothing:wash", label = "do the laundry", icon = "mdi:washing-machine", group = "base:verbs/home", rank = 70 }
+
+[[def]]
+id = "verb/hand_wash"
+components."base:Verb" = { action = "clothing:hand_wash", label = "hand-wash", icon = "mdi:hand-wash", group = "base:verbs/home", rank = 40 }
+
+[[def]]
+id = "verb/dry"
+components."base:Verb" = { action = "clothing:dry", label = "dry clothes", icon = "mdi:tumble-dryer", group = "base:verbs/home", rank = 50 }
+
+[[def]]
+id = "verb/mend"
+components."base:Verb" = { action = "clothing:mend", label = "mend", icon = "mdi:needle", group = "base:verbs/home", rank = 30 }
+
+# ----- what refusals mean ---------------------------------------------------------------------------------
+
+[[def]]
+id = "reason/already_wearing"
+components."base:Reason" = { code = "clothing:already_wearing", say = "You're already wearing that." }
+
+[[def]]
+id = "reason/being_worn"
+components."base:Reason" = { code = "clothing:being_worn", say = "Someone is wearing that." }
+
+[[def]]
+id = "reason/covered"
+components."base:Reason" = { code = "clothing:covered", say = "Something else is in the way." }
+
+[[def]]
+id = "reason/under_other"
+components."base:Reason" = { code = "clothing:under_other", say = "You'd have to take something else off first." }
+
+[[def]]
+id = "reason/too_small"
+components."base:Reason" = { code = "clothing:too_small", say = "It's too small for you." }
+
+[[def]]
+id = "reason/not_worn"
+components."base:Reason" = { code = "clothing:not_worn", say = "You aren't wearing that." }
+
+[[def]]
+id = "reason/not_a_garment"
+components."base:Reason" = { code = "clothing:not_a_garment", say = "That isn't something you wear." }
+
+[[def]]
+id = "reason/wont_close"
+components."base:Reason" = { code = "clothing:wont_close", say = "It won't fasten on you." }
+
+[[def]]
+id = "reason/nothing_to_wash"
+components."base:Reason" = { code = "clothing:nothing_to_wash", say = "There's nothing that needs washing." }
+
+[[def]]
+id = "reason/machine_running"
+components."base:Reason" = { code = "clothing:machine_running", say = "The machine is already running." }
+
+[[def]]
+id = "reason/pinned"
+components."base:Reason" = { code = "clothing:pinned", say = "Something you're wearing over it is in the way." }
+
+[[def]]
+id = "reason/too_thick"
+components."base:Reason" = { code = "clothing:too_thick", say = "It won't go over what you're wearing." }
+
+[[def]]
+id = "reason/no_body"
+components."base:Reason" = { code = "clothing:no_body", say = "That isn't worn on a body like that." }
+
+[[def]]
+id = "reason/not_jewelry"
+components."base:Reason" = { code = "clothing:not_jewelry", say = "That isn't jewelry." }
+
+[[def]]
+id = "reason/no_fastening"
+components."base:Reason" = { code = "clothing:no_fastening", say = "It doesn't fasten." }
+
+[[def]]
+id = "reason/wont_tie"
+components."base:Reason" = { code = "clothing:wont_tie", say = "It won't tie like that." }
+
+[[def]]
+id = "reason/nothing_to_mend"
+components."base:Reason" = { code = "clothing:nothing_to_mend", say = "There's nothing to mend." }
+
+[[def]]
+id = "reason/too_loose"
+components."base:Reason" = { code = "clothing:too_loose", say = "It's too big; it would slip off." }
+
+[[def]]
+id = "reason/stuck"
+components."base:Reason" = { code = "clothing:stuck", say = "It won't come off over the knuckle." }
+
+[[def]]
+id = "reason/no_room"
+components."base:Reason" = { code = "clothing:no_room", say = "There's nowhere free for it to go." }
+
+[[def]]
+id = "reason/wrong_place"
+components."base:Reason" = { code = "clothing:wrong_place", say = "It doesn't go there." }
+
+[[def]]
+id = "reason/already_pierced"
+components."base:Reason" = { code = "clothing:already_pierced", say = "That's already pierced." }
+
+[[def]]
+id = "reason/not_for_piercing"
+components."base:Reason" = { code = "clothing:not_for_piercing", say = "That isn't jewelry for a piercing." }
+
+[[def]]
+id = "reason/not_garment"
+components."base:Reason" = { code = "clothing:not_garment", say = "That isn't something you wear." }

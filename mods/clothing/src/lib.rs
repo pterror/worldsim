@@ -11,7 +11,8 @@
 //! - [`look`]: what shows, and what a viewer sees from where they are; [`perceive`]: that as a first-person
 //!   view, as the body area's cover, and the clothes people know they have at home;
 //! - [`wear`]: refitting people when anything changes, and the signals that come of it;
-//! - [`act`]: dressing, undressing, adjusting, jewelry through clothing, looking;
+//! - [`act`]: dressing, undressing, adjusting, looking; [`jewelry`]: jewelry in piercings and round fingers,
+//!   neck, wrists and ankles, getting pierced, piercings healing and closing;
 //! - [`care`]: dirt, wetness, wear, damage and laundry; [`warmth`]: insulation and felt warmth;
 //! - [`norms`]: dress codes and exposure costs, with hooks for social norms; [`posture`]: how actions hold
 //!   the body; [`routine`]: what NPCs do about clothes; [`wardrobe`]: the clothes people start with.
@@ -32,6 +33,7 @@ pub mod act;
 pub mod care;
 pub mod figure;
 pub mod fit;
+pub mod jewelry;
 pub mod kind;
 pub mod look;
 pub mod norms;
@@ -49,7 +51,7 @@ use worldsim_base::agency::{
     self, ActionCompleted, ActionFailed, ActionInterrupted, ActionStarted,
 };
 use worldsim_base::builtin::Moved;
-use worldsim_base::{Appeared, invariant, life};
+use worldsim_base::{Appeared, carry, invariant, life};
 use worldsim_engine::modhost::Mod;
 use worldsim_engine::{Ent, Sim};
 
@@ -135,7 +137,7 @@ impl Mod for ClothingMod {
         sim.component::<Closet>("clothing:Closet")?;
         sim.component::<Cycle>("clothing:Cycle")?;
         sim.component::<Piercings>("clothing:Piercings")?;
-        sim.component::<InPiercing>("clothing:InPiercing")?;
+        sim.component::<WornJewelry>("clothing:WornJewelry")?;
         sim.component::<wear::Fit>("clothing:Fit")?;
         sim.component::<look::Appearance>("clothing:Appearance")?;
         sim.component::<wear::Glances>("clothing:Glances")?;
@@ -175,11 +177,31 @@ impl Mod for ClothingMod {
         warmth::register(sim)?;
         care::register(sim)?;
         act::register(sim)?;
+        jewelry::register(sim)?;
         routine::register(sim);
         wardrobe::register(sim);
-        perceive::register(sim);
+        perceive::register(sim)?;
 
         sim.subscribe::<Appeared>(|sim, a| appeared(sim, a.who));
+        // What is worn is on the body, not carried.
+        carry::add_placement(sim, |sim, e| {
+            let v = e.view(&sim.world);
+            v.has(Worn::id()) || v.has(WornJewelry::id())
+        });
+        for (action, hands) in [
+            ("clothing:put_on", 2.0),
+            ("clothing:take_off", 2.0),
+            ("clothing:change", 2.0),
+            ("clothing:adjust", 1.0),
+            ("clothing:pierce", 2.0),
+            ("clothing:wash", 2.0),
+            ("clothing:dry", 2.0),
+            ("clothing:put_away", 1.0),
+            ("clothing:hand_wash", 2.0),
+            ("clothing:mend", 2.0),
+        ] {
+            carry::set_hands(sim, action, hands);
+        }
         sim.subscribe::<worldsim_body::measure::MeasurementsChanged>(|sim, m| {
             if wear::fit_of(sim, m.who).is_some() {
                 wear::refit(sim, m.who, wear::Cause::Body);

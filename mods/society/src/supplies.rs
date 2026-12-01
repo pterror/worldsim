@@ -99,7 +99,7 @@ pub fn carried(sim: &Sim, actor: Ent) -> Vec<(Ent, Ent)> {
     let Some(s) = household::home(sim, h).and_then(|d| supplies(sim, d)) else {
         return Vec::new();
     };
-    space::contents(sim, actor)
+    worldsim_base::carry::at_hand(sim, actor)
         .into_iter()
         .filter(|e| property::explicit_owner(sim, *e) == Some(h))
         .filter_map(|e| {

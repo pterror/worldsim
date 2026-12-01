@@ -1,0 +1,92 @@
+# What people keep their looks with at home: toothbrushes and hairbrushes, hair ties and clips, and here
+# and there a box of dye, a bleach kit or piercing needles. In each home's bathroom cabinet.
+
+[[def]]
+id = "object/looks_ortiz_kit"
+is_a = "body:item/toiletry_bag"
+relations = [["base:In", "object/body_ortiz_cabinet"]]
+components."base:Stock".items = [
+  { kind = "body:item/toothbrush", count = 4 }, { kind = "body:item/hairbrush", count = 1 },
+  { kind = "body:item/hair_tie", count = 6 }, { kind = "body:item/hair_dye_dark_brown", count = 1 }, { kind = "body:item/claw_clip", count = 1 },
+]
+
+[[def]]
+id = "object/looks_flat_4b_kit"
+is_a = "body:item/toiletry_bag"
+relations = [["base:In", "object/body_flat_4b_cabinet"]]
+components."base:Stock".items = [
+  { kind = "body:item/toothbrush", count = 4 }, { kind = "body:item/hairbrush", count = 1 },
+  { kind = "body:item/hair_tie", count = 6 },
+]
+
+[[def]]
+id = "object/looks_berg_kit"
+is_a = "body:item/toiletry_bag"
+relations = [["base:In", "object/body_berg_cabinet"]]
+components."base:Stock".items = [
+  { kind = "body:item/toothbrush", count = 4 }, { kind = "body:item/hairbrush", count = 1 },
+  { kind = "body:item/hair_tie", count = 6 }, { kind = "body:item/hair_bleach", count = 1 }, { kind = "body:item/hair_dye_pink", count = 1 }, { kind = "clothing:item/piercing_needle", count = 1 },
+]
+
+[[def]]
+id = "object/looks_okafor_kit"
+is_a = "body:item/toiletry_bag"
+relations = [["base:In", "object/body_okafor_cabinet"]]
+components."base:Stock".items = [
+  { kind = "body:item/toothbrush", count = 4 }, { kind = "body:item/hairbrush", count = 1 },
+  { kind = "body:item/hair_tie", count = 6 },
+]
+
+[[def]]
+id = "object/looks_novak_kit"
+is_a = "body:item/toiletry_bag"
+relations = [["base:In", "object/body_novak_cabinet"]]
+components."base:Stock".items = [
+  { kind = "body:item/toothbrush", count = 4 }, { kind = "body:item/hairbrush", count = 1 },
+  { kind = "body:item/hair_tie", count = 6 }, { kind = "body:item/hair_dye_blonde", count = 1 }, { kind = "body:item/headband", count = 1 },
+]
+
+[[def]]
+id = "object/looks_adeyemi_kit"
+is_a = "body:item/toiletry_bag"
+relations = [["base:In", "object/body_adeyemi_cabinet"]]
+components."base:Stock".items = [
+  { kind = "body:item/toothbrush", count = 4 }, { kind = "body:item/hairbrush", count = 1 },
+  { kind = "body:item/hair_tie", count = 6 }, { kind = "body:item/bobby_pins", count = 2 }, { kind = "body:item/scrunchie", count = 2 },
+]
+
+[[def]]
+id = "object/looks_kowalski_kit"
+is_a = "body:item/toiletry_bag"
+relations = [["base:In", "object/body_kowalski_cabinet"]]
+components."base:Stock".items = [
+  { kind = "body:item/toothbrush", count = 4 }, { kind = "body:item/hairbrush", count = 1 },
+  { kind = "body:item/hair_tie", count = 6 }, { kind = "body:item/hair_chalk_green", count = 1 },
+]
+
+[[def]]
+id = "object/looks_rossi_kit"
+is_a = "body:item/toiletry_bag"
+relations = [["base:In", "object/body_rossi_cabinet"]]
+components."base:Stock".items = [
+  { kind = "body:item/toothbrush", count = 4 }, { kind = "body:item/hairbrush", count = 1 },
+  { kind = "body:item/hair_tie", count = 6 }, { kind = "body:item/hair_dye_black", count = 1 }, { kind = "body:item/hair_clip", count = 2 },
+]
+
+[[def]]
+id = "object/looks_fischer_kit"
+is_a = "body:item/toiletry_bag"
+relations = [["base:In", "object/body_fischer_cabinet"]]
+components."base:Stock".items = [
+  { kind = "body:item/toothbrush", count = 4 }, { kind = "body:item/hairbrush", count = 1 },
+  { kind = "body:item/hair_tie", count = 6 }, { kind = "body:item/tattoo_machine", count = 1 }, { kind = "clothing:jewelry/silver_ring", count = 1 },
+]
+
+[[def]]
+id = "object/looks_haddad_kit"
+is_a = "body:item/toiletry_bag"
+relations = [["base:In", "object/body_haddad_cabinet"]]
+components."base:Stock".items = [
+  { kind = "body:item/toothbrush", count = 4 }, { kind = "body:item/hairbrush", count = 1 },
+  { kind = "body:item/hair_tie", count = 6 }, { kind = "body:item/hair_dye_auburn", count = 1 }, { kind = "body:item/clippers", count = 1 },
+]

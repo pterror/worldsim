@@ -45,7 +45,7 @@ fn actions_describe_their_requests() {
     assert_eq!(speak["params"][0]["kind"], "def");
     assert_eq!(speak["params"][0]["with_any"], json!(["base:SpeechAct"]));
     assert_eq!(speak["targets"][0]["many"], true);
-    assert_eq!(speak["refs"]["role"], "about");
+    assert_eq!(speak["refs"][0]["role"], "about");
     assert_eq!(form("base:wait")["params"][0]["unit"], "min");
 }
 
@@ -203,6 +203,7 @@ fn structured_params_are_described_by_named_kinds() {
                 key: "ref".into(),
                 kind: ParamKind::Ref { with_any: vec![] },
                 optional: false,
+                implicit: false,
             },
             Param {
                 key: "prop".into(),
@@ -210,6 +211,7 @@ fn structured_params_are_described_by_named_kinds() {
                     name: "test:prop".into(),
                 },
                 optional: false,
+                implicit: false,
             },
         ],
     };
@@ -219,11 +221,13 @@ fn structured_params_are_described_by_named_kinds() {
                 key: "subj".into(),
                 kind: term.clone(),
                 optional: false,
+                implicit: false,
             },
             Param {
                 key: "neg".into(),
                 kind: ParamKind::Flag,
                 optional: true,
+                implicit: false,
             },
         ],
     };
@@ -244,15 +248,15 @@ fn structured_params_are_described_by_named_kinds() {
 
 #[test]
 fn the_controlled_agent_perceives_what_views_report() {
-    use worldsim_base::perceive::{self, Fact};
+    use worldsim_base::perceive;
     let mut s = server();
-    perceive::add_view(&mut s.sim, |sim, observer, seen, out| {
+    perceive::add_view(&mut s.sim, |sim, observer, seen, p| {
         if worldsim_base::life::is_person(sim, seen) {
-            out.push(Fact {
-                label: "seen by".into(),
-                value: json!(worldsim_base::life::display_name(sim, observer)),
-                group: String::new(),
-            });
+            p.glance(
+                "test:seen_by",
+                "seen by",
+                worldsim_base::life::display_name(sim, observer),
+            );
         }
     });
     send(
@@ -267,11 +271,80 @@ fn the_controlled_agent_perceives_what_views_report() {
     let seen_by = |i: usize| {
         r["entities"][i]["facts"]
             .as_array()
-            .unwrap()
-            .iter()
-            .find(|f| f["label"] == "seen by")
+            .into_iter()
+            .flatten()
+            .find(|f| f["key"] == "test:seen_by")
             .map(|f| f["value"].clone())
     };
     assert_eq!(seen_by(0), Some(json!("Maria Ortiz")), "{r}");
     assert_eq!(seen_by(1), None, "{r}");
+}
+
+#[test]
+fn the_player_knows_what_their_household_keeps_and_what_a_click_does() {
+    let mut s = server();
+    send(
+        &mut s,
+        json!({"type": "control", "entity": "town:person/maria"}),
+    );
+    let r = send(
+        &mut s,
+        json!({"type": "perceive", "entities": ["town:object/ortiz_fridge", "town:person/maria"]}),
+    );
+    let fridge = &r["entities"][0];
+    assert_eq!(fridge["access"], "known", "her own fridge: {fridge}");
+    assert!(fridge.get("icon").is_some(), "{fridge}");
+    let me = &r["entities"][1];
+    assert!(
+        me["prose"][0]
+            .as_str()
+            .is_some_and(|p| p.starts_with("You are")),
+        "a description of her own body: {me}"
+    );
+    // Nothing raw: every fact has a key and a value in words.
+    for f in me["facts"].as_array().into_iter().flatten() {
+        assert!(f["key"].as_str().is_some_and(|k| k.contains(':')), "{f}");
+    }
+    // A food in the fridge is eaten with a click.
+    let inside = send(
+        &mut s,
+        json!({"type": "query", "with": ["food:Food"], "in": "town:object/ortiz_fridge"}),
+    );
+    let food = inside["entities"][0].as_u64().expect("food in the fridge");
+    let o = send(&mut s, json!({"type": "offers", "entity": food}));
+    let primary = o["offers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["primary"] == true)
+        .expect("a primary offer");
+    assert_eq!(primary["request"]["action"], "food:eat", "{o}");
+}
+
+#[test]
+fn speech_reads_as_words_and_refusals_as_reasons() {
+    let mut s = server();
+    let maria = send(
+        &mut s,
+        json!({"type": "control", "entity": "town:person/maria"}),
+    )["entity"]
+        .clone();
+    let r = send(
+        &mut s,
+        json!({"type": "phrase", "requests": [
+            {"action": "base:speak", "targets": [maria], "params": {"act": "social:act/greet"}},
+            {"action": "base:wait", "params": {"minutes": 5}}
+        ]}),
+    );
+    assert!(r["phrases"][0].is_object(), "a greeting in words: {r}");
+    assert!(r["phrases"][1].is_null(), "{r}");
+    let c = send(
+        &mut s,
+        json!({"type": "check", "request": {"action": "food:eat", "targets": []}}),
+    );
+    assert_eq!(c["ok"], false);
+    assert!(
+        c["say"].as_str().is_some_and(|t| !t.contains(':')),
+        "said in words: {c}"
+    );
 }

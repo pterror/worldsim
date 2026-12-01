@@ -378,10 +378,11 @@ fn a_piercing_screwed_in_through_a_top_pins_it() {
     let ann = e(&sim, "ann");
     strip(&mut sim, ann);
     ann.view(&sim.world).set(Piercings {
-        holes: vec![Hole {
+        holes: vec![Spot {
             part: "left_breast".into(),
             feature: "nipple".into(),
         }],
+        ..Default::default()
     });
     let top = wear_new(&mut sim, "garment/camisole", ann, 1.0, 1.0);
     let bar: Ent = sim
@@ -393,13 +394,13 @@ fn a_piercing_screwed_in_through_a_top_pins_it() {
     act_now(
         &mut sim,
         ann,
-        ActionRequest::new("clothing:insert_jewelry")
+        ActionRequest::new("clothing:put_on")
             .target(bar)
             .param("part", "left_breast")
             .param("feature", "nipple"),
     )
     .unwrap();
-    let p = bar.view(&sim.world).try_cloned::<&InPiercing>().unwrap();
+    let p = bar.view(&sim.world).try_cloned::<&WornJewelry>().unwrap();
     assert_eq!(p.through, vec![top]);
     assert!(flags(&sim, ann, top).contains(&Flag::Pinned));
     // It holds the top up even when pulled down.
@@ -906,8 +907,9 @@ fn a_viewer_sees_a_wound_on_a_bare_arm_but_not_under_a_sleeve() {
     );
     let wound = |sim: &Sim| {
         worldsim_base::perceive::perceive(sim, bob, ann)
+            .facts
             .into_iter()
-            .any(|f| f.label == "wound")
+            .any(|f| f.key == "body:wound")
     };
     assert!(
         wound(&sim),
@@ -915,12 +917,7 @@ fn a_viewer_sees_a_wound_on_a_bare_arm_but_not_under_a_sleeve() {
         worldsim_base::perceive::perceive(&sim, bob, ann)
     );
     let facts = worldsim_base::perceive::perceive(&sim, bob, ann);
-    assert!(
-        facts
-            .iter()
-            .any(|f| f.label == "wearing" && f.group == "clothing"),
-        "{facts:?}"
-    );
+    assert!(facts.has("clothing:wearing"), "{facts:?}");
     wear_new(&mut sim, "garment/cardigan", ann, 1.0, 1.0);
     assert!(
         !wound(&sim),
@@ -930,8 +927,9 @@ fn a_viewer_sees_a_wound_on_a_bare_arm_but_not_under_a_sleeve() {
     // Ann herself still knows it is there.
     assert!(
         worldsim_base::perceive::perceive(&sim, ann, ann)
+            .facts
             .into_iter()
-            .any(|f| f.label == "wound")
+            .any(|f| f.key == "body:wound")
     );
 }
 
@@ -948,4 +946,123 @@ fn dirty_clothes_make_the_wearer_smell() {
     worldsim_body::refresh(&mut sim, ann);
     let after = worldsim_body::condition(&sim, ann).unwrap().odor;
     assert!(after > before + 0.4, "{before} -> {after}");
+}
+
+fn jewel(sim: &Sim, kind: &str, to: Ent) -> Ent {
+    let j: Ent = sim.world.entity().is_a(sim.def(kind).unwrap().0).into();
+    space::put_in(sim, j, to);
+    j
+}
+
+#[test]
+fn a_ring_is_put_on_like_clothes_where_it_fits() {
+    let mut sim = world();
+    hold(&mut sim);
+    let ann = e(&sim, "ann");
+    for (j, _) in wear::jewelry_worn(&sim, ann) {
+        sim.delete(j);
+    }
+    let ring = jewel(&sim, "clothing:jewelry/wedding_band", ann);
+    let spot = Spot {
+        part: "left_hand".into(),
+        feature: "ring_finger".into(),
+    };
+    let girth = worldsim_clothing::jewelry::girth_at(&sim, ann, &spot).unwrap();
+    // Too small to pass the knuckle.
+    ring.view(&sim.world).set(Sized {
+        girth: girth * 0.9 / 56.0,
+        ..Default::default()
+    });
+    let r = agency::act(
+        &mut sim,
+        ann,
+        ActionRequest::new("clothing:put_on").target(ring),
+    );
+    assert_eq!(r.unwrap_err().code, "clothing:too_small");
+    ring.view(&sim.world).set(Sized {
+        girth: girth * 1.1 / 56.0,
+        ..Default::default()
+    });
+    act_now(
+        &mut sim,
+        ann,
+        ActionRequest::new("clothing:put_on").target(ring),
+    )
+    .unwrap();
+    let w = ring.view(&sim.world).try_cloned::<&WornJewelry>().unwrap();
+    assert_eq!(w.at, spot);
+    act_now(
+        &mut sim,
+        ann,
+        ActionRequest::new("clothing:take_off").target(ring),
+    )
+    .unwrap();
+    assert!(!ring.view(&sim.world).has(WornJewelry::id()));
+    assert_eq!(space::container(&sim, ring), Some(ann));
+}
+
+#[test]
+fn a_new_piercing_heals_and_closes_if_left_empty() {
+    let mut sim = world();
+    hold(&mut sim);
+    let ann = e(&sim, "ann");
+    ann.view(&sim.world).set(Piercings::default());
+    let needle = jewel(&sim, "clothing:item/piercing_needle", ann);
+    let studs = jewel(&sim, "clothing:jewelry/stud_earrings", ann);
+    agency::act(
+        &mut sim,
+        ann,
+        ActionRequest::new("clothing:pierce")
+            .target(needle)
+            .target(studs),
+    )
+    .unwrap();
+    sim.advance(Until::Time(sim.now() + Duration::mins(15)));
+    let p = ann.view(&sim.world).try_cloned::<&Piercings>().unwrap();
+    let ears = Spot {
+        part: "head".into(),
+        feature: "ears".into(),
+    };
+    assert!(p.holes.contains(&ears));
+    assert_eq!(p.healing.len(), 1);
+    assert!(studs.view(&sim.world).has(WornJewelry::id()));
+    act_now(
+        &mut sim,
+        ann,
+        ActionRequest::new("clothing:take_off").target(studs),
+    )
+    .unwrap();
+    sim.advance(Until::Time(sim.now() + Duration::hours(24)));
+    let p = ann.view(&sim.world).try_cloned::<&Piercings>().unwrap();
+    assert!(
+        !p.holes.contains(&ears),
+        "a fresh piercing closes within hours"
+    );
+}
+
+#[test]
+fn a_hair_tie_goes_in_and_out_with_put_on_and_take_off() {
+    let mut sim = world();
+    hold(&mut sim);
+    let ann = e(&sim, "ann");
+    let mut b = worldsim_body::basics::basics(&sim, ann).unwrap();
+    for h in b.hair.iter_mut().filter(|h| h.region == "scalp") {
+        h.cut_mm = 250.0;
+    }
+    ann.view(&sim.world).set(b);
+    let clip = jewel(&sim, "body:item/hair_clip", ann);
+    act_now(
+        &mut sim,
+        ann,
+        ActionRequest::new("clothing:put_on").target(clip),
+    )
+    .unwrap();
+    assert_eq!(worldsim_body::styling::worn_in_hair(&sim, clip), Some(ann));
+    act_now(
+        &mut sim,
+        ann,
+        ActionRequest::new("clothing:take_off").target(clip),
+    )
+    .unwrap();
+    assert_eq!(worldsim_body::styling::worn_in_hair(&sim, clip), None);
 }

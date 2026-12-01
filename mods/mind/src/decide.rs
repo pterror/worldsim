@@ -148,6 +148,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("mind:cry")
+            .form(worldsim_base::form::Form::new())
             .validate(|sim, actor, _| has_mind(sim, actor))
             .duration(|_, _, _, _| Duration::mins(8))
             .effect(|sim, actor, _, _| {
@@ -165,6 +166,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("mind:compose")
+            .form(worldsim_base::form::Form::new())
             .wakeable()
             .validate(|sim, actor, _| has_mind(sim, actor))
             .duration(|_, _, _, _| Duration::mins(5))
@@ -188,6 +190,13 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("mind:reminisce")
+            .form(
+                worldsim_base::form::Form::new().refs(
+                    worldsim_base::form::Slot::new("about", &[])
+                        .optional()
+                        .many(),
+                ),
+            )
             .wakeable()
             .validate(|sim, actor, _| has_mind(sim, actor))
             .duration(|_, _, _, _| Duration::mins(10))

@@ -1,0 +1,265 @@
+# Where the fixtures of rooms that were once whole buildings now stand, a second toilet where a house has two,
+# and the climate and dress of the buildings that hold the town's rooms.
+
+[[patch]]
+id = "object/body_ortiz_toilet"
+relations = [["base:In", "place/ortiz_wc"]]
+
+[[patch]]
+id = "object/body_ortiz_sink"
+relations = [["base:In", "place/ortiz_bathroom"]]
+
+[[patch]]
+id = "object/body_ortiz_shower"
+relations = [["base:In", "place/ortiz_bathroom"]]
+
+[[patch]]
+id = "object/body_ortiz_cabinet"
+relations = [["base:In", "place/ortiz_bathroom"]]
+
+[[patch]]
+id = "object/body_cafe_toilet"
+relations = [["base:In", "place/cafe_toilet"]]
+
+[[patch]]
+id = "object/body_cafe_sink"
+relations = [["base:In", "place/cafe_toilet"]]
+
+[[patch]]
+id = "object/body_fox_toilet"
+relations = [["base:In", "place/fox_toilets"]]
+
+[[patch]]
+id = "object/body_fox_sink"
+relations = [["base:In", "place/fox_toilets"]]
+
+[[patch]]
+id = "object/body_clinic_toilet"
+relations = [["base:In", "place/clinic_toilet"]]
+
+[[patch]]
+id = "object/body_clinic_sink"
+relations = [["base:In", "place/clinic_toilet"]]
+
+[[patch]]
+id = "object/body_clinic_stores"
+relations = [["base:In", "place/clinic_consulting_2"]]
+
+[[patch]]
+id = "object/body_school_toilet"
+relations = [["base:In", "place/school_toilets"]]
+
+[[patch]]
+id = "object/body_school_sink"
+relations = [["base:In", "place/school_toilets"]]
+
+[[patch]]
+id = "object/body_library_toilet"
+relations = [["base:In", "place/library_toilet"]]
+
+[[patch]]
+id = "object/body_library_sink"
+relations = [["base:In", "place/library_toilet"]]
+
+[[patch]]
+id = "object/body_office_toilet"
+relations = [["base:In", "place/brightline_toilet"]]
+
+[[patch]]
+id = "object/body_office_sink"
+relations = [["base:In", "place/brightline_toilet"]]
+
+[[patch]]
+id = "object/body_shelter_toilet"
+relations = [["base:In", "place/st_marks_showers"]]
+
+[[patch]]
+id = "object/body_shelter_sink"
+relations = [["base:In", "place/st_marks_showers"]]
+
+[[patch]]
+id = "object/body_shelter_shower"
+relations = [["base:In", "place/st_marks_showers"]]
+
+[[patch]]
+id = "object/body_bakery_toilet"
+relations = [["base:In", "place/bakery_toilet"]]
+
+[[patch]]
+id = "object/body_bakery_sink"
+relations = [["base:In", "place/bakery_toilet"]]
+
+[[patch]]
+id = "object/body_bus_depot_toilet"
+relations = [["base:In", "place/depot_toilet"]]
+
+[[patch]]
+id = "object/body_bus_depot_sink"
+relations = [["base:In", "place/depot_toilet"]]
+
+[[patch]]
+id = "object/body_corner_market_toilet"
+relations = [["base:In", "place/market_toilet"]]
+
+[[patch]]
+id = "object/body_corner_market_sink"
+relations = [["base:In", "place/market_toilet"]]
+
+[[patch]]
+id = "object/body_greengrocer_toilet"
+relations = [["base:In", "place/greengrocer_toilet"]]
+
+[[patch]]
+id = "object/body_greengrocer_sink"
+relations = [["base:In", "place/greengrocer_toilet"]]
+
+[[patch]]
+id = "object/body_police_post_toilet"
+relations = [["base:In", "place/police_toilet"]]
+
+[[patch]]
+id = "object/body_police_post_sink"
+relations = [["base:In", "place/police_toilet"]]
+
+[[patch]]
+id = "object/body_nursery_toilet"
+relations = [["base:In", "place/nursery_toilets"]]
+
+[[patch]]
+id = "object/body_nursery_sink"
+relations = [["base:In", "place/nursery_toilets"]]
+
+[[def]]
+id = "object/ortiz_bathroom_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/ortiz_bathroom"]]
+
+[[def]]
+id = "object/novak_wc_toilet"
+is_a = "body:fixture/toilet"
+relations = [["base:In", "place/novak_wc"]]
+
+[[def]]
+id = "object/novak_wc_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/novak_wc"]]
+
+[[def]]
+id = "object/ortiz_wc_sink"
+is_a = "body:fixture/sink"
+relations = [["base:In", "place/ortiz_wc"]]
+
+# Indoors stays near 21 °C; homes are private and relaxed, workplaces as their rooms say.
+[[patch]]
+id = "place/ortiz_house"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/maple_court"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/cafe_building"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/market_building"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/bakery_building"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/fox_building"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/brightline_building"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/clinic_building"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/police_building"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/library_building"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/depot"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/nursery_building"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/st_marks"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/school"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 1, occasion = "school" }
+
+[[patch]]
+id = "place/greengrocer_building"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/high_street_block"
+components."clothing:Ambient" = { celsius = 21.0 }
+components."clothing:DressCode" = { tolerance = 2, occasion = "day" }
+
+[[patch]]
+id = "place/ortiz_garden"
+components."clothing:Ambient" = { celsius = 17.0, swing = 5.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/berg_garden"
+components."clothing:Ambient" = { celsius = 17.0, swing = 5.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/novak_garden"
+components."clothing:Ambient" = { celsius = 17.0, swing = 5.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/adeyemi_garden"
+components."clothing:Ambient" = { celsius = 17.0, swing = 5.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/linden_garden"
+components."clothing:Ambient" = { celsius = 17.0, swing = 5.0 }
+components."clothing:DressCode" = { tolerance = 3, occasion = "lounge", private = true }
+
+[[patch]]
+id = "place/school_yard"
+components."clothing:Ambient" = { celsius = 17.0, swing = 5.0 }
+
+[[patch]]
+id = "place/bus_depot"
+components."clothing:Ambient" = { celsius = 17.0, swing = 5.0 }
+

@@ -436,6 +436,10 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:work")
+            .form(
+                worldsim_base::form::Form::new()
+                    .refs(worldsim_base::form::Slot::new("as", &["society:Position"])),
+            )
             .wakeable()
             .clock_bound()
             .validate(validate_work)
@@ -460,6 +464,10 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:apply")
+            .form(
+                worldsim_base::form::Form::new()
+                    .refs(worldsim_base::form::Slot::new("for", &["society:Position"])),
+            )
             .validate(|sim, actor, req| {
                 let [pos] = req.refs.as_slice() else {
                     return Err(Refusal::new("base:bad_request", "expects refs [position]"));
@@ -497,6 +505,10 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:quit")
+            .form(
+                worldsim_base::form::Form::new()
+                    .refs(worldsim_base::form::Slot::new("as", &["society:Position"])),
+            )
             .validate(|sim, actor, req| match req.refs.as_slice() {
                 [pos] if holds(sim, actor, *pos) => Ok(()),
                 _ => Err(Refusal::new(

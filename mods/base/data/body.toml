@@ -5,6 +5,7 @@
 id = "part/head"
 prefab = true
 components."base:PartKind" = { features = ["scalp", "face", "mouth", "eyes", "ears", "nape"] }
+components."base:Cavity" = { feature = "mouth" }
 
 [[def]]
 id = "part/neck"
@@ -29,12 +30,14 @@ components."base:PartKind" = { features = ["navel", "waist", "lower_abdomen", "h
 [[def]]
 id = "part/pelvis"
 prefab = true
-components."base:PartKind" = { features = ["hips", "buttocks", "groin"] }
+components."base:PartKind" = { features = ["hips", "buttocks", "groin", "anus"] }
+components."base:Cavity" = { feature = "anus", sexual = true }
 
 [[def]]
 id = "part/vulva"
 prefab = true
-components."base:PartKind" = { features = ["mons", "labia", "clitoris", "vaginal_opening"] }
+components."base:PartKind" = { features = ["mons", "labia", "clitoris", "vaginal_opening", "vagina"] }
+components."base:Cavity" = { feature = "vagina", sexual = true }
 
 [[def]]
 id = "part/penis"
@@ -59,7 +62,7 @@ components."base:PartKind" = { features = ["elbow", "wrist"] }
 [[def]]
 id = "part/hand"
 prefab = true
-components."base:PartKind" = { features = ["palm", "fingers"] }
+components."base:PartKind" = { features = ["palm", "fingers", "thumb", "index_finger", "middle_finger", "ring_finger", "little_finger"] }
 
 [[def]]
 id = "part/thigh"
@@ -133,3 +136,85 @@ components."base:BodyPlan".parts = [
   { key = "left_foot", kind = "part/foot", parent = "left_lower_leg" },
   { key = "right_foot", kind = "part/foot", parent = "right_lower_leg" },
 ]
+
+[[patch]]
+id = "body/human_female"
+components."base:Regions".list = [
+  { key = "head", label = "head", parts = ["head"] },
+  { key = "neck", label = "neck", parts = ["neck"] },
+  { key = "upper", label = "upper body", parts = ["torso", "left_breast", "right_breast", "left_shoulder", "right_shoulder"] },
+  { key = "arms", label = "arms", parts = ["left_upper_arm", "right_upper_arm", "left_forearm", "right_forearm"] },
+  { key = "hands", label = "hands", parts = ["left_hand", "right_hand"] },
+  { key = "middle", label = "middle", parts = ["abdomen"] },
+  { key = "hips", label = "hips", parts = ["pelvis", "genitals"] },
+  { key = "legs", label = "legs", parts = ["left_thigh", "right_thigh", "left_lower_leg", "right_lower_leg"] },
+  { key = "feet", label = "feet", parts = ["left_foot", "right_foot"] },
+]
+
+[[patch]]
+id = "body/human_male"
+components."base:Regions".list = [
+  { key = "head", label = "head", parts = ["head"] },
+  { key = "neck", label = "neck", parts = ["neck"] },
+  { key = "upper", label = "upper body", parts = ["torso", "left_breast", "right_breast", "left_shoulder", "right_shoulder"] },
+  { key = "arms", label = "arms", parts = ["left_upper_arm", "right_upper_arm", "left_forearm", "right_forearm"] },
+  { key = "hands", label = "hands", parts = ["left_hand", "right_hand"] },
+  { key = "middle", label = "middle", parts = ["abdomen"] },
+  { key = "hips", label = "hips", parts = ["pelvis", "genitals"] },
+  { key = "legs", label = "legs", parts = ["left_thigh", "right_thigh", "left_lower_leg", "right_lower_leg"] },
+  { key = "feet", label = "feet", parts = ["left_foot", "right_foot"] },
+]
+
+[[patch]]
+id = "body/human_female"
+components."base:Figure" = { cols = 5, cells = [
+  { part = "head", row = 1, col = 3, label = "head" },
+  { part = "neck", row = 2, col = 3, label = "neck" },
+  { part = "right_shoulder", row = 3, col = 2, label = "right shoulder" },
+  { part = "torso", row = 3, col = 3, label = "chest and back" },
+  { part = "left_shoulder", row = 3, col = 4, label = "left shoulder" },
+  { part = "right_upper_arm", row = 4, col = 1, label = "right upper arm" },
+  { part = "right_breast", row = 4, col = 2, label = "right breast" },
+  { part = "left_breast", row = 4, col = 4, label = "left breast" },
+  { part = "left_upper_arm", row = 4, col = 5, label = "left upper arm" },
+  { part = "right_forearm", row = 5, col = 1, label = "right forearm" },
+  { part = "abdomen", row = 5, col = 2, span = 3, label = "belly" },
+  { part = "left_forearm", row = 5, col = 5, label = "left forearm" },
+  { part = "right_hand", row = 6, col = 1, label = "right hand" },
+  { part = "pelvis", row = 6, col = 2, span = 3, label = "hips and bottom" },
+  { part = "left_hand", row = 6, col = 5, label = "left hand" },
+  { part = "genitals", row = 7, col = 3, label = "vulva" },
+  { part = "right_thigh", row = 8, col = 2, label = "right thigh" },
+  { part = "left_thigh", row = 8, col = 4, label = "left thigh" },
+  { part = "right_lower_leg", row = 9, col = 2, label = "right leg" },
+  { part = "left_lower_leg", row = 9, col = 4, label = "left leg" },
+  { part = "right_foot", row = 10, col = 2, label = "right foot" },
+  { part = "left_foot", row = 10, col = 4, label = "left foot" },
+] }
+
+[[patch]]
+id = "body/human_male"
+components."base:Figure" = { cols = 5, cells = [
+  { part = "head", row = 1, col = 3, label = "head" },
+  { part = "neck", row = 2, col = 3, label = "neck" },
+  { part = "right_shoulder", row = 3, col = 2, label = "right shoulder" },
+  { part = "torso", row = 3, col = 3, label = "chest and back" },
+  { part = "left_shoulder", row = 3, col = 4, label = "left shoulder" },
+  { part = "right_upper_arm", row = 4, col = 1, label = "right upper arm" },
+  { part = "right_breast", row = 4, col = 2, label = "right breast" },
+  { part = "left_breast", row = 4, col = 4, label = "left breast" },
+  { part = "left_upper_arm", row = 4, col = 5, label = "left upper arm" },
+  { part = "right_forearm", row = 5, col = 1, label = "right forearm" },
+  { part = "abdomen", row = 5, col = 2, span = 3, label = "belly" },
+  { part = "left_forearm", row = 5, col = 5, label = "left forearm" },
+  { part = "right_hand", row = 6, col = 1, label = "right hand" },
+  { part = "pelvis", row = 6, col = 2, span = 3, label = "hips and bottom" },
+  { part = "left_hand", row = 6, col = 5, label = "left hand" },
+  { part = "genitals", row = 7, col = 3, label = "genitals" },
+  { part = "right_thigh", row = 8, col = 2, label = "right thigh" },
+  { part = "left_thigh", row = 8, col = 4, label = "left thigh" },
+  { part = "right_lower_leg", row = 9, col = 2, label = "right leg" },
+  { part = "left_lower_leg", row = 9, col = 4, label = "left leg" },
+  { part = "right_foot", row = 10, col = 2, label = "right foot" },
+  { part = "left_foot", row = 10, col = 4, label = "left foot" },
+] }

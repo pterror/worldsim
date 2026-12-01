@@ -120,7 +120,44 @@ pub fn hair_length(sim: &Sim, who: Ent, region: &str) -> f32 {
         .unwrap_or(0.0)
 }
 
-fn length(h: &Hair, born: Time, now: Time) -> f32 {
+/// The hair `who` has in `region`, if they have any there.
+pub fn hair(sim: &Sim, who: Ent, region: &str) -> Option<Hair> {
+    basics(sim, who)?
+        .hair
+        .into_iter()
+        .find(|h| h.region == region)
+}
+
+/// Whether `who` grows hair in `region` at their age, rather than being naturally all but hairless there.
+pub fn grows_hair(sim: &Sim, who: Ent, region: &str) -> bool {
+    let age = crate::age(sim, who).unwrap_or(0.0) as f32;
+    hair(sim, who, region).is_some_and(|h| h.max_mm >= NOTICEABLE_HAIR_MM && age >= h.from_age)
+}
+
+/// Terminal hair shorter than this is too fine to notice: the region reads as naturally smooth.
+pub const NOTICEABLE_HAIR_MM: f32 = 3.0;
+
+/// Cuts `who`'s hair in `region` to `to_mm` (never longer than it is). Returns the length it was.
+pub fn cut_hair(sim: &Sim, who: Ent, region: &str, to_mm: f32) -> Option<f32> {
+    let mut b = basics(sim, who)?;
+    let born = life::born(sim, who).unwrap_or(Time(0));
+    let now = sim.now();
+    let h = b.hair.iter_mut().find(|h| h.region == region)?;
+    let cur = length(h, born, now);
+    h.cut_mm = to_mm.max(0.0).min(cur);
+    h.cut_at = now;
+    who.view(&sim.world).set(b);
+    Some(cur)
+}
+
+/// How much hair in `region` has grown since `since`, in mm: the length of new growth at the root.
+pub fn grown_since(sim: &Sim, who: Ent, region: &str, since: Time) -> f32 {
+    hair(sim, who, region)
+        .map(|h| crate::days(sim.now() - since).max(0.0) as f32 * h.mm_per_day)
+        .unwrap_or(0.0)
+}
+
+pub(crate) fn length(h: &Hair, born: Time, now: Time) -> f32 {
     let onset = born + crate::from_days(h.from_age as f64 * 365.2425);
     let from = h.cut_at.max(onset);
     let grown = if now > from {
@@ -317,7 +354,7 @@ fn setup_hair(rng: &mut worldsim_base::rng::Rng, uterine: bool, now: Time) -> Ve
     let mut add = |region: &str, cut: f64, rate: f32, max: f32, from_age: f32| {
         v.push(Hair {
             region: region.into(),
-            cut_mm: cut.max(0.0) as f32,
+            cut_mm: (cut.max(0.0) as f32).min(max),
             cut_at: now,
             mm_per_day: rate,
             max_mm: max,
@@ -343,17 +380,31 @@ fn setup_hair(rng: &mut worldsim_base::rng::Rng, uterine: bool, now: Time) -> Ve
             grown
         }
     };
+    // How much terminal body hair this person grows at all, as a multiple of the usual length: some people
+    // are all but hairless on their legs or chest, a few have scarcely any beard.
+    let hairy = (1.0 + 0.45 * rng.normal()).max(0.0) as f32;
+    let terminal = |usual: f32, sparse: f32| (usual * hairy).max(sparse);
     let pubic = shaved(rng, if uterine { 0.5 } else { 0.25 }, 30.0);
-    add("pubic", pubic, 0.3, 45.0, 12.0);
+    add("pubic", pubic, 0.3, terminal(45.0, 8.0), 12.0);
     let armpits = shaved(rng, if uterine { 0.9 } else { 0.1 }, 30.0);
-    add("armpits", armpits, 0.3, 45.0, 12.5);
-    let legs = shaved(rng, if uterine { 0.75 } else { 0.0 }, 15.0);
-    add("legs", legs, 0.2, if uterine { 12.0 } else { 22.0 }, 12.0);
+    add("armpits", armpits, 0.3, terminal(45.0, 5.0), 12.5);
+    let legs_max = terminal(if uterine { 9.0 } else { 22.0 }, 0.5);
+    let legs = shaved(
+        rng,
+        if uterine && legs_max >= NOTICEABLE_HAIR_MM {
+            0.75
+        } else {
+            0.0
+        },
+        15.0,
+    );
+    add("legs", legs, 0.2, legs_max, 12.0);
     if !uterine {
+        let face_max = if rng.unit() < 0.06 { 2.0 } else { 300.0 };
         let beard = 8.0 + rng.unit() * 40.0;
         let face = shaved(rng, 0.7, beard);
-        add("face", face, 0.4, 300.0, 15.0);
-        add("chest", 15.0, 0.2, 30.0, 16.0);
+        add("face", face, 0.4, face_max, 15.0);
+        add("chest", 15.0, 0.2, (30.0 * hairy - 6.0).max(0.5), 16.0);
     }
     v
 }
@@ -371,7 +422,8 @@ pub(crate) fn setup(sim: &mut Sim, who: Ent) {
     let bw = rng.unit() * 0.35 * BOWEL_CAPACITY_G;
     let dirt = rng.unit() * 0.25;
     let fastidious = (0.6 + 0.2 * rng.normal()).clamp(0.05, 1.0) as f32;
-    let hair = setup_hair(rng, uterine, now);
+    let mut hair = setup_hair(rng, uterine, now);
+    crate::chosen::scalp(sim, who, &mut hair);
     let b = Basics {
         bladder_ml: Level::new(bl, URINE_ML_PER_HOUR, now, 0.0, BLADDER_CAPACITY_ML * 1.05),
         bowel_g: Level::new(bw, STOOL_G_PER_HOUR, now, 0.0, BOWEL_CAPACITY_G * 1.05),
@@ -490,8 +542,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
 
     agency::define(
         sim,
-        ActionDef::new("body:urinate")
-            .form(Form::new().slot(Slot::new("toilet", &["body:Toilet"]).optional()))
+        ActionDef::new("body:pee")
+            .form(Form::new().slot(Slot::new("in", &["body:Toilet"]).optional()))
             .validate(toilet_ok)
             .duration(|sim, actor, _, _| {
                 let ml = basics(sim, actor)
@@ -506,8 +558,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     )?;
     agency::define(
         sim,
-        ActionDef::new("body:defecate")
-            .form(Form::new().slot(Slot::new("toilet", &["body:Toilet"]).optional()))
+        ActionDef::new("body:poop")
+            .form(Form::new().slot(Slot::new("in", &["body:Toilet"]).optional()))
             .validate(toilet_ok)
             .duration(|_, _, _, _| Duration::mins(6))
             .effect(|sim, actor, req, _| {
@@ -569,106 +621,6 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 Step::Done
             }),
     )?;
-    // Grooming oneself or someone else: targets [tool] or [tool, person].
-    agency::define(
-        sim,
-        ActionDef::new("body:groom")
-            .form(
-                Form::new()
-                    .target("tool", &["body:Grooming"])
-                    .slot(Slot::new("whom", &["base:Person"]).optional())
-                    .param(
-                        "region",
-                        ParamKind::Choice {
-                            options: ["scalp", "face", "armpits", "legs", "pubic", "chest"]
-                                .map(String::from)
-                                .to_vec(),
-                        },
-                        false,
-                    )
-                    .param(
-                        "to_mm",
-                        ParamKind::Number {
-                            unit: "mm".into(),
-                            min: Some(0.0),
-                            max: None,
-                            default: Some(0.0),
-                        },
-                        true,
-                    ),
-            )
-            .validate(|sim, actor, req| {
-                let (tool, whom) = match req.targets.as_slice() {
-                    [t] => (*t, actor),
-                    [t, p] => (*t, *p),
-                    _ => {
-                        return Err(Refusal::new(
-                            "base:bad_request",
-                            "expects [tool] or [tool, person]",
-                        ));
-                    }
-                };
-                if tool.view(&sim.world).try_cloned::<&Grooming>().is_none()
-                    || !reachable(sim, actor, tool)
-                {
-                    return Err(Refusal::new("body:no_tool", life::display_name(sim, tool)));
-                }
-                if whom != actor && space::place_of(sim, whom) != space::place_of(sim, actor) {
-                    return Err(Refusal::new(
-                        "base:not_present",
-                        life::display_name(sim, whom),
-                    ));
-                }
-                let region = req
-                    .params
-                    .get("region")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
-                if !basics(sim, whom).is_some_and(|b| b.hair.iter().any(|h| h.region == region)) {
-                    return Err(Refusal::new("body:no_such_hair", region.to_string()));
-                }
-                Ok(())
-            })
-            .duration(
-                |_, _, req, _| match req.params.get("region").and_then(|v| v.as_str()) {
-                    Some("scalp") => Duration::mins(25),
-                    Some("legs") => Duration::mins(10),
-                    _ => Duration::mins(5),
-                },
-            )
-            .effect(|sim, actor, req, _| {
-                let whom = req.targets.get(1).copied().unwrap_or(actor);
-                let tool = req.targets[0];
-                let min = tool
-                    .view(&sim.world)
-                    .try_cloned::<&Grooming>()
-                    .map(|g| g.min_mm)
-                    .unwrap_or(0.0);
-                let to = req
-                    .params
-                    .get("to_mm")
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(0.0) as f32;
-                let region = req
-                    .params
-                    .get("region")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("")
-                    .to_string();
-                let born = life::born(sim, whom).unwrap_or(Time(0));
-                let now = sim.now();
-                if let Some(mut b) = basics(sim, whom) {
-                    for h in b.hair.iter_mut().filter(|h| h.region == region) {
-                        let cur = length(h, born, now);
-                        h.cut_mm = to.max(min).min(cur);
-                        h.cut_at = now;
-                    }
-                    whom.view(&sim.world).set(b);
-                }
-                Step::Done
-            }),
-    )?;
-
     decide::add_proposer(sim, |sim, who, out| {
         let Some(b) = basics(sim, who) else { return };
         let Some(here) = space::place_of(sim, who) else {
@@ -683,10 +635,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         } else {
             Vec::new()
         };
-        for (need, action) in [
-            (need_bladder, "body:urinate"),
-            (need_bowel, "body:defecate"),
-        ] {
+        for (need, action) in [(need_bladder, "body:pee"), (need_bowel, "body:poop")] {
             if !need {
                 continue;
             }
@@ -749,7 +698,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     decide::add_appraiser(sim, |sim, who, req| {
         if !matches!(
             req.action.as_str(),
-            "body:urinate" | "body:defecate" | "body:wash" | "base:go" | "needs:sleep"
+            "body:pee" | "body:poop" | "body:wash" | "base:go" | "needs:sleep"
         ) {
             return 0.0;
         }
@@ -774,7 +723,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             }
         };
         match req.action.as_str() {
-            "body:urinate" => {
+            "body:pee" => {
                 (bl - 0.3) * 4.0
                     + desperate(bl)
                     + if req.targets.is_empty() {
@@ -783,7 +732,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                         0.0
                     }
             }
-            "body:defecate" => {
+            "body:poop" => {
                 (bw - 0.3) * 4.0
                     + desperate(bw)
                     + if req.targets.is_empty() {

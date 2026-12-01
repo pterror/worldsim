@@ -1,0 +1,244 @@
+# How base's verbs read and look, the verb groups every mod sorts its verbs into, and what base's refusals
+# mean to the person refused. Icons are Iconify names; `rank` orders verbs within a group, everyday first.
+
+# ----- verb groups ----------------------------------------------------------------------------------------
+
+[[def]]
+id = "verbs/talk"
+components."base:TagDef" = { label = "Talk", icon = "mdi:chat" }
+
+[[def]]
+id = "verbs/move"
+components."base:TagDef" = { label = "Go", icon = "mdi:walk" }
+
+[[def]]
+id = "verbs/things"
+components."base:TagDef" = { label = "Things", icon = "mdi:hand-back-left" }
+
+[[def]]
+id = "verbs/eat"
+components."base:TagDef" = { label = "Eat & drink", icon = "mdi:silverware-fork-knife" }
+
+[[def]]
+id = "verbs/cook"
+components."base:TagDef" = { label = "Cook", icon = "mdi:chef-hat" }
+
+[[def]]
+id = "verbs/dress"
+components."base:TagDef" = { label = "Dress", icon = "mdi:hanger" }
+
+[[def]]
+id = "verbs/body"
+components."base:TagDef" = { label = "Body", icon = "mdi:shower" }
+
+[[def]]
+id = "verbs/care"
+components."base:TagDef" = { label = "Health", icon = "mdi:bandage" }
+
+[[def]]
+id = "verbs/rest"
+components."base:TagDef" = { label = "Rest", icon = "mdi:sleep" }
+
+[[def]]
+id = "verbs/leisure"
+components."base:TagDef" = { label = "Leisure", icon = "mdi:cellphone" }
+
+[[def]]
+id = "verbs/mind"
+components."base:TagDef" = { label = "Inner life", icon = "mdi:head-heart" }
+
+[[def]]
+id = "verbs/work"
+components."base:TagDef" = { label = "Work & money", icon = "mdi:briefcase" }
+
+[[def]]
+id = "verbs/home"
+components."base:TagDef" = { label = "Home", icon = "mdi:home" }
+
+[[def]]
+id = "verbs/intimate"
+components."base:TagDef" = { label = "Intimate", icon = "mdi:heart" }
+
+# ----- base's verbs ---------------------------------------------------------------------------------------
+
+[[def]]
+id = "verb/speak"
+components."base:Verb" = { action = "base:speak", label = "talk", icon = "mdi:chat", group = "verbs/talk", rank = 100 }
+
+[[def]]
+id = "verb/go"
+components."base:Verb" = { action = "base:go", label = "go", icon = "mdi:walk", group = "verbs/move", rank = 100 }
+
+[[def]]
+id = "verb/wait"
+components."base:Verb" = { action = "base:wait", label = "wait", icon = "mdi:timer-sand", group = "verbs/rest", rank = 50 }
+
+[[def]]
+id = "verb/take"
+components."base:Verb" = { action = "base:take", label = "pick up", icon = "mdi:hand-back-left", group = "verbs/things", rank = 90 }
+
+[[def]]
+id = "verb/drop"
+components."base:Verb" = { action = "base:drop", label = "put down", icon = "mdi:arrow-down-bold", group = "verbs/things", rank = 80 }
+
+[[def]]
+id = "verb/put"
+components."base:Verb" = { action = "base:put", label = "put in", icon = "mdi:package-variant", group = "verbs/things", rank = 70 }
+
+# Speech acts in the order people reach for them.
+
+[[def]]
+id = "verb/greet"
+components."base:Verb" = { action = "base:speak", with = "act/greet", label = "greet", icon = "mdi:hand-wave", rank = 100 }
+
+[[def]]
+id = "verb/ask"
+components."base:Verb" = { action = "base:speak", with = "act/ask", label = "ask", icon = "mdi:help", rank = 95 }
+
+[[def]]
+id = "verb/tell"
+components."base:Verb" = { action = "base:speak", with = "act/tell", label = "tell", icon = "mdi:message-text", rank = 94 }
+
+[[def]]
+id = "verb/answer"
+components."base:Verb" = { action = "base:speak", with = "act/answer", label = "answer", icon = "mdi:message-reply-text", rank = 93 }
+
+[[def]]
+id = "verb/agree"
+components."base:Verb" = { action = "base:speak", with = "act/agree", label = "agree", icon = "mdi:thumb-up", rank = 90 }
+
+[[def]]
+id = "verb/refuse"
+components."base:Verb" = { action = "base:speak", with = "act/refuse", label = "refuse", icon = "mdi:thumb-down", rank = 89 }
+
+[[def]]
+id = "verb/thank"
+components."base:Verb" = { action = "base:speak", with = "act/thank", label = "thank", icon = "mdi:hand-heart", rank = 88 }
+
+[[def]]
+id = "verb/propose"
+components."base:Verb" = { action = "base:speak", with = "act/propose", label = "suggest", icon = "mdi:lightbulb-on", rank = 85 }
+
+[[def]]
+id = "verb/farewell"
+components."base:Verb" = { action = "base:speak", with = "act/farewell", label = "say goodbye", icon = "mdi:hand-wave-outline", rank = 84 }
+
+[[def]]
+id = "verb/joke"
+components."base:Verb" = { action = "base:speak", with = "act/joke", label = "joke", icon = "mdi:emoticon-happy", rank = 70 }
+
+[[def]]
+id = "verb/compliment"
+components."base:Verb" = { action = "base:speak", with = "act/compliment", label = "compliment", icon = "mdi:star", rank = 69 }
+
+[[def]]
+id = "verb/apologize"
+components."base:Verb" = { action = "base:speak", with = "act/apologize", label = "apologize", icon = "mdi:emoticon-sad", rank = 68 }
+
+[[def]]
+id = "verb/insult"
+components."base:Verb" = { action = "base:speak", with = "act/insult", label = "insult", icon = "mdi:emoticon-angry", rank = 40 }
+
+[[def]]
+id = "verb/lie"
+components."base:Verb" = { action = "base:speak", with = "act/lie", label = "lie", icon = "mdi:drama-masks", rank = 39 }
+
+[[def]]
+id = "verb/flirt"
+components."base:Verb" = { action = "base:speak", with = "act/flirt", label = "flirt", icon = "mdi:heart", rank = 50 }
+
+[[def]]
+id = "verb/proposition"
+components."base:Verb" = { action = "base:speak", with = "act/proposition", label = "proposition", icon = "mdi:heart-multiple", rank = 30 }
+
+# ----- what refusals mean ---------------------------------------------------------------------------------
+
+[[def]]
+id = "reason/bad_request"
+components."base:Reason" = { code = "base:bad_request", say = "That doesn't make sense as it stands." }
+
+[[def]]
+id = "reason/out_of_reach"
+components."base:Reason" = { code = "base:out_of_reach", say = "You can't reach that from here." }
+
+[[def]]
+id = "reason/nowhere"
+components."base:Reason" = { code = "base:nowhere", say = "You aren't anywhere you could do that." }
+
+[[def]]
+id = "reason/unknown_speech_act"
+components."base:Reason" = { code = "base:unknown_speech_act", say = "That isn't something people say." }
+
+[[def]]
+id = "reason/not_held"
+components."base:Reason" = { code = "base:not_held", say = "You aren't holding that." }
+
+[[def]]
+id = "reason/no_such_entity"
+components."base:Reason" = { code = "base:no_such_entity", say = "That isn't there any more." }
+
+[[def]]
+id = "reason/too_heavy"
+components."base:Reason" = { code = "base:too_heavy", say = "That's too heavy for you to carry." }
+
+[[def]]
+id = "reason/not_present"
+components."base:Reason" = { code = "base:not_present", say = "They aren't here." }
+
+[[def]]
+id = "reason/not_a_container"
+components."base:Reason" = { code = "base:not_a_container", say = "Things don't go in that." }
+
+[[def]]
+id = "reason/no_route"
+components."base:Reason" = { code = "base:no_route", say = "You don't know a way there." }
+
+[[def]]
+id = "reason/no_room"
+components."base:Reason" = { code = "base:no_room", say = "There isn't room for it." }
+
+[[def]]
+id = "reason/busy"
+components."base:Reason" = { code = "base:busy", say = "You're in the middle of something." }
+
+[[def]]
+id = "reason/not_an_agent"
+components."base:Reason" = { code = "base:not_an_agent", say = "You can't do anything just now." }
+
+[[def]]
+id = "reason/unknown_action"
+components."base:Reason" = { code = "base:unknown_action", say = "That isn't something anyone can do." }
+
+[[def]]
+id = "reason/minor"
+components."base:Reason" = { code = "base:minor", say = "That isn't something that happens." }
+
+# ----- base's kinds ---------------------------------------------------------------------------------------
+
+[[patch]]
+id = "item/mug"
+components."base:Look" = { icon = "mdi:coffee" }
+
+[[patch]]
+id = "item/bag"
+components."base:Look" = { icon = "mdi:bag-personal" }
+
+[[patch]]
+id = "item/book"
+components."base:Look" = { icon = "mdi:book-open-variant" }
+
+[[patch]]
+id = "item/phone"
+components."base:Look" = { icon = "mdi:cellphone" }
+
+[[patch]]
+id = "item/fridge"
+components."base:Look" = { icon = "mdi:fridge" }
+
+[[patch]]
+id = "item/bed"
+components."base:Look" = { icon = "mdi:bed" }
+
+[[patch]]
+id = "item/desk"
+components."base:Look" = { icon = "mdi:desk" }

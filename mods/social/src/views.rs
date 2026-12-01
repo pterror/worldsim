@@ -6,7 +6,8 @@
 use crate::convo;
 use crate::ties::{self, Bond};
 use crate::word;
-use worldsim_base::perceive::{self, Fact};
+use worldsim_base::perceive::{self, Percept};
+use worldsim_base::rich::{Rich, Span, Tone};
 use worldsim_base::{life, refer};
 use worldsim_engine::{Ent, Sim};
 
@@ -31,14 +32,6 @@ fn referents(sim: &Sim, actor: Ent, out: &mut Vec<(Ent, String)>) {
         for (e, _) in c.salient(now) {
             out.push((e, "social:topic".into()));
         }
-    }
-}
-
-fn fact(label: &str, value: String) -> Fact {
-    Fact {
-        label: label.into(),
-        value: value.into(),
-        group: "social".into(),
     }
 }
 
@@ -87,55 +80,87 @@ fn name_or_someone(sim: &Sim, observer: Ent, e: Ent) -> String {
     ties::name_for(sim, observer, e).unwrap_or_else(|| "someone".into())
 }
 
-fn view(sim: &Sim, observer: Ent, seen: Ent, out: &mut Vec<Fact>) {
+/// How `observer` names `seen` and sees them socially: by the name they know them by (or as a stranger
+/// looks), what they are to each other, and whom they are talking with.
+fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
+    if let Some(w) = crate::culture::work(sim, seen) {
+        p.name = Span::new().text(w.title).em().into();
+        return;
+    }
     if seen == observer || !life::is_person(sim, seen) || !life::is_person(sim, observer) {
         return;
     }
     let now = sim.now();
+    p.name = Rich::text(match ties::name_for(sim, observer, seen) {
+        Some(n) => n,
+        None => {
+            let noun = life::noun(sim, seen);
+            let article = if noun.starts_with(['a', 'e', 'i', 'o', 'u']) {
+                "an"
+            } else {
+                "a"
+            };
+            format!("{article} {noun}")
+        }
+    });
     match ties::tie(sim, observer, seen) {
         Some(t) => {
-            out.push(fact(
-                "name",
-                match ties::name_for(sim, observer, seen) {
-                    Some(n) => n,
-                    None => "you don't know their name".into(),
-                },
-            ));
-            let mut rel: Vec<String> = t
+            let bonds: Vec<String> = t
                 .bonds
                 .iter()
                 .map(|b| format!("your {}", bond_word(sim, seen, *b)))
                 .collect();
-            rel.push(closeness_word(t.closeness(now)).into());
-            out.push(fact("relationship", rel.join("; ")));
+            if !bonds.is_empty() {
+                p.glance(
+                    "social:bond",
+                    "",
+                    Span::new().text(bonds.join(", ")).tone(Tone::Accent),
+                );
+            }
+            p.detail("social:closeness", "", closeness_word(t.closeness(now)));
             if t.trust < 0.3 {
-                out.push(fact("trust", "you don't trust them".into()));
+                p.detail("social:trust", "", "you don't trust them");
             } else if t.trust > 0.8 {
-                out.push(fact("trust", "you trust them".into()));
+                p.detail("social:trust", "", "you trust them");
             }
             if t.affection < -0.3 {
-                out.push(fact("feelings", "things are bad between you".into()));
+                p.glance(
+                    "social:feelings",
+                    "",
+                    Span::new()
+                        .text("things are bad between you")
+                        .tone(Tone::Bad),
+                );
             }
             if ties::attraction(sim, observer, seen) > 0.3 {
-                out.push(fact("attraction", "you find them attractive".into()));
+                p.detail("social:attraction", "", "you find them attractive");
             }
         }
-        None => out.push(fact("relationship", "you have never met".into())),
+        None => p.detail("social:closeness", "", "you have never met"),
     }
     if let Some(c) = convo::conversation_of(sim, seen).and_then(|c| convo::conversation(sim, c)) {
-        let others: Vec<String> = c
+        let others: Vec<Rich> = c
             .members
             .iter()
             .filter(|m| **m != seen)
-            .map(|m| name_or_someone(sim, observer, *m))
+            .map(|m| Rich::ent(*m, name_or_someone(sim, observer, *m)))
             .collect();
         if !others.is_empty() {
-            out.push(fact("talking with", others.join(", ")));
+            p.glance("social:talking_with", "talking with", Rich::list(others));
         }
     }
 }
-
 pub fn register(sim: &mut Sim) {
     refer::add_source(sim, referents);
     perceive::add_view(sim, view);
+    // A speech act reads as what the speaker would say, in their voice.
+    worldsim_base::present::add_phraser(sim, |sim, actor, req| {
+        if req.action != "base:speak" {
+            return None;
+        }
+        let def = req.params.get("act")?.as_str()?;
+        let act = crate::act::parse(sim, actor, def, &req.targets, &req.refs, &req.params).ok()?;
+        let text = crate::talk::wording(sim, &act, None, 0);
+        (!text.is_empty()).then(|| Span::new().text(format!("“{text}”")).em().into())
+    });
 }

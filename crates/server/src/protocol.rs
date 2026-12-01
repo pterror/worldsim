@@ -8,7 +8,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use worldsim_base::agency::{self, ActionRequest};
-use worldsim_base::{calendar, decide, form, perceive, population, refer};
+use worldsim_base::{calendar, decide, form, interact, perceive, population, present, refer};
 use worldsim_engine::modhost::Manifest;
 use worldsim_engine::{Duration, Ent, Sim, Time, Until};
 
@@ -53,6 +53,15 @@ pub enum Request {
     Perceive {
         entities: Vec<EntArg>,
     },
+    Offers {
+        entity: EntArg,
+    },
+    Icons {
+        names: Vec<String>,
+    },
+    Phrase {
+        requests: Vec<ActionRequest>,
+    },
     Choices {
         source: String,
     },
@@ -75,6 +84,22 @@ pub enum Request {
     Unwatch {
         entities: Vec<EntArg>,
     },
+    /// What the character creator offers.
+    Creator,
+    /// Makes a person as the creator describes (a draft of this connection until it controls them).
+    Create {
+        #[serde(default)]
+        spec: Box<crate::creator::Spec>,
+    },
+    /// Removes a draft this connection made.
+    Discard {
+        entity: EntArg,
+    },
+    /// The generated past of the controlled agent, or of a draft of this connection.
+    Past {
+        #[serde(default)]
+        entity: Option<EntArg>,
+    },
 }
 
 #[derive(Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
@@ -91,6 +116,8 @@ struct Session {
     controls: Option<Ent>,
     watching: BTreeSet<Ent>,
     last_sent: HashMap<Ent, Value>,
+    /// People this connection made with the creator and has not played yet.
+    drafts: Vec<crate::creator::Draft>,
 }
 
 pub struct Server {
@@ -101,6 +128,20 @@ pub struct Server {
 
 /// Messages to send: (connection, JSON text).
 pub type Outgoing = Vec<(ConnId, String)>;
+
+/// The living entity `a` names.
+pub fn resolve(sim: &Sim, a: &EntArg) -> Result<Ent, String> {
+    let e = match a {
+        EntArg::Id(id) => Ent(*id),
+        EntArg::Def(name) => sim
+            .def(name)
+            .ok_or_else(|| format!("unknown def {name:?}"))?,
+    };
+    if e.is_none() || !sim.is_alive(e) {
+        return Err(format!("no entity {a:?}"));
+    }
+    Ok(e)
+}
 
 fn time_json(t: Time) -> Value {
     json!({ "ms": t.0, "iso": calendar::format(t) })
@@ -121,12 +162,16 @@ impl Server {
         self.sessions.insert(conn, Session::default());
     }
 
-    /// Releases whatever the connection controlled, handing it back to the simulation.
+    /// Releases whatever the connection controlled, handing it back to the simulation, and removes the
+    /// people it made but never played.
     pub fn disconnect(&mut self, conn: ConnId) {
-        if let Some(s) = self.sessions.remove(&conn)
-            && let Some(e) = s.controls
-        {
-            self.release(e);
+        if let Some(s) = self.sessions.remove(&conn) {
+            if let Some(e) = s.controls {
+                self.release(e);
+            }
+            for d in &s.drafts {
+                crate::creator::discard(&mut self.sim, d);
+            }
         }
     }
 
@@ -138,17 +183,7 @@ impl Server {
     }
 
     fn ent(&self, a: &EntArg) -> Result<Ent, String> {
-        let e = match a {
-            EntArg::Id(id) => Ent(*id),
-            EntArg::Def(name) => self
-                .sim
-                .def(name)
-                .ok_or_else(|| format!("unknown def {name:?}"))?,
-        };
-        if e.is_none() || !self.sim.is_alive(e) {
-            return Err(format!("no entity {a:?}"));
-        }
-        Ok(e)
+        resolve(&self.sim, a)
     }
 
     /// Handles one message from `conn`. Returns the pushes it caused, then the reply to `conn`, last.
@@ -221,8 +256,22 @@ impl Server {
                     .iter()
                     .map(|m| json!({"id": m.id, "version": m.version}))
                     .collect();
+                let verbs: Vec<Value> = present::verbs(&self.sim)
+                    .into_iter()
+                    .map(|(v, g)| {
+                        json!({
+                            "action": v.action,
+                            "with": v.with.and_then(|d| self.sim.defs.name_of(d).map(str::to_string)),
+                            "label": v.label,
+                            "icon": v.icon,
+                            "group": g.map(|g| json!({"label": g.label, "icon": g.icon, "color": g.color})),
+                            "rank": v.rank,
+                        })
+                    })
+                    .collect();
                 Ok(json!({
                     "type": "welcome",
+                    "verbs": verbs,
                     "protocol": PROTOCOL_VERSION,
                     "time": time_json(self.sim.now()),
                     "mods": mods,
@@ -277,6 +326,14 @@ impl Server {
                 {
                     return Err("another connection controls that agent".into());
                 }
+                if self
+                    .sessions
+                    .iter()
+                    .any(|(c, s)| *c != conn && s.drafts.iter().any(|d| d.person == e))
+                {
+                    return Err("another connection is making that person".into());
+                }
+                self.session(conn).drafts.retain(|d| d.person != e);
                 if let Some(prev) = self.session(conn).controls.replace(e)
                     && prev != e
                 {
@@ -287,6 +344,45 @@ impl Server {
                 self.session(conn).watching.insert(e);
                 self.flush(out);
                 Ok(json!({"type": "controlling", "entity": e.0}))
+            }
+            Request::Creator => Ok(crate::creator::offer(&self.sim)),
+            Request::Create { spec } => {
+                let draft = crate::creator::create(&mut self.sim, &spec)?;
+                let e = draft.person;
+                self.session(conn).drafts.push(draft);
+                self.flush(out);
+                let mut v = crate::creator::describe(&self.sim, e);
+                v["type"] = json!("created");
+                Ok(v)
+            }
+            Request::Discard { entity } => {
+                let e = self.ent(&entity)?;
+                let s = self.session(conn);
+                let i = s
+                    .drafts
+                    .iter()
+                    .position(|d| d.person == e)
+                    .ok_or("not a person this connection is making")?;
+                let draft = s.drafts.remove(i);
+                crate::creator::discard(&mut self.sim, &draft);
+                self.flush(out);
+                Ok(json!({"type": "discarded", "entity": e.0}))
+            }
+            Request::Past { entity } => {
+                let e = match entity {
+                    Some(a) => {
+                        let e = self.ent(&a)?;
+                        let s = self.session(conn);
+                        if s.controls != Some(e) && !s.drafts.iter().any(|d| d.person == e) {
+                            return Err("one knows only one's own past".into());
+                        }
+                        e
+                    }
+                    None => self.controlled(conn)?,
+                };
+                Ok(
+                    json!({"type": "past", "entity": e.0, "past": worldsim_mind::recount(&self.sim, e)}),
+                )
             }
             Request::Release => {
                 if let Some(e) = self.session(conn).controls.take() {
@@ -314,11 +410,36 @@ impl Server {
                 let mut list = Vec::new();
                 for a in &entities {
                     let seen = self.ent(a)?;
-                    list.push(
-                        json!({"id": seen.0, "facts": perceive::perceive(&self.sim, e, seen)}),
-                    );
+                    list.push(perceive::perceive(&self.sim, e, seen));
                 }
                 Ok(json!({"type": "perceived", "actor": e.0, "entities": list}))
+            }
+            Request::Offers { entity } => {
+                let e = self.controlled(conn)?;
+                let thing = self.ent(&entity)?;
+                Ok(
+                    json!({"type": "offers", "entity": thing.0, "offers": interact::offers(&self.sim, e, thing)}),
+                )
+            }
+            Request::Phrase { requests } => {
+                let e = self.controlled(conn)?;
+                let list: Vec<Value> = requests
+                    .iter()
+                    .map(|r| json!(present::phrase(&self.sim, e, r)))
+                    .collect();
+                Ok(json!({"type": "phrased", "phrases": list}))
+            }
+            Request::Icons { names } => {
+                let icons = self.sim.try_res::<Icons>();
+                let mut found = serde_json::Map::new();
+                if let Some(i) = icons {
+                    for n in names {
+                        if let Some(v) = i.0.get(&n) {
+                            found.insert(n, v.clone());
+                        }
+                    }
+                }
+                Ok(json!({"type": "icons", "icons": found}))
             }
             Request::Choices { source } => {
                 let e = self.controlled(conn)?;
@@ -331,14 +452,16 @@ impl Server {
                 Ok(match agency::check(&self.sim, e, &request) {
                     Ok(_) => json!({"type": "checked", "ok": true}),
                     Err(r) => {
-                        json!({"type": "checked", "ok": false, "code": r.code, "detail": r.detail})
+                        json!({"type": "checked", "ok": false, "code": r.code, "detail": r.detail, "say": present::explain(&self.sim, &r)})
                     }
                 })
             }
             Request::Act { request, interrupt } => {
                 let e = self.controlled(conn)?;
                 if let Err(r) = agency::check(&self.sim, e, &request) {
-                    return Ok(json!({"type": "refused", "code": r.code, "detail": r.detail}));
+                    return Ok(
+                        json!({"type": "refused", "code": r.code, "detail": r.detail, "say": present::explain(&self.sim, &r)}),
+                    );
                 }
                 if interrupt {
                     agency::interrupt(&mut self.sim, e);
@@ -347,7 +470,9 @@ impl Server {
                 self.flush(out);
                 Ok(match result {
                     Ok(()) => json!({"type": "accepted"}),
-                    Err(r) => json!({"type": "refused", "code": r.code, "detail": r.detail}),
+                    Err(r) => {
+                        json!({"type": "refused", "code": r.code, "detail": r.detail, "say": present::explain(&self.sim, &r)})
+                    }
                 })
             }
             Request::Advance { until, ms } => {
@@ -458,5 +583,27 @@ impl Server {
                 ));
             }
         }
+    }
+}
+
+/// Icon data the loaded mods ship (each mod's `icons.json`), by Iconify name: `{body, width, height}`.
+/// Clients ask for what they show, so icons work with no network.
+#[derive(Default)]
+pub struct Icons(pub BTreeMap<String, Value>);
+
+impl Icons {
+    /// Reads `icons.json` from each mod directory that has one.
+    pub fn load(dirs: &[std::path::PathBuf]) -> anyhow::Result<Icons> {
+        let mut out = BTreeMap::new();
+        for d in dirs {
+            let p = d.join("icons.json");
+            if !p.is_file() {
+                continue;
+            }
+            let v: BTreeMap<String, Value> = serde_json::from_str(&std::fs::read_to_string(&p)?)
+                .map_err(|e| anyhow::anyhow!("{}: {e}", p.display()))?;
+            out.extend(v);
+        }
+        Ok(Icons(out))
     }
 }

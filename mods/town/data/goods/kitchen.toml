@@ -1,0 +1,354 @@
+# Kitchen goods sold in Britain, by make and model: each is a kind of the food mod's tools with its own maker
+# (`base:Make`), what matters about it in use (a hob's ring power, a pan's metal, a knife's shape as how well
+# it does the job) and what a buyer reads on the box (`base:Specs`). Homes have these, not generic things.
+
+# ----- cookers: hob ring power is what makes boiling and frying quick or slow ---------------------------
+
+[[def]]
+id = "goods/beko_kdc611w"
+prefab = true
+is_a = "food:kitchen/cooker"
+components."base:Make" = { brand = "Beko", model = "KDC611W" }
+components."food:Tool" = { power_w = 2300.0, provides = [{ cap = "hob" }, { cap = "oven" }, { cap = "grill", fit = 0.85 }] }
+components."base:Specs".lines = [
+  { label = "hob", value = "4 ceramic zones, largest 2.3 kW" },
+  { label = "ovens", value = "double: 66 l fan oven, 35 l top oven and grill" },
+  { label = "width", value = "60 cm, white" },
+]
+components."base:Look" = { icon = "mdi:stove", tags = ["food:tag/appliance"], prose = ["A white freestanding electric cooker with a black glass hob; the dials have worn smooth where fingers turn them."] }
+
+[[def]]
+id = "goods/hotpoint_hd5v93ccw"
+prefab = true
+is_a = "food:kitchen/cooker"
+components."base:Make" = { brand = "Hotpoint", model = "HD5V93CCW" }
+components."food:Tool" = { power_w = 1800.0, provides = [{ cap = "hob" }, { cap = "oven" }, { cap = "grill", fit = 0.8 }] }
+components."base:Specs".lines = [
+  { label = "hob", value = "4 ceramic zones, largest 1.8 kW" },
+  { label = "ovens", value = "double: 53 l main oven, 35 l top oven and grill" },
+  { label = "width", value = "50 cm, white" },
+]
+components."base:Look" = { icon = "mdi:stove", tags = ["food:tag/appliance"], prose = ["A narrow 50 cm electric cooker, the sort that comes with a rented flat. The rings take their time."] }
+
+[[def]]
+id = "goods/indesit_is5g1kmw"
+prefab = true
+is_a = "food:kitchen/cooker"
+components."base:Make" = { brand = "Indesit", model = "IS5G1KMW" }
+components."food:Tool" = { power_w = 3000.0, provides = [{ cap = "hob" }, { cap = "oven", fit = 0.9 }, { cap = "grill", fit = 0.8 }, { cap = "wok", fit = 0.1 }] }
+components."base:Specs".lines = [
+  { label = "hob", value = "4 gas burners, largest 3.0 kW" },
+  { label = "oven", value = "single 61 l gas oven, separate grill" },
+  { label = "width", value = "50 cm, white" },
+]
+components."base:Look" = { icon = "mdi:stove", tags = ["food:tag/appliance"], prose = ["A gas cooker with cast-iron pan supports and a click-to-light ignition that takes two or three goes."] }
+
+[[def]]
+id = "goods/zanussi_zci66250xa"
+prefab = true
+is_a = "food:kitchen/cooker"
+components."base:Make" = { brand = "Zanussi", model = "ZCI66250XA" }
+components."food:Tool" = { power_w = 3700.0, provides = [{ cap = "hob" }, { cap = "oven" }, { cap = "grill", fit = 0.9 }] }
+components."base:Specs".lines = [
+  { label = "hob", value = "4 induction zones, largest 3.7 kW with boost" },
+  { label = "oven", value = "single 74 l fan oven with grill" },
+  { label = "width", value = "60 cm, stainless steel" },
+]
+components."base:Look" = { icon = "mdi:stove", tags = ["food:tag/appliance"], prose = ["A stainless steel cooker with an induction hob that boils a pan of water in a few minutes and stays cool around it."] }
+
+[[def]]
+id = "goods/rangemaster_classic_90"
+prefab = true
+is_a = "food:kitchen/cooker"
+components."base:Make" = { brand = "Rangemaster", model = "Classic 90 Dual Fuel" }
+components."food:Tool" = { power_w = 3500.0, provides = [{ cap = "hob" }, { cap = "oven" }, { cap = "grill" }, { cap = "wok", fit = 0.2 }] }
+components."base:Specs".lines = [
+  { label = "hob", value = "5 gas burners including a 3.5 kW wok burner" },
+  { label = "ovens", value = "two electric ovens and a separate grill" },
+  { label = "width", value = "90 cm, cream" },
+]
+components."base:Look" = { icon = "mdi:stove", tags = ["food:tag/appliance"], prose = ["A big cream range cooker with brass-trimmed dials, bought when the kitchen was redone twenty years ago and kept immaculate since."] }
+
+# ----- knives: the shape decides how well it chops; how sharp it still is, its wear ---------------------
+
+[[def]]
+id = "goods/victorinox_fibrox_chef"
+prefab = true
+is_a = "food:kitchen/knife"
+components."base:Name" = { text = "chef's knife" }
+components."base:Make" = { brand = "Victorinox", model = "Fibrox Pro 20 cm" }
+components."food:Tool".provides = [{ cap = "knife", fit = 1.0 }]
+components."base:Specs".lines = [{ label = "blade", value = "20 cm stainless steel, stamped" }, { label = "handle", value = "black Fibrox" }]
+components."base:Look" = { icon = "mdi:knife", tags = ["food:tag/cookware"], prose = ["A light, plain chef's knife with a black non-slip handle: the one cookery schools hand out."] }
+
+[[def]]
+id = "goods/wusthof_classic_cook"
+prefab = true
+is_a = "food:kitchen/knife"
+components."base:Name" = { text = "cook's knife" }
+components."base:Make" = { brand = "Wüsthof", model = "Classic 20 cm" }
+components."food:Tool".provides = [{ cap = "knife", fit = 1.0 }]
+components."base:Specs".lines = [{ label = "blade", value = "20 cm forged steel, full tang" }, { label = "handle", value = "riveted black polymer" }]
+components."base:Look" = { icon = "mdi:knife", tags = ["food:tag/cookware"], prose = ["A heavy forged cook's knife with a bolster and three rivets in the handle, kept in a block and honed before use."] }
+
+[[def]]
+id = "goods/global_g2"
+prefab = true
+is_a = "food:kitchen/knife"
+components."base:Name" = { text = "cook's knife" }
+components."base:Make" = { brand = "Global", model = "G-2 20 cm" }
+components."food:Tool".provides = [{ cap = "knife", fit = 1.0 }]
+components."base:Specs".lines = [{ label = "blade", value = "20 cm Cromova 18 steel" }, { label = "handle", value = "dimpled steel, one piece" }]
+components."base:Look" = { icon = "mdi:knife", tags = ["food:tag/cookware"], prose = ["An all-steel Japanese knife with a dimpled handle, very thin and very sharp."] }
+
+[[def]]
+id = "goods/sabatier_cook"
+prefab = true
+is_a = "food:kitchen/knife"
+components."base:Name" = { text = "cook's knife" }
+components."base:Make" = { brand = "Sabatier", model = "Professional 20 cm" }
+components."food:Tool".provides = [{ cap = "knife", fit = 0.95 }]
+components."base:Specs".lines = [{ label = "blade", value = "20 cm forged stainless steel" }]
+components."base:Look" = { icon = "mdi:knife", tags = ["food:tag/cookware"], prose = ["A French cook's knife with a triple-riveted handle, decades old."] }
+
+[[def]]
+id = "goods/kitchen_devils_all_purpose"
+prefab = true
+is_a = "food:kitchen/knife"
+components."base:Name" = { text = "all-purpose knife" }
+components."base:Make" = { brand = "Kitchen Devils", model = "Control All Purpose" }
+components."food:Tool".provides = [{ cap = "knife", fit = 0.7 }]
+components."base:Specs".lines = [{ label = "blade", value = "13 cm serrated stainless steel" }]
+components."base:Look" = { icon = "mdi:knife", tags = ["food:tag/cookware"], prose = ["A short serrated knife with a plastic handle. It saws rather than slices."] }
+
+[[def]]
+id = "goods/ikea_vorda_chef"
+prefab = true
+is_a = "food:kitchen/knife"
+components."base:Name" = { text = "chef's knife" }
+components."base:Make" = { brand = "IKEA", model = "VÖRDA" }
+components."food:Tool".provides = [{ cap = "knife", fit = 0.85 }]
+components."base:Specs".lines = [{ label = "blade", value = "20 cm stainless steel" }]
+components."base:Look" = { icon = "mdi:knife", tags = ["food:tag/cookware"], prose = ["A cheap flat-pack chef's knife with a black plastic handle."] }
+
+# ----- pans: what they are made of decides how readily food catches --------------------------------------
+
+[[def]]
+id = "goods/tefal_ingenio_saucepan"
+prefab = true
+is_a = "food:kitchen/pot"
+relations = [["base:MadeOf", "base:material/aluminium"], ["base:MadeOf", "base:material/ptfe"]]
+components."base:Make" = { brand = "Tefal", model = "Ingenio 18 cm" }
+components."base:Specs".lines = [{ label = "size", value = "18 cm, 2.1 l" }, { label = "handle", value = "detachable" }]
+components."base:Look" = { icon = "mdi:pot", tags = ["food:tag/cookware"], prose = ["A non-stick saucepan with a click-off handle, the kind that stacks in a drawer."] }
+
+[[def]]
+id = "goods/prestige_saucepan"
+prefab = true
+is_a = "food:kitchen/pot"
+relations = [["base:MadeOf", "base:material/stainless_steel"]]
+components."base:Make" = { brand = "Prestige", model = "Everyday 18 cm" }
+components."base:Specs".lines = [{ label = "size", value = "18 cm, 1.9 l, glass lid" }]
+components."base:Look" = { icon = "mdi:pot", tags = ["food:tag/cookware"], prose = ["A stainless steel saucepan with a glass lid and a faint brown ring on the base from a burnt sauce."] }
+
+[[def]]
+id = "goods/le_creuset_3ply_saucepan"
+prefab = true
+is_a = "food:kitchen/pot"
+relations = [["base:MadeOf", "base:material/stainless_steel"]]
+components."base:Make" = { brand = "Le Creuset", model = "3-ply 20 cm" }
+components."base:Specs".lines = [{ label = "size", value = "20 cm, 3.8 l" }, { label = "body", value = "stainless steel around an aluminium core" }]
+components."base:Look" = { icon = "mdi:pot", tags = ["food:tag/cookware"], prose = ["A heavy, even-heating stainless saucepan with a long brushed handle."] }
+
+[[def]]
+id = "goods/ikea_365_saucepan"
+prefab = true
+is_a = "food:kitchen/pot"
+relations = [["base:MadeOf", "base:material/stainless_steel"]]
+components."base:Make" = { brand = "IKEA", model = "365+ 3 l" }
+components."base:Specs".lines = [{ label = "size", value = "3 l, glass lid" }]
+components."base:Look" = { icon = "mdi:pot", tags = ["food:tag/cookware"], prose = ["A plain stainless pan with a glass lid, from the flat-pack aisle."] }
+
+[[def]]
+id = "goods/le_creuset_casserole"
+prefab = true
+is_a = "food:kitchen/stockpot"
+relations = [["base:MadeOf", "base:material/cast_iron"], ["base:MadeOf", "base:material/enamel"]]
+components."base:Make" = { brand = "Le Creuset", model = "Signature round casserole 24 cm" }
+components."base:Specs".lines = [{ label = "size", value = "24 cm, 4.2 l" }, { label = "colour", value = "volcanic orange enamel" }]
+components."base:Look" = { icon = "mdi:pot-steam", tags = ["food:tag/cookware"], prose = ["A heavy orange enamelled cast-iron pot, a wedding present, chipped on one handle."] }
+
+[[def]]
+id = "goods/prestige_stockpot"
+prefab = true
+is_a = "food:kitchen/stockpot"
+relations = [["base:MadeOf", "base:material/stainless_steel"]]
+components."base:Make" = { brand = "Prestige", model = "24 cm stockpot" }
+components."base:Specs".lines = [{ label = "size", value = "24 cm, 7.6 l" }]
+components."base:Look" = { icon = "mdi:pot-steam", tags = ["food:tag/cookware"], prose = ["A tall stainless stockpot that only comes out for soup and big batches."] }
+
+[[def]]
+id = "goods/tefal_jamie_oliver_pan"
+prefab = true
+is_a = "food:kitchen/frying_pan"
+relations = [["base:MadeOf", "base:material/aluminium"], ["base:MadeOf", "base:material/ptfe"]]
+components."base:Make" = { brand = "Tefal", model = "Jamie Oliver Hard Anodised 28 cm" }
+components."base:Specs".lines = [{ label = "size", value = "28 cm" }, { label = "base", value = "hard-anodised aluminium, non-stick, induction" }]
+components."base:Look" = { icon = "mdi:pan", tags = ["food:tag/cookware"], prose = ["A wide grey non-stick frying pan with a riveted steel handle."] }
+
+[[def]]
+id = "goods/ninja_zerostick_pan"
+prefab = true
+is_a = "food:kitchen/frying_pan"
+relations = [["base:MadeOf", "base:material/aluminium"], ["base:MadeOf", "base:material/ptfe"]]
+components."base:Make" = { brand = "Ninja", model = "ZEROSTICK 28 cm" }
+components."base:Specs".lines = [{ label = "size", value = "28 cm" }, { label = "base", value = "aluminium, non-stick, oven-safe to 260 °C" }]
+components."base:Look" = { icon = "mdi:pan", tags = ["food:tag/cookware"], prose = ["A thick-based black non-stick pan, still nearly new."] }
+
+[[def]]
+id = "goods/ikea_kavalkad_pan"
+prefab = true
+is_a = "food:kitchen/frying_pan"
+relations = [["base:MadeOf", "base:material/aluminium"], ["base:MadeOf", "base:material/ptfe"]]
+components."base:Make" = { brand = "IKEA", model = "KAVALKAD 24 cm" }
+components."base:Specs".lines = [{ label = "size", value = "24 cm" }, { label = "base", value = "thin aluminium, non-stick" }]
+components."base:Look" = { icon = "mdi:pan", tags = ["food:tag/cookware"], prose = ["A thin, light non-stick pan that cost a few pounds; it warps on a hot ring."] }
+
+[[def]]
+id = "goods/lodge_skillet"
+prefab = true
+is_a = "food:kitchen/frying_pan"
+relations = [["base:MadeOf", "base:material/cast_iron"]]
+components."base:Make" = { brand = "Lodge", model = "10.25 in cast iron skillet" }
+components."base:Specs".lines = [{ label = "size", value = "26 cm" }, { label = "finish", value = "pre-seasoned" }]
+components."base:Look" = { icon = "mdi:pan", tags = ["food:tag/cookware"], prose = ["A black cast-iron skillet, glossy with years of seasoning, too heavy to toss with one hand."] }
+
+[[def]]
+id = "goods/de_buyer_mineral_b"
+prefab = true
+is_a = "food:kitchen/frying_pan"
+relations = [["base:MadeOf", "base:material/carbon_steel"]]
+components."base:Make" = { brand = "de Buyer", model = "Mineral B 28 cm" }
+components."base:Specs".lines = [{ label = "size", value = "28 cm" }, { label = "body", value = "carbon steel with a beeswax finish" }]
+components."base:Look" = { icon = "mdi:pan", tags = ["food:tag/cookware"], prose = ["A dark carbon-steel pan with a curved French handle, patchy brown where it has seasoned."] }
+
+[[def]]
+id = "goods/ken_hom_wok"
+prefab = true
+is_a = "food:kitchen/wok"
+relations = [["base:MadeOf", "base:material/carbon_steel"]]
+components."base:Make" = { brand = "Ken Hom", model = "Classic carbon steel 31 cm" }
+components."base:Specs".lines = [{ label = "size", value = "31 cm, flat base" }]
+components."base:Look" = { icon = "mdi:pot-mix", tags = ["food:tag/cookware"], prose = ["A carbon-steel wok with a wooden handle, blackened from use."] }
+
+# ----- small appliances ------------------------------------------------------------------------------------
+
+[[def]]
+id = "goods/russell_hobbs_kettle"
+prefab = true
+is_a = "food:kitchen/kettle"
+components."base:Make" = { brand = "Russell Hobbs", model = "Honeycomb 26051" }
+components."food:Tool" = { power_w = 3000.0, provides = [{ cap = "kettle" }] }
+components."base:Specs".lines = [{ label = "capacity", value = "1.7 l" }, { label = "power", value = "3 kW" }]
+components."base:Look" = { icon = "mdi:kettle", tags = ["food:tag/appliance"], prose = ["A white kettle with a honeycomb pattern on the side and a limescale crust inside."] }
+
+[[def]]
+id = "goods/bosch_kettle"
+prefab = true
+is_a = "food:kitchen/kettle"
+components."base:Make" = { brand = "Bosch", model = "TWK3A011GB" }
+components."food:Tool" = { power_w = 2400.0, provides = [{ cap = "kettle" }] }
+components."base:Specs".lines = [{ label = "capacity", value = "1.7 l" }, { label = "power", value = "2.4 kW" }]
+components."base:Look" = { icon = "mdi:kettle", tags = ["food:tag/appliance"], prose = ["A plain white plastic kettle."] }
+
+[[def]]
+id = "goods/dualit_toaster"
+prefab = true
+is_a = "food:kitchen/toaster"
+components."base:Make" = { brand = "Dualit", model = "Classic 2-slot" }
+components."base:Specs".lines = [{ label = "slots", value = "2" }, { label = "body", value = "polished stainless steel" }]
+components."base:Look" = { icon = "mdi:toaster", tags = ["food:tag/appliance"], prose = ["A heavy chrome toaster with a mechanical timer that ticks."] }
+
+[[def]]
+id = "goods/russell_hobbs_toaster"
+prefab = true
+is_a = "food:kitchen/toaster"
+components."base:Make" = { brand = "Russell Hobbs", model = "Inspire 24370" }
+components."base:Specs".lines = [{ label = "slots", value = "2" }]
+components."base:Look" = { icon = "mdi:toaster", tags = ["food:tag/appliance"], prose = ["A glossy two-slice toaster with crumbs in the tray."] }
+
+[[def]]
+id = "goods/panasonic_microwave"
+prefab = true
+is_a = "food:kitchen/microwave"
+components."base:Make" = { brand = "Panasonic", model = "NN-E28JWMBPQ" }
+components."base:Specs".lines = [{ label = "power", value = "800 W" }, { label = "capacity", value = "20 l, turntable" }]
+components."base:Look" = { icon = "mdi:microwave", tags = ["food:tag/appliance"], prose = ["A small white microwave with a dial and a turntable that clacks."] }
+
+[[def]]
+id = "goods/samsung_microwave"
+prefab = true
+is_a = "food:kitchen/microwave"
+components."base:Make" = { brand = "Samsung", model = "MS23K3513AK" }
+components."base:Specs".lines = [{ label = "power", value = "800 W" }, { label = "capacity", value = "23 l" }]
+components."base:Look" = { icon = "mdi:microwave", tags = ["food:tag/appliance"], prose = ["A black microwave with a digital display and too many buttons."] }
+
+[[def]]
+id = "goods/tefal_rice_cooker"
+prefab = true
+is_a = "food:kitchen/rice_cooker"
+components."base:Make" = { brand = "Tefal", model = "RK1011" }
+components."base:Specs".lines = [{ label = "capacity", value = "1.8 l, 10 cups" }]
+components."base:Look" = { icon = "mdi:rice", tags = ["food:tag/appliance"], prose = ["A white rice cooker with a steaming basket, its light glowing on keep-warm."] }
+
+[[def]]
+id = "goods/yum_asia_rice_cooker"
+prefab = true
+is_a = "food:kitchen/rice_cooker"
+components."base:Make" = { brand = "Yum Asia", model = "Panda Mini" }
+components."base:Specs".lines = [{ label = "capacity", value = "0.63 l, 3.5 cups, fuzzy logic" }]
+components."base:Look" = { icon = "mdi:rice", tags = ["food:tag/appliance"], prose = ["A small round rice cooker that plays a tune when the rice is done."] }
+
+[[def]]
+id = "goods/nutribullet"
+prefab = true
+is_a = "food:kitchen/blender"
+components."base:Make" = { brand = "NutriBullet", model = "600 Series" }
+components."base:Specs".lines = [{ label = "power", value = "600 W" }, { label = "cups", value = "two 700 ml" }]
+components."base:Look" = { icon = "mdi:blender", tags = ["food:tag/appliance"], prose = ["A squat blender base with a cup screwed on upside down."] }
+
+# ----- fridges and freezers --------------------------------------------------------------------------------
+
+[[def]]
+id = "goods/beko_fridge_freezer"
+prefab = true
+is_a = "base:item/fridge"
+components."base:Name" = { text = "fridge freezer" }
+components."base:Make" = { brand = "Beko", model = "CFG3582W" }
+components."base:Specs".lines = [{ label = "capacity", value = "175 l fridge, 92 l freezer" }, { label = "size", value = "182 × 55 cm" }]
+components."base:Look" = { icon = "mdi:fridge", prose = ["A white fridge freezer covered in magnets, school drawings and a takeaway menu."] }
+
+[[def]]
+id = "goods/samsung_fridge"
+prefab = true
+is_a = "base:item/fridge"
+components."base:Name" = { text = "fridge freezer" }
+components."base:Make" = { brand = "Samsung", model = "RB34T602ESA" }
+components."base:Specs".lines = [{ label = "capacity", value = "228 l fridge, 112 l freezer" }, { label = "finish", value = "silver" }]
+components."base:Look" = { icon = "mdi:fridge", prose = ["A tall silver fridge freezer that hums."] }
+
+[[def]]
+id = "goods/hotpoint_undercounter_fridge"
+prefab = true
+is_a = "base:item/fridge"
+components."base:Make" = { brand = "Hotpoint", model = "H55RM 1110 W" }
+components."base:Specs".lines = [{ label = "capacity", value = "130 l, under-counter" }]
+components."base:Look" = { icon = "mdi:fridge", prose = ["A small under-counter fridge with an ice box at the top."] }
+
+[[def]]
+id = "goods/beko_freezer"
+prefab = true
+is_a = "food:kitchen/freezer"
+components."base:Make" = { brand = "Beko", model = "UFF4584W" }
+components."base:Specs".lines = [{ label = "capacity", value = "86 l, three drawers" }]
+components."base:Look" = { icon = "mdi:fridge-industrial", tags = ["food:tag/appliance"], prose = ["An under-counter freezer with three frosty drawers."] }

@@ -104,6 +104,50 @@ pub fn parse(s: &str) -> Result<Time, String> {
     }))
 }
 
+/// The day of `t` as someone at `now` would say it: "today", "yesterday", "on Sunday" within the past
+/// week, else "on 3 May" (with the year if it was another year).
+pub fn spoken_day(t: Time, now: Time) -> String {
+    const WEEKDAYS: [&str; 7] = [
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+    ];
+    const MONTHS: [&str; 12] = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ];
+    let day = t.0.div_euclid(MS_PER_DAY);
+    let today = now.0.div_euclid(MS_PER_DAY);
+    match today - day {
+        0 => "today".into(),
+        1 => "yesterday".into(),
+        2..=6 => format!("on {}", WEEKDAYS[day.rem_euclid(7) as usize]),
+        _ => {
+            let c = to_civil(t);
+            let month = MONTHS[(c.month as usize).saturating_sub(1).min(11)];
+            if c.year == to_civil(now).year {
+                format!("on {} {month}", c.day)
+            } else {
+                format!("on {} {month} {}", c.day, c.year)
+            }
+        }
+    }
+}
+
 pub fn format(t: Time) -> String {
     let c = to_civil(t);
     format!(

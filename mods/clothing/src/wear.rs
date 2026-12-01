@@ -280,7 +280,7 @@ pub(crate) fn build_plans(sim: &mut Sim) {
 }
 
 /// Where a piercing is on the faces of this body.
-pub fn hole_position(fig: &Figure, hole: &Hole) -> Option<(Vec<Face>, f32)> {
+pub fn hole_position(fig: &Figure, hole: &Spot) -> Option<(Vec<Face>, f32)> {
     let side = |p: &str| {
         if p.starts_with("left") {
             Face::FrontLeft
@@ -309,11 +309,11 @@ pub fn hole_position(fig: &Figure, hole: &Hole) -> Option<(Vec<Face>, f32)> {
 }
 
 /// Jewelry in `who`'s piercings, with where it is.
-pub fn jewelry_worn(sim: &Sim, who: Ent) -> Vec<(Ent, InPiercing)> {
+pub fn jewelry_worn(sim: &Sim, who: Ent) -> Vec<(Ent, WornJewelry)> {
     space::contents(sim, who)
         .into_iter()
         .filter_map(|j| {
-            get::<InPiercing>(sim, j)
+            get::<WornJewelry>(sim, j)
                 .filter(|p| p.by == who)
                 .map(|p| (j, p))
         })
@@ -326,7 +326,7 @@ pub fn spec_with(
     e: Ent,
     worn: Option<Worn>,
     fig: &Figure,
-    jewels: &[(Ent, InPiercing)],
+    jewels: &[(Ent, WornJewelry)],
     fresh: bool,
 ) -> Option<Spec> {
     let g = garment(sim, e)?;
@@ -336,7 +336,7 @@ pub fn spec_with(
     let mut pins = Vec::new();
     for (_, jp) in jewels {
         if jp.through.contains(&e)
-            && let Some((faces, at)) = hole_position(fig, &jp.hole)
+            && let Some((faces, at)) = hole_position(fig, &jp.at)
         {
             pins.extend(faces.into_iter().map(|f| (f, at)));
         }

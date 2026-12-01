@@ -644,7 +644,7 @@ fn media_options(sim: &Sim, me: Ent, out: &mut Vec<ActionRequest>) {
     let Some(here) = space::place_of(sim, me) else {
         return;
     };
-    let mut carriers: Vec<Ent> = space::contents(sim, me);
+    let mut carriers: Vec<Ent> = worldsim_base::carry::at_hand(sim, me);
     carriers.extend(space::contents(sim, here));
     let md = me
         .view(&sim.world)

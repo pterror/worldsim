@@ -373,11 +373,7 @@ fn class_kind(sim: &Sim, class: &str, cache: &mut HashMap<String, Option<Food>>)
 }
 
 /// The nominal profile and mass of a recipe's product, made as written from typical ingredients.
-pub fn nominal(
-    sim: &Sim,
-    r: &Recipe,
-    cache: &mut HashMap<String, Option<Food>>,
-) -> (Profile, f32) {
+pub fn nominal(sim: &Sim, r: &Recipe, cache: &mut HashMap<String, Option<Food>>) -> (Profile, f32) {
     let mut parts: HashMap<String, Mixer> = HashMap::new();
     let mut outs: HashMap<String, f32> = HashMap::new();
     for s in &r.steps {
@@ -441,7 +437,11 @@ pub fn index(sim: &mut Sim) -> anyhow::Result<()> {
         check(&r).map_err(|err| anyhow::anyhow!("recipe {name}: {err}"))?;
         let (nominal, _) = nominal(sim, &r, &mut cache);
         if r.product.is_none() {
-            let form = if r.form.is_none() { default_form } else { r.form };
+            let form = if r.form.is_none() {
+                default_form
+            } else {
+                r.form
+            };
             let kind: Ent = sim.world.prefab().into();
             if !form.is_none() {
                 kind.view(&sim.world).is_a(Entity::new(form.0));

@@ -433,11 +433,7 @@ pub fn setup(sim: &mut Sim, who: Ent) {
         .collect();
     candidates.sort_by(|a, b| b.0.total_cmp(&a.0));
     let count = (2.0 + skill * 28.0) as usize;
-    let known: Vec<Ent> = candidates
-        .into_iter()
-        .take(count)
-        .map(|(_, r)| r)
-        .collect();
+    let known: Vec<Ent> = candidates.into_iter().take(count).map(|(_, r)| r).collect();
     let made = known
         .iter()
         .map(|&r| (r, (skill * 20.0 * rng.unit() as f32) as u32 + 1))
@@ -495,7 +491,8 @@ pub fn liking_of(sim: &Sim, who: Ent, palate: &Palate, food: Ent, p: &Profile) -
     l += palate.learned(key) * LEARNED_WEIGHT;
     if let Some(c) = p.cuisines.first() {
         let fam = palate.familiarity(c);
-        l += (fam - 0.4) * 0.3 * (1.0 - palate.adventurous) + (1.0 - fam) * 0.1 * palate.adventurous;
+        l +=
+            (fam - 0.4) * 0.3 * (1.0 - palate.adventurous) + (1.0 - fam) * 0.1 * palate.adventurous;
     }
     if let Some(m) = &made {
         l += (m.quality - 0.6) * 1.2;

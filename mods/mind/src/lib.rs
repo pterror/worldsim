@@ -76,7 +76,9 @@ pub use lexicon::{
     Cultural, Frame, FrameKind, Lexicon, Minutes, NodeData, NodeId, Statement, fnv, key_of,
 };
 pub use memory::{Source, SourceKind, TraceId, minutes};
-pub use past::{SharedPast, add_past_provider};
+pub use past::{
+    Recounted, RecountedChapter, SharedPast, add_past_provider, invent_personality, recount,
+};
 pub use perceive::Encoding;
 pub use personality::Personality;
 pub use recall::{Recalled, Recollection, activation_of, associations, context, probe, recall};

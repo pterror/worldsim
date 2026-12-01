@@ -1,0 +1,311 @@
+# How food is presented: an icon and tag per category, icons for kinds that have their own, kitchen things,
+# food's verbs, and what its refusals mean.
+
+[[def]]
+id = "tag/vegetable"
+components."base:TagDef" = { label = "vegetable", icon = "mdi:carrot", color = "#5a9e4b" }
+
+[[def]]
+id = "tag/fruit"
+components."base:TagDef" = { label = "fruit", icon = "mdi:fruit-cherries", color = "#c0392b" }
+
+[[def]]
+id = "tag/grain"
+components."base:TagDef" = { label = "grain", icon = "mdi:barley", color = "#c8a35a" }
+
+[[def]]
+id = "tag/meat"
+components."base:TagDef" = { label = "meat", icon = "mdi:food-steak", color = "#b5523b" }
+
+[[def]]
+id = "tag/poultry"
+components."base:TagDef" = { label = "poultry", icon = "mdi:food-drumstick", color = "#d08a4a" }
+
+[[def]]
+id = "tag/seafood"
+components."base:TagDef" = { label = "seafood", icon = "mdi:fish", color = "#4a8fb5" }
+
+[[def]]
+id = "tag/dairy"
+components."base:TagDef" = { label = "dairy", icon = "mdi:cheese", color = "#e0c05a" }
+
+[[def]]
+id = "tag/egg"
+components."base:TagDef" = { label = "egg", icon = "mdi:egg", color = "#e8d9b0" }
+
+[[def]]
+id = "tag/legume"
+components."base:TagDef" = { label = "pulses", icon = "mdi:seed", color = "#9a7b4f" }
+
+[[def]]
+id = "tag/nut"
+components."base:TagDef" = { label = "nuts", icon = "mdi:peanut", color = "#a5743e" }
+
+[[def]]
+id = "tag/oil"
+components."base:TagDef" = { label = "oil", icon = "mdi:bottle-tonic", color = "#c9b84a" }
+
+[[def]]
+id = "tag/condiment"
+components."base:TagDef" = { label = "condiment", icon = "mdi:bottle-soda", color = "#a0522d" }
+
+[[def]]
+id = "tag/spice"
+components."base:TagDef" = { label = "spice", icon = "mdi:shaker", color = "#c0703a" }
+
+[[def]]
+id = "tag/herb"
+components."base:TagDef" = { label = "herb", icon = "mdi:leaf", color = "#4caf50" }
+
+[[def]]
+id = "tag/baked"
+components."base:TagDef" = { label = "bakery", icon = "mdi:bread-slice", color = "#c99a5b" }
+
+[[def]]
+id = "tag/sweet"
+components."base:TagDef" = { label = "sweet", icon = "mdi:candy", color = "#d16ba5" }
+
+[[def]]
+id = "tag/beverage"
+components."base:TagDef" = { label = "drink", icon = "mdi:cup", color = "#6d8fb3" }
+
+[[def]]
+id = "tag/dish"
+components."base:TagDef" = { label = "dish", icon = "mdi:food", color = "#d08a4a" }
+
+[[def]]
+id = "tag/prepared"
+components."base:TagDef" = { label = "ready-made", icon = "mdi:food-takeout-box", color = "#b08a6a" }
+
+[[def]]
+id = "tag/cookware"
+components."base:TagDef" = { label = "cookware", icon = "mdi:pot", color = "#8a9199" }
+
+[[def]]
+id = "tag/appliance"
+components."base:TagDef" = { label = "appliance", icon = "mdi:power-plug", color = "#8a9199" }
+
+[[def]]
+id = "presentation"
+[def.components."food:Presentation"]
+categories = [
+  { category = "vegetable", icon = "mdi:carrot", tag = "tag/vegetable" },
+  { category = "fruit", icon = "mdi:food-apple", tag = "tag/fruit" },
+  { category = "grain", icon = "mdi:barley", tag = "tag/grain" },
+  { category = "meat", icon = "mdi:food-steak", tag = "tag/meat" },
+  { category = "poultry", icon = "mdi:food-drumstick", tag = "tag/poultry" },
+  { category = "seafood", icon = "mdi:fish", tag = "tag/seafood" },
+  { category = "dairy", icon = "mdi:cheese", tag = "tag/dairy" },
+  { category = "egg", icon = "mdi:egg", tag = "tag/egg" },
+  { category = "legume", icon = "mdi:seed", tag = "tag/legume" },
+  { category = "nut", icon = "mdi:peanut", tag = "tag/nut" },
+  { category = "oil", icon = "mdi:bottle-tonic", tag = "tag/oil" },
+  { category = "condiment", icon = "mdi:bottle-soda", tag = "tag/condiment" },
+  { category = "spice", icon = "mdi:shaker", tag = "tag/spice" },
+  { category = "herb", icon = "mdi:leaf", tag = "tag/herb" },
+  { category = "baked", icon = "mdi:bread-slice", tag = "tag/baked" },
+  { category = "sweet", icon = "mdi:candy", tag = "tag/sweet" },
+  { category = "beverage", icon = "mdi:cup", tag = "tag/beverage" },
+  { category = "dish", icon = "mdi:food", tag = "tag/dish" },
+  { category = "prepared", icon = "mdi:food-takeout-box", tag = "tag/prepared" },
+]
+
+# Kinds with an icon of their own.
+
+[[patch]]
+id = "ingredient/carrot"
+components."base:Look" = { icon = "mdi:carrot", color = "#e67e22" }
+
+[[patch]]
+id = "ingredient/egg"
+components."base:Look" = { icon = "mdi:egg" }
+
+[[patch]]
+id = "ingredient/banana"
+components."base:Look" = { icon = "mdi:fruit-citrus", color = "#e8c83a" }
+
+[[patch]]
+id = "ingredient/lemon"
+components."base:Look" = { icon = "mdi:fruit-citrus", color = "#e8d43a" }
+
+[[patch]]
+id = "ingredient/lime"
+components."base:Look" = { icon = "mdi:fruit-citrus", color = "#7cb342" }
+
+[[patch]]
+id = "ingredient/orange"
+components."base:Look" = { icon = "mdi:fruit-citrus", color = "#f39c12" }
+
+[[patch]]
+id = "ingredient/mushrooms"
+components."base:Look" = { icon = "mdi:mushroom" }
+
+[[patch]]
+id = "ingredient/chili"
+components."base:Look" = { icon = "mdi:chili-mild", color = "#c0392b" }
+
+[[patch]]
+id = "ingredient/sausages"
+components."base:Look" = { icon = "mdi:sausage" }
+
+[[patch]]
+id = "ingredient/baguette"
+components."base:Look" = { icon = "mdi:baguette" }
+
+[[patch]]
+id = "ingredient/spaghetti"
+components."base:Look" = { icon = "mdi:pasta" }
+
+[[patch]]
+id = "ingredient/egg_noodles"
+components."base:Look" = { icon = "mdi:noodles" }
+
+[[patch]]
+id = "ingredient/rice"
+components."base:Look" = { icon = "mdi:rice" }
+
+[[patch]]
+id = "ingredient/basmati_rice"
+components."base:Look" = { icon = "mdi:rice" }
+
+[[patch]]
+id = "ingredient/milk"
+components."base:Look" = { icon = "mdi:cup-water", color = "#eeeeee" }
+
+# Kitchen things.
+
+[[patch]]
+id = "kitchen/cooker"
+components."base:Look" = { icon = "mdi:stove", tags = ["tag/appliance"] }
+
+[[patch]]
+id = "kitchen/hotplate"
+components."base:Look" = { icon = "mdi:stove", tags = ["tag/appliance"] }
+
+[[patch]]
+id = "kitchen/microwave"
+components."base:Look" = { icon = "mdi:microwave", tags = ["tag/appliance"] }
+
+[[patch]]
+id = "kitchen/sink"
+components."base:Look" = { icon = "mdi:faucet" }
+
+[[patch]]
+id = "kitchen/kettle"
+components."base:Look" = { icon = "mdi:kettle", tags = ["tag/appliance"] }
+
+[[patch]]
+id = "kitchen/toaster"
+components."base:Look" = { icon = "mdi:toaster", tags = ["tag/appliance"] }
+
+[[patch]]
+id = "kitchen/rice_cooker"
+components."base:Look" = { icon = "mdi:rice", tags = ["tag/appliance"] }
+
+[[patch]]
+id = "kitchen/pot"
+components."base:Look" = { icon = "mdi:pot", tags = ["tag/cookware"] }
+
+[[patch]]
+id = "kitchen/stockpot"
+components."base:Look" = { icon = "mdi:pot-steam", tags = ["tag/cookware"] }
+
+[[patch]]
+id = "kitchen/frying_pan"
+components."base:Look" = { icon = "mdi:pan", tags = ["tag/cookware"] }
+
+[[patch]]
+id = "kitchen/wok"
+components."base:Look" = { icon = "mdi:pot-mix", tags = ["tag/cookware"] }
+
+[[patch]]
+id = "kitchen/knife"
+components."base:Look" = { icon = "mdi:knife", tags = ["tag/cookware"] }
+
+[[patch]]
+id = "kitchen/board"
+components."base:Look" = { icon = "mdi:square-rounded-outline", tags = ["tag/cookware"] }
+
+[[patch]]
+id = "kitchen/bowl"
+components."base:Look" = { icon = "mdi:bowl-mix", tags = ["tag/cookware"] }
+
+[[patch]]
+id = "kitchen/tray"
+components."base:Look" = { icon = "mdi:tray", tags = ["tag/cookware"] }
+
+[[patch]]
+id = "kitchen/blender"
+components."base:Look" = { icon = "mdi:blender", tags = ["tag/appliance"] }
+
+[[patch]]
+id = "kitchen/grater"
+components."base:Look" = { icon = "mdi:grid", tags = ["tag/cookware"] }
+
+[[patch]]
+id = "kitchen/freezer"
+components."base:Look" = { icon = "mdi:fridge-industrial", tags = ["tag/appliance"] }
+
+[[patch]]
+id = "kitchen/pantry"
+components."base:Look" = { icon = "mdi:cupboard" }
+
+[[patch]]
+id = "kitchen/cool_bag"
+components."base:Look" = { icon = "mdi:bag-personal" }
+
+# ----- verbs ----------------------------------------------------------------------------------------------
+
+[[def]]
+id = "verb/eat"
+components."base:Verb" = { action = "food:eat", label = "eat", icon = "mdi:silverware-fork-knife", group = "base:verbs/eat", rank = 100 }
+
+[[def]]
+id = "verb/cook"
+components."base:Verb" = { action = "food:cook", label = "cook", icon = "mdi:chef-hat", group = "base:verbs/cook", rank = 100 }
+
+[[def]]
+id = "verb/improvise"
+components."base:Verb" = { action = "food:improvise", label = "throw together", icon = "mdi:pot-mix", group = "base:verbs/cook", rank = 80 }
+
+[[def]]
+id = "verb/serve"
+components."base:Verb" = { action = "food:serve", label = "serve", icon = "mdi:room-service", group = "base:verbs/cook", rank = 70 }
+
+[[def]]
+id = "verb/discard"
+components."base:Verb" = { action = "food:discard", label = "throw away", icon = "mdi:delete", group = "base:verbs/things", rank = 40 }
+
+[[def]]
+id = "verb/write_recipe"
+components."base:Verb" = { action = "food:write_recipe", label = "write a recipe", icon = "mdi:notebook-edit", group = "base:verbs/cook", rank = 20 }
+
+# ----- what refusals mean ---------------------------------------------------------------------------------
+
+[[def]]
+id = "reason/not_food"
+components."base:Reason" = { code = "food:not_food", say = "That isn't something you can eat." }
+
+[[def]]
+id = "reason/no_recipe"
+components."base:Reason" = { code = "food:no_recipe", say = "You don't know how to make that." }
+
+[[def]]
+id = "reason/bad_recipe"
+components."base:Reason" = { code = "food:bad_recipe", say = "That recipe doesn't work." }
+
+[[def]]
+id = "reason/missing_tool"
+components."base:Reason" = { code = "food:missing_tool", say = "You don't have what you'd need to cook that here." }
+
+[[def]]
+id = "reason/no_method"
+components."base:Reason" = { code = "food:no_method", say = "You don't know how to do that." }
+
+[[def]]
+id = "reason/nothing_to_do"
+components."base:Reason" = { code = "food:nothing_to_do", say = "There's nothing left to do for it." }
+
+[[def]]
+id = "reason/waiting"
+components."base:Reason" = { code = "food:waiting", say = "It needs time before the next step." }

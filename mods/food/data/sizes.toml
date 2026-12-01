@@ -1,0 +1,62 @@
+# Sizes of kitchen things in mm (`base:Dims`), for carrying them and for what fits where.
+
+[[patch]]
+id = "kitchen/hotplate"
+components."base:Dims" = { mm = [300, 280, 70] }
+
+[[patch]]
+id = "kitchen/kettle"
+components."base:Dims" = { mm = [230, 160, 240] }
+
+[[patch]]
+id = "kitchen/toaster"
+components."base:Dims" = { mm = [280, 170, 200] }
+
+[[patch]]
+id = "kitchen/rice_cooker"
+components."base:Dims" = { mm = [270, 260, 250] }
+
+[[patch]]
+id = "kitchen/pot"
+components."base:Dims" = { mm = [380, 190, 110] }
+
+[[patch]]
+id = "kitchen/stockpot"
+components."base:Dims" = { mm = [320, 280, 240] }
+
+[[patch]]
+id = "kitchen/frying_pan"
+components."base:Dims" = { mm = [480, 280, 50] }
+
+[[patch]]
+id = "kitchen/wok"
+components."base:Dims" = { mm = [550, 330, 100] }
+
+[[patch]]
+id = "kitchen/knife"
+components."base:Dims" = { mm = [330, 45, 20] }
+
+[[patch]]
+id = "kitchen/board"
+components."base:Dims" = { mm = [400, 280, 20] }
+
+[[patch]]
+id = "kitchen/bowl"
+components."base:Dims" = { mm = [260, 260, 120] }
+
+[[patch]]
+id = "kitchen/tray"
+components."base:Dims" = { mm = [420, 300, 20] }
+
+[[patch]]
+id = "kitchen/blender"
+components."base:Dims" = { mm = [180, 180, 400] }
+
+[[patch]]
+id = "kitchen/grater"
+components."base:Dims" = { mm = [240, 110, 90] }
+
+[[patch]]
+id = "kitchen/cool_bag"
+components."base:Dims" = { mm = [350, 250, 250] }
+components."base:Strap" = { on = "shoulder" }

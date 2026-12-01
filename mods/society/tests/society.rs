@@ -3,9 +3,9 @@ use std::path::PathBuf;
 use worldsim_base::agency::{self, ActionRequest};
 use worldsim_base::population::{self, Member};
 use worldsim_base::{Base, access, decide, life, space};
+use worldsim_body::BodyMod;
 use worldsim_engine::modhost::{self, ModSource};
 use worldsim_engine::{Duration, Ent, Sim, Until};
-use worldsim_body::BodyMod;
 use worldsim_needs::NeedsMod;
 use worldsim_society::coarse::CoarseSociety;
 use worldsim_society::norms::{self, Judgment};
@@ -424,7 +424,9 @@ fn a_shift_is_worked_to_its_end() {
     sim.advance(Until::Time(sim.now() + Duration::hours(14)));
     // The routine's alarm at the end of the shift lets the last hour finish rather than cutting it short.
     assert!(
-        done.borrow().iter().any(|(who, _, m)| *who == ann && *m == 20 * 60),
+        done.borrow()
+            .iter()
+            .any(|(who, _, m)| *who == ann && *m == 20 * 60),
         "{:?}",
         done.borrow()
     );
@@ -441,8 +443,14 @@ fn the_law_limits_sales_and_homes_restock_their_supplies() {
 
     // The home keeps the three bottles it started with, and buys more when down to one.
     let home = e(&sim, "home");
-    let lines = supplies::supplies(&sim, home).expect("supplies taken from the home").lines;
-    assert_eq!(lines.len(), 1, "only what a shop sells and is not food: {lines:?}");
+    let lines = supplies::supplies(&sim, home)
+        .expect("supplies taken from the home")
+        .lines;
+    assert_eq!(
+        lines.len(),
+        1,
+        "only what a shop sells and is not food: {lines:?}"
+    );
     assert_eq!((lines[0].kind, lines[0].min, lines[0].target), (wine, 1, 3));
     assert_eq!(lines[0].store, e(&sim, "cupboard"));
     assert!(supplies::shortfalls(&sim, h).is_empty());
@@ -451,13 +459,20 @@ fn the_law_limits_sales_and_homes_restock_their_supplies() {
     }
     assert_eq!(supplies::shortfalls(&sim, h), vec![(wine, 3)]);
 
-    sim.advance(Until::Time(sim.now() + Duration::hours(1) + Duration::mins(30)));
+    sim.advance(Until::Time(
+        sim.now() + Duration::hours(1) + Duration::mins(30),
+    ));
     for who in [ann, bob, kid] {
         agency::act(&mut sim, who, ActionRequest::new("base:go").target(shop)).unwrap();
     }
     sim.advance(Until::Time(sim.now() + Duration::mins(2)));
     let seller = sim.def("t:job/seller").unwrap();
-    agency::act(&mut sim, ann, ActionRequest::new("society:work").about(seller)).unwrap();
+    agency::act(
+        &mut sim,
+        ann,
+        ActionRequest::new("society:work").about(seller),
+    )
+    .unwrap();
     let unit = |kind: Ent| {
         business::stock(&sim, store)
             .into_iter()
@@ -467,10 +482,77 @@ fn the_law_limits_sales_and_homes_restock_their_supplies() {
     };
     let buy = |item: Ent| ActionRequest::new("society:buy").target(item);
     let (w, p) = (unit(wine), unit(pills));
-    assert_eq!(agency::check(&sim, kid, &buy(w)).unwrap_err().code, "society:underage");
+    assert_eq!(
+        agency::check(&sim, kid, &buy(w)).unwrap_err().code,
+        "society:underage"
+    );
     assert!(agency::check(&sim, bob, &buy(w)).is_ok());
-    assert_eq!(agency::check(&sim, bob, &buy(p)).unwrap_err().code, "society:prescription_only");
+    assert_eq!(
+        agency::check(&sim, bob, &buy(p)).unwrap_err().code,
+        "society:prescription_only"
+    );
     business::add_prescription_source(&mut sim, move |_, who, kind| who == bob && kind == pills);
     assert!(agency::check(&sim, bob, &buy(p)).is_ok());
-    assert_eq!(agency::check(&sim, kid, &buy(p)).unwrap_err().code, "society:prescription_only");
+    assert_eq!(
+        agency::check(&sim, kid, &buy(p)).unwrap_err().code,
+        "society:prescription_only"
+    );
+}
+
+#[test]
+fn a_big_shop_is_packed_into_carrier_bags() {
+    use worldsim_base::carry::{self, Dims, How};
+    let mut sim = world();
+    let (ann, bob, kid) = (e(&sim, "ann"), e(&sim, "bob"), e(&sim, "kid"));
+    hold(&mut sim, &[ann, bob, kid]);
+    let (store, shop) = (e(&sim, "store"), e(&sim, "shop"));
+    let bag = sim.def("base:item/carrier_bag").unwrap();
+    store.view(&sim.world).set(business::Till {
+        bag,
+        price_cents: 10,
+        cost_cents: 3,
+    });
+    e(&sim, "bread").view(&sim.world).set(Dims {
+        mm: [280, 120, 110],
+    });
+    sim.advance(Until::Time(
+        sim.now() + Duration::hours(1) + Duration::mins(30),
+    ));
+    for who in [ann, bob] {
+        agency::act(&mut sim, who, ActionRequest::new("base:go").target(shop)).unwrap();
+    }
+    sim.advance(Until::Time(sim.now() + Duration::mins(2)));
+    let seller = sim.def("t:job/seller").unwrap();
+    agency::act(
+        &mut sim,
+        ann,
+        ActionRequest::new("society:work").about(seller),
+    )
+    .unwrap();
+    let loaves: Vec<Ent> = business::stock(&sim, store)[0].1[..6].to_vec();
+    let mut req = ActionRequest::new("society:buy");
+    req.targets = loaves.clone();
+    let before = money::balance(&sim, bob);
+    agency::act(&mut sim, bob, req).unwrap();
+    sim.advance(Until::Time(sim.now() + Duration::mins(3)));
+    let bags: Vec<Ent> = carry::held(&sim, bob)
+        .into_iter()
+        .map(|(b, _)| b)
+        .filter(|b| {
+            b.view(&sim.world)
+                .has(worldsim_base::matter::Container::id())
+        })
+        .collect();
+    assert!(!bags.is_empty());
+    for l in &loaves {
+        let c = space::container(&sim, *l).unwrap();
+        assert!(bags.contains(&c), "every loaf is in a carrier bag");
+    }
+    for (_, c) in carry::held(&sim, bob) {
+        assert!(matches!(c.how, How::Left | How::Right));
+    }
+    assert_eq!(
+        money::balance(&sim, bob),
+        before - 6 * 300 - 10 * bags.len() as i64
+    );
 }

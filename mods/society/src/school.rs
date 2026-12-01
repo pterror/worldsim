@@ -307,7 +307,9 @@ fn validate_attend(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Ref
     }
     let s =
         school(sim, c.school).ok_or_else(|| Refusal::new("society:no_such_class", "no school"))?;
-    if !in_session(&s, sim.now()) && !(attending(sim, actor) && in_session(&s, just_before(sim.now()))) {
+    if !in_session(&s, sim.now())
+        && !(attending(sim, actor) && in_session(&s, just_before(sim.now())))
+    {
         return Err(Refusal::new(
             "society:not_in_session",
             life::display_name(sim, c.school),
@@ -541,6 +543,12 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:attend")
+            .form(
+                worldsim_base::form::Form::new().refs(worldsim_base::form::Slot::object(
+                    "class",
+                    &["society:Class"],
+                )),
+            )
             .wakeable()
             .clock_bound()
             .validate(validate_attend)
@@ -565,6 +573,12 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:study")
+            .form(
+                worldsim_base::form::Form::new().refs(worldsim_base::form::Slot::object(
+                    "subject",
+                    &["society:Subject"],
+                )),
+            )
             .wakeable()
             .clock_bound()
             .validate(|sim, actor, req| {

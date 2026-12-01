@@ -1,0 +1,151 @@
+# What the town's people carry things in, the bags the shops pack goods in, and the sizes of groceries
+# (mm).
+
+# ----- tills ----------------------------------------------------------------------------------------------
+
+[[patch]]
+id = "biz/corner_market"
+components."society:Till" = { bag = "base:item/carrier_bag", price_cents = 10, cost_cents = 3 }
+
+[[patch]]
+id = "biz/greengrocer"
+components."society:Till" = { bag = "base:item/carrier_bag", price_cents = 10, cost_cents = 3 }
+
+[[patch]]
+id = "biz/rise_bakery"
+components."society:Till" = { bag = "base:item/paper_bag", price_cents = 0, cost_cents = 2 }
+
+[[patch]]
+id = "biz/cafe"
+components."society:Till" = { bag = "base:item/paper_bag", price_cents = 0, cost_cents = 2 }
+
+# ----- groceries ------------------------------------------------------------------------------------------
+
+[[patch]]
+id = "item/bread"
+components."base:Dims" = { mm = [280, 120, 110] }
+
+[[patch]]
+id = "item/bread_roll"
+components."base:Dims" = { mm = [110, 90, 60] }
+
+[[patch]]
+id = "item/pastry"
+components."base:Dims" = { mm = [140, 80, 50] }
+
+[[patch]]
+id = "item/pasta"
+components."base:Dims" = { mm = [260, 110, 45] }
+
+[[patch]]
+id = "item/rice"
+components."base:Dims" = { mm = [160, 110, 50] }
+
+[[patch]]
+id = "item/eggs"
+components."base:Dims" = { mm = [160, 105, 70] }
+
+[[patch]]
+id = "item/milk"
+components."base:Dims" = { mm = [240, 105, 65] }
+
+[[patch]]
+id = "item/cheese"
+components."base:Dims" = { mm = [120, 80, 40] }
+
+[[patch]]
+id = "item/frozen_meal"
+components."base:Dims" = { mm = [190, 140, 45] }
+
+[[patch]]
+id = "item/beans"
+components."base:Dims" = { mm = [110, 75, 75] }
+
+[[patch]]
+id = "item/cereal"
+components."base:Dims" = { mm = [300, 200, 70] }
+
+[[patch]]
+id = "item/sandwich"
+components."base:Dims" = { mm = [130, 120, 70] }
+
+[[patch]]
+id = "item/apple"
+components."base:Dims" = { mm = [80, 80, 75] }
+
+# ----- belongings -----------------------------------------------------------------------------------------
+
+[[def]]
+id = "object/maria_handbag"
+is_a = "base:item/handbag"
+relations = [["base:In", "place/ortiz_bedroom"], ["society:OwnedBy", "person/maria"]]
+
+[[def]]
+id = "object/david_wallet"
+is_a = "base:item/wallet"
+relations = [["base:In", "place/ortiz_bedroom"], ["society:OwnedBy", "person/david"]]
+
+[[def]]
+id = "object/sofia_school_bag"
+is_a = "base:item/school_bag"
+relations = [["base:In", "place/ortiz_kids_room"], ["society:OwnedBy", "person/sofia"]]
+
+[[def]]
+id = "object/leo_school_bag"
+is_a = "base:item/school_bag"
+relations = [["base:In", "place/ortiz_kids_room"], ["society:OwnedBy", "person/leo"]]
+
+[[def]]
+id = "object/wei_backpack"
+is_a = "base:item/backpack"
+relations = [["base:In", "place/flat_4b_room_wei"], ["society:OwnedBy", "person/wei"]]
+
+[[def]]
+id = "object/priya_crossbody_bag"
+is_a = "base:item/crossbody_bag"
+relations = [["base:In", "place/flat_4b_room_priya"], ["society:OwnedBy", "person/priya"]]
+
+[[def]]
+id = "object/hannah_handbag"
+is_a = "base:item/handbag"
+relations = [["base:In", "place/berg_bedroom"], ["society:OwnedBy", "person/hannah"]]
+
+[[def]]
+id = "object/jordan_backpack"
+is_a = "base:item/backpack"
+relations = [["base:In", "place/jordan_room"], ["society:OwnedBy", "person/jordan"]]
+
+[[def]]
+id = "object/anna_shopping_bag"
+is_a = "base:item/shopping_bag"
+relations = [["base:In", "place/novak_house"], ["society:OwnedBy", "person/anna"]]
+
+[[def]]
+id = "object/anna_purse"
+is_a = "base:item/purse"
+relations = [["base:In", "place/novak_bedroom"], ["society:OwnedBy", "person/anna"]]
+
+[[def]]
+id = "object/kemi_handbag"
+is_a = "base:item/handbag"
+relations = [["base:In", "place/adeyemi_bedroom"], ["society:OwnedBy", "person/kemi"]]
+
+[[def]]
+id = "object/ayo_school_bag"
+is_a = "base:item/school_bag"
+relations = [["base:In", "place/adeyemi_kids_room"], ["society:OwnedBy", "person/ayo"]]
+
+[[def]]
+id = "object/ewa_shopping_bag"
+is_a = "base:item/shopping_bag"
+relations = [["base:In", "place/kowalski_flat"], ["society:OwnedBy", "person/ewa"]]
+
+[[def]]
+id = "object/aisha_clutch"
+is_a = "base:item/clutch"
+relations = [["base:In", "place/linden_cottage"], ["society:OwnedBy", "person/aisha"]]
+
+[[def]]
+id = "object/paul_wallet"
+is_a = "base:item/wallet"
+relations = [["base:In", "place/flat_1a"], ["society:OwnedBy", "person/paul"]]

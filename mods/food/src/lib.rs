@@ -26,11 +26,16 @@ pub mod state;
 pub mod stock;
 
 use flecs_ecs::prelude::*;
+use worldsim_base::agency::ActionRequest;
+use worldsim_base::interact::Offer;
+use worldsim_base::life;
 use worldsim_base::matter::Item;
+use worldsim_base::perceive::Percept;
+use worldsim_base::rich::{Rich, Span, Tone};
 use worldsim_base::space::In;
+use worldsim_body::disease;
 use worldsim_engine::modhost::Mod;
 use worldsim_engine::{Ent, Sim};
-use worldsim_body::disease;
 
 pub struct FoodMod;
 
@@ -52,6 +57,7 @@ impl Mod for FoodMod {
         sim.component::<kind::Ambient>("food:Ambient")?;
         sim.component::<kind::Climate>("food:Climate")?;
         sim.component::<kind::Tool>("food:Tool")?;
+        sim.component::<kind::Cookware>("food:Cookware")?;
         sim.component::<kind::Technique>("food:Technique")?;
         sim.component::<kind::Aged>("food:Aged")?;
         sim.component::<state::FoodState>("food:FoodState")?;
@@ -88,8 +94,27 @@ impl Mod for FoodMod {
         stock::register(sim)?;
         larder::register(sim)?;
         decide::register(sim);
+        for (action, hands) in [
+            ("food:eat", 1.0),
+            ("food:serve", 2.0),
+            ("food:discard", 1.0),
+            ("food:cook", 2.0),
+            ("food:improvise", 2.0),
+            ("food:write_recipe", 1.0),
+        ] {
+            worldsim_base::carry::set_hands(sim, action, hands);
+        }
 
         sim.subscribe::<worldsim_base::Appeared>(|sim, a| person::setup(sim, a.who));
+        // Opening or closing a fridge changes what its food is kept at from then on.
+        sim.subscribe::<worldsim_base::closure::Toggled>(|sim, t| {
+            let now = sim.now();
+            for e in kitchen::things_in(sim, t.container) {
+                if state::is_food(sim, e) {
+                    state::rebase(&sim.world, e, now);
+                }
+            }
+        });
         // Falling ill with something caught from food teaches an aversion to what was eaten before.
         sim.subscribe::<disease::FellIll>(|sim, f| {
             let foodborne = disease::pathogen(sim, f.pathogen)
@@ -104,44 +129,115 @@ impl Mod for FoodMod {
                 l.who.view(&sim.world).remove(cook::Cooking::id());
             }
         });
+        sim.component::<Presentation>("food:Presentation")?;
         worldsim_base::perceive::add_view(sim, view);
+        worldsim_base::interact::add_offers(sim, offers);
+        worldsim_base::present::add_phraser(sim, phrase);
+        // The recipes a person knows by heart are theirs to name, wherever they are.
+        worldsim_base::refer::add_source(sim, |sim, actor, out| {
+            if let Some(c) = person::get::<person::Cook>(sim, actor) {
+                out.extend(
+                    c.known
+                        .into_iter()
+                        .map(|r| (r, "food:known_recipe".to_string())),
+                );
+            }
+        });
         sim.on_ready(ready);
         Ok(())
     }
 }
 
-/// What anyone can see and smell of a food object.
-fn view(sim: &Sim, _observer: Ent, seen: Ent, out: &mut Vec<worldsim_base::perceive::Fact>) {
+/// How each category of food is presented: an icon for kinds with none of their own, and a tag. On one
+/// def in data (`food:presentation`).
+#[derive(Component, serde::Serialize, serde::Deserialize, Clone, Debug, PartialEq, Default)]
+pub struct Presentation {
+    pub categories: Vec<CategoryLook>,
+}
+
+#[derive(serde::Serialize, serde::Deserialize, Clone, Debug, PartialEq)]
+pub struct CategoryLook {
+    pub category: String,
+    pub icon: String,
+    #[serde(default)]
+    pub tag: Option<Ent>,
+}
+
+fn category_look(sim: &Sim, category: &str) -> Option<CategoryLook> {
+    let mut found = None;
+    sim.world.each_entity::<&Presentation>(|_, p| {
+        if found.is_none() {
+            found = p
+                .categories
+                .iter()
+                .find(|c| c.category == category)
+                .cloned();
+        }
+    });
+    found
+}
+
+/// What anyone can see and smell of a food object, and how much of it there is.
+fn view(sim: &Sim, _observer: Ent, seen: Ent, p: &mut Percept) {
     if !state::is_food(sim, seen) {
         return;
     }
     let (Some(food), Some(s)) = (state::food_of(&sim.world, seen), state::state(sim, seen)) else {
         return;
     };
-    let fact = |label: &str, value: String| worldsim_base::perceive::Fact {
-        label: label.into(),
-        value: value.into(),
-        group: "food".into(),
-    };
-    let spoil = state::spoilage(&sim.world, &food, &s);
-    let condition = match spoil {
-        x if x >= 1.0 => "spoiled: it smells off",
-        x if x >= 0.75 => "past its best",
-        _ => "fresh",
-    };
-    out.push(fact("condition", condition.into()));
-    let temp = match s.temp_c {
-        t if t <= -2.0 => "frozen",
-        t if t < 10.0 => "cold",
-        t if t < 30.0 => "room temperature",
-        t if t < 50.0 => "warm",
-        _ => "hot",
-    };
-    out.push(fact("temperature", temp.into()));
-    if food.staling > 0.0 && s.stale >= 0.3 {
-        out.push(fact("texture", if s.stale >= 0.5 { "dry and firm, a day old or more" } else { "drying out" }.into()));
+    if let Some(c) = category_look(sim, &food.category) {
+        if p.icon.is_empty() {
+            p.icon = c.icon;
+        }
+        if let Some(t) = c.tag.and_then(|t| worldsim_base::present::tag(sim, t)) {
+            p.tag(t);
+        }
     }
-    out.push(fact("amount", format!("about {:.0} g", state::mass_g(&sim.world, seen))));
+    let spoil = state::spoilage(&sim.world, &food, &s);
+    if spoil >= 1.0 {
+        p.glance(
+            "food:condition",
+            "",
+            Span::new().text("spoiled: it smells off").tone(Tone::Bad),
+        );
+    } else if spoil >= 0.75 {
+        p.glance(
+            "food:condition",
+            "",
+            Span::new().text("past its best").tone(Tone::Warn),
+        );
+    }
+    let temp = match s.temp_c {
+        t if t <= -2.0 => Some("frozen"),
+        t if t < 10.0 => Some("cold"),
+        t if t < 30.0 => None,
+        t if t < 50.0 => Some("warm"),
+        _ => Some("hot"),
+    };
+    if let Some(t) = temp {
+        p.glance("food:temperature", "", t);
+    }
+    if food.staling > 0.0 && s.stale >= 0.3 {
+        p.detail(
+            "food:texture",
+            "texture",
+            if s.stale >= 0.5 {
+                "dry and firm, a day old or more"
+            } else {
+                "drying out"
+            },
+        );
+    }
+}
+
+/// What a click on food does: eat it.
+fn offers(sim: &Sim, _actor: Ent, thing: Ent, out: &mut Vec<Offer>) {
+    if state::is_food(sim, thing) {
+        out.push(Offer::new(
+            ActionRequest::new("food:eat").target(thing),
+            worldsim_base::interact::PRIMARY,
+        ));
+    }
 }
 
 fn ready(sim: &mut Sim) -> anyhow::Result<()> {
@@ -169,4 +265,78 @@ fn ready(sim: &mut Sim) -> anyhow::Result<()> {
     }
     larder::update_all(sim);
     Ok(())
+}
+
+/// `e` as `actor` would name it, or "yourself" when it is them.
+fn named(sim: &Sim, actor: Ent, e: Ent, own: &str) -> Rich {
+    if e == actor {
+        Rich::text(own)
+    } else {
+        worldsim_base::perceive::reference(sim, actor, e)
+    }
+}
+
+/// How food's requests read as the person would put them: "cook chilli con carne for you, Leo and Sofia",
+/// "eat the apple", "carry on with the jeera rice".
+fn phrase(sim: &Sim, actor: Ent, req: &ActionRequest) -> Option<Rich> {
+    let refer = |e: Ent| named(sim, actor, e, "yourself");
+    let people = |es: &[Ent]| Rich::list(es.iter().map(|e| named(sim, actor, *e, "you")));
+    match req.action.as_str() {
+        "food:cook" => {
+            let first = req.targets.first().or(req.refs.first()).copied()?;
+            if let Some(b) = cook::batch(sim, first) {
+                return Some(Rich::seq([
+                    Rich::text("carry on with the "),
+                    Rich::ent(first, life::display_name(sim, b.recipe)),
+                ]));
+            }
+            let mut out = vec![
+                Rich::text("cook "),
+                Rich::ent(first, life::display_name(sim, first)),
+            ];
+            let eaters: Vec<Ent> = req
+                .refs
+                .iter()
+                .skip(1)
+                .copied()
+                .filter(|e| life::is_person(sim, *e))
+                .collect();
+            match eaters.as_slice() {
+                [] => {}
+                [one] if *one == actor => out.push(Rich::text(" for you")),
+                es => {
+                    out.push(Rich::text(" for "));
+                    out.push(people(es));
+                }
+            }
+            Some(Rich::seq(out))
+        }
+        "food:eat" => Some(Rich::seq([
+            Rich::text("eat "),
+            refer(*req.targets.first()?),
+        ])),
+        "food:discard" => Some(Rich::seq([
+            Rich::text("throw away "),
+            refer(*req.targets.first()?),
+        ])),
+        "food:serve" => {
+            let (dish, to) = req.targets.split_first()?;
+            Some(Rich::seq([
+                Rich::text("serve "),
+                refer(*dish),
+                Rich::text(" to "),
+                people(to),
+            ]))
+        }
+        "food:improvise" => {
+            let how = *req.refs.first()?;
+            Some(Rich::seq([
+                Rich::text("make "),
+                Rich::text(life::display_name(sim, how)),
+                Rich::text(" with "),
+                Rich::list(req.targets.iter().map(|e| refer(*e))),
+            ]))
+        }
+        _ => None,
+    }
 }

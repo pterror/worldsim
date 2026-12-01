@@ -57,6 +57,14 @@ components."society:Shop".lines = [
   { kind = "body:item/cigarettes", price_cents = 1100, cost_cents = 900, target = 20 },
   { kind = "body:item/paracetamol", price_cents = 80, cost_cents = 30, target = 10 },
   { kind = "body:item/ibuprofen", price_cents = 120, cost_cents = 50, target = 10 },
+  { kind = "base:item/shopping_bag", price_cents = 250, cost_cents = 90, target = 6 },
+  { kind = "base:item/backpack", price_cents = 2400, cost_cents = 1100, target = 2 },
+  { kind = "base:item/school_bag", price_cents = 1600, cost_cents = 700, target = 2 },
+  { kind = "base:item/handbag", price_cents = 3500, cost_cents = 1500, target = 2 },
+  { kind = "base:item/crossbody_bag", price_cents = 1800, cost_cents = 800, target = 2 },
+  { kind = "base:item/clutch", price_cents = 1500, cost_cents = 600, target = 1 },
+  { kind = "base:item/wallet", price_cents = 1200, cost_cents = 500, target = 3 },
+  { kind = "base:item/purse", price_cents = 1400, cost_cents = 550, target = 3 },
 ]
 
 [[def]]

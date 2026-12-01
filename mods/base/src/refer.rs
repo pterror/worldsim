@@ -6,7 +6,7 @@
 //! agent remembers or believes (people met, places known, statements heard). Referents bound what a client
 //! offers when composing; they restrict nothing, since validation belongs to each action.
 
-use crate::space;
+use crate::{perceive, space};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 use worldsim_engine::{Ent, Sim};
@@ -61,14 +61,18 @@ const CONTENTS_DEPTH: usize = 4;
 const NEARBY_HOPS: usize = 4;
 const NEARBY_MAX: usize = 64;
 
-fn contents_into(sim: &Sim, root: Ent, label: &str, out: &mut Vec<(Ent, String)>) {
+/// What `actor` can name inside `root`: what they know is in it, and in what that holds in turn
+/// ([`perceive::known_contents`]); what is in a closed box they never looked into is not theirs to name.
+fn contents_into(sim: &Sim, actor: Ent, root: Ent, label: &str, out: &mut Vec<(Ent, String)>) {
     let mut frontier = vec![root];
     for _ in 0..CONTENTS_DEPTH {
         let mut next = Vec::new();
         for c in frontier {
-            for e in space::contents(sim, c) {
+            for e in perceive::known_contents(sim, actor, c) {
                 out.push((e, label.to_string()));
-                next.push(e);
+                if perceive::access(sim, actor, e) >= perceive::Access::Known {
+                    next.push(e);
+                }
             }
         }
         if next.is_empty() {
@@ -81,11 +85,11 @@ fn contents_into(sim: &Sim, root: Ent, label: &str, out: &mut Vec<(Ent, String)>
 pub(crate) fn register(sim: &mut Sim) {
     sim.insert_res(Referents::default());
     add_source(sim, |sim, actor, out| {
-        contents_into(sim, actor, "base:carried", out);
+        contents_into(sim, actor, actor, "base:carried", out);
         let Some(here) = space::place_of(sim, actor) else {
             return;
         };
-        contents_into(sim, here, "base:here", out);
+        contents_into(sim, actor, here, "base:here", out);
         let mut seen = HashSet::from([here]);
         let mut queue = VecDeque::from([(here, 0usize)]);
         let mut found = 0;

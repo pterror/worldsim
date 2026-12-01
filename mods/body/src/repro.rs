@@ -1068,7 +1068,7 @@ pub(crate) fn allowed_in_labor(sim: &Sim, who: Ent, req: &ActionRequest) -> bool
         .unwrap_or(0);
     match req.action.as_str() {
         "base:wait" | "base:speak" => true,
-        "base:go" | "body:urinate" | "body:defecate" | "body:consume" | "body:wash" => stage <= 1,
+        "base:go" | "body:pee" | "body:poop" | "body:consume" | "body:wash" => stage <= 1,
         _ => stage == 0,
     }
 }
@@ -1427,7 +1427,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:use_menstrual_product")
-            .form(Form::new().target("product", &["body:MenstrualProduct"]))
+            .form(Form::new().object("product", &["body:MenstrualProduct"]))
             .validate(|sim, actor, req| {
                 let [item] = req.targets.as_slice() else {
                     return Err(Refusal::new("base:bad_request", "expects [product]"));

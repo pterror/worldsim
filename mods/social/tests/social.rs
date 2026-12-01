@@ -976,26 +976,28 @@ fn people_see_relationships_and_name_whom_they_know() {
     let sim = world();
     let (ann, bob, cat) = (e(&sim, "ann"), e(&sim, "bob"), e(&sim, "cat"));
     let facts = worldsim_base::perceive::perceive(&sim, ann, bob);
-    let get = |l: &str| {
+    let get = |k: &str| {
         facts
+            .facts
             .iter()
-            .find(|f| f.label == l)
-            .map(|f| f.value.as_str().unwrap_or("").to_string())
+            .find(|f| f.key == k)
+            .map(|f| f.value.plain())
     };
-    assert_eq!(get("name").as_deref(), Some("Bob"), "{facts:?}");
+    assert_eq!(facts.name.plain(), "Bob", "{facts:?}");
     assert!(
-        get("relationship").unwrap().contains("your friend"),
+        get("social:bond").unwrap().contains("your friend"),
         "{facts:?}"
     );
     assert!(
-        get("recognised").is_some(),
+        get("mind:recognised").is_some(),
         "the mind says whether she knows him: {facts:?}"
     );
     let strangers = worldsim_base::perceive::perceive(&sim, cat, bob);
     assert!(
         strangers
+            .facts
             .iter()
-            .any(|f| f.label == "relationship" && f.value == "you have never met"),
+            .any(|f| f.key == "social:closeness" && f.value.plain() == "you have never met"),
         "{strangers:?}"
     );
     let refs = worldsim_base::refer::referents(&sim, ann);
@@ -1025,8 +1027,12 @@ fn people_refined_later_know_their_households_in_ties_and_mind() {
             let t = ties::tie(&sim, a, b).unwrap_or_else(|| panic!("no tie between housemates"));
             assert!(!t.bonds.is_empty() && t.familiarity >= 0.5, "{t:?}");
             let facts = worldsim_base::perceive::perceive(&sim, a, b);
-            let recognised = facts.iter().find(|f| f.label == "recognised").unwrap();
-            assert_ne!(recognised.value, "a stranger", "{facts:?}");
+            let recognised = facts
+                .facts
+                .iter()
+                .find(|f| f.key == "mind:recognised")
+                .unwrap();
+            assert_ne!(recognised.value.plain(), "a stranger", "{facts:?}");
         }
     }
     assert!(pairs > 0, "the estate's people live together");

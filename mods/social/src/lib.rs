@@ -126,7 +126,7 @@ impl Mod for SocialMod {
         sim.component::<word::Quality>("social:Quality")?;
         sim.component::<word::Noun>("social:Noun")?;
         sim.component::<word::ActionPhrase>("social:ActionPhrase")?;
-        sim.component::<word::Pronouns>("social:Pronouns")?;
+
         sim.component::<word::Expression>("social:Expression")?;
         sim.component::<word::Phrasing>("social:Phrasing")?;
         sim.component::<word::Voice>("social:Voice")?;
@@ -156,9 +156,6 @@ impl Mod for SocialMod {
             .add_trait::<(flecs::OnInstantiate, flecs::Inherit)>();
         sim.world
             .component::<culture::CopyOf>()
-            .add_trait::<(flecs::OnInstantiate, flecs::Inherit)>();
-        sim.world
-            .component::<word::Pronouns>()
             .add_trait::<(flecs::OnInstantiate, flecs::Inherit)>();
         let attracted = sim.id("social:AttractedTo");
         invariant::guard_relation(sim, attracted);
@@ -230,6 +227,13 @@ impl Mod for SocialMod {
 
         compose::register(sim)?;
         media::register(sim)?;
+        for (action, hands) in [
+            ("social:consume", 0.5),
+            ("social:browse", 1.0),
+            ("social:post", 2.0),
+        ] {
+            worldsim_base::carry::set_hands(sim, action, hands);
+        }
         behave::register(sim);
         views::register(sim);
         mindlink::provide_pasts(sim);

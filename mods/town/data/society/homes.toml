@@ -4,14 +4,14 @@
 
 [[def]]
 id = "household/ortiz"
-components."society:Household" = { name = "Ortiz", home = "place/ortiz_hall" }
+components."society:Household" = { name = "Ortiz", home = "place/ortiz_house" }
 components."society:Funds" = { cents = 900000 }
 
 [[patch]]
-id = "place/ortiz_hall"
+id = "place/ortiz_house"
 tags = ["society:Lockable"]
 relations = [["society:OwnedBy", "household/ortiz"]]
-components."society:Dwelling".places = ["place/ortiz_hall", "place/ortiz_kitchen", "place/ortiz_living", "place/ortiz_bedroom", "place/ortiz_kids_room"]
+components."society:Dwelling".places = ["place/ortiz_house"]
 components."society:Mortgage" = { lender = "society:org/outside", payment_cents_per_month = 118000, remaining_cents = 21000000, due_day = 3 }
 components."society:Bills".lines = [
   { payee = "society:org/outside", cents_per_month = 21000, purpose = "society:bill/utilities", due_day = 12 },
@@ -61,7 +61,7 @@ components."society:Funds" = { cents = 150000 }
 id = "place/flat_4b"
 tags = ["society:Lockable"]
 relations = [["society:OwnedBy", "biz/hargreave"]]
-components."society:Dwelling".places = ["place/flat_4b", "place/flat_4b_room_wei", "place/flat_4b_room_priya"]
+components."society:Dwelling".places = ["place/flat_4b"]
 components."society:Lease" = { landlord = "biz/hargreave", tenant = "household/flat_4b", rent_cents_per_month = 145000, deposit_cents = 145000, due_day = 1 }
 components."society:Bills".lines = [
   { payee = "society:org/outside", cents_per_month = 16000, purpose = "society:bill/utilities", due_day = 12 },
@@ -101,7 +101,7 @@ components."society:Funds" = { cents = 200000 }
 id = "place/berg_house"
 tags = ["society:Lockable"]
 relations = [["society:OwnedBy", "household/novak"]]
-components."society:Dwelling".places = ["place/berg_house", "place/berg_bedroom", "place/jordan_room"]
+components."society:Dwelling".places = ["place/berg_house"]
 components."society:Lease" = { landlord = "household/novak", tenant = "household/berg", rent_cents_per_month = 125000, deposit_cents = 125000, due_day = 1 }
 components."society:Bills".lines = [
   { payee = "society:org/outside", cents_per_month = 17000, purpose = "society:bill/utilities", due_day = 12 },
@@ -170,7 +170,7 @@ components."society:Funds" = { cents = 2500000 }
 [[patch]]
 id = "place/novak_house"
 relations = [["society:OwnedBy", "household/novak"]]
-components."society:Dwelling".places = ["place/novak_house", "place/novak_bedroom"]
+components."society:Dwelling".places = ["place/novak_house"]
 components."society:Bills".lines = [
   { payee = "society:org/outside", cents_per_month = 19000, purpose = "society:bill/utilities", due_day = 12 },
   { payee = "org/council", cents_per_month = 15000, purpose = "society:bill/council_tax", due_day = 1 },
@@ -208,7 +208,7 @@ components."society:Funds" = { cents = 300000 }
 [[patch]]
 id = "place/adeyemi_house"
 relations = [["society:OwnedBy", "biz/hargreave"]]
-components."society:Dwelling".places = ["place/adeyemi_house", "place/adeyemi_bedroom", "place/adeyemi_kids_room"]
+components."society:Dwelling".places = ["place/adeyemi_house"]
 components."society:Lease" = { landlord = "biz/hargreave", tenant = "household/adeyemi", rent_cents_per_month = 155000, deposit_cents = 155000, due_day = 5 }
 components."society:Bills".lines = [
   { payee = "society:org/outside", cents_per_month = 20000, purpose = "society:bill/utilities", due_day = 12 },
@@ -415,3 +415,64 @@ components."society:Setting" = { privacy = "shared" }
 id = "place/classroom"
 components."society:Access" = { kind = "business", business = "biz/school" }
 components."society:Setting" = { privacy = "shared", norms = "society:norms/classroom" }
+
+# ----- rooms of one's own, and who may use the back rooms -------------------------------------------------
+
+[[patch]]
+id = "place/linden_bedroom"
+relations = [["society:AssignedTo", "person/aisha"]]
+components."society:Setting" = { privacy = "intimate" }
+
+[[patch]]
+id = "place/kowalski_bedroom"
+relations = [["society:AssignedTo", "person/tomasz"], ["society:AssignedTo", "person/ewa"]]
+components."society:Setting" = { privacy = "intimate" }
+
+[[patch]]
+id = "place/cafe_flat_bedroom"
+relations = [["society:AssignedTo", "person/sam"]]
+components."society:Setting" = { privacy = "intimate" }
+
+[[patch]]
+id = "place/flat_2a_bedroom"
+relations = [["society:AssignedTo", "person/marco"]]
+components."society:Setting" = { privacy = "intimate" }
+
+[[patch]]
+id = "place/flat_1a_bedroom"
+relations = [["society:AssignedTo", "person/paul"]]
+components."society:Setting" = { privacy = "intimate" }
+
+[[patch]]
+id = "place/cafe_kitchen"
+components."society:Access" = { kind = "staff", business = "biz/cafe" }
+
+[[patch]]
+id = "place/cafe_toilet"
+components."society:Access" = { kind = "business", business = "biz/cafe" }
+components."society:Setting" = { privacy = "intimate" }
+
+[[patch]]
+id = "place/bakery_toilet"
+components."society:Access" = { kind = "business", business = "biz/rise_bakery" }
+
+[[patch]]
+id = "place/school"
+components."society:Access" = { kind = "business", business = "biz/school" }
+
+[[patch]]
+id = "place/school_toilets"
+components."society:Setting" = { privacy = "intimate" }
+
+[[patch]]
+id = "place/staff_room"
+components."society:Access" = { kind = "staff", business = "biz/school" }
+
+# Washing and the toilet are done in private wherever they are.
+[[patch]]
+id = "base:room/bathroom"
+components."society:Setting" = { privacy = "intimate" }
+
+[[patch]]
+id = "base:room/toilet"
+components."society:Setting" = { privacy = "intimate" }

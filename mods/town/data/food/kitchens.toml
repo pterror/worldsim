@@ -2,13 +2,9 @@
 # cooker, the pans, the cupboard and what is in it.
 
 # ----- ortiz
-[[patch]]
-id = "place/ortiz_kitchen"
-tags = ["food:Kitchen"]
-
 [[def]]
 id = "kitchen/ortiz_cooker"
-is_a = "food:kitchen/cooker"
+is_a = "goods/beko_kdc611w"
 relations = [["base:In", "place/ortiz_kitchen"]]
 
 [[def]]
@@ -19,22 +15,25 @@ relations = [["base:In", "place/ortiz_kitchen"]]
 
 [[def]]
 id = "kitchen/ortiz_pot"
-is_a = "food:kitchen/pot"
+is_a = "goods/tefal_ingenio_saucepan"
+components."base:Wear" = { level = 0.5 }
 relations = [["base:In", "place/ortiz_kitchen"]]
 
 [[def]]
 id = "kitchen/ortiz_stockpot"
-is_a = "food:kitchen/stockpot"
+is_a = "goods/prestige_stockpot"
 relations = [["base:In", "place/ortiz_kitchen"]]
 
 [[def]]
 id = "kitchen/ortiz_pan"
-is_a = "food:kitchen/frying_pan"
+is_a = "goods/tefal_jamie_oliver_pan"
+components."base:Wear" = { level = 0.7 }
 relations = [["base:In", "place/ortiz_kitchen"]]
 
 [[def]]
 id = "kitchen/ortiz_knife"
-is_a = "food:kitchen/knife"
+is_a = "goods/victorinox_fibrox_chef"
+components."base:Wear" = { level = 0.5 }
 relations = [["base:In", "place/ortiz_kitchen"]]
 
 [[def]]
@@ -54,37 +53,37 @@ relations = [["base:In", "place/ortiz_kitchen"]]
 
 [[def]]
 id = "kitchen/ortiz_kettle"
-is_a = "food:kitchen/kettle"
+is_a = "goods/russell_hobbs_kettle"
 relations = [["base:In", "place/ortiz_kitchen"]]
 
 [[def]]
 id = "kitchen/ortiz_toaster"
-is_a = "food:kitchen/toaster"
+is_a = "goods/russell_hobbs_toaster"
 relations = [["base:In", "place/ortiz_kitchen"]]
 
 [[def]]
 id = "kitchen/ortiz_microwave"
-is_a = "food:kitchen/microwave"
+is_a = "goods/panasonic_microwave"
 relations = [["base:In", "place/ortiz_kitchen"]]
 
 [[def]]
 id = "kitchen/ortiz_wok"
-is_a = "food:kitchen/wok"
+is_a = "goods/ken_hom_wok"
 relations = [["base:In", "place/ortiz_kitchen"]]
 
 [[def]]
 id = "kitchen/ortiz_rice_cooker"
-is_a = "food:kitchen/rice_cooker"
+is_a = "goods/tefal_rice_cooker"
 relations = [["base:In", "place/ortiz_kitchen"]]
 
 [[def]]
 id = "kitchen/ortiz_blender"
-is_a = "food:kitchen/blender"
+is_a = "goods/nutribullet"
 relations = [["base:In", "place/ortiz_kitchen"]]
 
 [[def]]
 id = "kitchen/ortiz_freezer"
-is_a = "food:kitchen/freezer"
+is_a = "goods/beko_freezer"
 relations = [["base:In", "place/ortiz_kitchen"]]
 
 [[def]]
@@ -112,13 +111,10 @@ components."base:Stock".items = [
 ]
 
 # ----- flat_4b
-[[patch]]
-id = "place/flat_4b"
-tags = ["food:Kitchen"]
-
 [[def]]
 id = "kitchen/flat_4b_cooker"
-is_a = "food:kitchen/cooker"
+is_a = "goods/hotpoint_hd5v93ccw"
+components."base:Wear" = { level = 0.4 }
 relations = [["base:In", "place/flat_4b"]]
 
 [[def]]
@@ -128,22 +124,24 @@ relations = [["base:In", "place/flat_4b"]]
 
 [[def]]
 id = "kitchen/flat_4b_pot"
-is_a = "food:kitchen/pot"
+is_a = "goods/ikea_365_saucepan"
 relations = [["base:In", "place/flat_4b"]]
 
 [[def]]
 id = "kitchen/flat_4b_stockpot"
-is_a = "food:kitchen/stockpot"
+is_a = "goods/prestige_stockpot"
 relations = [["base:In", "place/flat_4b"]]
 
 [[def]]
 id = "kitchen/flat_4b_pan"
-is_a = "food:kitchen/frying_pan"
+is_a = "goods/ikea_kavalkad_pan"
+components."base:Wear" = { level = 0.6 }
 relations = [["base:In", "place/flat_4b"]]
 
 [[def]]
 id = "kitchen/flat_4b_knife"
-is_a = "food:kitchen/knife"
+is_a = "goods/victorinox_fibrox_chef"
+components."base:Wear" = { level = 0.2 }
 relations = [["base:In", "place/flat_4b"]]
 
 [[def]]
@@ -163,27 +161,28 @@ relations = [["base:In", "place/flat_4b"]]
 
 [[def]]
 id = "kitchen/flat_4b_kettle"
-is_a = "food:kitchen/kettle"
+is_a = "goods/bosch_kettle"
 relations = [["base:In", "place/flat_4b"]]
 
 [[def]]
 id = "kitchen/flat_4b_toaster"
-is_a = "food:kitchen/toaster"
+is_a = "goods/russell_hobbs_toaster"
 relations = [["base:In", "place/flat_4b"]]
 
 [[def]]
 id = "kitchen/flat_4b_microwave"
-is_a = "food:kitchen/microwave"
+is_a = "goods/samsung_microwave"
 relations = [["base:In", "place/flat_4b"]]
 
 [[def]]
 id = "kitchen/flat_4b_wok"
-is_a = "food:kitchen/wok"
+is_a = "goods/ken_hom_wok"
+components."base:Wear" = { level = 0.3 }
 relations = [["base:In", "place/flat_4b"]]
 
 [[def]]
 id = "kitchen/flat_4b_rice_cooker"
-is_a = "food:kitchen/rice_cooker"
+is_a = "goods/yum_asia_rice_cooker"
 relations = [["base:In", "place/flat_4b"]]
 
 [[def]]
@@ -211,13 +210,9 @@ components."base:Stock".items = [
 ]
 
 # ----- berg
-[[patch]]
-id = "place/berg_house"
-tags = ["food:Kitchen"]
-
 [[def]]
 id = "kitchen/berg_cooker"
-is_a = "food:kitchen/cooker"
+is_a = "goods/indesit_is5g1kmw"
 relations = [["base:In", "place/berg_house"]]
 
 [[def]]
@@ -227,22 +222,25 @@ relations = [["base:In", "place/berg_house"]]
 
 [[def]]
 id = "kitchen/berg_pot"
-is_a = "food:kitchen/pot"
+is_a = "goods/prestige_saucepan"
+components."base:Wear" = { level = 0.3 }
 relations = [["base:In", "place/berg_house"]]
 
 [[def]]
 id = "kitchen/berg_stockpot"
-is_a = "food:kitchen/stockpot"
+is_a = "goods/prestige_stockpot"
 relations = [["base:In", "place/berg_house"]]
 
 [[def]]
 id = "kitchen/berg_pan"
-is_a = "food:kitchen/frying_pan"
+is_a = "goods/ninja_zerostick_pan"
+components."base:Wear" = { level = 0.1 }
 relations = [["base:In", "place/berg_house"]]
 
 [[def]]
 id = "kitchen/berg_knife"
-is_a = "food:kitchen/knife"
+is_a = "goods/victorinox_fibrox_chef"
+components."base:Wear" = { level = 0.6 }
 relations = [["base:In", "place/berg_house"]]
 
 [[def]]
@@ -262,27 +260,27 @@ relations = [["base:In", "place/berg_house"]]
 
 [[def]]
 id = "kitchen/berg_kettle"
-is_a = "food:kitchen/kettle"
+is_a = "goods/russell_hobbs_kettle"
 relations = [["base:In", "place/berg_house"]]
 
 [[def]]
 id = "kitchen/berg_toaster"
-is_a = "food:kitchen/toaster"
+is_a = "goods/dualit_toaster"
 relations = [["base:In", "place/berg_house"]]
 
 [[def]]
 id = "kitchen/berg_microwave"
-is_a = "food:kitchen/microwave"
+is_a = "goods/panasonic_microwave"
 relations = [["base:In", "place/berg_house"]]
 
 [[def]]
 id = "kitchen/berg_blender"
-is_a = "food:kitchen/blender"
+is_a = "goods/nutribullet"
 relations = [["base:In", "place/berg_house"]]
 
 [[def]]
 id = "kitchen/berg_freezer"
-is_a = "food:kitchen/freezer"
+is_a = "goods/beko_freezer"
 relations = [["base:In", "place/berg_house"]]
 
 [[def]]
@@ -310,13 +308,9 @@ components."base:Stock".items = [
 ]
 
 # ----- okafor
-[[patch]]
-id = "place/cafe_flat"
-tags = ["food:Kitchen"]
-
 [[def]]
 id = "kitchen/okafor_cooker"
-is_a = "food:kitchen/cooker"
+is_a = "goods/hotpoint_hd5v93ccw"
 relations = [["base:In", "place/cafe_flat"]]
 
 [[def]]
@@ -326,22 +320,23 @@ relations = [["base:In", "place/cafe_flat"]]
 
 [[def]]
 id = "kitchen/okafor_pot"
-is_a = "food:kitchen/pot"
+is_a = "goods/ikea_365_saucepan"
 relations = [["base:In", "place/cafe_flat"]]
 
 [[def]]
 id = "kitchen/okafor_stockpot"
-is_a = "food:kitchen/stockpot"
+is_a = "goods/prestige_stockpot"
 relations = [["base:In", "place/cafe_flat"]]
 
 [[def]]
 id = "kitchen/okafor_pan"
-is_a = "food:kitchen/frying_pan"
+is_a = "goods/lodge_skillet"
 relations = [["base:In", "place/cafe_flat"]]
 
 [[def]]
 id = "kitchen/okafor_knife"
-is_a = "food:kitchen/knife"
+is_a = "goods/global_g2"
+components."base:Wear" = { level = 0.1 }
 relations = [["base:In", "place/cafe_flat"]]
 
 [[def]]
@@ -361,22 +356,22 @@ relations = [["base:In", "place/cafe_flat"]]
 
 [[def]]
 id = "kitchen/okafor_kettle"
-is_a = "food:kitchen/kettle"
+is_a = "goods/bosch_kettle"
 relations = [["base:In", "place/cafe_flat"]]
 
 [[def]]
 id = "kitchen/okafor_toaster"
-is_a = "food:kitchen/toaster"
+is_a = "goods/russell_hobbs_toaster"
 relations = [["base:In", "place/cafe_flat"]]
 
 [[def]]
 id = "kitchen/okafor_microwave"
-is_a = "food:kitchen/microwave"
+is_a = "goods/samsung_microwave"
 relations = [["base:In", "place/cafe_flat"]]
 
 [[def]]
 id = "kitchen/okafor_freezer"
-is_a = "food:kitchen/freezer"
+is_a = "goods/beko_freezer"
 relations = [["base:In", "place/cafe_flat"]]
 
 [[def]]
@@ -404,13 +399,9 @@ components."base:Stock".items = [
 ]
 
 # ----- novak
-[[patch]]
-id = "place/novak_house"
-tags = ["food:Kitchen"]
-
 [[def]]
 id = "kitchen/novak_cooker"
-is_a = "food:kitchen/cooker"
+is_a = "goods/rangemaster_classic_90"
 relations = [["base:In", "place/novak_house"]]
 
 [[def]]
@@ -420,22 +411,24 @@ relations = [["base:In", "place/novak_house"]]
 
 [[def]]
 id = "kitchen/novak_pot"
-is_a = "food:kitchen/pot"
+is_a = "goods/le_creuset_3ply_saucepan"
 relations = [["base:In", "place/novak_house"]]
 
 [[def]]
 id = "kitchen/novak_stockpot"
-is_a = "food:kitchen/stockpot"
+is_a = "goods/le_creuset_casserole"
+components."base:Wear" = { level = 0.3 }
 relations = [["base:In", "place/novak_house"]]
 
 [[def]]
 id = "kitchen/novak_pan"
-is_a = "food:kitchen/frying_pan"
+is_a = "goods/de_buyer_mineral_b"
 relations = [["base:In", "place/novak_house"]]
 
 [[def]]
 id = "kitchen/novak_knife"
-is_a = "food:kitchen/knife"
+is_a = "goods/sabatier_cook"
+components."base:Wear" = { level = 0.3 }
 relations = [["base:In", "place/novak_house"]]
 
 [[def]]
@@ -455,22 +448,22 @@ relations = [["base:In", "place/novak_house"]]
 
 [[def]]
 id = "kitchen/novak_kettle"
-is_a = "food:kitchen/kettle"
+is_a = "goods/russell_hobbs_kettle"
 relations = [["base:In", "place/novak_house"]]
 
 [[def]]
 id = "kitchen/novak_toaster"
-is_a = "food:kitchen/toaster"
+is_a = "goods/dualit_toaster"
 relations = [["base:In", "place/novak_house"]]
 
 [[def]]
 id = "kitchen/novak_microwave"
-is_a = "food:kitchen/microwave"
+is_a = "goods/panasonic_microwave"
 relations = [["base:In", "place/novak_house"]]
 
 [[def]]
 id = "kitchen/novak_freezer"
-is_a = "food:kitchen/freezer"
+is_a = "goods/beko_freezer"
 relations = [["base:In", "place/novak_house"]]
 
 [[def]]
@@ -498,13 +491,9 @@ components."base:Stock".items = [
 ]
 
 # ----- adeyemi
-[[patch]]
-id = "place/adeyemi_house"
-tags = ["food:Kitchen"]
-
 [[def]]
 id = "kitchen/adeyemi_cooker"
-is_a = "food:kitchen/cooker"
+is_a = "goods/beko_kdc611w"
 relations = [["base:In", "place/adeyemi_house"]]
 
 [[def]]
@@ -514,22 +503,24 @@ relations = [["base:In", "place/adeyemi_house"]]
 
 [[def]]
 id = "kitchen/adeyemi_pot"
-is_a = "food:kitchen/pot"
+is_a = "goods/tefal_ingenio_saucepan"
 relations = [["base:In", "place/adeyemi_house"]]
 
 [[def]]
 id = "kitchen/adeyemi_stockpot"
-is_a = "food:kitchen/stockpot"
+is_a = "goods/prestige_stockpot"
 relations = [["base:In", "place/adeyemi_house"]]
 
 [[def]]
 id = "kitchen/adeyemi_pan"
-is_a = "food:kitchen/frying_pan"
+is_a = "goods/tefal_jamie_oliver_pan"
+components."base:Wear" = { level = 0.3 }
 relations = [["base:In", "place/adeyemi_house"]]
 
 [[def]]
 id = "kitchen/adeyemi_knife"
-is_a = "food:kitchen/knife"
+is_a = "goods/ikea_vorda_chef"
+components."base:Wear" = { level = 0.4 }
 relations = [["base:In", "place/adeyemi_house"]]
 
 [[def]]
@@ -549,27 +540,27 @@ relations = [["base:In", "place/adeyemi_house"]]
 
 [[def]]
 id = "kitchen/adeyemi_kettle"
-is_a = "food:kitchen/kettle"
+is_a = "goods/bosch_kettle"
 relations = [["base:In", "place/adeyemi_house"]]
 
 [[def]]
 id = "kitchen/adeyemi_toaster"
-is_a = "food:kitchen/toaster"
+is_a = "goods/russell_hobbs_toaster"
 relations = [["base:In", "place/adeyemi_house"]]
 
 [[def]]
 id = "kitchen/adeyemi_microwave"
-is_a = "food:kitchen/microwave"
+is_a = "goods/samsung_microwave"
 relations = [["base:In", "place/adeyemi_house"]]
 
 [[def]]
 id = "kitchen/adeyemi_blender"
-is_a = "food:kitchen/blender"
+is_a = "goods/nutribullet"
 relations = [["base:In", "place/adeyemi_house"]]
 
 [[def]]
 id = "kitchen/adeyemi_freezer"
-is_a = "food:kitchen/freezer"
+is_a = "goods/beko_freezer"
 relations = [["base:In", "place/adeyemi_house"]]
 
 [[def]]
@@ -597,13 +588,10 @@ components."base:Stock".items = [
 ]
 
 # ----- kowalski
-[[patch]]
-id = "place/kowalski_flat"
-tags = ["food:Kitchen"]
-
 [[def]]
 id = "kitchen/kowalski_cooker"
-is_a = "food:kitchen/cooker"
+is_a = "goods/indesit_is5g1kmw"
+components."base:Wear" = { level = 0.3 }
 relations = [["base:In", "place/kowalski_flat"]]
 
 [[def]]
@@ -613,22 +601,25 @@ relations = [["base:In", "place/kowalski_flat"]]
 
 [[def]]
 id = "kitchen/kowalski_pot"
-is_a = "food:kitchen/pot"
+is_a = "goods/prestige_saucepan"
+components."base:Wear" = { level = 0.4 }
 relations = [["base:In", "place/kowalski_flat"]]
 
 [[def]]
 id = "kitchen/kowalski_stockpot"
-is_a = "food:kitchen/stockpot"
+is_a = "goods/le_creuset_casserole"
+components."base:Wear" = { level = 0.5 }
 relations = [["base:In", "place/kowalski_flat"]]
 
 [[def]]
 id = "kitchen/kowalski_pan"
-is_a = "food:kitchen/frying_pan"
+is_a = "goods/lodge_skillet"
 relations = [["base:In", "place/kowalski_flat"]]
 
 [[def]]
 id = "kitchen/kowalski_knife"
-is_a = "food:kitchen/knife"
+is_a = "goods/sabatier_cook"
+components."base:Wear" = { level = 0.5 }
 relations = [["base:In", "place/kowalski_flat"]]
 
 [[def]]
@@ -648,22 +639,22 @@ relations = [["base:In", "place/kowalski_flat"]]
 
 [[def]]
 id = "kitchen/kowalski_kettle"
-is_a = "food:kitchen/kettle"
+is_a = "goods/russell_hobbs_kettle"
 relations = [["base:In", "place/kowalski_flat"]]
 
 [[def]]
 id = "kitchen/kowalski_toaster"
-is_a = "food:kitchen/toaster"
+is_a = "goods/russell_hobbs_toaster"
 relations = [["base:In", "place/kowalski_flat"]]
 
 [[def]]
 id = "kitchen/kowalski_microwave"
-is_a = "food:kitchen/microwave"
+is_a = "goods/panasonic_microwave"
 relations = [["base:In", "place/kowalski_flat"]]
 
 [[def]]
 id = "kitchen/kowalski_wok"
-is_a = "food:kitchen/wok"
+is_a = "goods/ken_hom_wok"
 relations = [["base:In", "place/kowalski_flat"]]
 
 [[def]]
@@ -691,13 +682,9 @@ components."base:Stock".items = [
 ]
 
 # ----- flat_2a
-[[patch]]
-id = "place/flat_2a"
-tags = ["food:Kitchen"]
-
 [[def]]
 id = "kitchen/flat_2a_cooker"
-is_a = "food:kitchen/cooker"
+is_a = "goods/hotpoint_hd5v93ccw"
 relations = [["base:In", "place/flat_2a"]]
 
 [[def]]
@@ -707,22 +694,23 @@ relations = [["base:In", "place/flat_2a"]]
 
 [[def]]
 id = "kitchen/flat_2a_pot"
-is_a = "food:kitchen/pot"
+is_a = "goods/ikea_365_saucepan"
 relations = [["base:In", "place/flat_2a"]]
 
 [[def]]
 id = "kitchen/flat_2a_stockpot"
-is_a = "food:kitchen/stockpot"
+is_a = "goods/prestige_stockpot"
 relations = [["base:In", "place/flat_2a"]]
 
 [[def]]
 id = "kitchen/flat_2a_pan"
-is_a = "food:kitchen/frying_pan"
+is_a = "goods/de_buyer_mineral_b"
 relations = [["base:In", "place/flat_2a"]]
 
 [[def]]
 id = "kitchen/flat_2a_knife"
-is_a = "food:kitchen/knife"
+is_a = "goods/global_g2"
+components."base:Wear" = { level = 0.1 }
 relations = [["base:In", "place/flat_2a"]]
 
 [[def]]
@@ -742,17 +730,17 @@ relations = [["base:In", "place/flat_2a"]]
 
 [[def]]
 id = "kitchen/flat_2a_kettle"
-is_a = "food:kitchen/kettle"
+is_a = "goods/bosch_kettle"
 relations = [["base:In", "place/flat_2a"]]
 
 [[def]]
 id = "kitchen/flat_2a_toaster"
-is_a = "food:kitchen/toaster"
+is_a = "goods/russell_hobbs_toaster"
 relations = [["base:In", "place/flat_2a"]]
 
 [[def]]
 id = "kitchen/flat_2a_microwave"
-is_a = "food:kitchen/microwave"
+is_a = "goods/samsung_microwave"
 relations = [["base:In", "place/flat_2a"]]
 
 [[def]]
@@ -780,13 +768,10 @@ components."base:Stock".items = [
 ]
 
 # ----- flat_1a
-[[patch]]
-id = "place/flat_1a"
-tags = ["food:Kitchen"]
-
 [[def]]
 id = "kitchen/flat_1a_cooker"
-is_a = "food:kitchen/cooker"
+is_a = "goods/hotpoint_hd5v93ccw"
+components."base:Wear" = { level = 0.5 }
 relations = [["base:In", "place/flat_1a"]]
 
 [[def]]
@@ -796,22 +781,25 @@ relations = [["base:In", "place/flat_1a"]]
 
 [[def]]
 id = "kitchen/flat_1a_pot"
-is_a = "food:kitchen/pot"
+is_a = "goods/ikea_365_saucepan"
+components."base:Wear" = { level = 0.4 }
 relations = [["base:In", "place/flat_1a"]]
 
 [[def]]
 id = "kitchen/flat_1a_stockpot"
-is_a = "food:kitchen/stockpot"
+is_a = "goods/prestige_stockpot"
 relations = [["base:In", "place/flat_1a"]]
 
 [[def]]
 id = "kitchen/flat_1a_pan"
-is_a = "food:kitchen/frying_pan"
+is_a = "goods/ikea_kavalkad_pan"
+components."base:Wear" = { level = 0.8 }
 relations = [["base:In", "place/flat_1a"]]
 
 [[def]]
 id = "kitchen/flat_1a_knife"
-is_a = "food:kitchen/knife"
+is_a = "goods/kitchen_devils_all_purpose"
+components."base:Wear" = { level = 0.7 }
 relations = [["base:In", "place/flat_1a"]]
 
 [[def]]
@@ -831,17 +819,17 @@ relations = [["base:In", "place/flat_1a"]]
 
 [[def]]
 id = "kitchen/flat_1a_kettle"
-is_a = "food:kitchen/kettle"
+is_a = "goods/bosch_kettle"
 relations = [["base:In", "place/flat_1a"]]
 
 [[def]]
 id = "kitchen/flat_1a_toaster"
-is_a = "food:kitchen/toaster"
+is_a = "goods/russell_hobbs_toaster"
 relations = [["base:In", "place/flat_1a"]]
 
 [[def]]
 id = "kitchen/flat_1a_microwave"
-is_a = "food:kitchen/microwave"
+is_a = "goods/samsung_microwave"
 relations = [["base:In", "place/flat_1a"]]
 
 [[def]]
@@ -869,13 +857,9 @@ components."base:Stock".items = [
 ]
 
 # ----- linden
-[[patch]]
-id = "place/linden_cottage"
-tags = ["food:Kitchen"]
-
 [[def]]
 id = "kitchen/linden_cooker"
-is_a = "food:kitchen/cooker"
+is_a = "goods/zanussi_zci66250xa"
 relations = [["base:In", "place/linden_cottage"]]
 
 [[def]]
@@ -885,22 +869,22 @@ relations = [["base:In", "place/linden_cottage"]]
 
 [[def]]
 id = "kitchen/linden_pot"
-is_a = "food:kitchen/pot"
+is_a = "goods/le_creuset_3ply_saucepan"
 relations = [["base:In", "place/linden_cottage"]]
 
 [[def]]
 id = "kitchen/linden_stockpot"
-is_a = "food:kitchen/stockpot"
+is_a = "goods/le_creuset_casserole"
 relations = [["base:In", "place/linden_cottage"]]
 
 [[def]]
 id = "kitchen/linden_pan"
-is_a = "food:kitchen/frying_pan"
+is_a = "goods/ninja_zerostick_pan"
 relations = [["base:In", "place/linden_cottage"]]
 
 [[def]]
 id = "kitchen/linden_knife"
-is_a = "food:kitchen/knife"
+is_a = "goods/wusthof_classic_cook"
 relations = [["base:In", "place/linden_cottage"]]
 
 [[def]]
@@ -920,22 +904,22 @@ relations = [["base:In", "place/linden_cottage"]]
 
 [[def]]
 id = "kitchen/linden_kettle"
-is_a = "food:kitchen/kettle"
+is_a = "goods/russell_hobbs_kettle"
 relations = [["base:In", "place/linden_cottage"]]
 
 [[def]]
 id = "kitchen/linden_toaster"
-is_a = "food:kitchen/toaster"
+is_a = "goods/dualit_toaster"
 relations = [["base:In", "place/linden_cottage"]]
 
 [[def]]
 id = "kitchen/linden_microwave"
-is_a = "food:kitchen/microwave"
+is_a = "goods/panasonic_microwave"
 relations = [["base:In", "place/linden_cottage"]]
 
 [[def]]
 id = "kitchen/linden_freezer"
-is_a = "food:kitchen/freezer"
+is_a = "goods/beko_freezer"
 relations = [["base:In", "place/linden_cottage"]]
 
 [[def]]

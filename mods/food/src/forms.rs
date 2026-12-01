@@ -17,6 +17,7 @@ fn param(key: &str, kind: ParamKind, optional: bool) -> Param {
         key: key.into(),
         kind,
         optional,
+        implicit: false,
     }
 }
 
@@ -34,37 +35,49 @@ fn list(item: ParamKind) -> ParamKind {
 
 pub fn eat() -> Form {
     Form::new()
-        .target("food", &["food:Food"])
-        .param("grams", number("g", 1.0), true)
+        .object("food", &["food:Food"])
+        .implicit("grams", number("g", 1.0))
 }
 
+/// Cooking a dish: a recipe one knows, or a dish already under way. Who it is for may be named, the cook
+/// among them; left out, it is whoever of the household would eat now. How much to make follows from that.
 pub fn cook() -> Form {
     Form::new()
-        .slot(Slot::new("dish in progress, or ingredients to use", &["food:Batch", "food:Food"]).optional().many())
-        .refs(Slot::new("recipe, then who it is for", &["food:Recipe", "base:Person"]).optional().many())
-        .param("servings", number("servings", 0.25), true)
+        .refs(Slot::object("dish", &["food:Recipe", "food:Batch"]))
+        .refs(
+            Slot::new("for", &["base:Person"])
+                .optional()
+                .many()
+                .or_actor(),
+        )
+        .implicit("servings", number("servings", 0.25))
 }
 
+/// Throwing a dish together from what is at hand; how much of each goes in is the cook's eye.
 pub fn improvise() -> Form {
     Form::new()
-        .slot(Slot::new("ingredients", &["food:Food"]).many())
-        .refs(Slot::new("how", &["food:Method"]))
-        .param("grams", list(number("g", 0.0)), true)
+        .slot(Slot::object("ingredients", &["food:Food"]).many())
+        .refs(Slot::object("how", &["food:Method"]))
+        .implicit("grams", list(number("g", 0.0)))
 }
 
 pub fn serve() -> Form {
     Form::new()
-        .target("dish", &["food:Food"])
+        .object("dish", &["food:Food"])
         .slot(Slot::new("to", &["base:Person"]).many())
 }
 
 pub fn discard() -> Form {
-    Form::new().target("food", &["food:Food"])
+    Form::new().object("food", &["food:Food"])
 }
 
 pub fn write_recipe() -> Form {
     Form::new()
-        .refs(Slot::new("what it uses", &["food:Food", "food:Technique"]).optional().many())
+        .refs(
+            Slot::new("using", &["food:Food", "food:Technique"])
+                .optional()
+                .many(),
+        )
         .param("name", ParamKind::Text, false)
         .param(
             "recipe",
@@ -124,8 +137,17 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                     "course",
                     ParamKind::Choice {
                         options: [
-                            "breakfast", "main", "side", "soup", "salad", "snack", "dessert",
-                            "bread", "sauce", "component", "drink",
+                            "breakfast",
+                            "main",
+                            "side",
+                            "soup",
+                            "salad",
+                            "snack",
+                            "dessert",
+                            "bread",
+                            "sauce",
+                            "component",
+                            "drink",
                         ]
                         .iter()
                         .map(|s| s.to_string())

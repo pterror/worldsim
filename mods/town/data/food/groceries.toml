@@ -80,11 +80,39 @@ remove = ["needs:Food"]
 # ----- Millbrook Fresh: greengrocer and butcher on the High Street ------------------------------------
 
 [[def]]
-id = "place/greengrocer"
+id = "place/greengrocer_building"
+is_a = "base:place/building"
 tags = ["base:Place"]
 relations = [["base:In", "place/town"]]
 components."base:Name" = { text = "Millbrook Fresh" }
-components."base:Exits".list = [{ to = "place/high_street", distance_m = 35.0 }]
+components."society:Access" = { kind = "business", business = "biz/greengrocer" }
+
+[[def]]
+id = "place/greengrocer"
+is_a = "base:room/shop_floor"
+tags = ["base:Place"]
+relations = [["base:In", "place/greengrocer_building"]]
+components."base:Name" = { text = "Millbrook Fresh" }
+components."base:Exits".list = [
+  { to = "place/high_street", distance_m = 35.0 },
+  { to = "place/greengrocer_back", distance_m = 8.0 },
+]
+
+[[def]]
+id = "place/greengrocer_back"
+is_a = "base:room/stockroom"
+tags = ["base:Place"]
+relations = [["base:In", "place/greengrocer_building"]]
+components."base:Name" = { text = "back room and cold store" }
+components."base:Exits".list = [{ to = "place/greengrocer_toilet", distance_m = 4.0 }]
+components."society:Access" = { kind = "staff", business = "biz/greengrocer" }
+
+[[def]]
+id = "place/greengrocer_toilet"
+is_a = "base:room/toilet"
+tags = ["base:Place"]
+relations = [["base:In", "place/greengrocer_building"]]
+components."society:Access" = { kind = "staff", business = "biz/greengrocer" }
 
 [[def]]
 id = "object/greengrocer_cabinets"

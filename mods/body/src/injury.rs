@@ -406,6 +406,26 @@ fn wound_pain(w: &Wound, now: Time) -> f64 {
     (w.pain * (1.0 - w.healed).powf(1.3) * acute * fracture_moving + inflamed).min(0.98)
 }
 
+/// Whether `who` cannot hold anything in the hand on `side`: a broken hand, wrist, forearm or upper arm on
+/// that side that has not knitted (splinted or not), or a wound there that takes most of its use.
+pub fn hand_unusable(sim: &Sim, who: Ent, side: worldsim_base::carry::Side) -> bool {
+    let prefix = match side {
+        worldsim_base::carry::Side::Left => "left_",
+        worldsim_base::carry::Side::Right => "right_",
+    };
+    let Some(ws) = wounds(sim, who) else {
+        return false;
+    };
+    ws.list.iter().any(|w| {
+        let arm = w
+            .part_key
+            .strip_prefix(prefix)
+            .is_some_and(|k| matches!(k, "hand" | "forearm" | "upper_arm"));
+        arm && ((w.mechanism == Mechanism::Fracture && w.healed < 0.85)
+            || wound_impairment(w) > 0.6)
+    })
+}
+
 fn wound_impairment(w: &Wound) -> f64 {
     let remaining = (1.0 - w.healed).powf(0.6);
     let splint = if w.splinted { 0.85 } else { 1.0 };
@@ -976,6 +996,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     }
     sim.observable::<Injured>("body:Injured")?;
     sim.observable::<Healed>("body:Healed")?;
+    worldsim_base::carry::add_unusable_hand(sim, hand_unusable);
     let review_kind = sim.on_event("body:wounds", |sim, ev| {
         let who = Ent(ev.subject);
         if wounds(sim, who).is_some_and(|w| w.event == ev.id) && !crate::is_dead(sim, who) {
@@ -991,8 +1012,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         ActionDef::new("body:tend")
             .form(
                 Form::new()
-                    .target("patient", &["base:Person"])
-                    .slot(Slot::new("supply", &["body:Supply"]).optional())
+                    .object("patient", &["base:Person"])
+                    .slot(Slot::new("with", &["body:Supply"]).optional())
                     .param(
                         "how",
                         ParamKind::Choice {
@@ -1029,7 +1050,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         ActionDef::new("body:strike")
             .form(
                 Form::new()
-                    .target("victim", &["base:Person"])
+                    .object("victim", &["base:Person"])
                     .slot(Slot::new("with", &["body:Weapon"]).optional())
                     .param("part", ParamKind::Text, true),
             )

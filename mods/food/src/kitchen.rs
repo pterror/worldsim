@@ -1,10 +1,10 @@
 //! What a person can use where they are: food within reach, tools, and places to keep things.
 
-use crate::kind::{Food, Storage, Tool};
+use crate::kind::{Cookware, Food, Storage, TYPICAL_RING_W, Tool};
 use crate::state::{self, FoodState};
 use flecs_ecs::prelude::*;
-use worldsim_base::{access, life};
 use worldsim_base::space::{self, Place};
+use worldsim_base::{access, life, matter};
 use worldsim_engine::{Ent, Sim};
 
 /// Whether `actor` can get at `item`: carried, or in the same place and not held by someone else.
@@ -107,6 +107,77 @@ pub fn capabilities(sim: &Sim, actor: Ent) -> Vec<(String, f32)> {
     caps
 }
 
+/// How worn a tool is, 0 new to 1 worn out.
+fn wear(sim: &Sim, e: Ent) -> f32 {
+    e.view(&sim.world)
+        .try_cloned::<&matter::Wear>()
+        .map(|w| w.level.clamp(0.0, 1.0))
+        .unwrap_or(0.0)
+}
+
+/// The tool `actor` would reach for to provide `cap` where they are, with how well it serves: its kind's
+/// fit, less what wear has taken from it (a blunt knife, a pan whose coating is gone).
+pub fn tool_for(sim: &Sim, actor: Ent, cap: &str) -> Option<(Ent, f32)> {
+    let mut items = carried(sim, actor);
+    if let Some(here) = space::place_of(sim, actor) {
+        items.extend(things_in(sim, here));
+    }
+    items
+        .into_iter()
+        .filter(|e| access::permitted(sim, actor, *e))
+        .filter_map(|e| {
+            let t = e.view(&sim.world).try_cloned::<&Tool>()?;
+            let fit = t.provides.iter().find(|p| p.cap == cap)?.fit;
+            Some((e, fit * (1.0 - 0.3 * wear(sim, e))))
+        })
+        .max_by(|a, b| a.1.total_cmp(&b.1))
+}
+
+/// How long work on the hob takes with the ring `actor` would use, relative to a typical ring: a weak
+/// ring is slower to boil and fry, a strong one quicker. 1 when the step needs no hob.
+pub fn heat_pace(sim: &Sim, actor: Ent, tools: &[String]) -> f32 {
+    if !tools.iter().any(|t| t == "hob") {
+        return 1.0;
+    }
+    let power = tool_for(sim, actor, "hob")
+        .and_then(|(e, _)| e.view(&sim.world).try_cloned::<&Tool>())
+        .map(|t| t.power_w)
+        .filter(|w| *w > 0.0)
+        .unwrap_or(TYPICAL_RING_W);
+    (TYPICAL_RING_W / power).sqrt().clamp(0.7, 1.5)
+}
+
+/// How readily food catches in the pan `actor` would use for a step, relative to bare steel (1): what it is
+/// made of, and how worn that is.
+pub fn catch_factor(sim: &Sim, actor: Ent, tools: &[String]) -> f32 {
+    let pan = ["pan", "wok", "pot"]
+        .iter()
+        .filter(|c| tools.iter().any(|t| t == *c))
+        .find_map(|c| tool_for(sim, actor, c));
+    let Some((pan, _)) = pan else {
+        return 1.0;
+    };
+    let w = wear(sim, pan);
+    let v = pan.view(&sim.world);
+    let mut stick: Option<f32> = None;
+    let mut i = 0;
+    while let Some(m) = v.target(matter::MadeOf::id(), i) {
+        i += 1;
+        if let Some(c) = m.try_cloned::<&Cookware>() {
+            let s = c.stick + w * (c.worn_stick.unwrap_or(c.stick) - c.stick);
+            stick = Some(stick.map_or(s, |x: f32| x.min(s)));
+        }
+    }
+    0.4 + 0.6 * stick.unwrap_or(1.0)
+}
+
+/// How much more often the knife `actor` would use slips: a blunt knife needs force and skids.
+pub fn knife_hazard(sim: &Sim, actor: Ent) -> f32 {
+    tool_for(sim, actor, "knife")
+        .map(|(e, _)| 1.0 + 2.0 * wear(sim, e))
+        .unwrap_or(1.0)
+}
+
 pub fn fit(caps: &[(String, f32)], cap: &str) -> Option<f32> {
     caps.iter().find(|(c, _)| c == cap).map(|(_, f)| *f)
 }
@@ -123,8 +194,11 @@ pub fn storage_for(sim: &Sim, place: Ent, keeps: &str) -> Option<Ent> {
 /// Where a food should be kept in `place`: the storage its kind asks for, if the place has one.
 pub fn proper_storage(sim: &Sim, place: Ent, food: &Food) -> Option<Ent> {
     match food.keep.as_str() {
-        "chill" | "freeze" | "dry" => storage_for(sim, place, &food.keep)
-            .or_else(|| (food.keep == "freeze").then(|| storage_for(sim, place, "chill")).flatten()),
+        "chill" | "freeze" | "dry" => storage_for(sim, place, &food.keep).or_else(|| {
+            (food.keep == "freeze")
+                .then(|| storage_for(sim, place, "chill"))
+                .flatten()
+        }),
         _ => None,
     }
 }

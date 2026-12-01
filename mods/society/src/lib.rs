@@ -28,6 +28,7 @@ pub mod property;
 pub mod routine;
 pub mod school;
 pub mod supplies;
+pub mod views;
 
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -181,6 +182,7 @@ impl Mod for SocietyMod {
         routine::register(sim)?;
         coarse::register(sim)?;
         supplies::register(sim)?;
+        views::register(sim);
 
         let kind = sim.on_event("society:nightly", |sim, _| nightly(sim))?;
         sim.insert_res(Nightly(kind));

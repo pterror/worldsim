@@ -26,17 +26,39 @@ pub struct Form {
     /// Positional targets. A slot marked `many` takes every further target.
     #[serde(default)]
     pub targets: Vec<Slot>,
-    /// What the action is about, if it takes refs.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub refs: Option<Slot>,
+    /// What the action is about, if it takes refs: slots in order, each taking the next refs that fit it
+    /// (a recipe, then whom it is for). Data may write one slot or a list.
+    #[serde(
+        default,
+        deserialize_with = "one_or_many",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub refs: Vec<Slot>,
     #[serde(default)]
     pub params: Vec<Param>,
 }
 
+fn one_or_many<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Slot>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum OneOrMany {
+        One(Slot),
+        Many(Vec<Slot>),
+    }
+    Ok(match OneOrMany::deserialize(d)? {
+        OneOrMany::One(s) => vec![s],
+        OneOrMany::Many(v) => v,
+    })
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 pub struct Slot {
-    /// A label for presenting the slot ("to", "into"); never matched on.
+    /// The word that connects the slot to the verb when the act is read as a sentence ("to", "into", "for");
+    /// empty for what the verb acts on directly. For presenting only; never matched on.
     pub role: String,
+    /// What fits the slot, for asking for it ("food", "recipe"). For presenting only.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub hint: String,
     /// Names (components or tags) of which a fitting entity has at least one. Empty: any entity.
     #[serde(default)]
     pub with_any: Vec<String>,
@@ -44,6 +66,10 @@ pub struct Slot {
     pub optional: bool,
     #[serde(default)]
     pub many: bool,
+    /// The actor may fill it themselves (cooking for oneself), though what they can refer to leaves them
+    /// out.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub actor: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -53,6 +79,11 @@ pub struct Param {
     pub kind: ParamKind,
     #[serde(default)]
     pub optional: bool,
+    /// Something a person would never state when doing it (how much of a meal a dish is, how many
+    /// servings when cooking for named people): the action infers it when it is left out
+    /// ([`crate::agency::ActionDef::infer`]), so clients do not ask for it. Implies `optional`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub implicit: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -130,6 +161,11 @@ impl Form {
     pub fn new() -> Self {
         Form::default()
     }
+    /// Adds a target slot for what the verb acts on directly: no connecting word, `hint` says what fits.
+    pub fn object(mut self, hint: &str, with_any: &[&str]) -> Self {
+        self.targets.push(Slot::object(hint, with_any));
+        self
+    }
     pub fn target(mut self, role: &str, with_any: &[&str]) -> Self {
         self.targets.push(Slot::new(role, with_any));
         self
@@ -138,8 +174,9 @@ impl Form {
         self.targets.push(slot);
         self
     }
+    /// Adds a refs slot after any already there.
     pub fn refs(mut self, slot: Slot) -> Self {
-        self.refs = Some(slot);
+        self.refs.push(slot);
         self
     }
     pub fn param(mut self, key: &str, kind: ParamKind, optional: bool) -> Self {
@@ -147,6 +184,17 @@ impl Form {
             key: key.to_string(),
             kind,
             optional,
+            implicit: false,
+        });
+        self
+    }
+    /// Adds a param the action infers when it is left out.
+    pub fn implicit(mut self, key: &str, kind: ParamKind) -> Self {
+        self.params.push(Param {
+            key: key.to_string(),
+            kind,
+            optional: true,
+            implicit: true,
         });
         self
     }
@@ -156,10 +204,18 @@ impl Slot {
     pub fn new(role: &str, with_any: &[&str]) -> Self {
         Slot {
             role: role.to_string(),
+            hint: String::new(),
             with_any: with_any.iter().map(|s| s.to_string()).collect(),
             optional: false,
             many: false,
+            actor: false,
         }
+    }
+    /// A slot for what the verb acts on directly, with `hint` saying what fits.
+    pub fn object(hint: &str, with_any: &[&str]) -> Self {
+        let mut s = Slot::new("", with_any);
+        s.hint = hint.to_string();
+        s
     }
     pub fn optional(mut self) -> Self {
         self.optional = true;
@@ -167,6 +223,11 @@ impl Slot {
     }
     pub fn many(mut self) -> Self {
         self.many = true;
+        self
+    }
+    /// The actor may fill it themselves.
+    pub fn or_actor(mut self) -> Self {
+        self.actor = true;
         self
     }
 }

@@ -1,0 +1,205 @@
+# Carrying: sizes of base's kinds (mm), bags and purses, and what refusals about carrying mean.
+# `base:Strap.on` is what a bag is carried on: `hand` (handles), `shoulder` or `back`. A container's
+# `base:Opening` is the mouth things pass through (two sides in mm) and how deep it is.
+
+[[patch]]
+id = "item/mug"
+components."base:Dims" = { mm = [120, 90, 100] }
+
+[[patch]]
+id = "item/bag"
+components."base:Dims" = { mm = [420, 380, 90] }
+components."base:Strap" = { on = "shoulder" }
+components."base:Opening" = { mm = [380, 120], depth_mm = 420 }
+
+[[patch]]
+id = "item/book"
+components."base:Dims" = { mm = [234, 156, 28] }
+
+[[patch]]
+id = "item/phone"
+components."base:Dims" = { mm = [147, 71, 8] }
+
+[[patch]]
+id = "item/fridge"
+components."base:Dims" = { mm = [1780, 600, 650] }
+
+[[patch]]
+id = "item/bed"
+components."base:Dims" = { mm = [2000, 1400, 500] }
+
+[[patch]]
+id = "item/desk"
+components."base:Dims" = { mm = [1200, 600, 750] }
+
+# ----- bags, purses and wallets -----------------------------------------------------------------------
+
+[[def]]
+id = "item/handbag"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "material/leather"]]
+components."base:Name" = { text = "handbag" }
+components."base:Mass" = { mg = 650000 }
+components."base:Volume" = { ul = 600000 }
+components."base:Dims" = { mm = [300, 230, 120] }
+components."base:Container" = { capacity_ul = 5000000 }
+components."base:Opening" = { mm = [280, 100], depth_mm = 220 }
+components."base:Strap" = { on = "shoulder" }
+components."base:Look" = { icon = "mdi:purse", prose = ["A leather handbag on a shoulder strap, zipped across the top."] }
+
+[[def]]
+id = "item/crossbody_bag"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "material/polyester"]]
+components."base:Name" = { text = "crossbody bag" }
+components."base:Mass" = { mg = 300000 }
+components."base:Volume" = { ul = 300000 }
+components."base:Dims" = { mm = [230, 160, 70] }
+components."base:Container" = { capacity_ul = 2000000 }
+components."base:Opening" = { mm = [210, 60], depth_mm = 150 }
+components."base:Strap" = { on = "shoulder" }
+components."base:Look" = { icon = "mdi:bag-personal-outline", prose = ["A small bag on a long strap, worn across the body."] }
+
+[[def]]
+id = "item/clutch"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "material/leather"]]
+components."base:Name" = { text = "clutch purse" }
+components."base:Mass" = { mg = 250000 }
+components."base:Volume" = { ul = 200000 }
+components."base:Dims" = { mm = [260, 130, 40] }
+components."base:Container" = { capacity_ul = 900000 }
+components."base:Opening" = { mm = [240, 35], depth_mm = 120 }
+components."base:Look" = { icon = "mdi:wallet-outline", prose = ["A flat purse with no strap, held in the hand or under the arm."] }
+
+[[def]]
+id = "item/backpack"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "material/polyester"]]
+components."base:Name" = { text = "backpack" }
+components."base:Mass" = { mg = 700000 }
+components."base:Volume" = { ul = 2000000 }
+components."base:Dims" = { mm = [450, 300, 180] }
+components."base:Container" = { capacity_ul = 22000000 }
+components."base:Opening" = { mm = [280, 160], depth_mm = 430 }
+components."base:Strap" = { on = "back" }
+components."base:Look" = { icon = "mdi:bag-personal", prose = ["A backpack with two padded straps and a zipped main pocket."] }
+
+[[def]]
+id = "item/school_bag"
+prefab = true
+is_a = "item/backpack"
+components."base:Name" = { text = "school bag" }
+components."base:Mass" = { mg = 550000 }
+components."base:Dims" = { mm = [380, 280, 150] }
+components."base:Container" = { capacity_ul = 15000000 }
+components."base:Opening" = { mm = [260, 130], depth_mm = 360 }
+components."base:Look" = { icon = "mdi:bag-personal", prose = ["A child's backpack, scuffed at the corners, a name written inside the flap."] }
+
+[[def]]
+id = "item/carrier_bag"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "material/plastic"]]
+components."base:Name" = { text = "carrier bag" }
+components."base:Mass" = { mg = 15000 }
+components."base:Volume" = { ul = 50000 }
+components."base:Dims" = { mm = [450, 300, 160] }
+components."base:Container" = { capacity_ul = 20000000 }
+components."base:Opening" = { mm = [300, 160], depth_mm = 450 }
+components."base:Strap" = { on = "hand" }
+components."base:Look" = { icon = "mdi:shopping-outline", prose = ["A thin plastic carrier bag with cut-out handles."] }
+
+[[def]]
+id = "item/shopping_bag"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "material/polyester"]]
+components."base:Name" = { text = "shopping bag" }
+components."base:Mass" = { mg = 120000 }
+components."base:Volume" = { ul = 200000 }
+components."base:Dims" = { mm = [420, 380, 180] }
+components."base:Container" = { capacity_ul = 25000000 }
+components."base:Opening" = { mm = [380, 180], depth_mm = 400 }
+components."base:Strap" = { on = "shoulder" }
+components."base:Look" = { icon = "mdi:shopping", prose = ["A sturdy reusable shopping bag with long handles that go over the shoulder."] }
+
+[[def]]
+id = "item/wallet"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "material/leather"]]
+components."base:Name" = { text = "wallet" }
+components."base:Mass" = { mg = 110000 }
+components."base:Volume" = { ul = 150000 }
+components."base:Dims" = { mm = [115, 95, 18] }
+components."base:Container" = { capacity_ul = 60000 }
+components."base:Opening" = { mm = [110, 15], depth_mm = 90 }
+components."base:Look" = { icon = "mdi:wallet", prose = ["A folding leather wallet, soft at the corners."] }
+
+[[def]]
+id = "item/purse"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "material/leather"]]
+components."base:Name" = { text = "purse" }
+components."base:Mass" = { mg = 160000 }
+components."base:Volume" = { ul = 250000 }
+components."base:Dims" = { mm = [190, 100, 25] }
+components."base:Container" = { capacity_ul = 120000 }
+components."base:Opening" = { mm = [180, 20], depth_mm = 95 }
+components."base:Look" = { icon = "mdi:wallet-outline", prose = ["A long zip-round purse with a coin pocket."] }
+
+[[def]]
+id = "item/keys"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "material/steel"]]
+components."base:Name" = { text = "keys" }
+components."base:Mass" = { mg = 60000 }
+components."base:Volume" = { ul = 15000 }
+components."base:Dims" = { mm = [80, 30, 15] }
+components."base:Look" = { icon = "mdi:key-chain" }
+
+# ----- verbs and refusals -----------------------------------------------------------------------------
+
+[[def]]
+id = "verb/hold"
+components."base:Verb" = { action = "base:hold", label = "hold", icon = "mdi:hand-back-right", group = "verbs/things", rank = 60 }
+
+[[def]]
+id = "reason/hands_full"
+components."base:Reason" = { code = "base:hands_full", say = "Your hands are full." }
+
+[[def]]
+id = "reason/wont_fit"
+components."base:Reason" = { code = "base:wont_fit", say = "It won't go in." }
+
+[[def]]
+id = "reason/already_held"
+components."base:Reason" = { code = "base:already_held", say = "You've already got that." }
+
+[[def]]
+id = "reason/held_by_someone"
+components."base:Reason" = { code = "base:held_by_someone", say = "Someone else has that." }
+
+[[def]]
+id = "reason/no_strap"
+components."base:Reason" = { code = "base:no_strap", say = "It has no strap to carry it by." }
+
+[[def]]
+id = "item/paper_bag"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "material/paper"]]
+components."base:Name" = { text = "paper bag" }
+components."base:Mass" = { mg = 8000 }
+components."base:Volume" = { ul = 20000 }
+components."base:Dims" = { mm = [300, 180, 100] }
+components."base:Container" = { capacity_ul = 4500000 }
+components."base:Opening" = { mm = [180, 100], depth_mm = 300 }
+components."base:Look" = { icon = "mdi:shopping-outline", prose = ["A brown paper bag, folded over at the top."] }

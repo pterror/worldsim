@@ -10,7 +10,10 @@
 use crate::{Condition, basics, injury, measure};
 use flecs_ecs::prelude::*;
 use std::rc::Rc;
-use worldsim_base::perceive::{self, Fact};
+use worldsim_base::agency::ActionRequest;
+use worldsim_base::interact::Offer;
+use worldsim_base::perceive::{self, OnBody, Percept};
+use worldsim_base::rich::{Rich, Span, Tone};
 use worldsim_base::{agency, body as bbody, life, space};
 use worldsim_engine::{Ent, Sim};
 
@@ -106,101 +109,218 @@ fn words(key: &str) -> String {
     key.replace('_', " ")
 }
 
-const GROUP: &str = "body";
-
-fn fact(out: &mut Vec<Fact>, label: &str, value: impl Into<String>) {
-    out.push(Fact {
-        label: label.to_string(),
-        value: serde_json::Value::String(value.into()),
-        group: GROUP.to_string(),
-    });
+fn spot(part: &str, feature: Option<&str>) -> OnBody {
+    OnBody {
+        part: part.to_string(),
+        feature: feature.unwrap_or_default().to_string(),
+        layer: 0,
+    }
 }
 
-fn build(sim: &Sim, who: Ent, out: &mut Vec<Fact>) {
-    let Some(m) = measure::measurements(sim, who) else {
-        return;
-    };
+fn decade_word(decade: i64) -> String {
+    match decade {
+        20 => "twenties".into(),
+        30 => "thirties".into(),
+        40 => "forties".into(),
+        50 => "fifties".into(),
+        60 => "sixties".into(),
+        70 => "seventies".into(),
+        80 => "eighties".into(),
+        90 => "nineties".into(),
+        d => format!("{d}s"),
+    }
+}
+
+/// How old someone looks, as one would say it: "late thirties", "about 8". Empty for a baby, whom the
+/// noun already describes.
+fn apparent_age(age: f64) -> String {
+    match age {
+        a if a < 2.0 => String::new(),
+        a if a < 13.0 => format!("about {}", a.round() as i64),
+        a if a < 20.0 => if a < 16.0 {
+            "early teens"
+        } else {
+            "late teens"
+        }
+        .into(),
+        a => {
+            let decade = (a / 10.0).floor() as i64 * 10;
+            let r = a - decade as f64;
+            let part = match r {
+                r if r < 4.0 => "early",
+                r if r < 7.0 => "mid",
+                _ => "late",
+            };
+            format!("{part} {}", decade_word(decade))
+        }
+    }
+}
+
+/// Height as one would estimate it, and build, for someone grown enough for build to mean anything.
+fn stature(sim: &Sim, who: Ent) -> Option<(String, Option<&'static str>)> {
+    let m = measure::measurements(sim, who)?;
     let age = crate::age(sim, who).unwrap_or(30.0);
     let h = m.height_mm as f64 / 1000.0;
-    fact(
-        out,
-        "height",
-        format!("about {:.2} m", (h * 20.0).round() / 20.0),
-    );
-    if age >= 16.0 && h > 0.5 {
+    let height = format!("about {:.2} m", (h * 20.0).round() / 20.0);
+    let build = (age >= 16.0 && h > 0.5).then(|| {
         let bmi = m.mass_g as f64 / 1000.0 / (h * h);
-        let b = match bmi {
+        match bmi {
             x if x < 17.5 => "very thin",
             x if x < 19.5 => "slim",
-            x if x < 25.0 => "average build",
+            x if x < 25.0 => "of average build",
             x if x < 30.0 => "heavy-set",
             x if x < 35.0 => "large",
             _ => "very large",
-        };
-        fact(out, "build", b);
-    }
-    let looks = if age < 2.0 {
-        "a baby".to_string()
-    } else if age < 18.0 {
-        format!("about {}", age.round() as i64)
-    } else {
-        format!("about {}", ((age / 5.0).round() * 5.0) as i64)
-    };
-    fact(out, "looks", looks);
+        }
+    });
+    Some((height, build))
 }
 
-fn hair(sim: &Sim, who: Ent, cover: &Cover, self_view: bool, out: &mut Vec<Fact>) {
-    let seen = |part: &str, feature: Option<&str>| self_view || cover.visible(part, feature) > 0.4;
-    if seen("head", Some("scalp")) {
-        let scalp = basics::hair_length(sim, who, "scalp");
-        let h = match scalp {
-            x if x < 2.0 => "shaved",
-            x if x < 15.0 => "cropped",
-            x if x < 70.0 => "short",
-            x if x < 150.0 => "chin-length",
-            x if x < 300.0 => "shoulder-length",
-            x if x < 550.0 => "long",
-            _ => "very long",
-        };
-        fact(out, "hair", h);
+fn beard_words(mm: f32) -> &'static str {
+    match mm {
+        x if x < 1.0 => "clean-shaven",
+        x if x < 4.0 => "stubble",
+        x if x < 20.0 => "a short beard",
+        _ => "a full beard",
     }
-    if basics::basics(sim, who).is_some_and(|b| b.hair.iter().any(|h| h.region == "face"))
-        && crate::age(sim, who).unwrap_or(0.0) >= 15.0
+}
+
+/// What one sees of a face's hair: a beard or its absence, for those who grow one.
+fn beard(sim: &Sim, who: Ent, cover: &Cover, self_view: bool, p: &mut Percept) -> Option<String> {
+    if !basics::grows_hair(sim, who, "face")
+        || !(self_view || cover.visible("head", Some("face")) > 0.3)
     {
-        let face = basics::hair_length(sim, who, "face");
-        let f = match face {
-            x if x < 1.0 => "clean-shaven",
-            x if x < 4.0 => "stubble",
-            x if x < 20.0 => "short beard",
-            _ => "full beard",
-        };
-        if cover.near || self_view || face >= 4.0 {
-            fact(out, "face", f);
-        }
+        return None;
     }
-    if !(cover.near || self_view) {
+    let face = basics::hair_length(sim, who, "face");
+    if !(cover.near || self_view || face >= 4.0) {
+        return None;
+    }
+    let words = beard_words(face);
+    p.on_body("body:beard", "", words, spot("head", Some("face")));
+    Some(words.to_string())
+}
+
+/// Body hair where it is in view, on the body where it grows: "smooth", "stubbly", "hairy". Someone who
+/// grows next to none there knows it of themselves; to others it is just smooth.
+fn body_hair(sim: &Sim, who: Ent, cover: &Cover, self_view: bool, p: &mut Percept) {
+    if !(cover.near || self_view) || crate::age(sim, who).unwrap_or(0.0) < 13.0 {
         return;
     }
-    for (region, part, feature) in [
-        ("legs", "left_lower_leg", Some("shin")),
-        ("armpits", "left_upper_arm", Some("armpit")),
-        ("pubic", "pelvis", Some("groin")),
+    for (region, name, part, feature) in [
+        ("legs", "legs", "left_lower_leg", "shin"),
+        ("armpits", "armpits", "left_upper_arm", "armpit"),
+        ("chest", "chest", "torso", "chest"),
+        ("pubic", "pubic hair", "pelvis", "groin"),
     ] {
-        if crate::age(sim, who).unwrap_or(0.0) < 13.0 || !seen(part, feature) {
+        if basics::hair(sim, who, region).is_none()
+            || !(self_view || cover.visible(part, Some(feature)) > 0.4)
+        {
             continue;
         }
-        let mm = basics::hair_length(sim, who, region);
-        let v = match mm {
-            x if x < 0.5 => "shaved",
-            x if x < 3.0 => "stubbly",
-            x if x < 12.0 => "short",
-            _ => "unshaved",
+        let len = basics::hair_length(sim, who, region);
+        let v = if !basics::grows_hair(sim, who, region) {
+            if region == "pubic" {
+                continue;
+            }
+            if self_view {
+                format!("{name}: naturally smooth")
+            } else {
+                format!("{name}: smooth")
+            }
+        } else {
+            let state = match len {
+                x if x < 0.5 => "shaved smooth",
+                x if x < 3.0 => "stubbly",
+                x if x < 12.0 => {
+                    if region == "pubic" {
+                        "trimmed"
+                    } else {
+                        "lightly hairy"
+                    }
+                }
+                _ => {
+                    if region == "pubic" {
+                        "natural"
+                    } else {
+                        "hairy"
+                    }
+                }
+            };
+            format!("{name}: {state}")
         };
-        fact(out, &format!("{} hair", words(region)), v);
+        p.on_body(
+            &format!("body:body_hair/{region}"),
+            "",
+            v,
+            spot(part, Some(feature)),
+        );
     }
 }
 
-fn wounds(sim: &Sim, who: Ent, cover: &Cover, self_view: bool, out: &mut Vec<Fact>) {
+/// The opening description of a person: who they look like at a glance, from what is in view.
+/// `hair` are the phrases for what shows of hair, eyes and skin.
+fn describe(sim: &Sim, who: Ent, self_view: bool, hair: &[String]) -> Rich {
+    let pr = life::pronouns(sim, who);
+    let age = crate::age(sim, who).unwrap_or(30.0);
+    let stature = stature(sim, who);
+    let mut s = String::new();
+    if self_view {
+        s.push_str(&match life::age_years(sim, who) {
+            Some(y) => format!("You are {y}"),
+            None => "You are".into(),
+        });
+        if let Some((height, build)) = &stature {
+            s.push_str(&format!(", {height} tall"));
+            if let Some(b) = build {
+                s.push_str(&format!(" and {b}"));
+            }
+        }
+        if !hair.is_empty() {
+            s.push_str(&format!(", with {}", list(hair)));
+        }
+        s.push('.');
+        return Rich::text(s);
+    }
+    let noun = life::noun(sim, who);
+    let article = if noun.starts_with(['a', 'e', 'i', 'o', 'u']) {
+        "An"
+    } else {
+        "A"
+    };
+    s.push_str(&format!("{article} {noun}"));
+    let years = apparent_age(age);
+    if !years.is_empty() {
+        if years.starts_with("about") {
+            s.push_str(&format!(" of {years}"));
+        } else {
+            s.push_str(&format!(" in {} {years}", pr.poss));
+        }
+    }
+    if let Some((height, build)) = &stature
+        && age >= 2.0
+    {
+        s.push_str(&format!(", {height} tall"));
+        if let Some(b) = build {
+            s.push_str(&format!(" and {b}"));
+        }
+    }
+    if !hair.is_empty() {
+        s.push_str(&format!(", with {}", list(hair)));
+    }
+    s.push('.');
+    Rich::text(s)
+}
+
+fn list(items: &[String]) -> String {
+    match items {
+        [] => String::new(),
+        [a] => a.clone(),
+        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+    }
+}
+
+fn wounds(sim: &Sim, who: Ent, cover: &Cover, self_view: bool, p: &mut Percept) {
     let now = sim.now();
     if let Some(ws) = injury::wounds(sim, who) {
         for w in ws.list.iter().filter(|w| !w.internal) {
@@ -233,9 +353,7 @@ fn wounds(sim: &Sim, who: Ent, cover: &Cover, self_view: bool, out: &mut Vec<Fac
                 injury::Mechanism::Obstetric => continue,
             };
             let mut state = Vec::new();
-            if w.dressed {
-                state.push("bandaged");
-            } else {
+            if !w.dressed {
                 if injury::bleed_rate(w, now) > 0.05 {
                     state.push("bleeding");
                 }
@@ -256,103 +374,159 @@ fn wounds(sim: &Sim, who: Ent, cover: &Cover, self_view: bool, out: &mut Vec<Fac
                 Some(f) => format!("{} ({})", words(&w.part_key), words(f)),
                 None => words(&w.part_key),
             };
-            let value = if w.dressed {
+            let mut value = if w.dressed {
                 format!("a bandage on the {place}")
             } else {
                 format!("a {what} on the {place}")
             };
-            let value = if state.is_empty() || (w.dressed && state.len() == 1) {
-                value
+            if !state.is_empty() {
+                value = format!("{value}, {}", state.join(", "));
+            }
+            let tone = if state.contains(&"bleeding") || state.contains(&"red and swollen") {
+                Tone::Bad
             } else {
-                format!(
-                    "{value}, {}",
-                    state
-                        .iter()
-                        .filter(|s| **s != "bandaged")
-                        .copied()
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                )
+                Tone::Warn
             };
-            fact(out, "wound", value);
+            p.on_body(
+                "body:wound",
+                "",
+                Span::new().text(value).tone(tone),
+                spot(&w.part_key, w.feature.as_deref()),
+            );
         }
     }
     if let Some(sc) = injury::scars(sim, who) {
         for s in &sc.list {
             let shown = self_view || cover.visible(&s.part_key, s.feature.as_deref()) > 0.3;
             if shown && (cover.near || self_view || s.length_mm >= 40.0) {
-                fact(out, "scar", format!("a scar on the {}", words(&s.part_key)));
+                // Scars are pink and raised for months, then fade pale and flat.
+                let days = crate::days(now - s.at);
+                let size = match s.length_mm {
+                    x if x < 15.0 => "small ",
+                    x if x > 60.0 => "long ",
+                    _ => "",
+                };
+                let age = if days < 180.0 {
+                    "pink, raised "
+                } else if days > 730.0 {
+                    "pale "
+                } else {
+                    ""
+                };
+                p.on_body(
+                    "body:scar",
+                    "",
+                    format!(
+                        "a {age}{size}scar on the {}",
+                        crate::looks::site_words(&s.part_key, s.feature.as_deref().unwrap_or(""))
+                    ),
+                    spot(&s.part_key, s.feature.as_deref()),
+                );
             }
         }
     }
 }
 
-fn condition(
-    sim: &Sim,
-    who: Ent,
-    c: &Condition,
-    cover: &Cover,
-    self_view: bool,
-    out: &mut Vec<Fact>,
-) {
+fn condition(sim: &Sim, who: Ent, c: &Condition, cover: &Cover, self_view: bool, p: &mut Percept) {
+    let bad = |t: &str| Rich::from(Span::new().text(t).tone(Tone::Bad));
+    let warn = |t: &str| Rich::from(Span::new().text(t).tone(Tone::Warn));
     if crate::is_dead(sim, who) {
-        fact(out, "state", "dead");
+        p.glance("body:state", "", bad("dead"));
         return;
     }
     if !c.conscious {
-        fact(out, "state", "unconscious");
+        p.glance("body:state", "", bad("unconscious"));
     }
     if c.blood_loss > 0.3 {
-        fact(out, "colour", "deathly pale");
+        p.glance("body:colour", "", bad("deathly pale"));
     } else if c.blood_loss > 0.15 || c.symptom("vomiting") > 0.5 {
-        fact(out, "colour", "pale");
+        p.glance("body:colour", "", warn("pale"));
     } else if c.temperature_c > 38.3 {
-        fact(out, "colour", "flushed and feverish");
+        p.glance(
+            "body:colour",
+            "",
+            warn(if self_view {
+                "feverish"
+            } else {
+                "flushed and feverish"
+            }),
+        );
     }
     if c.conscious {
         if c.in_labor {
-            fact(out, "state", "in labour");
+            p.glance("body:state", "", bad("in labor"));
         }
-        let pain = if c.pain > 0.75 {
-            Some("doubled over in pain")
+        if c.pain > 0.75 {
+            p.glance(
+                "body:pain",
+                "",
+                Span::new()
+                    .text(if self_view {
+                        "in agony"
+                    } else {
+                        "doubled over in pain"
+                    })
+                    .tone(Tone::Bad)
+                    .gauge(c.pain),
+            );
         } else if c.pain > 0.45 {
-            Some("wincing in pain")
-        } else {
-            None
-        };
-        if let Some(p) = pain {
-            fact(out, "pain", p);
+            p.glance(
+                "body:pain",
+                "",
+                Span::new()
+                    .text(if self_view {
+                        "in pain"
+                    } else {
+                        "wincing in pain"
+                    })
+                    .tone(Tone::Warn)
+                    .gauge(c.pain),
+            );
+        } else if self_view && c.pain > 0.15 {
+            p.glance("body:pain", "", Span::new().text("aching").gauge(c.pain));
         }
         if c.mobility < 0.12 {
-            fact(out, "moving", "cannot walk");
+            p.glance("body:moving", "", bad("cannot walk"));
         } else if c.mobility < 0.85 {
-            fact(
-                out,
-                "moving",
-                if c.intoxication > 0.2 {
+            p.glance(
+                "body:moving",
+                "",
+                warn(if c.intoxication > 0.2 {
                     "unsteady on their feet"
                 } else {
                     "limping"
-                },
+                }),
             );
         }
         if c.dexterity < 0.6 && c.intoxication < 0.2 {
-            fact(out, "hands", "clumsy with their hands");
+            p.glance("body:hands", "", warn("clumsy with their hands"));
         }
         let drunk = match c.intoxication {
             x if x > 0.55 => Some("very drunk"),
-            x if x > 0.3 => Some("drunk, slurring"),
+            x if x > 0.3 => Some(if self_view {
+                "drunk"
+            } else {
+                "drunk, slurring"
+            }),
             x if x > 0.12 && (cover.near || self_view) => Some("tipsy"),
             _ => None,
         };
         if let Some(d) = drunk {
-            fact(out, "intoxicated", d);
+            p.glance("body:intoxicated", "", warn(d));
         }
         if c.euphoria > 0.5 && (cover.near || self_view) {
-            fact(out, "mood", "giddy");
+            p.glance("body:euphoria", "", "giddy");
         }
         if c.malaise > 0.55 {
-            fact(out, "looks", "exhausted and unwell");
+            p.glance(
+                "body:malaise",
+                "",
+                warn(if self_view {
+                    "unwell and exhausted"
+                } else {
+                    "exhausted and unwell"
+                }),
+            );
         }
     }
     let signs: &[(&str, f32, &str, bool)] = &[
@@ -368,7 +542,7 @@ fn condition(
     ];
     for (name, at, text, close) in signs {
         if c.symptom(name) > *at && (!close || cover.near || self_view) {
-            fact(out, "sign", *text);
+            p.glance(&format!("body:sign/{name}"), "", warn(text));
         }
     }
     if c.symptom("rash") > 0.3 {
@@ -377,7 +551,7 @@ fn condition(
             .map(|p| cover.visible(p, None))
             .fold(0.0, f32::max);
         if self_view || skin > 0.3 {
-            fact(out, "sign", "a rash");
+            p.glance("body:sign/rash", "", warn("a rash"));
         }
     }
     // Clothes hide a bump only until it is well along.
@@ -386,9 +560,9 @@ fn condition(
         let bare = cover.visible("abdomen", None);
         let shows = self_view || bump > 70.0 || (bump > 25.0 && bare > 0.5);
         if shows && bump > 25.0 {
-            fact(
-                out,
-                "belly",
+            p.glance(
+                "body:belly",
+                "",
                 if bump > 140.0 {
                     "heavily pregnant"
                 } else if bump > 70.0 {
@@ -403,18 +577,26 @@ fn condition(
         let now = sim.now();
         let face = self_view || cover.visible("head", Some("face")) > 0.3;
         if face && b.dirt.at(now) > 0.5 {
-            fact(out, "skin", "grimy");
+            p.glance(
+                "body:dirt",
+                "",
+                warn(if self_view { "you feel grimy" } else { "grimy" }),
+            );
         }
         if b.sweat.at(now) > 0.5 && (cover.near || self_view) {
-            fact(out, "skin", "sweaty");
+            p.glance(
+                "body:sweat",
+                "",
+                if self_view { "you're sweaty" } else { "sweaty" },
+            );
         }
     }
     if !self_view {
         let noticeable = if cover.near { 0.3 } else { 0.65 };
         if c.odor > noticeable {
-            fact(
-                out,
-                "smell",
+            p.glance(
+                "body:odor",
+                "",
                 if c.odor > 0.65 {
                     "smells strongly of sweat"
                 } else {
@@ -424,14 +606,61 @@ fn condition(
         }
         if cover.near {
             for s in crate::pharma::smells(sim, who) {
-                fact(out, "smell", format!("smells of {s}"));
+                p.glance("body:smell", "", format!("smells of {s}"));
             }
         }
     }
 }
 
-/// What `observer` perceives of `seen`'s body.
-pub fn view(sim: &Sim, observer: Ent, seen: Ent, out: &mut Vec<Fact>) {
+/// What someone feels of their own body that nobody else sees: needing the toilet, arousal.
+fn felt(sim: &Sim, who: Ent, p: &mut Percept) {
+    let now = sim.now();
+    if let Some(b) = basics::basics(sim, who) {
+        let bladder = (b.bladder_ml.at(now) / basics::BLADDER_CAPACITY_ML) as f32;
+        let bowel = (b.bowel_g.at(now) / basics::BOWEL_CAPACITY_G) as f32;
+        for (key, frac, mild, strong) in [
+            (
+                "body:bladder",
+                bladder,
+                "you need to pee",
+                "you're bursting for a pee",
+            ),
+            (
+                "body:bowel",
+                bowel,
+                "you need to poop",
+                "you badly need to poop",
+            ),
+        ] {
+            if frac >= 0.75 {
+                p.glance(
+                    key,
+                    "",
+                    Span::new().text(strong).tone(Tone::Bad).gauge(frac),
+                );
+            } else if frac >= 0.45 {
+                p.glance(key, "", Span::new().text(mild).tone(Tone::Warn).gauge(frac));
+            }
+        }
+    }
+    if life::is_adult(sim, who)
+        && let Some(s) = crate::sex::sexuality(sim, who)
+    {
+        let a = s.arousal.at(now) as f32;
+        if a >= 0.35 {
+            p.glance(
+                "body:arousal",
+                "",
+                Span::new()
+                    .text(if a >= 0.7 { "very aroused" } else { "aroused" })
+                    .gauge(a),
+            );
+        }
+    }
+}
+
+/// What `observer` perceives of `seen`'s body; for themselves, also how it feels.
+pub fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     if !life::is_person(sim, seen)
         || !sim.is_alive(seen)
         || !seen.view(&sim.world).has(bbody::Body::id())
@@ -452,16 +681,117 @@ pub fn view(sim: &Sim, observer: Ent, seen: Ent, out: &mut Vec<Fact>) {
     };
     let c = crate::condition(sim, seen).unwrap_or_default();
     if !self_view {
-        build(sim, seen, out);
+        let years = apparent_age(crate::age(sim, seen).unwrap_or(30.0));
+        p.glance(
+            "body:age",
+            "",
+            if years.is_empty() {
+                life::noun(sim, seen)
+            } else {
+                years
+            },
+        );
     }
-    hair(sim, seen, &cover, self_view, out);
-    wounds(sim, seen, &cover, self_view, out);
-    condition(sim, seen, &c, &cover, self_view, out);
+    let visible = |part: &str, feature: Option<&str>| cover.visible(part, feature);
+    let mut opening = crate::looks::view(sim, seen, self_view, cover.near, &visible, p);
+    if opening.is_empty() && (self_view || cover.visible("head", Some("scalp")) > 0.4) {
+        opening.push(scalp_words(basics::hair_length(sim, seen, "scalp")).to_string());
+    }
+    if let Some(b) = beard(sim, seen, &cover, self_view, p) {
+        opening.insert(opening.len().min(1), b);
+    }
+    p.say(describe(sim, seen, self_view, &opening));
+    body_hair(sim, seen, &cover, self_view, p);
+    if self_view {
+        felt(sim, seen, p);
+    }
+    wounds(sim, seen, &cover, self_view, p);
+    condition(sim, seen, &c, &cover, self_view, p);
+    p.say(distinguishing(sim, seen, self_view, p));
+}
+
+/// What marks the body, in a sentence: tattoos, birthmarks, scars, a beauty mark.
+fn distinguishing(sim: &Sim, who: Ent, self_view: bool, p: &Percept) -> Rich {
+    let marks: Vec<String> = p
+        .facts
+        .iter()
+        .filter(|f| {
+            matches!(
+                f.key.as_str(),
+                "body:tattoo" | "body:birthmark" | "body:mole" | "body:scar" | "body:hair_patches"
+            )
+        })
+        .map(|f| f.value.plain())
+        .collect();
+    if marks.is_empty() {
+        return Rich::text("");
+    }
+    let subject = if self_view {
+        "You have".to_string()
+    } else {
+        let pr = life::pronouns(sim, who);
+        let mut s = pr.subj.clone();
+        if let Some(c) = s.get_mut(0..1) {
+            c.make_ascii_uppercase();
+        }
+        format!("{s} {}", if pr.plural { "have" } else { "has" })
+    };
+    Rich::text(format!("{subject} {}.", list(&marks)))
+}
+
+fn scalp_words(mm: f32) -> &'static str {
+    match mm {
+        x if x < 2.0 => "a shaved head",
+        x if x < 15.0 => "cropped hair",
+        x if x < 70.0 => "short hair",
+        x if x < 150.0 => "chin-length hair",
+        x if x < 300.0 => "shoulder-length hair",
+        x if x < 550.0 => "long hair",
+        _ => "very long hair",
+    }
+}
+
+/// What a toilet, a basin or a medicine is for. The more urgent need at a toilet comes first.
+fn offers(sim: &Sim, actor: Ent, thing: Ent, out: &mut Vec<Offer>) {
+    let v = thing.view(&sim.world);
+    if v.has(basics::Toilet::id()) {
+        let now = sim.now();
+        let (bladder, bowel) = basics::basics(sim, actor)
+            .map(|b| {
+                (
+                    (b.bladder_ml.at(now) / basics::BLADDER_CAPACITY_ML) as f32,
+                    (b.bowel_g.at(now) / basics::BOWEL_CAPACITY_G) as f32,
+                )
+            })
+            .unwrap_or_default();
+        let primary = worldsim_base::interact::PRIMARY;
+        out.push(Offer::new(
+            ActionRequest::new("body:pee").target(thing),
+            primary + bladder,
+        ));
+        out.push(Offer::new(
+            ActionRequest::new("body:poop").target(thing),
+            primary - 0.5 + bowel,
+        ));
+    }
+    if v.has(basics::Washer::id()) {
+        out.push(Offer::new(
+            ActionRequest::new("body:wash").target(thing),
+            6.0,
+        ));
+    }
+    if v.has(crate::pharma::Drug::id()) {
+        out.push(Offer::new(
+            ActionRequest::new("body:consume").target(thing),
+            6.0,
+        ));
+    }
 }
 
 pub(crate) fn register(sim: &mut Sim) {
     sim.insert_res(CoverSources::default());
     perceive::add_view(sim, view);
+    worldsim_base::interact::add_offers(sim, offers);
     // An agent can refer to the parts of their own body (what hurts, what a remark is about).
     worldsim_base::refer::add_source(sim, |sim, actor, out| {
         if let Some(b) = actor.view(&sim.world).try_cloned::<&bbody::Body>() {

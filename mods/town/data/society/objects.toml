@@ -6,7 +6,6 @@
 id = "item/bread"
 prefab = true
 tags = ["base:Item"]
-components."base:Name" = { text = "loaf of bread" }
 components."base:Mass" = { mg = 450000 }
 components."base:Volume" = { ul = 2500000 }
 components."needs:Food" = { kcal = 1100.0 }
@@ -33,7 +32,6 @@ components."needs:Food" = { kcal = 360.0 }
 id = "item/pasta"
 prefab = true
 tags = ["base:Item"]
-components."base:Name" = { text = "packet of pasta" }
 components."base:Mass" = { mg = 500000 }
 components."base:Volume" = { ul = 1200000 }
 components."needs:Food" = { kcal = 1750.0 }
@@ -42,7 +40,6 @@ components."needs:Food" = { kcal = 1750.0 }
 id = "item/rice"
 prefab = true
 tags = ["base:Item"]
-components."base:Name" = { text = "bag of rice" }
 components."base:Mass" = { mg = 500000 }
 components."base:Volume" = { ul = 650000 }
 components."needs:Food" = { kcal = 1800.0 }
@@ -51,8 +48,7 @@ components."needs:Food" = { kcal = 1800.0 }
 id = "item/eggs"
 prefab = true
 tags = ["base:Item"]
-components."base:Name" = { text = "half a dozen eggs" }
-components."base:Mass" = { mg = 380000 }
+components."base:Mass" = { mg = 330000 }
 components."base:Volume" = { ul = 900000 }
 components."needs:Food" = { kcal = 430.0 }
 
@@ -60,7 +56,6 @@ components."needs:Food" = { kcal = 430.0 }
 id = "item/milk"
 prefab = true
 tags = ["base:Item"]
-components."base:Name" = { text = "litre of milk" }
 components."base:Mass" = { mg = 1040000 }
 components."base:Volume" = { ul = 1050000 }
 components."needs:Food" = { kcal = 640.0 }
@@ -69,7 +64,6 @@ components."needs:Food" = { kcal = 640.0 }
 id = "item/cheese"
 prefab = true
 tags = ["base:Item"]
-components."base:Name" = { text = "block of cheese" }
 components."base:Mass" = { mg = 250000 }
 components."base:Volume" = { ul = 250000 }
 components."needs:Food" = { kcal = 1000.0 }
@@ -87,7 +81,6 @@ components."needs:Food" = { kcal = 480.0 }
 id = "item/beans"
 prefab = true
 tags = ["base:Item"]
-components."base:Name" = { text = "tin of beans" }
 components."base:Mass" = { mg = 450000 }
 components."base:Volume" = { ul = 420000 }
 components."needs:Food" = { kcal = 310.0 }
@@ -96,7 +89,6 @@ components."needs:Food" = { kcal = 310.0 }
 id = "item/cereal"
 prefab = true
 tags = ["base:Item"]
-components."base:Name" = { text = "box of cereal" }
 components."base:Mass" = { mg = 500000 }
 components."base:Volume" = { ul = 3000000 }
 components."needs:Food" = { kcal = 1900.0 }
@@ -150,9 +142,9 @@ relations = [["base:In", "place/novak_bedroom"]]
 
 [[def]]
 id = "object/novak_fridge"
-is_a = "base:item/fridge"
+is_a = "goods/samsung_fridge"
 relations = [["base:In", "place/novak_house"]]
-components."base:Stock".items = [{ kind = "item/bread", count = 1 }, { kind = "item/eggs", count = 2 }, { kind = "item/leftovers", count = 4 }, { kind = "item/milk", count = 2 }]
+components."base:Stock".items = [{ kind = "item/bread", count = 1 }, { kind = "item/eggs", count = 2 }, { kind = "item/milk", count = 2 }]
 
 [[def]]
 id = "object/adeyemi_bed"
@@ -172,9 +164,9 @@ components."base:Name" = { text = "toddler bed" }
 
 [[def]]
 id = "object/adeyemi_fridge"
-is_a = "base:item/fridge"
+is_a = "goods/beko_fridge_freezer"
 relations = [["base:In", "place/adeyemi_house"]]
-components."base:Stock".items = [{ kind = "item/leftovers", count = 4 }, { kind = "item/milk", count = 2 }, { kind = "item/rice", count = 1 }, { kind = "item/apple", count = 4 }]
+components."base:Stock".items = [{ kind = "item/milk", count = 2 }, { kind = "item/rice", count = 1 }, { kind = "item/apple", count = 4 }]
 
 [[def]]
 id = "object/kowalski_bed"
@@ -183,9 +175,9 @@ relations = [["base:In", "place/kowalski_flat"]]
 
 [[def]]
 id = "object/kowalski_fridge"
-is_a = "base:item/fridge"
+is_a = "goods/samsung_fridge"
 relations = [["base:In", "place/kowalski_flat"]]
-components."base:Stock".items = [{ kind = "item/leftovers", count = 3 }, { kind = "item/cheese", count = 1 }, { kind = "item/bread", count = 1 }]
+components."base:Stock".items = [{ kind = "item/cheese", count = 1 }, { kind = "item/bread", count = 1 }]
 
 [[def]]
 id = "object/sam_bed"
@@ -194,9 +186,9 @@ relations = [["base:In", "place/cafe_flat"]]
 
 [[def]]
 id = "object/sam_fridge"
-is_a = "base:item/fridge"
+is_a = "goods/hotpoint_undercounter_fridge"
 relations = [["base:In", "place/cafe_flat"]]
-components."base:Stock".items = [{ kind = "item/leftovers", count = 2 }, { kind = "item/eggs", count = 1 }]
+components."base:Stock".items = [{ kind = "item/eggs", count = 1 }]
 
 [[def]]
 id = "object/marco_bed"
@@ -205,7 +197,7 @@ relations = [["base:In", "place/flat_2a"]]
 
 [[def]]
 id = "object/marco_fridge"
-is_a = "base:item/fridge"
+is_a = "goods/hotpoint_undercounter_fridge"
 relations = [["base:In", "place/flat_2a"]]
 components."base:Stock".items = [{ kind = "item/bread", count = 1 }, { kind = "item/pasta", count = 1 }, { kind = "item/cheese", count = 1 }]
 
@@ -216,7 +208,7 @@ relations = [["base:In", "place/flat_1a"]]
 
 [[def]]
 id = "object/paul_fridge"
-is_a = "base:item/fridge"
+is_a = "goods/hotpoint_undercounter_fridge"
 relations = [["base:In", "place/flat_1a"]]
 components."base:Stock".items = [{ kind = "item/frozen_meal", count = 4 }, { kind = "item/milk", count = 1 }]
 
@@ -227,9 +219,9 @@ relations = [["base:In", "place/linden_cottage"]]
 
 [[def]]
 id = "object/aisha_fridge"
-is_a = "base:item/fridge"
+is_a = "goods/samsung_fridge"
 relations = [["base:In", "place/linden_cottage"]]
-components."base:Stock".items = [{ kind = "item/leftovers", count = 3 }, { kind = "item/eggs", count = 1 }, { kind = "item/apple", count = 5 }]
+components."base:Stock".items = [{ kind = "item/eggs", count = 1 }, { kind = "item/apple", count = 5 }]
 
 # Furnished flats to let: the landlord's bed and fridge.
 [[def]]
@@ -239,7 +231,7 @@ relations = [["base:In", "place/flat_2b"], ["society:OwnedBy", "biz/hargreave"]]
 
 [[def]]
 id = "object/flat_2b_fridge"
-is_a = "base:item/fridge"
+is_a = "goods/hotpoint_undercounter_fridge"
 relations = [["base:In", "place/flat_2b"], ["society:OwnedBy", "biz/hargreave"]]
 
 [[def]]
@@ -249,7 +241,7 @@ relations = [["base:In", "place/bakery_flat"], ["society:OwnedBy", "biz/hargreav
 
 [[def]]
 id = "object/bakery_flat_fridge"
-is_a = "base:item/fridge"
+is_a = "goods/hotpoint_undercounter_fridge"
 relations = [["base:In", "place/bakery_flat"], ["society:OwnedBy", "biz/hargreave"]]
 
 # The shelter's beds are the council's, for anyone without a home.

@@ -1,10 +1,10 @@
 //! The actions every agent has from the base mod: waiting, walking, handling objects and speaking.
 
 use crate::agency::{ActionDef, ActionRequest, Step, define, rouse};
+use crate::carry;
 use crate::form::{Form, ParamKind, Slot};
-use crate::life::is_person;
-use crate::matter::{CARRY_LIMIT_MG, Container, is_item, mass_mg, volume_ul};
-use crate::space::{self, Place, contents, place_of, put_in, route};
+use crate::matter::{CARRY_LIMIT_MG, is_item};
+use crate::space::{self, Place, place_of, put_in, route};
 use crate::{Refusal, life};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -143,7 +143,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 }
                 let here = place_of(sim, actor)
                     .ok_or_else(|| Refusal::new("base:nowhere", "actor is not in a place"))?;
-                if here == to {
+                if space::arrives(sim, here, to) {
                     return Err(Refusal::new(
                         "base:already_there",
                         life::display_name(sim, to),
@@ -176,7 +176,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                     to: next,
                     at,
                 });
-                if next == to {
+                if space::arrives(sim, next, to) {
                     Step::Done
                 } else {
                     Step::Continue
@@ -187,7 +187,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     define(
         sim,
         ActionDef::new("base:take")
-            .form(Form::new().target("item", &["base:Item"]))
+            .form(Form::new().object("item", &["base:Item"]))
             .validate(|sim, actor, req| {
                 let item = one_target(req)?;
                 if !is_item(sim, item) {
@@ -196,36 +196,46 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                         life::display_name(sim, item),
                     ));
                 }
-                if space::is_within(sim, item, actor) {
+                let own = space::is_within(sim, item, actor);
+                // Out of one's own bag, pocket or body is fine; what one already holds, or wears, is not.
+                let loose_inside =
+                    carry::carried(sim, item).is_some_and(|c| c.how == carry::How::Inside);
+                if own
+                    && (carry::claimed(sim, item)
+                        || (space::container(sim, item) == Some(actor) && !loose_inside))
+                {
                     return Err(Refusal::new(
                         "base:already_held",
                         life::display_name(sim, item),
                     ));
                 }
-                if place_of(sim, item) != place_of(sim, actor) {
-                    return Err(Refusal::new(
-                        "base:out_of_reach",
-                        life::display_name(sim, item),
-                    ));
-                }
-                // Taking from someone is a social act between people, not this one.
-                let mut c = space::container(sim, item);
-                while let Some(holder) = c {
-                    if is_person(sim, holder) {
+                if !own {
+                    if place_of(sim, item) != place_of(sim, actor) {
+                        return Err(Refusal::new(
+                            "base:out_of_reach",
+                            life::display_name(sim, item),
+                        ));
+                    }
+                    // Taking from someone is a social act between people, not this one.
+                    if let Some(holder) = carry::carrier(sim, item) {
                         return Err(Refusal::new(
                             "base:held_by_someone",
                             life::display_name(sim, holder),
                         ));
                     }
-                    if holder.view(&sim.world).has(Place::id()) {
-                        break;
+                    if carry::load_mg(sim, actor) + carry::total_mass_mg(sim, item) > CARRY_LIMIT_MG
+                    {
+                        return Err(Refusal::new(
+                            "base:too_heavy",
+                            life::display_name(sim, item),
+                        ));
                     }
-                    c = space::container(sim, holder);
                 }
-                let carried: i64 = contents(sim, actor).iter().map(|e| mass_mg(sim, *e)).sum();
-                if carried + mass_mg(sim, item) > CARRY_LIMIT_MG {
+                if carry::slot_for(sim, actor, item).is_none()
+                    && carry::stow_for(sim, actor, item).is_none()
+                {
                     return Err(Refusal::new(
-                        "base:too_heavy",
+                        "base:hands_full",
                         life::display_name(sim, item),
                     ));
                 }
@@ -233,7 +243,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             })
             .duration(|_, _, _, _| Duration::secs(3))
             .effect(|sim, actor, req, _| {
-                put_in(sim, req.targets[0], actor);
+                carry::receive(sim, actor, req.targets[0]);
                 Step::Done
             }),
     )?;
@@ -241,10 +251,10 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     define(
         sim,
         ActionDef::new("base:drop")
-            .form(Form::new().target("item", &["base:Item"]))
+            .form(Form::new().object("item", &["base:Item"]))
             .validate(|sim, actor, req| {
                 let item = one_target(req)?;
-                if space::container(sim, item) != Some(actor) {
+                if !carry::has_on_them(sim, actor, item) {
                     return Err(Refusal::new("base:not_held", life::display_name(sim, item)));
                 }
                 place_of(sim, actor)
@@ -265,9 +275,17 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         ActionDef::new("base:put")
             .form(
                 Form::new()
-                    .target("item", &["base:Item"])
-                    .target("into", &["base:Container"]),
+                    .object("item", &["base:Item"])
+                    .target("into", &["base:Container", "base:Cavity"]),
             )
+            // Whose body a cavity is in is involved, so the minor/adult invariant reaches them.
+            .infer(|sim, _, req| {
+                if let Some((owner, _)) = req.targets.get(1).and_then(|e| carry::cavity_of(sim, *e))
+                    && !req.refs.contains(&owner)
+                {
+                    req.refs.push(owner);
+                }
+            })
             .validate(|sim, actor, req| {
                 let [item, into] = req.targets.as_slice() else {
                     return Err(Refusal::new(
@@ -275,36 +293,40 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                         "expects [item, container]",
                     ));
                 };
-                if space::container(sim, *item) != Some(actor) {
+                if !carry::has_on_them(sim, actor, *item) {
                     return Err(Refusal::new(
                         "base:not_held",
                         life::display_name(sim, *item),
                     ));
                 }
-                let cap = into
-                    .view(&sim.world)
-                    .try_cloned::<&Container>()
-                    .ok_or_else(|| {
-                        Refusal::new("base:not_a_container", life::display_name(sim, *into))
-                    })?;
-                if place_of(sim, *into) != place_of(sim, actor) {
+                let cavity = carry::cavity_of(sim, *into);
+                let at = cavity.as_ref().map_or(*into, |(owner, _)| *owner);
+                if place_of(sim, at) != place_of(sim, actor) {
                     return Err(Refusal::new(
                         "base:out_of_reach",
-                        life::display_name(sim, *into),
+                        life::display_name(sim, at),
                     ));
                 }
-                let used: i64 = contents(sim, *into)
-                    .iter()
-                    .map(|e| volume_ul(sim, *e))
-                    .sum();
-                if used + volume_ul(sim, *item) > cap.capacity_ul {
-                    return Err(Refusal::new("base:no_room", life::display_name(sim, *into)));
+                // How much a body cavity takes is the body area's to judge.
+                if cavity.is_some() {
+                    return Ok(());
                 }
-                Ok(())
+                carry::fits_in(sim, *item, *into)
             })
-            .duration(|_, _, _, _| Duration::secs(3))
+            .duration(|sim, actor, req, _| {
+                let from_hand = req
+                    .targets
+                    .first()
+                    .is_some_and(|i| space::container(sim, *i) == Some(actor));
+                Duration::secs(if from_hand { 3 } else { 5 })
+            })
             .effect(|sim, _, req, _| {
-                put_in(sim, req.targets[0], req.targets[1]);
+                let (item, into) = (req.targets[0], req.targets[1]);
+                if carry::cavity_of(sim, into).is_some() {
+                    carry::put_inside(sim, item, into);
+                } else {
+                    put_in(sim, item, into);
+                }
                 Step::Done
             }),
     )?;

@@ -1,0 +1,133 @@
+# A street with a two-storey house (rooms in data) and a flat laid out from a plan (`base:Layout`).
+[singleton."base:WorldStart"]
+at = "2026-06-01T12:00"
+seed = 3
+
+[[def]]
+id = "town"
+tags = ["base:Place"]
+
+[[def]]
+id = "street"
+is_a = "base:place/street"
+tags = ["base:Place"]
+relations = [["base:In", "town"]]
+components."base:Exits".list = [{ to = "hall", distance_m = 10.0 }, { to = "flat", distance_m = 20.0 }]
+
+[[def]]
+id = "house"
+is_a = "base:place/house"
+tags = ["base:Place"]
+relations = [["base:In", "town"]]
+components."base:Name" = { text = "the house" }
+
+[[def]]
+id = "down"
+is_a = "base:place/floor"
+tags = ["base:Place"]
+relations = [["base:In", "house"]]
+components."base:Storey" = { n = 0 }
+
+[[def]]
+id = "up"
+is_a = "base:place/floor"
+tags = ["base:Place"]
+relations = [["base:In", "house"]]
+components."base:Storey" = { n = 1 }
+
+[[def]]
+id = "hall"
+is_a = "base:room/hall"
+tags = ["base:Place"]
+relations = [["base:In", "down"]]
+components."base:Exits".list = [{ to = "kitchen", distance_m = 4.0 }, { to = "landing", distance_m = 6.0 }]
+
+[[def]]
+id = "kitchen"
+is_a = "base:room/kitchen"
+tags = ["base:Place"]
+relations = [["base:In", "down"]]
+
+[[def]]
+id = "landing"
+is_a = "base:room/landing"
+tags = ["base:Place"]
+relations = [["base:In", "up"]]
+components."base:Exits".list = [{ to = "bedroom", distance_m = 3.0 }]
+
+[[def]]
+id = "bedroom"
+is_a = "base:room/bedroom"
+tags = ["base:Place"]
+relations = [["base:In", "up"]]
+
+[[def]]
+id = "fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "house"]]
+
+[[def]]
+id = "bed"
+is_a = "base:item/bed"
+relations = [["base:In", "house"]]
+
+[[def]]
+id = "apple_kind"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "apples" }
+components."base:Mass" = { mg = 180000 }
+components."base:Measure" = { by = "count", piece = "apple", pieces = "apples", piece_mg = 180000, pack = "bag", full_mg = 1080000 }
+
+[[def]]
+id = "box"
+tags = ["base:Item"]
+relations = [["base:In", "kitchen"]]
+components."base:Name" = { text = "box" }
+components."base:Container" = { capacity_ul = 5000000 }
+components."base:Closure" = { open = false }
+
+[[def]]
+id = "apples"
+is_a = "apple_kind"
+relations = [["base:In", "box"]]
+components."base:Mass" = { mg = 540000 }
+
+[[def]]
+id = "flat"
+is_a = "base:place/flat"
+tags = ["base:Place"]
+relations = [["base:In", "town"]]
+components."base:Name" = { text = "the flat" }
+components."base:Exits".list = [{ to = "street", distance_m = 20.0 }]
+components."base:Layout" = { entry = "hall", floors = [{ storey = 0, rooms = [
+  { key = "hall", kind = "base:room/hall", ways = [{ to = "kitchen", distance_m = 3.0 }, { to = "bedroom", distance_m = 4.0 }] },
+  { key = "kitchen", kind = "base:room/kitchen" },
+  { key = "bedroom", kind = "base:room/bedroom", name = "the back bedroom" },
+] }] }
+
+[[def]]
+id = "flat_fridge"
+is_a = "base:item/fridge"
+relations = [["base:In", "flat"]]
+
+[[def]]
+id = "flat_bed"
+is_a = "base:item/bed"
+relations = [["base:In", "flat"]]
+
+[[def]]
+id = "ann"
+tags = ["base:Person"]
+relations = [["base:In", "street"]]
+components."base:PersonName" = { given = "Ann", family = "Lee" }
+components."base:Born" = { at = "1990-03-01" }
+components."base:Body" = { plan = "base:body/human_female" }
+
+[[def]]
+id = "bob"
+tags = ["base:Person"]
+relations = [["base:In", "kitchen"]]
+components."base:PersonName" = { given = "Bob", family = "Lee" }
+components."base:Born" = { at = "1988-07-12" }
+components."base:Body" = { plan = "base:body/human_male" }

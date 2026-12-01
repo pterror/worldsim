@@ -1,0 +1,691 @@
+# How amounts of each food are counted and named (`base:Measure`): by the piece, by weight, by volume or as
+# a share of the pack it comes in. Generated from the kinds' pack and piece sizes.
+
+[[patch]]
+id = "ingredient/rice"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 1000000 }
+
+[[patch]]
+id = "ingredient/basmati_rice"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 1000000 }
+
+[[patch]]
+id = "ingredient/arborio_rice"
+components."base:Measure" = { by = "mass", pack = "box", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/rice_cooked"
+components."base:Measure" = { by = "mass", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/flour"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 1000000 }
+
+[[patch]]
+id = "ingredient/wholemeal_flour"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 1000000 }
+
+[[patch]]
+id = "ingredient/spaghetti"
+components."base:Measure" = { by = "mass", pack = "packet", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/macaroni"
+components."base:Measure" = { by = "mass", pack = "packet", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/egg_noodles"
+components."base:Measure" = { by = "mass", pack = "packet", full_mg = 375000 }
+
+[[patch]]
+id = "ingredient/rice_noodles"
+components."base:Measure" = { by = "mass", pack = "packet", full_mg = 375000 }
+
+[[patch]]
+id = "ingredient/glass_noodles"
+components."base:Measure" = { by = "mass", pack = "packet", full_mg = 300000 }
+
+[[patch]]
+id = "ingredient/instant_noodles"
+components."base:Measure" = { by = "count", piece = "packet", pieces = "packets", piece_mg = 85000, full_mg = 85000 }
+
+[[patch]]
+id = "ingredient/oats"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 1000000 }
+
+[[patch]]
+id = "ingredient/bulgur"
+components."base:Measure" = { by = "mass", pack = "packet", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/breadcrumbs"
+components."base:Measure" = { by = "share", pack = "tub", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/cornflour"
+components."base:Measure" = { by = "share", pack = "box", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/rice_paper"
+components."base:Measure" = { by = "count", piece = "sheet", pieces = "sheets", piece_mg = 8000, pack = "packet", full_mg = 200000 }
+
+[[patch]]
+id = "ingredient/cereal"
+components."base:Measure" = { by = "share", pack = "box", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/tortilla_corn"
+components."base:Measure" = { by = "count", piece = "tortilla", pieces = "tortillas", piece_mg = 25000, pack = "packet", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/tortilla_flour"
+components."base:Measure" = { by = "count", piece = "tortilla", pieces = "tortillas", piece_mg = 45000, pack = "packet", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/pita"
+components."base:Measure" = { by = "count", piece = "pitta", pieces = "pittas", piece_mg = 60000, pack = "packet", full_mg = 360000 }
+
+[[patch]]
+id = "ingredient/bread"
+components."base:Measure" = { by = "count", piece = "slice", pieces = "slices", piece_mg = 36000, pack = "loaf", full_mg = 800000 }
+
+[[patch]]
+id = "ingredient/baguette"
+components."base:Measure" = { by = "share", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/burger_buns"
+components."base:Measure" = { by = "count", piece = "bun", pieces = "buns", piece_mg = 60000, pack = "packet", full_mg = 360000 }
+
+[[patch]]
+id = "ingredient/croissant"
+components."base:Measure" = { by = "count", piece = "croissant", pieces = "croissants", piece_mg = 60000, pack = "bag", full_mg = 240000 }
+
+[[patch]]
+id = "ingredient/ladyfingers"
+components."base:Measure" = { by = "share", pack = "packet", full_mg = 200000 }
+
+[[patch]]
+id = "ingredient/onion"
+components."base:Measure" = { by = "count", piece = "onion", pieces = "onions", piece_mg = 150000, pack = "net", full_mg = 1000000 }
+
+[[patch]]
+id = "ingredient/red_onion"
+components."base:Measure" = { by = "count", piece = "red onion", pieces = "red onions", piece_mg = 150000, pack = "net", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/shallot"
+components."base:Measure" = { by = "count", piece = "shallot", pieces = "shallots", piece_mg = 30000, pack = "net", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/spring_onion"
+components."base:Measure" = { by = "count", piece = "spring onion", pieces = "spring onions", piece_mg = 15000, pack = "bunch", full_mg = 100000 }
+
+[[patch]]
+id = "ingredient/garlic"
+components."base:Measure" = { by = "count", piece = "clove", pieces = "cloves", piece_mg = 5000, full_mg = 100000 }
+
+[[patch]]
+id = "ingredient/ginger"
+components."base:Measure" = { by = "mass", full_mg = 100000 }
+
+[[patch]]
+id = "ingredient/carrot"
+components."base:Measure" = { by = "count", piece = "carrot", pieces = "carrots", piece_mg = 60000, pack = "bag", full_mg = 1000000 }
+
+[[patch]]
+id = "ingredient/celery"
+components."base:Measure" = { by = "count", piece = "stick", pieces = "sticks", piece_mg = 40000, full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/potato"
+components."base:Measure" = { by = "count", piece = "potato", pieces = "potatoes", piece_mg = 170000, pack = "bag", full_mg = 2500000 }
+
+[[patch]]
+id = "ingredient/sweet_potato"
+components."base:Measure" = { by = "count", piece = "sweet potato", pieces = "sweet potatoes", piece_mg = 200000, full_mg = 1000000 }
+
+[[patch]]
+id = "ingredient/tomato"
+components."base:Measure" = { by = "count", piece = "tomato", pieces = "tomatoes", piece_mg = 120000, pack = "punnet", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/canned_tomatoes"
+components."base:Measure" = { by = "share", pack = "tin", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/tomato_paste"
+components."base:Measure" = { by = "share", pack = "tube", full_mg = 200000 }
+
+[[patch]]
+id = "ingredient/bell_pepper"
+components."base:Measure" = { by = "count", piece = "pepper", pieces = "peppers", piece_mg = 160000, pack = "pack", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/chili"
+components."base:Measure" = { by = "count", piece = "chilli", pieces = "chillies", piece_mg = 10000, pack = "packet", full_mg = 100000 }
+
+[[patch]]
+id = "ingredient/zucchini"
+components."base:Measure" = { by = "count", piece = "courgette", pieces = "courgettes", piece_mg = 200000, full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/eggplant"
+components."base:Measure" = { by = "count", piece = "aubergine", pieces = "aubergines", piece_mg = 300000, full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/cabbage"
+components."base:Measure" = { by = "share", full_mg = 1000000 }
+
+[[patch]]
+id = "ingredient/napa_cabbage"
+components."base:Measure" = { by = "share", full_mg = 1000000 }
+
+[[patch]]
+id = "ingredient/cauliflower"
+components."base:Measure" = { by = "share", full_mg = 700000 }
+
+[[patch]]
+id = "ingredient/spinach"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/lettuce"
+components."base:Measure" = { by = "share", full_mg = 300000 }
+
+[[patch]]
+id = "ingredient/cucumber"
+components."base:Measure" = { by = "count", piece = "cucumber", pieces = "cucumbers", piece_mg = 300000, full_mg = 350000 }
+
+[[patch]]
+id = "ingredient/mushrooms"
+components."base:Measure" = { by = "mass", pack = "punnet", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/bean_sprouts"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/peas"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 900000 }
+
+[[patch]]
+id = "ingredient/avocado"
+components."base:Measure" = { by = "count", piece = "avocado", pieces = "avocados", piece_mg = 170000, full_mg = 340000 }
+
+[[patch]]
+id = "ingredient/lemongrass"
+components."base:Measure" = { by = "count", piece = "stalk", pieces = "stalks", piece_mg = 12000, full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/kimchi"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/olives"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 200000 }
+
+[[patch]]
+id = "ingredient/banana"
+components."base:Measure" = { by = "count", piece = "banana", pieces = "bananas", piece_mg = 120000, pack = "bunch", full_mg = 720000 }
+
+[[patch]]
+id = "ingredient/lemon"
+components."base:Measure" = { by = "count", piece = "lemon", pieces = "lemons", piece_mg = 100000, pack = "bag", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/lime"
+components."base:Measure" = { by = "count", piece = "lime", pieces = "limes", piece_mg = 60000, pack = "bag", full_mg = 300000 }
+
+[[patch]]
+id = "ingredient/strawberries"
+components."base:Measure" = { by = "mass", pack = "punnet", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/orange"
+components."base:Measure" = { by = "count", piece = "orange", pieces = "oranges", piece_mg = 150000, pack = "bag", full_mg = 1000000 }
+
+[[patch]]
+id = "ingredient/tamarind"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 200000 }
+
+[[patch]]
+id = "ingredient/chicken_thigh"
+components."base:Measure" = { by = "count", piece = "thigh", pieces = "thighs", piece_mg = 125000, pack = "pack", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/chicken_breast"
+components."base:Measure" = { by = "count", piece = "breast", pieces = "breasts", piece_mg = 170000, pack = "pack", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/chicken_whole"
+components."base:Measure" = { by = "mass", full_mg = 1600000 }
+
+[[patch]]
+id = "ingredient/chicken_wings"
+components."base:Measure" = { by = "mass", pack = "pack", full_mg = 1000000 }
+
+[[patch]]
+id = "ingredient/chicken_mince"
+components."base:Measure" = { by = "mass", pack = "pack", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/beef_mince"
+components."base:Measure" = { by = "mass", pack = "pack", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/beef_steak"
+components."base:Measure" = { by = "count", piece = "steak", pieces = "steaks", piece_mg = 200000, pack = "pack", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/beef_chuck"
+components."base:Measure" = { by = "mass", pack = "pack", full_mg = 750000 }
+
+[[patch]]
+id = "ingredient/pork_mince"
+components."base:Measure" = { by = "mass", pack = "pack", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/pork_loin"
+components."base:Measure" = { by = "mass", pack = "pack", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/pork_belly"
+components."base:Measure" = { by = "mass", pack = "pack", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/bacon"
+components."base:Measure" = { by = "count", piece = "rasher", pieces = "rashers", piece_mg = 25000, pack = "pack", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/sausages"
+components."base:Measure" = { by = "count", piece = "sausage", pieces = "sausages", piece_mg = 60000, pack = "pack", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/chorizo"
+components."base:Measure" = { by = "share", pack = "pack", full_mg = 225000 }
+
+[[patch]]
+id = "ingredient/ham"
+components."base:Measure" = { by = "count", piece = "slice", pieces = "slices", piece_mg = 25000, pack = "pack", full_mg = 200000 }
+
+[[patch]]
+id = "ingredient/lamb_mince"
+components."base:Measure" = { by = "mass", pack = "pack", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/shrimp"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 300000 }
+
+[[patch]]
+id = "ingredient/white_fish"
+components."base:Measure" = { by = "count", piece = "fillet", pieces = "fillets", piece_mg = 130000, pack = "pack", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/salmon"
+components."base:Measure" = { by = "count", piece = "fillet", pieces = "fillets", piece_mg = 120000, pack = "pack", full_mg = 300000 }
+
+[[patch]]
+id = "ingredient/canned_tuna"
+components."base:Measure" = { by = "share", pack = "tin", full_mg = 160000 }
+
+[[patch]]
+id = "ingredient/fish_sauce"
+components."base:Measure" = { by = "volume", pack = "bottle", full_mg = 200000, g_per_ml = 1.15 }
+
+[[patch]]
+id = "ingredient/oyster_sauce"
+components."base:Measure" = { by = "share", pack = "bottle", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/katsuobushi"
+components."base:Measure" = { by = "share", pack = "bag", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/egg"
+components."base:Measure" = { by = "count", piece = "egg", pieces = "eggs", piece_mg = 55000, pack = "box", full_mg = 660000 }
+
+[[patch]]
+id = "ingredient/milk"
+components."base:Measure" = { by = "volume", pack = "carton", full_mg = 1000000, g_per_ml = 1.03 }
+
+[[patch]]
+id = "ingredient/butter"
+components."base:Measure" = { by = "share", pack = "block", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/cream"
+components."base:Measure" = { by = "volume", pack = "pot", full_mg = 300000, g_per_ml = 1.03 }
+
+[[patch]]
+id = "ingredient/yogurt"
+components."base:Measure" = { by = "share", pack = "pot", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/cheddar"
+components."base:Measure" = { by = "mass", pack = "block", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/parmesan"
+components."base:Measure" = { by = "mass", pack = "piece", full_mg = 200000 }
+
+[[patch]]
+id = "ingredient/mozzarella"
+components."base:Measure" = { by = "count", piece = "ball", pieces = "balls", piece_mg = 125000, full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/feta"
+components."base:Measure" = { by = "share", pack = "pack", full_mg = 200000 }
+
+[[patch]]
+id = "ingredient/gruyere"
+components."base:Measure" = { by = "mass", pack = "piece", full_mg = 200000 }
+
+[[patch]]
+id = "ingredient/mascarpone"
+components."base:Measure" = { by = "share", pack = "tub", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/tofu"
+components."base:Measure" = { by = "share", pack = "block", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/chickpeas_canned"
+components."base:Measure" = { by = "share", pack = "tin", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/chickpeas_dried"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/red_lentils"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/kidney_beans"
+components."base:Measure" = { by = "share", pack = "tin", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/black_beans"
+components."base:Measure" = { by = "share", pack = "tin", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/cannellini"
+components."base:Measure" = { by = "share", pack = "tin", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/baked_beans"
+components."base:Measure" = { by = "share", pack = "tin", full_mg = 415000 }
+
+[[patch]]
+id = "ingredient/peanut_butter"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 340000 }
+
+[[patch]]
+id = "ingredient/peanuts"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 200000 }
+
+[[patch]]
+id = "ingredient/pine_nuts"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 100000 }
+
+[[patch]]
+id = "ingredient/tahini"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 300000 }
+
+[[patch]]
+id = "ingredient/coconut_milk"
+components."base:Measure" = { by = "share", pack = "tin", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/oil"
+components."base:Measure" = { by = "volume", pack = "bottle", full_mg = 1000000, g_per_ml = 0.92 }
+
+[[patch]]
+id = "ingredient/olive_oil"
+components."base:Measure" = { by = "volume", pack = "bottle", full_mg = 500000, g_per_ml = 0.92 }
+
+[[patch]]
+id = "ingredient/sesame_oil"
+components."base:Measure" = { by = "volume", pack = "bottle", full_mg = 250000, g_per_ml = 0.92 }
+
+[[patch]]
+id = "ingredient/salt"
+components."base:Measure" = { by = "share", pack = "tub", full_mg = 750000 }
+
+[[patch]]
+id = "ingredient/sugar"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 1000000 }
+
+[[patch]]
+id = "ingredient/brown_sugar"
+components."base:Measure" = { by = "mass", pack = "bag", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/honey"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 340000 }
+
+[[patch]]
+id = "ingredient/maple_syrup"
+components."base:Measure" = { by = "volume", pack = "bottle", full_mg = 250000, g_per_ml = 1.2 }
+
+[[patch]]
+id = "ingredient/soy_sauce"
+components."base:Measure" = { by = "volume", pack = "bottle", full_mg = 500000, g_per_ml = 1.15 }
+
+[[patch]]
+id = "ingredient/vinegar"
+components."base:Measure" = { by = "volume", pack = "bottle", full_mg = 500000, g_per_ml = 1.15 }
+
+[[patch]]
+id = "ingredient/rice_vinegar"
+components."base:Measure" = { by = "volume", pack = "bottle", full_mg = 300000, g_per_ml = 1.15 }
+
+[[patch]]
+id = "ingredient/mirin"
+components."base:Measure" = { by = "volume", pack = "bottle", full_mg = 300000, g_per_ml = 1.15 }
+
+[[patch]]
+id = "ingredient/miso"
+components."base:Measure" = { by = "share", pack = "tub", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/gochujang"
+components."base:Measure" = { by = "share", pack = "tub", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/gochugaru"
+components."base:Measure" = { by = "share", pack = "bag", full_mg = 100000 }
+
+[[patch]]
+id = "ingredient/doubanjiang"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/hoisin"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/worcestershire"
+components."base:Measure" = { by = "volume", pack = "bottle", full_mg = 150000, g_per_ml = 1.15 }
+
+[[patch]]
+id = "ingredient/ketchup"
+components."base:Measure" = { by = "share", pack = "bottle", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/mayonnaise"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/mustard"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 200000 }
+
+[[patch]]
+id = "ingredient/green_curry_paste"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 200000 }
+
+[[patch]]
+id = "ingredient/stock"
+components."base:Measure" = { by = "volume", pack = "carton", full_mg = 1000000, g_per_ml = 0.9 }
+
+[[patch]]
+id = "ingredient/beef_stock"
+components."base:Measure" = { by = "volume", pack = "carton", full_mg = 1000000, g_per_ml = 0.9 }
+
+[[patch]]
+id = "ingredient/dashi"
+components."base:Measure" = { by = "volume", pack = "carton", full_mg = 1000000, g_per_ml = 0.9 }
+
+[[patch]]
+id = "ingredient/tomato_sauce"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 500000 }
+
+[[patch]]
+id = "ingredient/black_pepper"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/white_pepper"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/sichuan_pepper"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/cumin"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/cumin_seeds"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/coriander_ground"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/turmeric"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/garam_masala"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/curry_powder"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/paprika"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/chili_powder"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/dried_chili"
+components."base:Measure" = { by = "share", pack = "bag", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/cinnamon"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/star_anise"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 30000 }
+
+[[patch]]
+id = "ingredient/allspice"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 40000 }
+
+[[patch]]
+id = "ingredient/oregano"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 20000 }
+
+[[patch]]
+id = "ingredient/thyme"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 20000 }
+
+[[patch]]
+id = "ingredient/caraway"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 40000 }
+
+[[patch]]
+id = "ingredient/berbere"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/baking_powder"
+components."base:Measure" = { by = "share", pack = "tub", full_mg = 100000 }
+
+[[patch]]
+id = "ingredient/yeast"
+components."base:Measure" = { by = "count", piece = "sachet", pieces = "sachets", piece_mg = 7000, full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/cocoa"
+components."base:Measure" = { by = "share", pack = "tub", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/nori"
+components."base:Measure" = { by = "count", piece = "sheet", pieces = "sheets", piece_mg = 2500, pack = "packet", full_mg = 25000 }
+
+[[patch]]
+id = "ingredient/wakame"
+components."base:Measure" = { by = "share", pack = "packet", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/kombu"
+components."base:Measure" = { by = "share", pack = "packet", full_mg = 50000 }
+
+[[patch]]
+id = "ingredient/basil"
+components."base:Measure" = { by = "mass", full_mg = 30000 }
+
+[[patch]]
+id = "ingredient/coriander"
+components."base:Measure" = { by = "mass", full_mg = 30000 }
+
+[[patch]]
+id = "ingredient/parsley"
+components."base:Measure" = { by = "mass", full_mg = 30000 }
+
+[[patch]]
+id = "ingredient/mint"
+components."base:Measure" = { by = "mass", full_mg = 30000 }
+
+[[patch]]
+id = "ingredient/chocolate"
+components."base:Measure" = { by = "share", pack = "bar", full_mg = 100000 }
+
+[[patch]]
+id = "ingredient/crisps"
+components."base:Measure" = { by = "share", pack = "bag", full_mg = 150000 }
+
+[[patch]]
+id = "ingredient/coffee"
+components."base:Measure" = { by = "share", pack = "bag", full_mg = 250000 }
+
+[[patch]]
+id = "ingredient/apple"
+components."base:Measure" = { by = "count", piece = "apple", pieces = "apples", piece_mg = 180000, pack = "bag", full_mg = 1000000 }
+
+[[patch]]
+id = "ingredient/sandwich"
+components."base:Measure" = { by = "count", piece = "sandwich", pieces = "sandwiches", piece_mg = 220000, full_mg = 220000 }
+
+[[patch]]
+id = "ingredient/leftovers"
+components."base:Measure" = { by = "count", piece = "portion", pieces = "portions", piece_mg = 350000, full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/ready_meal"
+components."base:Measure" = { by = "count", piece = "meal", pieces = "meals", piece_mg = 400000, full_mg = 400000 }
+
+[[patch]]
+id = "ingredient/pub_meal"
+components."base:Measure" = { by = "count", piece = "plateful", pieces = "platefuls", piece_mg = 550000, full_mg = 550000 }
+

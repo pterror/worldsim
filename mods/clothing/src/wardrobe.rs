@@ -17,6 +17,7 @@
 
 use crate::act;
 use crate::figure::{Figure, Lv};
+use crate::jewelry;
 use crate::kind::*;
 use crate::wear;
 use flecs_ecs::prelude::*;
@@ -467,6 +468,7 @@ pub fn generate(sim: &mut Sim, who: Ent) {
     }
     who.view(&sim.world).set(Closet { wardrobe });
     piercings(sim, who, a, adult);
+    adornments(sim, who, a);
 }
 
 /// Piercings and the jewelry in them.
@@ -476,29 +478,29 @@ fn piercings(sim: &mut Sim, who: Ent, age: f32, adult: bool) {
     let mut holes = Vec::new();
     let ears = if breasts { 0.7 } else { 0.18 };
     if age >= 6.0 && rng.unit() < ears {
-        holes.push(Hole {
+        holes.push(Spot {
             part: "head".into(),
             feature: "ears".into(),
         });
     }
     if age >= 16.0 && rng.unit() < if breasts { 0.1 } else { 0.02 } {
-        holes.push(Hole {
+        holes.push(Spot {
             part: "abdomen".into(),
             feature: "navel".into(),
         });
     }
     if adult && rng.unit() < 0.04 {
-        holes.push(Hole {
+        holes.push(Spot {
             part: "left_breast".into(),
             feature: "nipple".into(),
         });
-        holes.push(Hole {
+        holes.push(Spot {
             part: "right_breast".into(),
             feature: "nipple".into(),
         });
     }
     if adult && rng.unit() < 0.01 {
-        holes.push(Hole {
+        holes.push(Spot {
             part: "genitals".into(),
             feature: "piercing".into(),
         });
@@ -508,6 +510,7 @@ fn piercings(sim: &mut Sim, who: Ent, age: f32, adult: bool) {
     }
     who.view(&sim.world).set(Piercings {
         holes: holes.clone(),
+        ..Default::default()
     });
     let kinds = sim
         .try_res::<JewelryKinds>()
@@ -528,9 +531,9 @@ fn piercings(sim: &mut Sim, who: Ent, age: f32, adult: bool) {
         j.view(&sim.world).set(Owner { who }).add(Generated::id());
         space::put_in(sim, j, who);
         let through = act::covering_hole(sim, who, &hole);
-        j.view(&sim.world).set(InPiercing {
+        j.view(&sim.world).set(WornJewelry {
             by: who,
-            hole,
+            at: hole,
             through,
         });
     }
@@ -602,4 +605,68 @@ fn usual_celsius(sim: &Sim, place: Ent) -> f32 {
         cur = space::container(sim, p);
     }
     21.0
+}
+
+/// Rings, necklaces, bracelets and anklets someone wears every day, sized to fit them.
+fn adornments(sim: &mut Sim, who: Ent, age: f32) {
+    if age < 14.0 {
+        return;
+    }
+    let mut rng = rng_for(sim, who, 3);
+    let breasts = wear::figure(sim, who).is_some_and(|f| f.breast_ml > 150.0);
+    let mut kinds: Vec<&str> = Vec::new();
+    if age >= 24.0 && rng.unit() < 0.45 {
+        kinds.push("clothing:jewelry/wedding_band");
+        if breasts && rng.unit() < 0.5 {
+            kinds.push("clothing:jewelry/engagement_ring");
+        }
+    }
+    let p = |b: f64, n: f64| if breasts { b } else { n };
+    for (kind, chance) in [
+        ("clothing:jewelry/silver_ring", p(0.2, 0.06)),
+        ("clothing:jewelry/signet_ring", p(0.01, 0.05)),
+        ("clothing:jewelry/thumb_ring", p(0.04, 0.01)),
+        ("clothing:jewelry/pendant_necklace", p(0.3, 0.05)),
+        ("clothing:jewelry/chain_necklace", p(0.06, 0.08)),
+        ("clothing:jewelry/choker", p(0.04, 0.0)),
+        ("clothing:jewelry/chain_bracelet", p(0.15, 0.05)),
+        ("clothing:jewelry/bangle", p(0.08, 0.0)),
+        ("clothing:jewelry/anklet", p(0.05, 0.0)),
+    ] {
+        if rng.unit() < chance {
+            kinds.push(kind);
+        }
+    }
+    for kind in kinds {
+        let Some(k) = sim.def(kind) else { continue };
+        let Some(spec) = k.view(&sim.world).try_cloned::<&Jewelry>() else {
+            continue;
+        };
+        let j: Ent = sim.world.entity().is_a(k.0).into();
+        j.view(&sim.world).set(Owner { who }).add(Generated::id());
+        space::put_in(sim, j, who);
+        let Some(spot) = jewelry::spots_for(sim, who, j, None).into_iter().next() else {
+            sim.delete(j);
+            continue;
+        };
+        // Made to fit: a ring just over the knuckle, a bangle just over the hand, a chain with some slack.
+        if let Some(girth) = jewelry::girth_at(sim, who, &spot)
+            && spec.inner_mm > 0.0
+        {
+            let want = match spec.kind {
+                JewelryKind::Band => girth * 1.08 * (1.0 + 0.03 * rng.unit() as f32),
+                JewelryKind::Bangle => girth * (1.3 + 0.2 * rng.unit() as f32),
+                _ => (girth + 20.0).max(spec.inner_mm),
+            };
+            j.view(&sim.world).set(Sized {
+                girth: want / spec.inner_mm,
+                ..Default::default()
+            });
+        }
+        if jewelry::check_on(sim, who, who, j, Some(&spot), false).is_ok() {
+            jewelry::put_on(sim, who, who, j, spot);
+        } else {
+            sim.delete(j);
+        }
+    }
 }

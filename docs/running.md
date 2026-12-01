@@ -66,3 +66,17 @@ nix develop -c node cdp.mjs 9333 OUTDIR steps.json
 
 `steps.json` is a list of steps, each one of `{"go": url}`, `{"wait": ms}`, `{"eval": js}`, `{"key": key}`,
 `{"size": [w, h]}` or `{"shot": name}` (saves `OUTDIR/name.png`); `cdp.mjs` is in `docs/tools/`.
+
+## Icons
+
+The client shows Iconify icons with no network. Each mod ships the icons it uses in its `icons.json`, and the
+client its own in `client/icons.json`; the server serves mods' icons to clients by name. After a mod starts
+using a new icon name (`"mdi:carrot"` in its data or code), regenerate them from the Iconify JSON sets (the
+contents of the npm packages `@iconify-json/<prefix>`, one directory per prefix):
+
+```sh
+nix develop -c node docs/tools/icons.mjs ICONIFY_DIR
+```
+
+It reports any name it cannot find. The sets used are `mdi` (Apache 2.0), `ph` and `tabler` (MIT) and
+`game-icons` (CC BY 3.0).

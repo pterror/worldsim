@@ -1,21 +1,31 @@
 // worldsim web client: connects to worldsim-server, plays one person in first person, and keeps every view
-// showing the current state of the world in place.
+// showing what that person perceives and knows, in place.
+//
+// What is shown comes from the server's percepts (`base::perceive`): how the player names things, their
+// look, descriptions and facts, and what they know is inside containers. Raw components are read only to
+// know how things nest and which action slots they fit; the omniscient inspector is the one place they show.
 
 import { Connection } from './net.js';
 import { World } from './world.js';
 import { morph } from './morph.js';
-import { Composer } from './compose.js';
+import { Composer, parseNumber } from './compose.js';
 import { Inspector } from './inspector.js';
 import { topbar, selfView, hereView, asideView, refusalNotice } from './views.js';
-import { esc, apparentAge, fmtDur, valueView } from "./present.js";
-import { parseNumber } from './compose.js';
+import { esc } from './present.js';
+import { icon, initIcons } from './icons.js';
+import { bindTips, rich } from './rich.js';
+import { cardView, talkMenu } from './act.js';
+import { openCreator } from './creator.js';
 
 const PROTOCOL = 1;
 /** The longest a single "continue" runs before giving control back, even if nothing calls for the player. */
 const TURN_LIMIT_MS = 24 * 3_600_000;
 const STORAGE_KEY = 'worldsim.as';
+const USAGE_KEY = 'worldsim.usage';
 /** How long something said to the player stays waiting for an answer. */
 const ADDRESSED_FRESH_MS = 2 * 3_600_000;
+/** Referent sources whose things are in front of the player or on them, and so perceived. */
+const PRESENT = new Set(['base:here', 'base:carried', 'clothing:worn']);
 
 class App {
   constructor() {
@@ -31,10 +41,15 @@ class App {
     this.addressed = [];
     this.leftRecently = [];
     this.perceived = new Map();
-    this.facts = new Map();
+    /** What people were heard to say, in words, by speaker and when. */
+    this.words = new Map();
+    /** How requests read in words, where a mod words them (speech), by request. */
+    this.phrases = new Map();
     this.notice = null;
-    this.lastTurn = null;
     this.running = false;
+    this.open = new Set();
+    this.card = null;
+    this.usage = storageJson(USAGE_KEY) || {};
     this.inspector = new Inspector(this);
     this.el = {
       top: document.getElementById('top'),
@@ -63,6 +78,7 @@ class App {
   }
 
   async start() {
+    bindTips();
     this.conn = new Connection(this.serverUrl(), (m) => this.push(m), (s) => {
       this.status = s;
       if (s === 'closed') this.showOverlay(`<h1>Disconnected</h1><p>The server closed the connection.</p><p><button class="tbtn primary" onclick="location.reload()">Reconnect</button></p>`);
@@ -74,9 +90,10 @@ class App {
       this.showOverlay(`<h1>Cannot reach the server</h1><p>${esc(e.message)}</p><p>Start it with <code>worldsim-server serve</code>, or pass <code>?server=ws://host:port</code>.</p>`);
       return;
     }
+    await initIcons(async (names) => (await this.req({ type: 'icons', names })).icons, () => this.render());
     const welcome = await this.req({ type: 'hello', protocol: PROTOCOL });
     this.world.welcome(welcome);
-    await this.composer.buildVerbs();
+    await this.composer.buildVerbs(welcome.verbs || []);
     this.bindEvents();
     const wanted = new URLSearchParams(location.search).get('as') || storageGet(STORAGE_KEY);
     if (wanted && (await this.control(wanted))) return;
@@ -88,16 +105,12 @@ class App {
     const q = await this.req({ type: 'query', with: ['base:Person', 'base:Agent'] });
     const got = q.entities.length ? await this.req({ type: 'get', entities: q.entities }) : { entities: [] };
     got.entities.forEach((e) => w.put(e));
-    const places = [...new Set(got.entities.map((e) => w.container(e)).filter((x) => x !== undefined))];
-    if (places.length) (await this.req({ type: 'get', entities: places })).entities.forEach((e) => w.put(e));
     const people = got.entities.sort((a, b) => w.name(a).localeCompare(w.name(b)));
     this.showOverlay(`<h1>Who are you?</h1><p class="dim">You play one person among everyone else, with exactly what they can do.</p>
+      <button class="create-char" data-create>${icon('mdi:account-plus')}<b>Create a character</b><span>Someone new: their body, looks, home, personality and past</span></button>
+      <h3 class="choose-or">or play someone who lives here</h3>
       <div class="choose">${people
-        .map(
-          (p) => `<button class="pick" data-pick="${esc(p.def || p.id)}"><b>${esc(w.name(p))}</b><span>${w.ageYears(p) ?? '?'} · ${esc(
-            apparentAge(w.ageYears(p)),
-          )}</span><small>${esc(w.name(w.container(p)))}</small></button>`,
-        )
+        .map((p) => `<button class="pick" data-pick="${esc(p.def || p.id)}"><b>${esc(w.name(p))}</b><span>${w.ageYears(p) ?? ''}</span></button>`)
         .join('')}</div>`);
   }
 
@@ -127,7 +140,7 @@ class App {
       for (const s of m.signals) this.signal(s.signal, s.data, m.time.ms);
     }
     // Another connection moved the world on: re-read what the player perceives.
-    if (!this.running && w.player !== null && (m.type === "signals" || m.type === "changes")) this.refreshSoon();
+    if (!this.running && w.player !== null && (m.type === 'signals' || m.type === 'changes')) this.refreshSoon();
     this.render();
   }
 
@@ -138,7 +151,7 @@ class App {
       try {
         await this.refresh();
       } catch (e) {
-        this.notice = { kind: "refused", text: e.message };
+        this.notice = { kind: 'refused', text: e.message };
       }
       this.render();
     }, 120);
@@ -155,6 +168,7 @@ class App {
       if (!s) this.perceived.set(id, (s = {}));
       s[kind] = value;
     };
+    if (name === "social:Said") this.words.set(`${data.speaker}@${at}`, data.text);
     if (name === 'base:Uttered') {
       if (data.place === here || data.speaker === me) perceive(data.speaker, 'said', { data, at });
       if (data.speaker !== me && (data.to || []).includes(me)) this.addressed.push({ ...data, at });
@@ -196,9 +210,21 @@ class App {
       this.render();
       return false;
     }
+    this.used(request);
     this.notice = null;
+    this.closeMenu();
     await this.turn({ type: 'advance', until: 'input', ms: TURN_LIMIT_MS });
     return true;
+  }
+
+  /** Counts a verb as used, so that what this player does often is offered more prominently. */
+  used(request) {
+    const v = this.composer.verbs.find(
+      (x) => x.action === request.action && Object.entries(x.fixed).every(([k, y]) => request.params && request.params[k] === y),
+    );
+    if (!v) return;
+    this.usage[v.key] = (this.usage[v.key] || 0) + 1;
+    storageSet(USAGE_KEY, JSON.stringify(this.usage));
   }
 
   async wait(minutes) {
@@ -209,16 +235,9 @@ class App {
     if (this.running) return;
     this.running = true;
     document.body.classList.add('running');
-    const before = this.world.now;
     try {
       const r = await this.req(advance);
       this.world.setTime(r.time);
-      const ms = this.world.now - before;
-      let why = "";
-      if (r.awaiting.includes(this.world.player)) why = ms > 0 ? "your move" : "";
-      else if (r.awaiting.length) why = "paused: another player must act";
-      else why = `no call for you in ${fmtDur(advance.ms || 0)}`;
-      this.lastTurn = ms > 0 || why ? { ms, why } : this.lastTurn;
       await this.refresh();
     } catch (e) {
       this.notice = { kind: 'refused', text: e.message };
@@ -255,43 +274,73 @@ class App {
       this.byContainer.get(c).push(id);
     }
 
-    // The containment chain above the player, for where they are and what that is part of.
     const chain = [];
     let cur = w.container(w.get(w.player));
     while (cur !== undefined && chain.length < 16) {
       chain.push(cur);
       let e = w.get(cur);
-      if (!e) {
-        e = w.put((await this.req({ type: 'get', entities: [cur] })).entities[0]);
-      }
+      if (!e) e = w.put((await this.req({ type: 'get', entities: [cur] })).entities[0]);
       cur = w.container(e);
     }
     const placeIdx = chain.findIndex((id) => w.has(w.get(id), 'base:Place'));
     this.place = placeIdx < 0 ? undefined : chain[placeIdx];
     this.placeChain = placeIdx < 0 ? [] : chain.slice(placeIdx);
     this.here = this.byContainer.get(this.place) || [];
-    // The player perceives themselves too: what of their body and clothes they can see and feel.
-    const seen = [w.player, ...this.here.filter((id) => id !== w.player)];
-    this.facts = new Map();
-    const p = await this.req({ type: "perceive", entities: seen });
-    for (const x of p.entities) this.facts.set(x.id, x.facts);
 
     // Entities that what is shown names (in suggestions, in what people here are doing or said) but that are
     // not otherwise known yet, so they show by name.
     const named = new Set();
     const addReq = (r) => r && [...(r.targets || []), ...(r.refs || [])].forEach((x) => named.add(x));
     this.options.forEach(addReq);
-    for (const id of this.here) addReq(w.comp(w.get(id), "base:Doing")?.request);
+    for (const id of this.here) addReq(w.comp(w.get(id), 'base:Doing')?.request);
     for (const a of this.addressed) [a.speaker, ...(a.to || []), ...(a.about || [])].forEach((x) => named.add(x));
     for (const s of this.perceived.values()) if (s.said) [...(s.said.data.to || []), ...(s.said.data.about || [])].forEach((x) => named.add(x));
-    const unknown = [...named].filter((x) => typeof x === "number" && !w.get(x));
+    const unknown = [...named].filter((x) => typeof x === 'number' && !w.get(x));
     if (unknown.length) {
-      const got = await this.req({ type: "get", entities: unknown }).catch(() => ({ entities: [] }));
+      const got = await this.req({ type: 'get', entities: unknown }).catch(() => ({ entities: [] }));
       got.entities.forEach((e) => w.put(e));
     }
 
+    // The building the player is in (the outermost place below the world's root) and the places of it they
+    // know, with every place between them and it, so it can be shown as floors and rooms.
+    this.building = this.placeChain.length >= 3 ? this.placeChain[this.placeChain.length - 2] : undefined;
+    this.buildingPlaces = new Set();
+    if (this.building !== undefined) {
+      const known = [this.place, ...this.referents.map((r) => r.id).filter((id) => w.has(w.get(id), 'base:Place'))];
+      for (const id of known) {
+        const path = [];
+        let cur = id;
+        for (let i = 0; i < 8 && cur !== undefined && cur !== this.building; i++) {
+          path.push(cur);
+          let e = w.get(cur);
+          if (!e) e = w.put((await this.req({ type: 'get', entities: [cur] })).entities[0]);
+          cur = w.container(e);
+        }
+        if (cur === this.building) path.forEach((x) => this.buildingPlaces.add(x));
+      }
+    }
+
+    // What the player perceives: themselves, where they are, what is there and on them, the ways out, and the
+    // places they are within.
+    const exits = (w.comp(w.get(this.place), 'base:Exits')?.list || []).map((x) => x.to);
+    const seen = new Set([w.player, ...(this.place !== undefined ? [this.place] : []), ...exits, ...this.placeChain, ...this.buildingPlaces]);
+    for (const r of this.referents) if (r.labels.some((l) => PRESENT.has(l))) seen.add(r.id);
+    for (const x of named) if (typeof x === 'number' && w.get(x)) seen.add(x);
+    const toPhrase = [...this.options];
+    for (const id of [w.player, ...this.here]) {
+      const d = w.comp(w.get(id), "base:Doing");
+      if (d) toPhrase.push(d.request);
+    }
+    const phrased = toPhrase;
+    if (phrased.length) {
+      const ph = await this.req({ type: "phrase", requests: phrased });
+      this.phrases = new Map(phrased.map((r, i) => [JSON.stringify(r), ph.phrases[i]]).filter(([, x]) => x));
+    }
+    const p = await this.req({ type: 'perceive', entities: [...seen] });
+    w.percepts = new Map(p.entities.map((x) => [x.id, { prose: [], facts: [], tags: [], access: "none", ...x }]));
+
     const body = w.comp(w.get(w.player), 'base:Body');
-    if (body && body.parts.length) (await this.req({ type: 'get', entities: [body.plan, ...body.parts] })).entities.forEach((e) => w.put(e));
+    if (body && body.plan && !w.get(body.plan)) (await this.req({ type: 'get', entities: [body.plan] })).entities.forEach((e) => w.put(e));
     if (this.inspector.open) await this.inspector.reload();
   }
 
@@ -305,16 +354,28 @@ class App {
     return this.byContainer.get(id) || [];
   }
 
-  /**
-   * What the player perceives of someone beyond what they are doing and holding: the facts the server's
-   * perception views report (appearance, visible clothing and injuries, recognition), by whichever mods own them.
-   */
-  visibleOf(e) {
-    const facts = this.facts.get(e.id) || [];
-    if (!facts.length) return "";
-    return `<dl class="kv facts">${facts
-      .map((f) => `<dt title="${esc(f.group)}">${esc(f.label)}</dt><dd>${valueView(this.world, "", f.value)}</dd>`)
-      .join("")}</dl>`;
+  percept(id) {
+    return this.world.percepts.get(id);
+  }
+
+  /** Something as the player names it, with its icon, as HTML. */
+  thingHtml(id) {
+    const p = this.percept(id);
+    if (!p) return esc(this.world.name(id));
+    return `${icon(p.icon, p.color)}<span>${rich(p.name)}</span>`;
+  }
+
+  /** Everything the player knows of something beyond what shows at a glance, for a tooltip. */
+  tipOf(id) {
+    const p = this.percept(id);
+    if (!p) return '';
+    const facts = p.facts.filter((f) => f.weight === 'detail');
+    const prose = p.prose.map((x) => `<p>${rich(x)}</p>`).join('');
+    const tags = p.tags.length ? `<p class="tags">${p.tags.map(rich).join('')}</p>` : '';
+    const dl = facts.length
+      ? `<dl class="kv">${facts.map((f) => (f.label ? `<dt>${esc(f.label)}</dt><dd>${rich(f.value)}</dd>` : `<dd class="whole">${rich(f.value)}</dd>`)).join('')}</dl>`
+      : '';
+    return `${prose}${tags}${dl}`;
   }
 
   // ----- rendering --------------------------------------------------------------------------------
@@ -349,34 +410,74 @@ class App {
     this.el.overlay.innerHTML = '';
   }
 
-  // ----- entity menu ------------------------------------------------------------------------------
+  // ----- interacting with things ------------------------------------------------------------------
 
-  openMenu(id, x, y) {
-    const w = this.world;
-    const { acting, about } = this.composer.verbsFor(id);
-    const item = (v, asRef) =>
-      `<button class="mi ${v.sexual ? 'sexual' : ''}" data-mverb="${esc(v.key)}" data-mref="${asRef ? 1 : 0}">${esc(v.label)}${
-        v.via ? `<small>${esc(v.via)}</small>` : ''
-      }</button>`;
-    this.menuFor = id;
-    this.el.menu.innerHTML = `<div class="m-head">${esc(w.name(id))}<a href="#" data-inspect="${id}" class="insp" title="inspect">⌕ inspect</a></div>
-      ${acting.length ? `<div class="m-sec">do</div><div class="m-grid">${acting.map((v) => item(v, false)).join('')}</div>` : ''}
-      ${about.length ? `<div class="m-sec">talk about it</div><div class="m-grid">${about.map((v) => item(v, true)).join('')}</div>` : ''}`;
+  /** What a click on a thing does: its primary interaction, or its card when it has none. */
+  async primary(id, x, y) {
+    const r = await this.req({ type: 'offers', entity: id });
+    const first = r.offers.find((o) => o.primary);
+    if (!first) return this.openCard(id, x, y, r.offers);
+    return this.takeOffer(first, id, x, y, r.offers);
+  }
+
+  /** Does an offer at once when it is complete and possible; otherwise starts composing it. */
+  async takeOffer(offer, id, x, y, offers = null) {
+    const verbs = this.composer.verbs.filter((v) => v.action === offer.request.action);
+    const verb = verbs.find((v) => Object.entries(v.fixed).every(([k, val]) => offer.request.params && offer.request.params[k] === val));
+    if (!verb && verbs.length > 1) {
+      // The offer leaves open which of several verbs (talking to someone: which speech act).
+      return this.chooseVerb(verbs, offer, id, x, y, offers);
+    }
+    const v = verb || verbs[0];
+    if (!v) return;
+    if (offer.ok) return this.perform(offer.request);
+    this.closeMenu();
+    this.composer.loadOffer(v, offer, id);
+    this.composer.input.focus();
+  }
+
+  /**
+   * Choosing which of several verbs an offer leaves open (what to say to someone): those the thing's offers
+   * name, so that nothing the simulation would refuse outright is put to the player.
+   */
+  async chooseVerb(verbs, offer, id, x, y, offers = null, reply = false) {
+    const list = offers || (await this.req({ type: "offers", entity: id })).offers;
+    const offered = verbs.filter((v) =>
+      list.some((o) => o.request.action === v.action && Object.entries(v.fixed).every(([k, val]) => o.request.params && o.request.params[k] === val)),
+    );
+    this.openMenu(talkMenu(this, offered.length ? offered : verbs, offer, id, reply), x, y);
+  }
+
+  async openCard(id, x, y, offers) {
+    const list = offers || (await this.req({ type: 'offers', entity: id })).offers;
+    this.card = { id, offers: list };
+    this.openMenu(cardView(this, id, list), x, y);
+  }
+
+  openMenu(html, x, y) {
+    this.el.menu.innerHTML = html;
     this.el.menu.hidden = false;
     const r = this.el.menu.getBoundingClientRect();
-    this.el.menu.style.left = `${Math.min(x, innerWidth - r.width - 8)}px`;
-    this.el.menu.style.top = `${Math.min(y, innerHeight - r.height - 8)}px`;
+    this.el.menu.style.left = `${Math.max(8, Math.min(x, innerWidth - r.width - 8))}px`;
+    this.el.menu.style.top = `${Math.max(8, Math.min(y, innerHeight - r.height - 8))}px`;
   }
 
   closeMenu() {
     this.el.menu.hidden = true;
-    this.menuFor = null;
+    this.card = null;
+    this.menuOffer = null;
   }
 
   // ----- input ------------------------------------------------------------------------------------
 
   bindEvents() {
     document.addEventListener('click', (ev) => this.click(ev));
+    document.addEventListener('contextmenu', (ev) => {
+      const el = ev.target.closest('a.ent[data-ent]');
+      if (!el || el.closest('#inspector')) return;
+      ev.preventDefault();
+      this.openCard(Number(el.getAttribute('data-ent')), ev.clientX + 4, ev.clientY + 4);
+    });
     document.addEventListener('keydown', (ev) => this.key(ev));
     document.addEventListener('keydown', (ev) => {
       const t = ev.target;
@@ -401,26 +502,60 @@ class App {
     const on = (sel) => t.closest(sel);
     let el;
     if ((el = on('[data-pick]'))) return this.control(el.getAttribute('data-pick'));
-    if ((el = on("[data-rverb]"))) {
-      const v = this.composer.verbs.find((x) => x.key === el.getAttribute("data-rverb"));
-      const a = this.replyTo;
-      this.closeMenu();
-      if (v && a) this.composer.load({ action: v.action, targets: [a.speaker], refs: a.about || [], params: { ...v.fixed } });
-      return this.composer.input.focus();
-    }
-    if ((el = on('[data-mverb]'))) {
+    if (on('[data-create]')) return openCreator(this);
+    if ((el = on('[data-offer]'))) {
       ev.preventDefault();
-      const v = this.composer.verbs.find((x) => x.key === el.getAttribute('data-mverb'));
-      const id = this.menuFor;
-      this.closeMenu();
-      if (v) this.composer.startWith(v, id, el.getAttribute('data-mref') === '1');
+      const i = Number(el.getAttribute('data-offer'));
+      const card = this.card;
+      if (card) this.takeOffer(card.offers[i], card.id, ev.clientX, ev.clientY, card.offers);
       return;
+    }
+    if ((el = on('[data-talk]'))) {
+      ev.preventDefault();
+      const v = this.composer.verbs.find((x) => x.key === el.getAttribute('data-talk'));
+      const m = this.menuOffer;
+      this.closeMenu();
+      if (v && m) {
+        this.composer.loadOffer(v, m.offer, m.id);
+        if (this.composer.complete()) this.composer.submit();
+        else this.composer.input.focus();
+      }
+      return;
+    }
+    if ((el = on('[data-more]'))) {
+      el.closest('.menu-sec').classList.add('all');
+      return;
+    }
+    if ((el = on('[data-verb]'))) {
+      ev.preventDefault();
+      const v = this.composer.verbs.find((x) => x.key === el.getAttribute('data-verb'));
+      if (v) {
+        this.composer.setVerb(v);
+        this.composer.input.focus();
+      }
+      return;
+    }
+    if ((el = on('[data-part]'))) {
+      const part = el.getAttribute('data-part');
+      this.bodyPart = this.bodyPart === part ? null : part;
+      return this.render();
+    }
+    if ((el = on('[data-group]'))) {
+      const g = el.getAttribute('data-group');
+      if (this.open.has(g)) this.open.delete(g);
+      else this.open.add(g);
+      return this.render();
     }
     if (!on('#menu')) this.closeMenu();
     if ((el = on('[data-inspect]'))) {
       ev.preventDefault();
       this.closeMenu();
       return this.inspector.select(Number(el.getAttribute('data-inspect')));
+    }
+    if ((el = on('[data-card]'))) {
+      ev.preventDefault();
+      const r = el.getBoundingClientRect();
+      return this.openCard(Number(el.getAttribute('data-card')), r.left, r.bottom + 4);
     }
     if ((el = on('[data-isel]'))) return this.inspector.select(Number(el.getAttribute('data-isel')));
     if ((el = on('[data-itab]'))) {
@@ -432,7 +567,6 @@ class App {
     if (on('[data-inspector]')) return this.inspector.toggle();
     if (on('[data-continue]')) return this.turn({ type: 'advance', until: 'input', ms: TURN_LIMIT_MS });
     if ((el = on('[data-wait]'))) return this.wait(Number(el.getAttribute('data-wait')));
-    if ((el = on('[data-go]'))) return this.perform({ action: 'base:go', targets: [Number(el.getAttribute('data-go'))], refs: [], params: null });
     if ((el = on('[data-opt]'))) {
       ev.preventDefault();
       this.composer.load(this.options[Number(el.getAttribute('data-opt'))]);
@@ -441,8 +575,10 @@ class App {
     if ((el = on('[data-optdo]'))) return this.perform(this.options[Number(el.getAttribute('data-optdo'))]);
     if ((el = on('[data-reply]'))) {
       const a = this.addressed[Number(el.getAttribute('data-reply'))];
-      this.openReplyMenu(a, ev.clientX, ev.clientY);
-      return;
+      const r = el.getBoundingClientRect();
+      const offer = { request: { action: 'base:speak', targets: [a.speaker], refs: a.about || [], params: null }, ok: false };
+      this.menuOffer = { offer, id: a.speaker };
+      return this.chooseVerb(this.composer.verbs.filter((v) => v.action === "base:speak"), offer, a.speaker, r.left, r.bottom + 4, null, true);
     }
     if ((el = on('[data-dismiss]'))) {
       this.addressed.splice(Number(el.getAttribute('data-dismiss')), 1);
@@ -453,26 +589,8 @@ class App {
       const id = Number(el.getAttribute('data-ent'));
       if (ev.shiftKey || on('#inspector')) return this.inspector.select(id);
       if (this.composer.offerEntity(id)) return;
-      return this.openMenu(id, ev.clientX + 4, ev.clientY + 4);
+      return this.primary(id, ev.clientX + 4, ev.clientY + 4);
     }
-  }
-
-  /** Replying: the speaker is the addressee and what they spoke about stays the topic; pick the act. */
-  openReplyMenu(a, x, y) {
-    const speech = this.composer.verbs.filter((v) => {
-      const slots = this.composer.slotsOf(v);
-      const t = slots.find((s) => s.kind === 'target');
-      return t && this.composer.fits(t, this.world.get(a.speaker));
-    });
-    this.menuFor = a.speaker;
-    this.replyTo = a;
-    this.el.menu.innerHTML = `<div class="m-head">reply to ${esc(this.world.name(a.speaker))}</div><div class="m-grid">${speech
-      .map((v) => `<button class="mi ${v.sexual ? 'sexual' : ''}" data-rverb="${esc(v.key)}">${esc(v.label)}</button>`)
-      .join('')}</div>`;
-    this.el.menu.hidden = false;
-    const r = this.el.menu.getBoundingClientRect();
-    this.el.menu.style.left = `${Math.min(x, innerWidth - r.width - 8)}px`;
-    this.el.menu.style.top = `${Math.min(y, innerHeight - r.height - 8)}px`;
   }
 
   key(ev) {
@@ -491,7 +609,7 @@ class App {
       ev.preventDefault();
       this.inspector.toggle();
     } else if (ev.key.length === 1 && /\S/.test(ev.key)) {
-      // Any other printable key starts composing.
+      // Any other printable key starts typing an act.
       this.composer.input.focus();
     }
   }
@@ -500,6 +618,14 @@ class App {
 function storageGet(k) {
   try {
     return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+}
+
+function storageJson(k) {
+  try {
+    return JSON.parse(storageGet(k) || 'null');
   } catch {
     return null;
   }

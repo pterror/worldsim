@@ -14,7 +14,7 @@ use crate::{Economy, business, jobs, school};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use worldsim_base::agency::{self, ActionRequest};
-use worldsim_base::{Appeared, Leaving, decide, life, space};
+use worldsim_base::{Appeared, Leaving, carry, decide, life, space};
 use worldsim_engine::{Duration, Ent, EventId, EventKind, Sim, Time};
 
 /// The pending routine alarm of an individual.
@@ -272,8 +272,7 @@ fn unsupervised_without(sim: &Sim, child: Ent, gone: Ent) -> bool {
     if let (Some(h), Some(home)) = (h, h.and_then(|h| household::home(sim, h)))
         && household::is_home(sim, home, here)
         && household::adults(sim, h).iter().any(|a| {
-            *a != gone
-                && space::place_of(sim, *a).is_some_and(|p| household::is_home(sim, home, p))
+            *a != gone && space::place_of(sim, *a).is_some_and(|p| household::is_home(sim, home, p))
         })
     {
         return false;
@@ -353,10 +352,7 @@ fn propose(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
             if at == here {
                 let want = larder_target(sim, h) * 1.5 - household_food(sim, h);
                 let budget = crate::money::available(sim, h) + crate::money::available(sim, actor);
-                let carried = space::contents(sim, actor)
-                    .iter()
-                    .map(|e| worldsim_base::matter::mass_mg(sim, *e))
-                    .sum();
+                let carried = worldsim_base::carry::load_mg(sim, actor);
                 let items = business::basket(sim, shop, want, budget, Some(carried));
                 if !items.is_empty() {
                     let mut req = ActionRequest::new("society:buy").param("for", "household");
@@ -479,7 +475,9 @@ fn propose_supplies(
     let mut shops = Vec::new();
     sim.world
         .each_entity::<(&business::Shop, &business::Business)>(|e, (s, b)| {
-            if s.lines.iter().any(|l| short.iter().any(|(k, _)| *k == l.kind))
+            if s.lines
+                .iter()
+                .any(|l| short.iter().any(|(k, _)| *k == l.kind))
                 && let Some(&at) = b.premises.first()
             {
                 shops.push((Ent::from(e), at));
@@ -497,7 +495,8 @@ fn propose_supplies(
                 items
                     .into_iter()
                     .filter(|i| {
-                        !business::gone_off(sim, *i) && business::sale_forbidden(sim, actor, *i).is_none()
+                        !business::gone_off(sim, *i)
+                            && business::sale_forbidden(sim, actor, *i).is_none()
                     })
                     .take(n as usize),
             );
@@ -575,7 +574,9 @@ fn appraise(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
                 0.9
             } else if clock::minute_of_day(now) >= 18 * 60 {
                 0.4
-            } else if space::place_of(sim, actor).is_some_and(|p| p.view(&sim.world).has(Venue::id())) {
+            } else if space::place_of(sim, actor)
+                .is_some_and(|p| p.view(&sim.world).has(Venue::id()))
+            {
                 0.05
             } else {
                 // Nothing keeps them where they are (school is out, the shift is over): home rather than idle.
@@ -623,7 +624,11 @@ fn appraise(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
             s
         }
         ("base:go", Some("needs:bed")) => {
-            if sleeps_away(sim, actor, req.targets.first().copied()) { -AWAY_FROM_HOME } else { 0.0 }
+            if sleeps_away(sim, actor, req.targets.first().copied()) {
+                -AWAY_FROM_HOME
+            } else {
+                0.0
+            }
         }
         ("needs:eat", _) => {
             let h = hunger(sim, actor);
@@ -654,5 +659,68 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.subscribe::<jobs::JobEnded>(|sim, h| schedule_alarm(sim, h.who));
     decide::add_proposer(sim, propose);
     decide::add_appraiser(sim, appraise);
+    decide::add_proposer(sim, propose_putting_down);
+    decide::add_appraiser(sim, |sim, actor, req| {
+        if req.params.get("purpose").and_then(|p| p.as_str()) != Some(PUT_DOWN) {
+            return 0.0;
+        }
+        0.25 + 0.5 * carry::hands(sim, actor, &[]).fullness() as f64
+    });
+    for (action, hands) in [
+        ("society:buy", 1.0),
+        ("society:put_away", 0.0),
+        ("society:force_entry", 2.0),
+        ("society:work", 1.0),
+        ("society:study", 1.0),
+    ] {
+        carry::set_hands(sim, action, hands);
+    }
     Ok(())
+}
+
+const PUT_DOWN: &str = "society:put_down";
+
+/// At home, the bags one carried in (a handbag, a backpack, an emptied carrier bag: what has a strap or
+/// handles to carry it by) go somewhere: into the
+/// roomiest cupboard, wardrobe or the like here they fit, or else down. A bag with shopping still in it
+/// waits to be unpacked; what else one holds stays in hand until something needs the hand
+/// (`carry` sets it down then).
+fn propose_putting_down(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
+    if !household::at_home(sim, actor) {
+        return;
+    }
+    let Some(here) = space::place_of(sim, actor) else {
+        return;
+    };
+    let shopping = |e: Ent| {
+        business::kcal(sim, e).is_some()
+            || crate::supplies::carried(sim, actor)
+                .iter()
+                .any(|(s, _)| *s == e)
+    };
+    let mut fixtures: Vec<(i64, Ent)> = space::contents(sim, here)
+        .into_iter()
+        .filter(|f| !worldsim_base::matter::is_item(sim, *f))
+        .filter_map(|f| {
+            f.view(&sim.world)
+                .try_cloned::<&worldsim_base::matter::Container>()
+                .map(|c| (c.capacity_ul, f))
+        })
+        .collect();
+    fixtures.sort_by_key(|(c, f)| (std::cmp::Reverse(*c), *f));
+    for (e, c) in carry::held(sim, actor) {
+        let bag = e.view(&sim.world).has(carry::Strap::id());
+        if !bag || c.how == carry::How::Inside || space::contents(sim, e).into_iter().any(shopping)
+        {
+            continue;
+        }
+        let req = match fixtures
+            .iter()
+            .find(|(_, f)| carry::fits_in(sim, e, *f).is_ok())
+        {
+            Some((_, f)) => ActionRequest::new("base:put").target(e).target(*f),
+            None => ActionRequest::new("base:drop").target(e),
+        };
+        out.push(req.param("purpose", PUT_DOWN));
+    }
 }

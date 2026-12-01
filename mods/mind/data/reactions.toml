@@ -126,16 +126,28 @@ id = "reaction/body_wash"
 components."mind:Reaction" = { action = "body:wash", ignore = true }
 
 [[def]]
-id = "reaction/body_groom"
-components."mind:Reaction" = { action = "body:groom", ignore = true }
+id = "reaction/body_shave"
+components."mind:Reaction" = { action = "body:shave", ignore = true }
 
 [[def]]
-id = "reaction/body_urinate"
-components."mind:Reaction" = { action = "body:urinate", ignore = true }
+id = "reaction/body_cut_hair"
+components."mind:Reaction" = { action = "body:cut_hair", ignore = true }
 
 [[def]]
-id = "reaction/body_defecate"
-components."mind:Reaction" = { action = "body:defecate", ignore = true }
+id = "reaction/body_do_hair"
+components."mind:Reaction" = { action = "body:do_hair", ignore = true }
+
+[[def]]
+id = "reaction/body_brush_teeth"
+components."mind:Reaction" = { action = "body:brush_teeth", ignore = true }
+
+[[def]]
+id = "reaction/body_pee"
+components."mind:Reaction" = { action = "body:pee", ignore = true }
+
+[[def]]
+id = "reaction/body_poop"
+components."mind:Reaction" = { action = "body:poop", ignore = true }
 
 [[def]]
 id = "reaction/body_menstrual"

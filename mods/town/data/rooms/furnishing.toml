@@ -1,0 +1,89 @@
+# Where things are kept in Millbrook's homes and buildings (`base:Belongs`, the likeliest room kind first),
+# and which of them close. Where things go is setting content: a washing machine lives in the kitchen in a
+# British house without a utility room.
+
+[[patch]]
+id = "body:fixture/toilet"
+components."base:Belongs".rooms = ["base:room/bathroom", "base:room/toilet"]
+
+[[patch]]
+id = "body:fixture/sink"
+components."base:Belongs".rooms = ["base:room/bathroom", "base:room/toilet"]
+
+[[patch]]
+id = "body:fixture/shower"
+components."base:Belongs".rooms = ["base:room/bathroom"]
+
+[[patch]]
+id = "body:fixture/cabinet"
+components."base:Belongs".rooms = ["base:room/bathroom", "base:room/toilet"]
+components."base:Closure" = { open = false }
+
+[[patch]]
+id = "body:fixture/drinks_cupboard"
+components."base:Belongs".rooms = ["base:room/kitchen", "base:room/dining_room", "base:room/living_room"]
+components."base:Closure" = { open = false }
+
+[[patch]]
+id = "clothing:item/wardrobe"
+components."base:Belongs".rooms = ["base:room/bedroom"]
+components."base:Closure" = { open = false }
+
+[[patch]]
+id = "clothing:item/chest_of_drawers"
+components."base:Belongs".rooms = ["base:room/bedroom"]
+components."base:Closure" = { open = false }
+
+[[patch]]
+id = "clothing:item/hamper"
+components."base:Belongs".rooms = ["base:room/bathroom", "base:room/bedroom", "base:room/landing"]
+components."base:Closure" = { open = false }
+
+[[patch]]
+id = "clothing:item/washing_machine"
+components."base:Belongs".rooms = ["base:room/utility", "base:room/kitchen", "base:room/bathroom"]
+components."base:Closure" = { open = false }
+
+[[patch]]
+id = "clothing:item/tumble_dryer"
+components."base:Belongs".rooms = ["base:room/utility", "base:room/kitchen", "base:room/garage"]
+components."base:Closure" = { open = false }
+
+[[patch]]
+id = "clothing:item/drying_rack"
+components."base:Belongs".rooms = ["base:room/utility", "base:room/bathroom", "base:room/kitchen"]
+
+[[patch]]
+id = "clothing:item/sewing_kit"
+components."base:Belongs".rooms = ["base:room/living_room", "base:room/study", "base:room/bedroom"]
+components."base:Closure" = { open = false }
+
+[[patch]]
+id = "social:item/tv"
+components."base:Belongs".rooms = ["base:room/living_room", "base:room/kitchen", "base:room/bedroom"]
+
+[[patch]]
+id = "social:item/radio"
+components."base:Belongs".rooms = ["base:room/kitchen", "base:room/living_room"]
+
+[[patch]]
+id = "base:item/book"
+components."base:Belongs".rooms = ["base:room/living_room", "base:room/study", "base:room/bedroom"]
+
+# How much is left in what is drunk from a bottle or spooned from a jar. Mass includes the glass: a share of
+# the full bottle, sized by what it holds.
+[[patch]]
+id = "body:item/wine"
+components."base:Measure" = { by = "share", pack = "bottle", full_mg = 1250000, g_per_ml = 1.667 }
+
+[[patch]]
+id = "body:item/beer"
+components."base:Measure" = { by = "share", pack = "bottle", full_mg = 550000, g_per_ml = 1.1 }
+
+[[patch]]
+id = "body:item/spirits"
+components."base:Measure" = { by = "share", pack = "bottle", full_mg = 1100000, g_per_ml = 1.57 }
+
+[[patch]]
+id = "body:item/instant_coffee"
+components."base:Measure" = { by = "share", pack = "jar", full_mg = 300000 }

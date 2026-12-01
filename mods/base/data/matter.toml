@@ -71,6 +71,41 @@ id = "material/water"
 prefab = true
 components."base:Name" = { text = "water" }
 components."base:Material" = { density_kg_m3 = 1000.0 }
+[[def]]
+id = "material/stainless_steel"
+prefab = true
+components."base:Name" = { text = "stainless steel" }
+components."base:Material" = { density_kg_m3 = 8000.0 }
+[[def]]
+id = "material/carbon_steel"
+prefab = true
+components."base:Name" = { text = "carbon steel" }
+components."base:Material" = { density_kg_m3 = 7850.0 }
+[[def]]
+id = "material/cast_iron"
+prefab = true
+components."base:Name" = { text = "cast iron" }
+components."base:Material" = { density_kg_m3 = 7200.0 }
+[[def]]
+id = "material/aluminium"
+prefab = true
+components."base:Name" = { text = "aluminium" }
+components."base:Material" = { density_kg_m3 = 2700.0 }
+[[def]]
+id = "material/copper"
+prefab = true
+components."base:Name" = { text = "copper" }
+components."base:Material" = { density_kg_m3 = 8960.0 }
+[[def]]
+id = "material/ptfe"
+prefab = true
+components."base:Name" = { text = "non-stick coating" }
+components."base:Material" = { density_kg_m3 = 2200.0 }
+[[def]]
+id = "material/enamel"
+prefab = true
+components."base:Name" = { text = "vitreous enamel" }
+components."base:Material" = { density_kg_m3 = 2500.0 }
 
 # Generic object kinds. Setting mods add the specific ones.
 
@@ -80,6 +115,7 @@ prefab = true
 tags = ["base:Item"]
 relations = [["base:MadeOf", "material/ceramic"]]
 components."base:Name" = { text = "mug" }
+components."base:Belongs".rooms = ["room/kitchen"]
 components."base:Mass" = { mg = 350000 }
 components."base:Volume" = { ul = 400000 }
 components."base:Container" = { capacity_ul = 330000 }
@@ -117,6 +153,8 @@ id = "item/fridge"
 prefab = true
 relations = [["base:MadeOf", "material/steel"]]
 components."base:Name" = { text = "fridge" }
+components."base:Closure" = { open = false }
+components."base:Belongs".rooms = ["room/kitchen", "room/utility"]
 components."base:Mass" = { mg = 70000000 }
 components."base:Volume" = { ul = 600000000 }
 components."base:Container" = { capacity_ul = 350000000 }
@@ -126,6 +164,7 @@ id = "item/bed"
 prefab = true
 relations = [["base:MadeOf", "material/wood"]]
 components."base:Name" = { text = "bed" }
+components."base:Belongs".rooms = ["room/bedroom"]
 components."base:Mass" = { mg = 60000000 }
 components."base:Volume" = { ul = 900000000 }
 
@@ -134,5 +173,6 @@ id = "item/desk"
 prefab = true
 relations = [["base:MadeOf", "material/wood"]]
 components."base:Name" = { text = "desk" }
+components."base:Belongs".rooms = ["room/study", "room/office", "room/classroom", "room/bedroom"]
 components."base:Mass" = { mg = 30000000 }
 components."base:Volume" = { ul = 400000000 }

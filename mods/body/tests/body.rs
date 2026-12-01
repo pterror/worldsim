@@ -522,7 +522,7 @@ fn a_full_bladder_sends_people_to_the_toilet() {
     assert!(
         done.borrow()
             .iter()
-            .any(|r| r.action == "body:urinate" && r.targets == vec![toilet]),
+            .any(|r| r.action == "body:pee" && r.targets == vec![toilet]),
         "{:?}",
         done.borrow()
             .iter()
@@ -550,10 +550,7 @@ fn drinking_intoxicates_wears_off_and_leaves_a_hangover() {
     assert!(drunk.intoxication > 0.15 && drunk.conscious, "{drunk:?}");
     assert!(drunk.mobility < 0.95 && drunk.euphoria > 0.3, "{drunk:?}");
     let perceived = worldsim_base::perceive::perceive(&sim, bob, bob);
-    assert!(
-        perceived.iter().any(|f| f.label == "intoxicated"),
-        "{perceived:?}"
-    );
+    assert!(perceived.has("body:intoxicated"), "{perceived:?}");
     // Sober by the next day, with a headache while what it was broken down into clears.
     advance(&mut sim, Duration::hours(15));
     let after = worldsim_body::condition(&sim, bob).unwrap();
@@ -633,8 +630,17 @@ fn others_see_a_bleeding_wound_and_nothing_from_elsewhere() {
         space::put_in(&sim, ann, here);
     }
     let facts = worldsim_base::perceive::perceive(&sim, ann, bob);
-    assert!(facts.iter().any(|f| f.label == "wound" && f.value.as_str().is_some_and(|v| v.contains("bleeding"))), "{facts:?}");
-    assert!(facts.iter().any(|f| f.label == "height"), "{facts:?}");
+    assert!(
+        facts
+            .facts
+            .iter()
+            .any(|f| f.key == "body:wound" && f.value.plain().contains("bleeding")),
+        "{facts:?}"
+    );
+    assert!(
+        facts.prose.iter().any(|p| p.plain().contains(" m tall")),
+        "{facts:?}"
+    );
 }
 
 #[test]

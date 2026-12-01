@@ -1,5 +1,6 @@
 //! The headless worldsim server: loads mods into a world and serves it to clients.
 
+pub mod creator;
 pub mod http;
 pub mod net;
 pub mod protocol;
@@ -25,7 +26,9 @@ pub fn code_modules() -> Vec<&'static dyn Mod> {
 /// Loads every mod found directly under the given roots.
 pub fn load_world(roots: &[PathBuf]) -> anyhow::Result<(Sim, Vec<Manifest>)> {
     let mods = modhost::discover(roots)?;
+    let dirs: Vec<PathBuf> = mods.iter().map(|m| m.dir.clone()).collect();
     let mut sim = Sim::new();
+    sim.insert_res(protocol::Icons::load(&dirs)?);
     let manifests = modhost::load(&mut sim, mods, &code_modules())?;
     Ok((sim, manifests))
 }

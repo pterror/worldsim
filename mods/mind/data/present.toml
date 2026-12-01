@@ -1,0 +1,18 @@
+# How mind's verbs read and look.
+
+[[def]]
+id = "verb/cry"
+components."base:Verb" = { action = "mind:cry", label = "cry", icon = "mdi:emoticon-cry", group = "base:verbs/mind", rank = 50 }
+
+[[def]]
+id = "verb/reminisce"
+components."base:Verb" = { action = "mind:reminisce", label = "reminisce", icon = "mdi:head-heart", group = "base:verbs/mind", rank = 80 }
+
+[[def]]
+id = "verb/compose"
+components."base:Verb" = { action = "mind:compose", label = "write something", icon = "mdi:pencil", group = "base:verbs/mind", rank = 60 }
+
+[[def]]
+id = "reason/no_mind"
+components."base:Reason" = { code = "mind:no_mind", say = "You can't think straight." }
+

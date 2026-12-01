@@ -1,0 +1,174 @@
+# What was left over from the weekend's cooking, in each household's fridge: real dishes, each with who made
+# it and when (`base:Origin`), rather than anonymous tubs. They keep as cooked food does (`food:Aged`: hours
+# since cooking, kept chilled since).
+
+[[def]]
+id = "leftovers/ortiz_chilli"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/ortiz_fridge"]]
+components."base:Name" = { text = "chilli con carne" }
+components."base:Mass" = { mg = 1400000 }
+components."food:Aged" = { hours = 37.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/maria", at = "place/ortiz_kitchen", when = "2026-05-30T18:00", from = ["food:ingredient/beef_mince", "food:ingredient/kidney_beans", "food:ingredient/canned_tomatoes", "food:ingredient/onion"] }
+
+[[def]]
+id = "leftovers/ortiz_arroz"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/ortiz_fridge"]]
+components."base:Name" = { text = "arroz rojo" }
+components."base:Mass" = { mg = 900000 }
+components."food:Aged" = { hours = 13.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/david", at = "place/ortiz_kitchen", when = "2026-05-31T18:00", from = ["food:ingredient/rice", "food:ingredient/canned_tomatoes", "food:ingredient/onion", "food:ingredient/stock"] }
+
+[[def]]
+id = "leftovers/ortiz_bolognese"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/ortiz_fridge"]]
+components."base:Name" = { text = "spaghetti bolognese" }
+components."base:Mass" = { mg = 1100000 }
+components."food:Aged" = { hours = 61.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/maria", at = "place/ortiz_kitchen", when = "2026-05-29T18:00", from = ["food:ingredient/spaghetti", "food:ingredient/beef_mince", "food:ingredient/canned_tomatoes"] }
+
+[[def]]
+id = "leftovers/ortiz_soup"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/ortiz_fridge"]]
+components."base:Name" = { text = "minestrone" }
+components."base:Mass" = { mg = 1200000 }
+components."food:Aged" = { hours = 14.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/david", at = "place/ortiz_kitchen", when = "2026-05-31T17:00", from = ["food:ingredient/canned_tomatoes", "food:ingredient/macaroni", "food:ingredient/carrot", "food:ingredient/celery"] }
+
+[[def]]
+id = "leftovers/flat_dal"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/flat_fridge"]]
+components."base:Name" = { text = "dal tadka" }
+components."base:Mass" = { mg = 1100000 }
+components."food:Aged" = { hours = 14.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/priya", at = "place/flat_4b_kitchen", when = "2026-05-31T17:00", from = ["food:ingredient/red_lentils", "food:ingredient/onion", "food:ingredient/canned_tomatoes", "food:ingredient/cumin_seeds"] }
+
+[[def]]
+id = "leftovers/flat_mapo"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/flat_fridge"]]
+components."base:Name" = { text = "mapo tofu" }
+components."base:Mass" = { mg = 800000 }
+components."food:Aged" = { hours = 38.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/wei", at = "place/flat_4b_kitchen", when = "2026-05-30T17:00", from = ["food:ingredient/tofu", "food:ingredient/pork_mince", "food:ingredient/doubanjiang"] }
+
+[[def]]
+id = "leftovers/flat_rice"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/flat_fridge"]]
+components."base:Name" = { text = "steamed rice" }
+components."base:Mass" = { mg = 900000 }
+components."food:Aged" = { hours = 38.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/wei", at = "place/flat_4b_kitchen", when = "2026-05-30T17:00", from = ["food:ingredient/rice"] }
+
+[[def]]
+id = "leftovers/berg_pie"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/berg_fridge"]]
+components."base:Name" = { text = "shepherd's pie" }
+components."base:Mass" = { mg = 1500000 }
+components."food:Aged" = { hours = 15.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/hannah", at = "place/berg_kitchen", when = "2026-05-31T16:00", from = ["food:ingredient/lamb_mince", "food:ingredient/potato", "food:ingredient/carrot", "food:ingredient/onion"] }
+
+[[def]]
+id = "leftovers/berg_goulash"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/berg_fridge"]]
+components."base:Name" = { text = "goulash" }
+components."base:Mass" = { mg = 1000000 }
+components."food:Aged" = { hours = 62.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/hannah", at = "place/berg_kitchen", when = "2026-05-29T17:00", from = ["food:ingredient/beef_chuck", "food:ingredient/onion", "food:ingredient/paprika"] }
+
+[[def]]
+id = "leftovers/berg_mac"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/berg_fridge"]]
+components."base:Name" = { text = "mac and cheese" }
+components."base:Mass" = { mg = 900000 }
+components."food:Aged" = { hours = 20.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/jordan", at = "place/berg_kitchen", when = "2026-05-31T11:00", from = ["food:ingredient/macaroni", "food:ingredient/cheddar", "food:ingredient/milk"] }
+
+[[def]]
+id = "leftovers/novak_goulash"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/novak_fridge"]]
+components."base:Name" = { text = "goulash" }
+components."base:Mass" = { mg = 1000000 }
+components."food:Aged" = { hours = 16.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/anna", at = "place/novak_kitchen", when = "2026-05-31T15:00", from = ["food:ingredient/beef_chuck", "food:ingredient/onion", "food:ingredient/paprika"] }
+
+[[def]]
+id = "leftovers/novak_soup"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/novak_fridge"]]
+components."base:Name" = { text = "onion soup" }
+components."base:Mass" = { mg = 800000 }
+components."food:Aged" = { hours = 40.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/josef", at = "place/novak_kitchen", when = "2026-05-30T15:00", from = ["food:ingredient/onion", "food:ingredient/beef_stock", "food:ingredient/butter"] }
+
+[[def]]
+id = "leftovers/adeyemi_jollof"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/adeyemi_fridge"]]
+components."base:Name" = { text = "jollof rice" }
+components."base:Mass" = { mg = 1300000 }
+components."food:Aged" = { hours = 14.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/kemi", at = "place/adeyemi_kitchen", when = "2026-05-31T17:00", from = ["food:ingredient/rice", "food:ingredient/canned_tomatoes", "food:ingredient/bell_pepper", "food:ingredient/onion"] }
+
+[[def]]
+id = "leftovers/adeyemi_maafe"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/adeyemi_fridge"]]
+components."base:Name" = { text = "maafe" }
+components."base:Mass" = { mg = 1000000 }
+components."food:Aged" = { hours = 39.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/daniel", at = "place/adeyemi_kitchen", when = "2026-05-30T16:00", from = ["food:ingredient/chicken_thigh", "food:ingredient/peanut_butter", "food:ingredient/sweet_potato"] }
+
+[[def]]
+id = "leftovers/kowalski_goulash"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/kowalski_fridge"]]
+components."base:Name" = { text = "goulash" }
+components."base:Mass" = { mg = 900000 }
+components."food:Aged" = { hours = 15.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/ewa", at = "place/kowalski_kitchen", when = "2026-05-31T16:00", from = ["food:ingredient/beef_chuck", "food:ingredient/onion", "food:ingredient/paprika"] }
+
+[[def]]
+id = "leftovers/kowalski_pierogi"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/kowalski_fridge"]]
+components."base:Name" = { text = "potato salad" }
+components."base:Mass" = { mg = 600000 }
+components."food:Aged" = { hours = 40.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/tomasz", at = "place/kowalski_kitchen", when = "2026-05-30T15:00", from = ["food:ingredient/potato", "food:ingredient/mayonnaise", "food:ingredient/onion"] }
+
+[[def]]
+id = "leftovers/sam_jollof"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/sam_fridge"]]
+components."base:Name" = { text = "jollof rice" }
+components."base:Mass" = { mg = 700000 }
+components."food:Aged" = { hours = 16.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/sam", at = "place/cafe_flat_kitchen", when = "2026-05-31T15:00", from = ["food:ingredient/rice", "food:ingredient/canned_tomatoes", "food:ingredient/bell_pepper"] }
+
+[[def]]
+id = "leftovers/aisha_shakshuka"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/aisha_fridge"]]
+components."base:Name" = { text = "shakshuka" }
+components."base:Mass" = { mg = 500000 }
+components."food:Aged" = { hours = 15.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/aisha", at = "place/linden_kitchen", when = "2026-05-31T16:00", from = ["food:ingredient/egg", "food:ingredient/canned_tomatoes", "food:ingredient/bell_pepper"] }
+
+[[def]]
+id = "leftovers/aisha_tabbouleh"
+is_a = "food:ingredient/leftovers"
+relations = [["base:In", "object/aisha_fridge"]]
+components."base:Name" = { text = "tabbouleh" }
+components."base:Mass" = { mg = 450000 }
+components."food:Aged" = { hours = 39.0, temp_c = 90.0 }
+components."base:Origin" = { how = "left over", by = "person/aisha", at = "place/linden_kitchen", when = "2026-05-30T16:00", from = ["food:ingredient/bulgur", "food:ingredient/parsley", "food:ingredient/tomato", "food:ingredient/lemon"] }
