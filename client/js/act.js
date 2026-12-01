@@ -12,13 +12,14 @@ function verbOf(app, req) {
   );
 }
 
-/** What an offer reads as on a button. */
-function offerLabel(app, o) {
+/** Which verb an offer is, as `key`, and how it reads on a button. */
+function offerVerb(app, o) {
   const v = verbOf(app, o.request);
-  if (v) return { label: v.label, icon: v.icon };
-  if (o.at && o.at.kind === 'refs' && o.request.action === 'base:speak') return { label: 'talk about it', icon: 'mdi:chat' };
-  const a = app.composer.actionVerbs.get(o.request.action);
-  return a || { label: o.request.action, icon: '' };
+  if (v) return { key: v.key, label: v.label, icon: v.icon };
+  const action = o.request.action;
+  if (o.at && o.at.kind === 'refs' && action === 'base:speak') return { key: `${action}|refs`, label: 'talk about it', icon: 'mdi:chat' };
+  const a = app.composer.actionVerbs.get(action);
+  return { key: action, ...(a || { label: action, icon: '' }) };
 }
 
 /** A thing's card: what the player perceives and knows of it, and what they might do with it. */
@@ -32,9 +33,9 @@ export function cardView(app, id, offers) {
   const seen = new Set();
   const buttons = [];
   offers.forEach((o, i) => {
-    const { label, icon: ic } = offerLabel(app, o);
-    if (seen.has(label)) return;
-    seen.add(label);
+    const { key, label, icon: ic } = offerVerb(app, o);
+    if (seen.has(key)) return;
+    seen.add(key);
     buttons.push(`<button class="act ${o.ok ? 'ok' : 'open'}" data-offer="${i}">${icon(ic)}${esc(label)}${o.ok ? '' : '<span class="more-dots">…</span>'}</button>`);
   });
   const acts = `<div class="menu-sec acts">${buttons.join('')}</div>`;
@@ -46,6 +47,6 @@ export function talkMenu(app, verbs, offer, id, reply = false) {
   app.menuOffer = { offer, id };
   const name = app.thingHtml(id);
   return `<div class="card"><div class="card-head">${reply ? 'Answer' : 'Talk to'} ${name}</div><div class="menu-sec acts talk">${verbs
-    .map((v) => `<button class="act ${v.sexual ? 'sexual' : ''}" data-talk="${esc(v.key)}">${icon(v.icon)}${esc(v.label)}${v.via ? `<small>${esc(v.via)}</small>` : ''}</button>`)
+    .map((v) => `<button class="act ${v.sexual ? 'sexual' : ''}" data-talk="${esc(v.key)}">${icon(v.icon)}${esc(v.label)}</button>`)
     .join('')}</div></div>`;
 }

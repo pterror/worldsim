@@ -6,7 +6,7 @@
 // player's referents (what they perceive, carry, know), filtered by the slot's names. Actions without a
 // form get open slots (any targets, any refs, free params), so nothing a mod defines is out of reach.
 
-import { esc, entLink, fmtDur, fmtNum, nsOf } from "./present.js";
+import { esc, entLink, fmtDur, fmtNum } from "./present.js";
 import { actionLabel, defLabel } from './world.js';
 import { morph } from './morph.js';
 import * as build from './build.js';
@@ -118,13 +118,6 @@ export class Composer {
           sexual: a.sexual,
         });
       }
-    }
-    // Verbs that read the same (a speech act defined by two mods) are told apart by the defining mod.
-    const count = new Map();
-    for (const v of verbs) count.set(v.label, (count.get(v.label) || 0) + 1);
-    for (const v of verbs) {
-      const def = Object.values(v.fixed)[0];
-      if (count.get(v.label) > 1 && typeof def === 'string') v.via = nsOf(def);
     }
     this.verbs = verbs;
   }
@@ -344,11 +337,9 @@ export class Composer {
       const out = [];
       for (const v of this.verbs) {
         const s = score(q, v.label);
-        const s2 = v.via ? score(q, `${v.via} ${v.label}`) - 1 : -Infinity;
-        const best = Math.max(s, s2);
-        if (best > -Infinity) out.push({ kind: 'verb', verb: v, score: best });
+        if (s > -Infinity) out.push({ kind: 'verb', verb: v, score: s });
       }
-      out.sort((a, b) => b.score - a.score || (a.verb.via ? 1 : 0) - (b.verb.via ? 1 : 0) || a.verb.label.localeCompare(b.verb.label));
+      out.sort((a, b) => b.score - a.score || a.verb.label.localeCompare(b.verb.label));
       return out.slice(0, MAX_CANDS);
     }
     const slot = this.slots[this.active];
@@ -774,7 +765,7 @@ export class Composer {
         if (c.kind === 'verb')
           return `<button class="cand ${hl} ${c.verb.sexual ? 'sexual' : ''}" data-c="cand" data-i="${i}">${icon(c.verb.icon)}<b>${esc(
             c.verb.label,
-          )}</b>${c.verb.via ? `<small>${esc(c.verb.via)}</small>` : ''}</button>`;
+          )}</b></button>`;
         const note = c.note || c.group;
         const label = c.kind === 'ent' ? this.app.thingHtml(c.id) : `<b>${esc(c.label)}</b>`;
         return `<button class="cand ${hl}" data-c="cand" data-i="${i}">${label}${c.count > 1 ? `<span class="count">×${c.count}</span>` : ''}${
