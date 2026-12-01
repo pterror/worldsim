@@ -2,15 +2,15 @@
 
 [[def]]
 id = "verb/cry"
-components."base:Verb" = { action = "mind:cry", label = "cry", icon = "mdi:emoticon-cry", group = "base:verbs/mind", rank = 50 }
+components."base:Verb" = { action = "mind:cry", label = "cry", icon = "mdi:emoticon-cry" }
 
 [[def]]
 id = "verb/reminisce"
-components."base:Verb" = { action = "mind:reminisce", label = "reminisce", icon = "mdi:head-heart", group = "base:verbs/mind", rank = 80 }
+components."base:Verb" = { action = "mind:reminisce", label = "reminisce", icon = "mdi:head-heart" }
 
 [[def]]
 id = "verb/compose"
-components."base:Verb" = { action = "mind:compose", label = "write something", icon = "mdi:pencil", group = "base:verbs/mind", rank = 60 }
+components."base:Verb" = { action = "mind:compose", label = "write something", icon = "mdi:pencil" }
 
 [[def]]
 id = "reason/no_mind"

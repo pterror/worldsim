@@ -3,8 +3,7 @@
 //! - [`Look`] on a kind (or a thing): its icon, colour, tags and prose description. Kinds inherit it, so a
 //!   setting's groceries get the look of the food kinds they are `is_a`.
 //! - [`TagDef`] on a tag def (`food:tag/vegetable`): how the tag reads and looks.
-//! - [`Verb`] on a def: how an action reads to a person (`body:pee` is "pee"), its icon, the group of
-//!   verbs it belongs to (a def with [`TagDef`]) and how prominent it is among them.
+//! - [`Verb`] on a def: how an action reads to a person (`body:pee` is "pee") and its icon.
 //! - [`Reason`] on a def: what a refusal code means to the person refused ("You can't reach that.").
 //!
 //! None of these are matched on: identity stays with ids, codes and def ids.
@@ -50,12 +49,6 @@ pub struct Verb {
     pub label: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub icon: String,
-    /// A def with [`TagDef`] naming the group of verbs this belongs to.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub group: Option<Ent>,
-    /// How prominent it is in its group: higher first. Everyday verbs are high, rare ones low.
-    #[serde(default)]
-    pub rank: i32,
 }
 
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
@@ -86,19 +79,11 @@ pub fn tag(sim: &Sim, def: Ent) -> Option<Rich> {
     )
 }
 
-/// Every verb presentation, with the group's own presentation resolved.
-pub fn verbs(sim: &Sim) -> Vec<(Verb, Option<TagDef>)> {
+/// Every verb presentation.
+pub fn verbs(sim: &Sim) -> Vec<Verb> {
     let mut out = Vec::new();
     sim.world.each_entity::<&Verb>(|_, v| out.push(v.clone()));
-    out.into_iter()
-        .map(|v| {
-            let g = v
-                .group
-                .filter(|g| sim.is_alive(*g))
-                .and_then(|g| g.view(&sim.world).try_cloned::<&TagDef>());
-            (v, g)
-        })
-        .collect()
+    out
 }
 
 /// What a refusal means to the person refused, if any mod says.

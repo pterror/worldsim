@@ -169,7 +169,7 @@ components."base:Look" = { icon = "mdi:key-chain" }
 
 [[def]]
 id = "verb/hold"
-components."base:Verb" = { action = "base:hold", label = "hold", icon = "mdi:hand-back-right", group = "verbs/things", rank = 60 }
+components."base:Verb" = { action = "base:hold", label = "hold", icon = "mdi:hand-back-right" }
 
 [[def]]
 id = "reason/hands_full"

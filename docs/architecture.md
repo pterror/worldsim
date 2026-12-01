@@ -142,10 +142,10 @@ Areas meet through these, not through each other.
 | Module | Provides |
 | --- | --- |
 | `life` | `Person`, `Born` (age is derived, never stored), `PersonName`, `Name` (display only), `Pronouns` (with what someone of a body plan is called young and grown: `noun`), `ADULT_AGE_YEARS`; signal `Birth { child, mother, father }`, emitted by whoever creates a newborn |
-| `body` | Data-defined `BodyPlan`s: trees of parts of a `PartKind`, each with named features (landmarks such as `areola`, `inframammary_fold`, `waist`). Parts are entities that inherit from their kind. `Regions` on a plan names its areas head to foot (head, upper body, hands, feet…) by part keys, for laying out what is on a body; `Figure` on a plan places each part in a cell of a schematic figure facing the viewer, which clients draw what is on a body over |
-| `space` | `Place`, the exclusive `(In, container)` relation (places nest: a town holds streets and buildings, a building its floors (`Storey`) and rooms; things are in places, containers or people), `Exits` with walking distances between the places people stand in, routing (`route`, and `distances` to many targets from one search; a place holding places is reached at the first place within it, `arrives`); `contents` (an index kept by observers, cheap to call); room kinds (`kind_of`, `is_kind`: a room `is_a` a kind such as `base:room/kitchen`), `rooms`, `entrances`, `unit_of` (the house or flat a room keeps things for); `Belongs { rooms }` on kinds and `settle`/`room_for` to put what is loose in a building in the room it belongs in, with `add_placement` rules choosing among rooms of a kind (society: someone's things in their room). `In` does not fragment flecs tables (one table per container cost megabytes), so it is not in an entity's type: read it with `container`, not by iterating the type |
+| `body` | Data-defined `BodyPlan`s: trees of parts of a `PartKind`, each with named features (landmarks such as `areola`, `inframammary_fold`, `waist`). Parts are entities that inherit from their kind |
+| `space` | `Place`, the exclusive `(In, container)` relation (places nest: a town holds streets and buildings, a building its rooms, or flats holding rooms; things are in places, containers or people), `Exits` with walking distances between the places people stand in, routing (`route`, and `distances` to many targets from one search; a place holding places is reached at the first place within it, `arrives`); `contents` (an index kept by observers, cheap to call); room kinds (`kind_of`, `is_kind`: a room `is_a` a kind such as `base:room/kitchen`), `rooms`, `entrances`, `unit_of` (the house or flat a room keeps things for); `Belongs { rooms }` on kinds and `settle`/`room_for` to put what is loose in a building in the room it belongs in, with `add_placement` rules choosing among rooms of a kind (society: someone's things in their room). `In` does not fragment flecs tables (one table per container cost megabytes), so it is not in an entity's type: read it with `container`, not by iterating the type |
 | `matter` | `Item`, `Material`, `(MadeOf, material)`, `Mass` (mg), `Volume` (µl), `Container`, and `Stock` to fill containers from data; `Measure` on kinds (by count, mass, volume or share of a pack; `amount_words`, `pack_words`): the amount is always the mass, said in the units people use; `Make { brand, model }`, `Wear { level }` (0 new to 1 worn out), `Specs` (what a buyer reads, for what no area models) and `Origin { how, by, at, when, of, from }` (where a thing came from: made, left over, bought; what went into it) |
-| `rooms` | Buildings at variable resolution: `Layout` (floors, rooms by key and kind, the ways between them, the entry) and the transition `base:rooms` between a building as one place and as its floors and rooms, conserving every thing and person inside; `WasIn` remembers each one's room while folded; refined within one exit of an external agent (`update_resolution`); a room holding state of its own beyond its kind's is not folded |
+| `rooms` | Buildings at variable resolution: `Layout` (rooms by key and kind, the ways between them, the entry) and the transition `base:rooms` between a building as one place and as its rooms, conserving every thing and person inside; `WasIn` remembers each one's room while folded; refined within one exit of an external agent (`update_resolution`); a room holding state of its own beyond its kind's is not folded |
 | `closure` | Containers that open and close: `Closure { open }`, the actions `base:open` and `base:close` (a click on such a container does one), `reach_into` (an act involving something in closed containers opens and closes them, and whoever is there sees inside), `Glimpses` (what each person last saw inside each container; `look_in`, `remembered`), signal `Toggled` |
 | `carry` | How what a person has on them is held: `Dims` (mm) on kinds, `Strap { on: hand/shoulder/back }`, a container's `Opening { mm, depth_mm }`, a body part kind's `Cavity { feature, sexual }`; `Carried { how: left/right/both/shoulder/back/arms/inside, part, feature }` on everything directly in a person that no placement source claims (`add_placement`: clothing claims what is worn), kept by `settle` (a free hand by the thing's `load`, else a strap slot, else a carried bag or pocket it `fits_in`, else the arms); hands (`hands`, `free_hands`, `add_unusable_hand`), `set_hands(action, n)` with the `base:hands_full` constraint, `keep`/`receive` for giving someone something, `at_hand` (what one can get at: held, in bags and pockets), `base:hold` (between hands, onto a shoulder or back) |
 | `quantity` | `Level` (a number changing at a rate between events, evaluated lazily, with predicted threshold crossings), `Mag` and `compare` for order-of-magnitude judgements |
@@ -156,7 +156,7 @@ Areas meet through these, not through each other.
 | `refer` | Referents: what an agent can name in a request (here, carried, nearby, inside containers as far as they know what is in them; mods add what it knows) |
 | `perceive` | The knowledge layer: `Percept`s, what an agent perceives and knows of something (how they name it, its look, prose, facts at a glance or in detail, where on a body it sits, how much of what is inside it they know and what they know is inside it, `inside`), from views and access sources registered by the mods that own the state |
 | `rich` | Rich text as data: strings, sequences and spans carrying references, icons, colours, tones, emphasis, glow, tooltips, felt magnitudes and the look of tags. No markup to parse |
-| `present` | Presentation data: `Look` (icon, colour, tags, prose) on kinds and things, `TagDef`s, `Verb`s (how an action or speech act reads, its icon, group and rank), `Reason`s (what a refusal code means to the person refused), and phrasers that word requests |
+| `present` | Presentation data: `Look` (icon, colour, tags, prose) on kinds and things, `TagDef`s, `Verb`s (how an action or speech act reads, and its icon), `Reason`s (what a refusal code means to the person refused), and phrasers that word requests |
 | `interact` | Offers: what an actor might do with a thing, weighted, the obvious thing first (its primary interaction) |
 | `population` | `Population` (coarse people by body plan and birth year) and the `base:population` transition; refines near external agents |
 | `access` | `permitted(who, thing)`: whether someone may use an object or enter a place; mods that model ownership, tenancy or invitations add forbidding rules (`add_rule`). Normative, not physical: locks are `agency::add_constraint`s |
@@ -265,9 +265,8 @@ Areas meet through these, not through each other.
   `components."base:Look" = { icon = "mdi:pot", color = "#…", tags = ["food:tag/cookware"], prose = [...] }` (kinds
   inherit it); tags are defs with `base:TagDef { label, icon, color }`; mods with many kinds present them by a
   property instead (`clothing:Presentation` by garment role, jewelry kind and colour name; `food:Presentation` by
-  category). Verbs are presented with `base:Verb { action, with?, label, icon, group, rank }` defs (`with` names a
-  speech act or other def the verb fixes; `group` a `base:verbs/…` def with a `TagDef`; higher `rank` is more
-  everyday). A phraser (`present::add_phraser(sim, |sim, actor, req| -> Option<Rich>)`) words requests whose
+  category). Verbs are presented with `base:Verb { action, with?, label, icon }` defs (`with` names a
+  speech act or other def the verb fixes). A phraser (`present::add_phraser(sim, |sim, actor, req| -> Option<Rich>)`) words requests whose
   content a mod understands: social words speech acts as the speaker would say them. **Icons** are Iconify icons
   bundled per mod: `node docs/tools/icons.mjs <iconify-json-dir>` writes each mod's `icons.json` with the icons
   its data and code name (and `client/icons.json` for the client's own); the server serves them by name, so
@@ -397,7 +396,6 @@ The sexual parts of the simulation never involve minors. It is enforced as state
    classifiers, guards; subscribe to `Appeared`, `Leaving` and action signals; register transitions; insert
    any registry other mods should extend as a resource.
 3. Put setting content in `data/`: kinds, materials, properties on base defs.
-4. Test against the fixture pattern in `mods/base/tests` or the full world through `worldsim_server::load_world`.
 
 ## Protocol
 
@@ -408,7 +406,7 @@ pushes it caused.
 
 | Request | Reply |
 | --- | --- |
-| `{"type":"hello","protocol":1}` | `welcome`: `protocol`, `time`, `mods`, `names` (every component, tag and relation with its kind), `actions` (each `id`, `sexual`, `wakeable`, `form`), `kinds` (named param kinds), `verbs` (each `action`, `with`?, `label`, `icon`, `group` `{label, icon, color}`, `rank`) |
+| `{"type":"hello","protocol":1}` | `welcome`: `protocol`, `time`, `mods`, `names` (every component, tag and relation with its kind), `actions` (each `id`, `sexual`, `wakeable`, `form`), `kinds` (named param kinds), `verbs` (each `action`, `with`?, `label`, `icon`) |
 | `{"type":"time"}` | `time` |
 | `{"type":"get","entities":[…]}` | `entities`: each `{"id","def"?,"components":{name: value},"relations":[[name, target]],"inherited"?:[names]}`; `inherited` lists the components it has only through its kind |
 | `{"type":"query","with":[names],"in":e?}` | `matches`: ids having every named component/tag, directly in `in` if given |
@@ -438,27 +436,21 @@ changed, in `get` form). Errors are `{"type":"error","message"}`.
 
 `client/` is served by `worldsim-server serve`. It plays one person in first person and shows only what that
 person perceives and knows, from percepts, in their terms; raw components are read only for how things nest
-and which slots they fit, and appear only in the inspector. A section with nothing in it is not shown, and
-what one takes in at a glance shows while the rest (prose, details, tags) is in tooltips and cards. The top
-bar holds the clock, what the player is doing, and time control (carry on while doing something, or wait an
-amount: waiting is `base:wait`, so being addressed wakes the player). The left panel is the player: how they
-feel, their body as a figure of its parts (`base:Figure`; `base:Regions` where a plan has none) showing on
-each part the icons of what is there (worn things, jewelry, hair, what is held or inside, marks and wounds),
-which a click on a part lists outermost first, what they carry (each thing where it is, in a hand, over a
-shoulder or inside them, with what is in it, and what is in their pockets), and their body's description
-folded. The middle panel is the place: where it is in its building (the places it is within, then the
-building's floors and rooms the player knows, each a click away), its
-name, look and description, the people there (each named as the player knows them, with what they are doing
-and what shows), and the things there, grouped, with what the player knows is inside containers. The right
-panel is what calls for attention: what was said to the player (in words), ways out, the verb palette (every
-verb by group; groups and verbs sized by what the situation proposes, what the player does often and how
-everyday each is), and the requests an NPC in their place would weigh, in words. Clicking anything does its
-primary interaction; right-click or `⋯` opens its card (what the player knows of it and every offer, the
-obvious first). The composer at the bottom builds any request: choose a verb from the palette, a card, or by
-typing it and a space, and its parts read as a sentence (`cook [recipe] for [whom]`) with the active part's
-candidates as buttons; Tab moves to the next part and names it. Everything updates in place from `changes`
-and `signals`; nothing is a log. The inspector (`I`) is the omniscient view of anyone or anything, kept
-visibly apart and naming everything by its own name.
+and which slots they fit, and appear only in the inspector. A section with nothing in it is not shown. Things
+show by name; what the player knows of them (prose, facts, tags) is in tooltips and cards. The top bar holds
+the clock, what the player is doing, and time control (carry on while doing something, or wait an amount:
+waiting is `base:wait`, so being addressed wakes the player). The left panel is the player: how they feel,
+and what they carry (each thing where it is, in a hand, over a shoulder or inside them, with what is in it,
+and what is in their pockets); the rest of what they know of themselves is in their own tooltip and card. The
+middle panel is the place: the places it is within, its name, look and description, the people there (each
+named as the player knows them, with what they are doing), and the things there, grouped, with what the player
+knows is inside containers. The right panel holds what was said to the player (in words) and the ways out.
+Clicking anything does its primary interaction; right-click or `⋯` opens its card (what the player knows of it
+and every offer). The composer at the bottom builds any request: choose a verb from a card or by typing it and
+a space, and its parts read as a sentence (`cook [recipe] for [whom]`) with the active part's candidates as
+buttons; Tab moves to the next part and names it. Everything updates in place from `changes` and `signals`;
+nothing is a log. The inspector (`I`) is the omniscient view of anyone or anything, kept visibly apart and
+naming everything by its own name.
 
 The character creator (`js/creator.js`, `openCreator(app)`; reached from choosing who to play) makes a new person
 to play in steps, every choice a button, swatch or slider with "chance" (the world decides) and "surprise me":

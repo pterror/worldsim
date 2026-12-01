@@ -4,7 +4,7 @@
 //! container, which is a place (a room in a building in a town), an object (a fridge, a bag) or a person
 //! (what they carry). Places connect to each other through [`Exits`] with walking distances.
 //!
-//! Places nest: a town holds buildings, a building its floors ([`Storey`]), a floor its rooms. People stand
+//! Places nest: a town holds buildings, a building its rooms (or flats, which hold rooms). People stand
 //! in the innermost places, which are the ones exits join; a place that holds other places is reached by
 //! reaching any place within it, so going to a house means arriving at the first of its rooms on the way.
 //! A room is an instance of a room kind (a prefab place such as `base:room/kitchen`), which gives it its
@@ -41,12 +41,6 @@ pub struct Exit {
 #[derive(Component, Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 pub struct Exits {
     pub list: Vec<Exit>,
-}
-
-/// On a place that is one level of a building: 0 is the ground floor, negative below ground.
-#[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Default)]
-pub struct Storey {
-    pub n: i32,
 }
 
 /// On a kind of thing: the kinds of room it is kept in, the likeliest first (a toilet in a bathroom or a
@@ -223,32 +217,21 @@ pub fn room_for(sim: &Sim, building: Ent, thing: Ent) -> Option<Ent> {
         .or(rooms.first().copied())
 }
 
-/// The unit a place is part of for keeping things: the nearest place from it outwards that is not a floor
-/// (a house for its floors' rooms, a flat for its own rooms).
-/// The outermost place (the town) is no one's unit: a place directly in it is its own.
+/// The unit a place is part of for keeping things: the place itself when it holds places, else the place
+/// holding it (a house for its rooms, a flat for its own rooms). The outermost place (the town) is no one's
+/// unit: a place directly in it is its own.
 pub fn unit_of(sim: &Sim, place: Ent) -> Ent {
-    let is_floor = |p: Ent| p.view(&sim.world).has(Storey::id());
-    if !is_floor(place) && !sub_places(sim, place).is_empty() {
+    if !sub_places(sim, place).is_empty() {
         return place;
     }
-    let mut cur = place;
-    for _ in 0..16 {
-        let Some(c) = container(sim, cur).filter(|c| is_place(sim, *c)) else {
-            break;
-        };
-        if container(sim, c).filter(|o| is_place(sim, *o)).is_none() {
-            break;
-        }
-        cur = c;
-        if !is_floor(c) {
-            return c;
-        }
+    match container(sim, place).filter(|c| is_place(sim, *c)) {
+        Some(c) if container(sim, c).is_some_and(|o| is_place(sim, o)) => c,
+        _ => place,
     }
-    cur
 }
 
 /// Puts what is loose in `building` where it belongs: things and people directly in a place within it that
-/// holds places (the building, a floor, a flat) go to rooms of their unit ([`unit_of`]). What is already in
+/// holds places (the building, a flat) go to rooms of their unit ([`unit_of`]). What is already in
 /// a room stays there.
 pub fn settle(sim: &Sim, building: Ent) {
     if sub_places(sim, building).is_empty() {

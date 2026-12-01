@@ -10,7 +10,7 @@ import { World } from './world.js';
 import { morph } from './morph.js';
 import { Composer, parseNumber } from './compose.js';
 import { Inspector } from './inspector.js';
-import { topbar, selfView, hereView, asideView, refusalNotice } from './views.js';
+import { topbar, selfView, hereView, asideView, refusalNotice, factList } from './views.js';
 import { esc } from './present.js';
 import { icon, initIcons } from './icons.js';
 import { bindTips, rich } from './rich.js';
@@ -21,7 +21,6 @@ const PROTOCOL = 1;
 /** The longest a single "continue" runs before giving control back, even if nothing calls for the player. */
 const TURN_LIMIT_MS = 24 * 3_600_000;
 const STORAGE_KEY = 'worldsim.as';
-const USAGE_KEY = 'worldsim.usage';
 /** How long something said to the player stays waiting for an answer. */
 const ADDRESSED_FRESH_MS = 2 * 3_600_000;
 /** Referent sources whose things are in front of the player or on them, and so perceived. */
@@ -37,7 +36,6 @@ class App {
     this.placeChain = [];
     this.here = [];
     this.byContainer = new Map();
-    this.options = [];
     this.addressed = [];
     this.leftRecently = [];
     this.perceived = new Map();
@@ -47,9 +45,7 @@ class App {
     this.phrases = new Map();
     this.notice = null;
     this.running = false;
-    this.open = new Set();
     this.card = null;
-    this.usage = storageJson(USAGE_KEY) || {};
     this.inspector = new Inspector(this);
     this.el = {
       top: document.getElementById('top'),
@@ -210,21 +206,10 @@ class App {
       this.render();
       return false;
     }
-    this.used(request);
     this.notice = null;
     this.closeMenu();
     await this.turn({ type: 'advance', until: 'input', ms: TURN_LIMIT_MS });
     return true;
-  }
-
-  /** Counts a verb as used, so that what this player does often is offered more prominently. */
-  used(request) {
-    const v = this.composer.verbs.find(
-      (x) => x.action === request.action && Object.entries(x.fixed).every(([k, y]) => request.params && request.params[k] === y),
-    );
-    if (!v) return;
-    this.usage[v.key] = (this.usage[v.key] || 0) + 1;
-    storageSet(USAGE_KEY, JSON.stringify(this.usage));
   }
 
   async wait(minutes) {
@@ -251,9 +236,8 @@ class App {
   /** Re-reads what the player perceives: their place, what is in it, what they carry, nearby places. */
   async refresh() {
     const w = this.world;
-    const [refs, options, me] = await Promise.all([
+    const [refs, me] = await Promise.all([
       this.req({ type: 'referents' }),
-      this.req({ type: 'options' }),
       this.req({ type: 'get', entities: [w.player] }),
     ]);
     me.entities.forEach((e) => w.put(e));
@@ -262,7 +246,6 @@ class App {
       return { id: r.entity.id, source: r.source, labels: r.labels || [r.source] };
     });
     this.referentById = new Map(this.referents.map((r) => [r.id, r]));
-    this.options = options.options;
     this.addressed = this.addressed.filter((a) => w.now - a.at < ADDRESSED_FRESH_MS);
     this.composer.choices.clear();
 
@@ -287,11 +270,10 @@ class App {
     this.placeChain = placeIdx < 0 ? [] : chain.slice(placeIdx);
     this.here = this.byContainer.get(this.place) || [];
 
-    // Entities that what is shown names (in suggestions, in what people here are doing or said) but that are
-    // not otherwise known yet, so they show by name.
+    // Entities that what is shown names (in what people here are doing or said) but that are not otherwise
+    // known yet, so they show by name.
     const named = new Set();
     const addReq = (r) => r && [...(r.targets || []), ...(r.refs || [])].forEach((x) => named.add(x));
-    this.options.forEach(addReq);
     for (const id of this.here) addReq(w.comp(w.get(id), 'base:Doing')?.request);
     for (const a of this.addressed) [a.speaker, ...(a.to || []), ...(a.about || [])].forEach((x) => named.add(x));
     for (const s of this.perceived.values()) if (s.said) [...(s.said.data.to || []), ...(s.said.data.about || [])].forEach((x) => named.add(x));
@@ -301,37 +283,17 @@ class App {
       got.entities.forEach((e) => w.put(e));
     }
 
-    // The building the player is in (the outermost place below the world's root) and the places of it they
-    // know, with every place between them and it, so it can be shown as floors and rooms.
-    this.building = this.placeChain.length >= 3 ? this.placeChain[this.placeChain.length - 2] : undefined;
-    this.buildingPlaces = new Set();
-    if (this.building !== undefined) {
-      const known = [this.place, ...this.referents.map((r) => r.id).filter((id) => w.has(w.get(id), 'base:Place'))];
-      for (const id of known) {
-        const path = [];
-        let cur = id;
-        for (let i = 0; i < 8 && cur !== undefined && cur !== this.building; i++) {
-          path.push(cur);
-          let e = w.get(cur);
-          if (!e) e = w.put((await this.req({ type: 'get', entities: [cur] })).entities[0]);
-          cur = w.container(e);
-        }
-        if (cur === this.building) path.forEach((x) => this.buildingPlaces.add(x));
-      }
-    }
-
     // What the player perceives: themselves, where they are, what is there and on them, the ways out, and the
     // places they are within.
     const exits = (w.comp(w.get(this.place), 'base:Exits')?.list || []).map((x) => x.to);
-    const seen = new Set([w.player, ...(this.place !== undefined ? [this.place] : []), ...exits, ...this.placeChain, ...this.buildingPlaces]);
+    const seen = new Set([w.player, ...(this.place !== undefined ? [this.place] : []), ...exits, ...this.placeChain]);
     for (const r of this.referents) if (r.labels.some((l) => PRESENT.has(l))) seen.add(r.id);
     for (const x of named) if (typeof x === 'number' && w.get(x)) seen.add(x);
-    const toPhrase = [...this.options];
+    const phrased = [];
     for (const id of [w.player, ...this.here]) {
       const d = w.comp(w.get(id), "base:Doing");
-      if (d) toPhrase.push(d.request);
+      if (d) phrased.push(d.request);
     }
-    const phrased = toPhrase;
     if (phrased.length) {
       const ph = await this.req({ type: "phrase", requests: phrased });
       this.phrases = new Map(phrased.map((r, i) => [JSON.stringify(r), ph.phrases[i]]).filter(([, x]) => x));
@@ -339,8 +301,6 @@ class App {
     const p = await this.req({ type: 'perceive', entities: [...seen] });
     w.percepts = new Map(p.entities.map((x) => [x.id, { prose: [], facts: [], tags: [], access: "none", ...x }]));
 
-    const body = w.comp(w.get(w.player), 'base:Body');
-    if (body && body.plan && !w.get(body.plan)) (await this.req({ type: 'get', entities: [body.plan] })).entities.forEach((e) => w.put(e));
     if (this.inspector.open) await this.inspector.reload();
   }
 
@@ -365,17 +325,13 @@ class App {
     return `${icon(p.icon, p.color)}<span>${rich(p.name)}</span>`;
   }
 
-  /** Everything the player knows of something beyond what shows at a glance, for a tooltip. */
+  /** Everything the player knows of something, for a tooltip. */
   tipOf(id) {
     const p = this.percept(id);
     if (!p) return '';
-    const facts = p.facts.filter((f) => f.weight === 'detail');
     const prose = p.prose.map((x) => `<p>${rich(x)}</p>`).join('');
     const tags = p.tags.length ? `<p class="tags">${p.tags.map(rich).join('')}</p>` : '';
-    const dl = facts.length
-      ? `<dl class="kv">${facts.map((f) => (f.label ? `<dt>${esc(f.label)}</dt><dd>${rich(f.value)}</dd>` : `<dd class="whole">${rich(f.value)}</dd>`)).join('')}</dl>`
-      : '';
-    return `${prose}${tags}${dl}`;
+    return `${prose}${tags}${factList(p.facts)}`;
   }
 
   // ----- rendering --------------------------------------------------------------------------------
@@ -522,30 +478,6 @@ class App {
       }
       return;
     }
-    if ((el = on('[data-more]'))) {
-      el.closest('.menu-sec').classList.add('all');
-      return;
-    }
-    if ((el = on('[data-verb]'))) {
-      ev.preventDefault();
-      const v = this.composer.verbs.find((x) => x.key === el.getAttribute('data-verb'));
-      if (v) {
-        this.composer.setVerb(v);
-        this.composer.input.focus();
-      }
-      return;
-    }
-    if ((el = on('[data-part]'))) {
-      const part = el.getAttribute('data-part');
-      this.bodyPart = this.bodyPart === part ? null : part;
-      return this.render();
-    }
-    if ((el = on('[data-group]'))) {
-      const g = el.getAttribute('data-group');
-      if (this.open.has(g)) this.open.delete(g);
-      else this.open.add(g);
-      return this.render();
-    }
     if (!on('#menu')) this.closeMenu();
     if ((el = on('[data-inspect]'))) {
       ev.preventDefault();
@@ -567,12 +499,6 @@ class App {
     if (on('[data-inspector]')) return this.inspector.toggle();
     if (on('[data-continue]')) return this.turn({ type: 'advance', until: 'input', ms: TURN_LIMIT_MS });
     if ((el = on('[data-wait]'))) return this.wait(Number(el.getAttribute('data-wait')));
-    if ((el = on('[data-opt]'))) {
-      ev.preventDefault();
-      this.composer.load(this.options[Number(el.getAttribute('data-opt'))]);
-      return this.composer.input.focus();
-    }
-    if ((el = on('[data-optdo]'))) return this.perform(this.options[Number(el.getAttribute('data-optdo'))]);
     if ((el = on('[data-reply]'))) {
       const a = this.addressed[Number(el.getAttribute('data-reply'))];
       const r = el.getBoundingClientRect();
@@ -618,14 +544,6 @@ class App {
 function storageGet(k) {
   try {
     return localStorage.getItem(k);
-  } catch {
-    return null;
-  }
-}
-
-function storageJson(k) {
-  try {
-    return JSON.parse(storageGet(k) || 'null');
   } catch {
     return null;
   }

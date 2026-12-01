@@ -73,26 +73,10 @@ relations = [["base:In", "place/town"]]
 components."base:Name" = { text = "Kowalski's Corner Market" }
 
 [[def]]
-id = "place/market_ground"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/market_building"]]
-components."base:Name" = { text = "ground floor" }
-components."base:Storey" = { n = 0 }
-
-[[def]]
-id = "place/market_upstairs"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/market_building"]]
-components."base:Name" = { text = "first floor" }
-components."base:Storey" = { n = 1 }
-
-[[def]]
 id = "place/corner_market"
 is_a = "base:room/shop_floor"
 tags = ["base:Place", "society:Lockable"]
-relations = [["base:In", "place/market_ground"]]
+relations = [["base:In", "place/market_building"]]
 components."base:Name" = { text = "Kowalski's Corner Market" }
 components."base:Exits".list = [{ to = "place/market_stockroom", distance_m = 8.0 }]
 components."society:Access" = { kind = "business", business = "biz/corner_market" }
@@ -102,7 +86,7 @@ components."society:Setting" = { privacy = "shared" }
 id = "place/market_stockroom"
 is_a = "base:room/stockroom"
 tags = ["base:Place"]
-relations = [["base:In", "place/market_ground"]]
+relations = [["base:In", "place/market_building"]]
 components."base:Name" = { text = "stockroom" }
 components."base:Exits".list = [{ to = "place/market_toilet", distance_m = 3.0 }]
 components."society:Access" = { kind = "staff", business = "biz/corner_market" }
@@ -112,7 +96,7 @@ components."society:Setting" = { privacy = "shared" }
 id = "place/market_toilet"
 is_a = "base:room/toilet"
 tags = ["base:Place"]
-relations = [["base:In", "place/market_ground"]]
+relations = [["base:In", "place/market_building"]]
 components."base:Name" = { text = "staff toilet" }
 components."society:Access" = { kind = "staff", business = "biz/corner_market" }
 
@@ -120,7 +104,7 @@ components."society:Access" = { kind = "staff", business = "biz/corner_market" }
 id = "place/kowalski_flat"
 is_a = "base:place/flat"
 tags = ["base:Place", "society:Lockable"]
-relations = [["base:In", "place/market_upstairs"]]
+relations = [["base:In", "place/market_building"]]
 components."base:Name" = { text = "the Kowalskis' flat" }
 
 [[def]]
@@ -170,26 +154,10 @@ relations = [["base:In", "place/town"]]
 components."base:Name" = { text = "Rise Bakery" }
 
 [[def]]
-id = "place/bakery_ground"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/bakery_building"]]
-components."base:Name" = { text = "ground floor" }
-components."base:Storey" = { n = 0 }
-
-[[def]]
-id = "place/bakery_upstairs"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/bakery_building"]]
-components."base:Name" = { text = "first floor" }
-components."base:Storey" = { n = 1 }
-
-[[def]]
 id = "place/bakery"
 is_a = "base:room/shop_floor"
 tags = ["base:Place", "society:Lockable"]
-relations = [["base:In", "place/bakery_ground"]]
+relations = [["base:In", "place/bakery_building"]]
 components."base:Name" = { text = "Rise Bakery" }
 components."base:Exits".list = [
   { to = "place/bakehouse", distance_m = 6.0 },
@@ -202,20 +170,20 @@ components."society:Setting" = { privacy = "shared" }
 id = "place/bakehouse"
 is_a = "base:room/bakehouse"
 tags = ["base:Place"]
-relations = [["base:In", "place/bakery_ground"]]
+relations = [["base:In", "place/bakery_building"]]
 components."society:Access" = { kind = "staff", business = "biz/rise_bakery" }
 
 [[def]]
 id = "place/bakery_toilet"
 is_a = "base:room/toilet"
 tags = ["base:Place"]
-relations = [["base:In", "place/bakery_ground"]]
+relations = [["base:In", "place/bakery_building"]]
 
 [[def]]
 id = "place/bakery_flat"
 is_a = "base:place/flat"
 tags = ["base:Place", "society:Lockable"]
-relations = [["base:In", "place/bakery_upstairs"]]
+relations = [["base:In", "place/bakery_building"]]
 components."base:Name" = { text = "the flat above the bakery" }
 
 [[def]]
@@ -528,26 +496,10 @@ relations = [["base:In", "place/town"]]
 components."base:Name" = { text = "the Novaks' house" }
 
 [[def]]
-id = "place/novak_ground"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/novak_house"]]
-components."base:Name" = { text = "downstairs" }
-components."base:Storey" = { n = 0 }
-
-[[def]]
-id = "place/novak_upstairs"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/novak_house"]]
-components."base:Name" = { text = "upstairs" }
-components."base:Storey" = { n = 1 }
-
-[[def]]
 id = "place/novak_hall"
 is_a = "base:room/hall"
 tags = ["base:Place"]
-relations = [["base:In", "place/novak_ground"]]
+relations = [["base:In", "place/novak_house"]]
 components."base:Exits".list = [
   { to = "place/maple_street", distance_m = 20.0 },
   { to = "place/novak_kitchen", distance_m = 5.0 },
@@ -561,7 +513,7 @@ components."base:Exits".list = [
 id = "place/novak_kitchen"
 is_a = "base:room/kitchen"
 tags = ["base:Place"]
-relations = [["base:In", "place/novak_ground"]]
+relations = [["base:In", "place/novak_house"]]
 components."base:Exits".list = [
   { to = "place/novak_dining", distance_m = 3.0 },
   { to = "place/novak_garden", distance_m = 5.0 },
@@ -571,20 +523,20 @@ components."base:Exits".list = [
 id = "place/novak_living"
 is_a = "base:room/living_room"
 tags = ["base:Place"]
-relations = [["base:In", "place/novak_ground"]]
+relations = [["base:In", "place/novak_house"]]
 components."base:Name" = { text = "front room" }
 
 [[def]]
 id = "place/novak_dining"
 is_a = "base:room/dining_room"
 tags = ["base:Place"]
-relations = [["base:In", "place/novak_ground"]]
+relations = [["base:In", "place/novak_house"]]
 
 [[def]]
 id = "place/novak_wc"
 is_a = "base:room/toilet"
 tags = ["base:Place"]
-relations = [["base:In", "place/novak_ground"]]
+relations = [["base:In", "place/novak_house"]]
 components."base:Name" = { text = "downstairs toilet" }
 
 [[def]]
@@ -597,7 +549,7 @@ relations = [["base:In", "place/novak_house"]]
 id = "place/novak_landing"
 is_a = "base:room/landing"
 tags = ["base:Place"]
-relations = [["base:In", "place/novak_upstairs"]]
+relations = [["base:In", "place/novak_house"]]
 components."base:Exits".list = [
   { to = "place/novak_bedroom", distance_m = 3.0 },
   { to = "place/novak_spare", distance_m = 4.0 },
@@ -608,7 +560,7 @@ components."base:Exits".list = [
 id = "place/novak_bedroom"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
-relations = [["base:In", "place/novak_upstairs"]]
+relations = [["base:In", "place/novak_house"]]
 components."base:Name" = { text = "Anna and Josef's bedroom" }
 components."society:Setting" = { privacy = "intimate" }
 
@@ -616,14 +568,14 @@ components."society:Setting" = { privacy = "intimate" }
 id = "place/novak_spare"
 is_a = "base:room/study"
 tags = ["base:Place"]
-relations = [["base:In", "place/novak_upstairs"]]
+relations = [["base:In", "place/novak_house"]]
 components."base:Name" = { text = "box room" }
 
 [[def]]
 id = "place/novak_bathroom"
 is_a = "base:room/bathroom"
 tags = ["base:Place"]
-relations = [["base:In", "place/novak_upstairs"]]
+relations = [["base:In", "place/novak_house"]]
 
 # The Adeyemis: a terraced house, two floors.
 [[def]]
@@ -634,26 +586,10 @@ relations = [["base:In", "place/town"]]
 components."base:Name" = { text = "the Adeyemi house" }
 
 [[def]]
-id = "place/adeyemi_ground"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/adeyemi_house"]]
-components."base:Name" = { text = "downstairs" }
-components."base:Storey" = { n = 0 }
-
-[[def]]
-id = "place/adeyemi_upstairs"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/adeyemi_house"]]
-components."base:Name" = { text = "upstairs" }
-components."base:Storey" = { n = 1 }
-
-[[def]]
 id = "place/adeyemi_hall"
 is_a = "base:room/hall"
 tags = ["base:Place"]
-relations = [["base:In", "place/adeyemi_ground"]]
+relations = [["base:In", "place/adeyemi_house"]]
 components."base:Exits".list = [
   { to = "place/maple_street", distance_m = 25.0 },
   { to = "place/adeyemi_kitchen", distance_m = 5.0 },
@@ -665,7 +601,7 @@ components."base:Exits".list = [
 id = "place/adeyemi_kitchen"
 is_a = "base:room/kitchen"
 tags = ["base:Place"]
-relations = [["base:In", "place/adeyemi_ground"]]
+relations = [["base:In", "place/adeyemi_house"]]
 components."base:Name" = { text = "kitchen-diner" }
 components."base:Exits".list = [{ to = "place/adeyemi_garden", distance_m = 4.0 }]
 
@@ -673,7 +609,7 @@ components."base:Exits".list = [{ to = "place/adeyemi_garden", distance_m = 4.0 
 id = "place/adeyemi_living"
 is_a = "base:room/living_room"
 tags = ["base:Place"]
-relations = [["base:In", "place/adeyemi_ground"]]
+relations = [["base:In", "place/adeyemi_house"]]
 
 [[def]]
 id = "place/adeyemi_garden"
@@ -686,7 +622,7 @@ components."base:Name" = { text = "back yard" }
 id = "place/adeyemi_landing"
 is_a = "base:room/landing"
 tags = ["base:Place"]
-relations = [["base:In", "place/adeyemi_upstairs"]]
+relations = [["base:In", "place/adeyemi_house"]]
 components."base:Exits".list = [
   { to = "place/adeyemi_bedroom", distance_m = 3.0 },
   { to = "place/adeyemi_kids_room", distance_m = 4.0 },
@@ -697,7 +633,7 @@ components."base:Exits".list = [
 id = "place/adeyemi_bedroom"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
-relations = [["base:In", "place/adeyemi_upstairs"]]
+relations = [["base:In", "place/adeyemi_house"]]
 components."base:Name" = { text = "Kemi and Daniel's bedroom" }
 components."society:Setting" = { privacy = "intimate" }
 
@@ -705,7 +641,7 @@ components."society:Setting" = { privacy = "intimate" }
 id = "place/adeyemi_kids_room"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
-relations = [["base:In", "place/adeyemi_upstairs"]]
+relations = [["base:In", "place/adeyemi_house"]]
 components."base:Name" = { text = "Ayo and Tobi's room" }
 components."society:Setting" = { privacy = "intimate" }
 
@@ -713,7 +649,7 @@ components."society:Setting" = { privacy = "intimate" }
 id = "place/adeyemi_bathroom"
 is_a = "base:room/bathroom"
 tags = ["base:Place"]
-relations = [["base:In", "place/adeyemi_upstairs"]]
+relations = [["base:In", "place/adeyemi_house"]]
 
 # Linden Cottage: a single-storey cottage by the park, Dr Haddad's.
 [[def]]
@@ -780,7 +716,7 @@ relations = [["base:In", "place/linden_cottage"]]
 id = "place/cafe_flat"
 is_a = "base:place/flat"
 tags = ["base:Place", "society:Lockable"]
-relations = [["base:In", "place/cafe_upstairs"]]
+relations = [["base:In", "place/cafe_building"]]
 components."base:Name" = { text = "the flat above the café" }
 
 [[def]]
@@ -837,26 +773,10 @@ components."base:Exits".list = [
 components."society:Access" = { kind = "public" }
 
 [[def]]
-id = "place/block_ground"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/high_street_block"]]
-components."base:Name" = { text = "ground floor" }
-components."base:Storey" = { n = 0 }
-
-[[def]]
-id = "place/block_first"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/high_street_block"]]
-components."base:Name" = { text = "first floor" }
-components."base:Storey" = { n = 1 }
-
-[[def]]
 id = "place/flat_1a"
 is_a = "base:place/flat"
 tags = ["base:Place", "society:Lockable"]
-relations = [["base:In", "place/block_ground"]]
+relations = [["base:In", "place/high_street_block"]]
 components."base:Name" = { text = "flat 1A" }
 
 [[def]]
@@ -899,7 +819,7 @@ relations = [["base:In", "place/flat_1a"]]
 id = "place/flat_2a"
 is_a = "base:place/flat"
 tags = ["base:Place", "society:Lockable"]
-relations = [["base:In", "place/block_first"]]
+relations = [["base:In", "place/high_street_block"]]
 components."base:Name" = { text = "flat 2A" }
 
 [[def]]
@@ -942,7 +862,7 @@ relations = [["base:In", "place/flat_2a"]]
 id = "place/flat_2b"
 is_a = "base:place/flat"
 tags = ["base:Place", "society:Lockable"]
-relations = [["base:In", "place/block_first"]]
+relations = [["base:In", "place/high_street_block"]]
 components."base:Name" = { text = "flat 2B" }
 
 [[def]]

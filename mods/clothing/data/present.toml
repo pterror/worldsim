@@ -141,47 +141,47 @@ components."base:Look" = { icon = "mdi:needle" }
 
 [[def]]
 id = "verb/put_on"
-components."base:Verb" = { action = "clothing:put_on", label = "put on", icon = "mdi:tshirt-crew", group = "base:verbs/dress", rank = 100 }
+components."base:Verb" = { action = "clothing:put_on", label = "put on", icon = "mdi:tshirt-crew" }
 
 [[def]]
 id = "verb/take_off"
-components."base:Verb" = { action = "clothing:take_off", label = "take off", icon = "mdi:hanger", group = "base:verbs/dress", rank = 99 }
+components."base:Verb" = { action = "clothing:take_off", label = "take off", icon = "mdi:hanger" }
 
 [[def]]
 id = "verb/change"
-components."base:Verb" = { action = "clothing:change", label = "get changed", icon = "mdi:wardrobe", group = "base:verbs/dress", rank = 90 }
+components."base:Verb" = { action = "clothing:change", label = "get changed", icon = "mdi:wardrobe" }
 
 [[def]]
 id = "verb/adjust"
-components."base:Verb" = { action = "clothing:adjust", label = "adjust", icon = "mdi:tune", group = "base:verbs/dress", rank = 60 }
+components."base:Verb" = { action = "clothing:adjust", label = "adjust", icon = "mdi:tune" }
 
 [[def]]
 id = "verb/pierce"
-components."base:Verb" = { action = "clothing:pierce", label = "pierce", icon = "mdi:needle", group = "base:verbs/body", rank = 20 }
+components."base:Verb" = { action = "clothing:pierce", label = "pierce", icon = "mdi:needle" }
 
 [[def]]
 id = "verb/look"
-components."base:Verb" = { action = "clothing:look", label = "look at", icon = "mdi:eye", group = "base:verbs/talk", rank = 20 }
+components."base:Verb" = { action = "clothing:look", label = "look at", icon = "mdi:eye" }
 
 [[def]]
 id = "verb/put_away"
-components."base:Verb" = { action = "clothing:put_away", label = "put clothes away", icon = "mdi:wardrobe", group = "base:verbs/home", rank = 60 }
+components."base:Verb" = { action = "clothing:put_away", label = "put clothes away", icon = "mdi:wardrobe" }
 
 [[def]]
 id = "verb/wash"
-components."base:Verb" = { action = "clothing:wash", label = "do the laundry", icon = "mdi:washing-machine", group = "base:verbs/home", rank = 70 }
+components."base:Verb" = { action = "clothing:wash", label = "do the laundry", icon = "mdi:washing-machine" }
 
 [[def]]
 id = "verb/hand_wash"
-components."base:Verb" = { action = "clothing:hand_wash", label = "hand-wash", icon = "mdi:hand-wash", group = "base:verbs/home", rank = 40 }
+components."base:Verb" = { action = "clothing:hand_wash", label = "hand-wash", icon = "mdi:hand-wash" }
 
 [[def]]
 id = "verb/dry"
-components."base:Verb" = { action = "clothing:dry", label = "dry clothes", icon = "mdi:tumble-dryer", group = "base:verbs/home", rank = 50 }
+components."base:Verb" = { action = "clothing:dry", label = "dry clothes", icon = "mdi:tumble-dryer" }
 
 [[def]]
 id = "verb/mend"
-components."base:Verb" = { action = "clothing:mend", label = "mend", icon = "mdi:needle", group = "base:verbs/home", rank = 30 }
+components."base:Verb" = { action = "clothing:mend", label = "mend", icon = "mdi:needle" }
 
 # ----- what refusals mean ---------------------------------------------------------------------------------
 

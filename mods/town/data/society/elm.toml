@@ -39,12 +39,12 @@ tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
 components."base:Name" = { text = "Elm Estates, flat 1" }
 components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 18.0 }]
-components."base:Layout" = { entry = "hall", floors = [{ storey = 0, rooms = [
+components."base:Layout" = { entry = "hall", rooms = [
   { key = "hall", kind = "base:room/hall", ways = [{ to = "kitchen", distance_m = 3.0 }, { to = "bedroom", distance_m = 4.0 }, { to = "bathroom", distance_m = 2.0 }] },
   { key = "kitchen", kind = "base:room/kitchen", name = "kitchen and living room" },
   { key = "bedroom", kind = "base:room/bedroom" },
   { key = "bathroom", kind = "base:room/bathroom" },
-] }] }
+] }
 components."society:Dwelling".places = ["place/elm_flat_1"]
 components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 8 }
 components."society:Bills".lines = [
@@ -70,14 +70,14 @@ tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
 components."base:Name" = { text = "Elm Estates, flat 2" }
 components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 21.0 }]
-components."base:Layout" = { entry = "hall", floors = [{ storey = 0, rooms = [
+components."base:Layout" = { entry = "hall", rooms = [
   { key = "hall", kind = "base:room/hall", ways = [{ to = "kitchen", distance_m = 3.0 }, { to = "living", distance_m = 3.0 }, { to = "bedroom", distance_m = 4.0 }, { to = "small_bedroom", distance_m = 4.0 }, { to = "bathroom", distance_m = 2.0 }] },
   { key = "kitchen", kind = "base:room/kitchen" },
   { key = "living", kind = "base:room/living_room" },
   { key = "bedroom", kind = "base:room/bedroom" },
   { key = "small_bedroom", kind = "base:room/bedroom", name = "small bedroom" },
   { key = "bathroom", kind = "base:room/bathroom" },
-] }] }
+] }
 components."society:Dwelling".places = ["place/elm_flat_2"]
 components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 15 }
 components."society:Bills".lines = [
@@ -103,12 +103,12 @@ tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
 components."base:Name" = { text = "Elm Estates, flat 3" }
 components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 24.0 }]
-components."base:Layout" = { entry = "hall", floors = [{ storey = 0, rooms = [
+components."base:Layout" = { entry = "hall", rooms = [
   { key = "hall", kind = "base:room/hall", ways = [{ to = "kitchen", distance_m = 3.0 }, { to = "bedroom", distance_m = 4.0 }, { to = "bathroom", distance_m = 2.0 }] },
   { key = "kitchen", kind = "base:room/kitchen", name = "kitchen and living room" },
   { key = "bedroom", kind = "base:room/bedroom" },
   { key = "bathroom", kind = "base:room/bathroom" },
-] }] }
+] }
 components."society:Dwelling".places = ["place/elm_flat_3"]
 components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 22 }
 components."society:Bills".lines = [
@@ -134,14 +134,14 @@ tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
 components."base:Name" = { text = "Elm Estates, flat 4" }
 components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 27.0 }]
-components."base:Layout" = { entry = "hall", floors = [{ storey = 0, rooms = [
+components."base:Layout" = { entry = "hall", rooms = [
   { key = "hall", kind = "base:room/hall", ways = [{ to = "kitchen", distance_m = 3.0 }, { to = "living", distance_m = 3.0 }, { to = "bedroom", distance_m = 4.0 }, { to = "small_bedroom", distance_m = 4.0 }, { to = "bathroom", distance_m = 2.0 }] },
   { key = "kitchen", kind = "base:room/kitchen" },
   { key = "living", kind = "base:room/living_room" },
   { key = "bedroom", kind = "base:room/bedroom" },
   { key = "small_bedroom", kind = "base:room/bedroom", name = "small bedroom" },
   { key = "bathroom", kind = "base:room/bathroom" },
-] }] }
+] }
 components."society:Dwelling".places = ["place/elm_flat_4"]
 components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 1 }
 components."society:Bills".lines = [
@@ -167,12 +167,12 @@ tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
 components."base:Name" = { text = "Elm Estates, flat 5" }
 components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 30.0 }]
-components."base:Layout" = { entry = "hall", floors = [{ storey = 0, rooms = [
+components."base:Layout" = { entry = "hall", rooms = [
   { key = "hall", kind = "base:room/hall", ways = [{ to = "kitchen", distance_m = 3.0 }, { to = "bedroom", distance_m = 4.0 }, { to = "bathroom", distance_m = 2.0 }] },
   { key = "kitchen", kind = "base:room/kitchen", name = "kitchen and living room" },
   { key = "bedroom", kind = "base:room/bedroom" },
   { key = "bathroom", kind = "base:room/bathroom" },
-] }] }
+] }
 components."society:Dwelling".places = ["place/elm_flat_5"]
 components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 8 }
 components."society:Bills".lines = [
@@ -198,14 +198,14 @@ tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
 components."base:Name" = { text = "Elm Estates, flat 6" }
 components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 33.0 }]
-components."base:Layout" = { entry = "hall", floors = [{ storey = 0, rooms = [
+components."base:Layout" = { entry = "hall", rooms = [
   { key = "hall", kind = "base:room/hall", ways = [{ to = "kitchen", distance_m = 3.0 }, { to = "living", distance_m = 3.0 }, { to = "bedroom", distance_m = 4.0 }, { to = "small_bedroom", distance_m = 4.0 }, { to = "bathroom", distance_m = 2.0 }] },
   { key = "kitchen", kind = "base:room/kitchen" },
   { key = "living", kind = "base:room/living_room" },
   { key = "bedroom", kind = "base:room/bedroom" },
   { key = "small_bedroom", kind = "base:room/bedroom", name = "small bedroom" },
   { key = "bathroom", kind = "base:room/bathroom" },
-] }] }
+] }
 components."society:Dwelling".places = ["place/elm_flat_6"]
 components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 15 }
 components."society:Bills".lines = [
@@ -231,12 +231,12 @@ tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
 components."base:Name" = { text = "Elm Estates, flat 7" }
 components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 36.0 }]
-components."base:Layout" = { entry = "hall", floors = [{ storey = 0, rooms = [
+components."base:Layout" = { entry = "hall", rooms = [
   { key = "hall", kind = "base:room/hall", ways = [{ to = "kitchen", distance_m = 3.0 }, { to = "bedroom", distance_m = 4.0 }, { to = "bathroom", distance_m = 2.0 }] },
   { key = "kitchen", kind = "base:room/kitchen", name = "kitchen and living room" },
   { key = "bedroom", kind = "base:room/bedroom" },
   { key = "bathroom", kind = "base:room/bathroom" },
-] }] }
+] }
 components."society:Dwelling".places = ["place/elm_flat_7"]
 components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 22 }
 components."society:Bills".lines = [
@@ -262,14 +262,14 @@ tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
 components."base:Name" = { text = "Elm Estates, flat 8" }
 components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 39.0 }]
-components."base:Layout" = { entry = "hall", floors = [{ storey = 0, rooms = [
+components."base:Layout" = { entry = "hall", rooms = [
   { key = "hall", kind = "base:room/hall", ways = [{ to = "kitchen", distance_m = 3.0 }, { to = "living", distance_m = 3.0 }, { to = "bedroom", distance_m = 4.0 }, { to = "small_bedroom", distance_m = 4.0 }, { to = "bathroom", distance_m = 2.0 }] },
   { key = "kitchen", kind = "base:room/kitchen" },
   { key = "living", kind = "base:room/living_room" },
   { key = "bedroom", kind = "base:room/bedroom" },
   { key = "small_bedroom", kind = "base:room/bedroom", name = "small bedroom" },
   { key = "bathroom", kind = "base:room/bathroom" },
-] }] }
+] }
 components."society:Dwelling".places = ["place/elm_flat_8"]
 components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 1 }
 components."society:Bills".lines = [
@@ -295,12 +295,12 @@ tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
 components."base:Name" = { text = "Elm Estates, flat 9" }
 components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 42.0 }]
-components."base:Layout" = { entry = "hall", floors = [{ storey = 0, rooms = [
+components."base:Layout" = { entry = "hall", rooms = [
   { key = "hall", kind = "base:room/hall", ways = [{ to = "kitchen", distance_m = 3.0 }, { to = "bedroom", distance_m = 4.0 }, { to = "bathroom", distance_m = 2.0 }] },
   { key = "kitchen", kind = "base:room/kitchen", name = "kitchen and living room" },
   { key = "bedroom", kind = "base:room/bedroom" },
   { key = "bathroom", kind = "base:room/bathroom" },
-] }] }
+] }
 components."society:Dwelling".places = ["place/elm_flat_9"]
 components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 8 }
 components."society:Bills".lines = [
@@ -326,14 +326,14 @@ tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
 components."base:Name" = { text = "Elm Estates, flat 10" }
 components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 45.0 }]
-components."base:Layout" = { entry = "hall", floors = [{ storey = 0, rooms = [
+components."base:Layout" = { entry = "hall", rooms = [
   { key = "hall", kind = "base:room/hall", ways = [{ to = "kitchen", distance_m = 3.0 }, { to = "living", distance_m = 3.0 }, { to = "bedroom", distance_m = 4.0 }, { to = "small_bedroom", distance_m = 4.0 }, { to = "bathroom", distance_m = 2.0 }] },
   { key = "kitchen", kind = "base:room/kitchen" },
   { key = "living", kind = "base:room/living_room" },
   { key = "bedroom", kind = "base:room/bedroom" },
   { key = "small_bedroom", kind = "base:room/bedroom", name = "small bedroom" },
   { key = "bathroom", kind = "base:room/bathroom" },
-] }] }
+] }
 components."society:Dwelling".places = ["place/elm_flat_10"]
 components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 15 }
 components."society:Bills".lines = [
@@ -359,12 +359,12 @@ tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
 components."base:Name" = { text = "Elm Estates, flat 11" }
 components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 48.0 }]
-components."base:Layout" = { entry = "hall", floors = [{ storey = 0, rooms = [
+components."base:Layout" = { entry = "hall", rooms = [
   { key = "hall", kind = "base:room/hall", ways = [{ to = "kitchen", distance_m = 3.0 }, { to = "bedroom", distance_m = 4.0 }, { to = "bathroom", distance_m = 2.0 }] },
   { key = "kitchen", kind = "base:room/kitchen", name = "kitchen and living room" },
   { key = "bedroom", kind = "base:room/bedroom" },
   { key = "bathroom", kind = "base:room/bathroom" },
-] }] }
+] }
 components."society:Dwelling".places = ["place/elm_flat_11"]
 components."society:Lease" = { landlord = "biz/housing", tenant = "place/elm_estates", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 22 }
 components."society:Bills".lines = [
@@ -390,14 +390,14 @@ tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/town"], ["society:OwnedBy", "biz/housing"]]
 components."base:Name" = { text = "Elm Estates, flat 12" }
 components."base:Exits".list = [{ to = "place/elm_estates", distance_m = 51.0 }]
-components."base:Layout" = { entry = "hall", floors = [{ storey = 0, rooms = [
+components."base:Layout" = { entry = "hall", rooms = [
   { key = "hall", kind = "base:room/hall", ways = [{ to = "kitchen", distance_m = 3.0 }, { to = "living", distance_m = 3.0 }, { to = "bedroom", distance_m = 4.0 }, { to = "small_bedroom", distance_m = 4.0 }, { to = "bathroom", distance_m = 2.0 }] },
   { key = "kitchen", kind = "base:room/kitchen" },
   { key = "living", kind = "base:room/living_room" },
   { key = "bedroom", kind = "base:room/bedroom" },
   { key = "small_bedroom", kind = "base:room/bedroom", name = "small bedroom" },
   { key = "bathroom", kind = "base:room/bathroom" },
-] }] }
+] }
 components."society:Dwelling".places = ["place/elm_flat_12"]
 components."society:Lease" = { landlord = "biz/housing", rent_cents_per_month = 78000, deposit_cents = 78000, due_day = 1, listed = true }
 components."society:Bills".lines = [

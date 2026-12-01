@@ -1,9 +1,9 @@
 //! Buildings at variable resolution: the transition `base:rooms` between a building as one place and the
-//! building as its floors and rooms.
+//! building as its rooms.
 //!
-//! A building with a [`Layout`] (data: its floors and rooms, the room kinds, the ways between them and the
+//! A building with a [`Layout`] (data: its rooms, the room kinds, the ways between them and the
 //! room that opens onto the outside) is coarse while nobody external is near: one place holding everything
-//! in it, joined to the outside by its own exits. Refining makes its floors and rooms from the layout,
+//! in it, joined to the outside by its own exits. Refining makes its rooms from the layout,
 //! moves its exits to the room that opens outside, and puts everything inside where it was when the
 //! building was last fine ([`WasIn`]) or else where it belongs ([`space::room_for`]). Coarsening folds it
 //! back. The transition conserves exactly what is in the building: every thing and person inside before is
@@ -15,7 +15,7 @@
 
 use crate::agency::External;
 use crate::life::Name;
-use crate::space::{self, Exit, Exits, Place, Storey};
+use crate::space::{self, Exit, Exits, Place};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -48,23 +48,15 @@ pub struct RoomPlan {
     pub ways: Vec<Way>,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-pub struct FloorPlan {
-    #[serde(default)]
-    pub storey: i32,
-    pub rooms: Vec<RoomPlan>,
-}
-
-/// On a building: its floors and rooms, kept at either resolution. A single floor is laid out without a
-/// floor place of its own.
+/// On a building: its rooms, kept at either resolution.
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct Layout {
-    pub floors: Vec<FloorPlan>,
+    pub rooms: Vec<RoomPlan>,
     /// The key of the room the building's own exits lead from.
     pub entry: String,
 }
 
-/// On a room or floor made from a layout: its key there (floors are `storey:<n>`).
+/// On a room made from a layout: its key there.
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct LayoutPart {
     pub key: String,
@@ -90,7 +82,7 @@ fn part_key(sim: &Sim, e: Ent) -> Option<String> {
         .map(|p| p.key)
 }
 
-/// The places made from `b`'s layout: floors and rooms.
+/// The rooms made from `b`'s layout.
 fn parts(sim: &Sim, b: Ent) -> Vec<Ent> {
     space::places_within(sim, b)
         .into_iter()
@@ -120,12 +112,11 @@ fn ledger_of(things: &[Ent]) -> Ledger {
 /// Whether a made room carries state beyond its kind's and the place's own: then folding it would lose it.
 fn has_own_state(sim: &Sim, room: Ent) -> bool {
     let kind = space::kind_of(sim, room);
-    let base_own: [u64; 5] = [
+    let base_own: [u64; 4] = [
         *sim.world.component_id::<Place>(),
         *sim.world.component_id::<Name>(),
         *sim.world.component_id::<Exits>(),
         *sim.world.component_id::<LayoutPart>(),
-        *sim.world.component_id::<Storey>(),
     ];
     let mut own = false;
     room.view(&sim.world).each_component(|id| {
@@ -156,44 +147,25 @@ impl Plan for RefinePlan {
 
     fn commit(self: Box<Self>, sim: &mut Sim) {
         let b = self.building;
-        let many_floors = self.layout.floors.len() > 1;
         let mut by_key: HashMap<String, Ent> = HashMap::new();
-        for f in &self.layout.floors {
-            let holder = if many_floors {
-                let floor: Ent = sim.world.entity().into();
-                let v = floor.view(&sim.world);
-                v.add(Place::id());
-                v.set(Storey { n: f.storey });
-                v.set(Name {
-                    text: storey_name(f.storey),
-                });
-                v.set(LayoutPart {
-                    key: format!("storey:{}", f.storey),
-                });
-                space::put_in(sim, floor, b);
-                floor
-            } else {
-                b
-            };
-            for r in &f.rooms {
-                let room: Ent = sim.world.entity().is_a(Entity::new(r.kind.0)).into();
-                let v = room.view(&sim.world);
-                v.add(Place::id());
-                if !r.name.is_empty() {
-                    set_owned(
-                        v,
-                        Name {
-                            text: r.name.clone(),
-                        },
-                    );
-                }
-                v.set(LayoutPart { key: r.key.clone() });
-                space::put_in(sim, room, holder);
-                by_key.insert(r.key.clone(), room);
+        for r in &self.layout.rooms {
+            let room: Ent = sim.world.entity().is_a(Entity::new(r.kind.0)).into();
+            let v = room.view(&sim.world);
+            v.add(Place::id());
+            if !r.name.is_empty() {
+                set_owned(
+                    v,
+                    Name {
+                        text: r.name.clone(),
+                    },
+                );
             }
+            v.set(LayoutPart { key: r.key.clone() });
+            space::put_in(sim, room, b);
+            by_key.insert(r.key.clone(), room);
         }
         let mut ways: HashMap<Ent, Vec<Exit>> = HashMap::new();
-        for r in self.layout.floors.iter().flat_map(|f| &f.rooms) {
+        for r in &self.layout.rooms {
             for w in &r.ways {
                 let (Some(&a), Some(&z)) = (by_key.get(&r.key), by_key.get(&w.to)) else {
                     continue;
@@ -235,18 +207,6 @@ impl Plan for RefinePlan {
                 .unwrap_or(entry);
             space::put_in(sim, *e, room);
         }
-    }
-}
-
-fn storey_name(n: i32) -> String {
-    match n {
-        0 => "ground floor".into(),
-        1 => "first floor".into(),
-        2 => "second floor".into(),
-        3 => "third floor".into(),
-        -1 => "basement".into(),
-        n if n < 0 => format!("basement level {}", -n),
-        n => format!("floor {n}"),
     }
 }
 
@@ -308,10 +268,7 @@ impl Plan for CoarsenPlan {
                 None => e.view(&sim.world).remove(WasIn::id()),
             };
         }
-        // Rooms first, then floors: each is empty of things by now.
-        let mut doomed = made;
-        doomed.reverse();
-        for p in doomed {
+        for p in made {
             sim.delete(p);
         }
     }
@@ -334,7 +291,7 @@ impl Transition for RoomsTransition {
 
     fn plan_refine(&self, sim: &Sim, scope: Ent) -> Result<Box<dyn Plan>, String> {
         let layout = layout(sim, scope).ok_or("no Layout")?;
-        if layout.floors.iter().all(|f| f.rooms.is_empty()) {
+        if layout.rooms.is_empty() {
             return Err("the layout has no rooms".into());
         }
         if space::sub_places(sim, scope)
@@ -343,11 +300,9 @@ impl Transition for RoomsTransition {
         {
             return Err("the building holds places not of its layout".into());
         }
-        for f in &layout.floors {
-            for r in &f.rooms {
-                if !space::is_place(sim, r.kind) {
-                    return Err(format!("room {:?} is of a kind that is not a place", r.key));
-                }
+        for r in &layout.rooms {
+            if !space::is_place(sim, r.kind) {
+                return Err(format!("room {:?} is of a kind that is not a place", r.key));
             }
         }
         Ok(Box::new(RefinePlan {

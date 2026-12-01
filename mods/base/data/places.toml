@@ -1,4 +1,4 @@
-# Kinds of places. A building, floor or room is an instance (`is_a`) of one of these: the kind gives it a
+# Kinds of places. A building or room is an instance (`is_a`) of one of these: the kind gives it a
 # name when it has none of its own, an icon and whatever areas hang on the kind (a kitchen is where food
 # cooks; a bedroom is private). Settings add their own kinds (`is_a` these).
 
@@ -22,13 +22,6 @@ prefab = true
 is_a = "place/building"
 components."base:Name" = { text = "flat" }
 components."base:Look" = { icon = "mdi:home-city" }
-
-[[def]]
-id = "place/floor"
-prefab = true
-tags = ["base:Place"]
-components."base:Name" = { text = "floor" }
-components."base:Look" = { icon = "mdi:layers" }
 
 [[def]]
 id = "place/outdoors"

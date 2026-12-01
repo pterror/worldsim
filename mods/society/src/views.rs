@@ -40,7 +40,7 @@ fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     if v.has(space::Place::id()) {
         if let Some(d) = property::dwelling_of(sim, seen) {
             if household::home_of(sim, observer) == Some(d) {
-                p.tag(Span::new().tag().text("home").icon("mdi:home").into());
+                p.detail("society:whose", "", "your home");
             } else if let Some(o) = property::possessor(sim, seen)
                 && let Some(w) = whose(sim, observer, o)
             {

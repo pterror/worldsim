@@ -1201,7 +1201,6 @@ pub fn recount(sim: &Sim, who: Ent) -> Option<Recounted> {
                 line.push(
                     Span::new()
                         .text("left its mark")
-                        .tag()
                         .tone(Tone::Bad)
                         .into(),
                 );

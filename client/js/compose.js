@@ -84,9 +84,12 @@ export class Composer {
   async buildVerbs(presented = []) {
     const look = (action, def) => presented.find((p) => p.action === action && (p.with || null) === (def || null));
     const verbs = [];
+    /** How each action reads on its own, apart from any def it is made a verb of. */
+    this.actionVerbs = new Map();
     for (const a of this.app.world.actions.values()) {
       const form = a.form || null;
       const own = look(a.id, null);
+      this.actionVerbs.set(a.id, { label: own?.label || actionLabel(a.id), icon: own?.icon || '' });
       // A def param makes a verb of each def when the action is presented that way (a verb `with` a def, as
       // speech acts are); otherwise the def is a part of the request like any other.
       const defParam = form && form.params.find((p) => p.kind === 'def');
@@ -98,8 +101,6 @@ export class Composer {
             key: `${a.id}|${d.def}`,
             label: p?.label || this.app.world.comp(d, 'base:Name')?.text || defLabel(d.def),
             icon: p?.icon || '',
-            group: own?.group || null,
-            rank: p ? p.rank : -100,
             action: a.id,
             fixed: { [defParam.key]: d.def },
             form: mergeForms(form, this.app.world.comp(d, "base:Form")),
@@ -111,8 +112,6 @@ export class Composer {
           key: a.id,
           label: own?.label || actionLabel(a.id),
           icon: own?.icon || '',
-          group: own?.group || null,
-          rank: own ? own.rank : -100,
           action: a.id,
           fixed: {},
           form,
@@ -120,15 +119,14 @@ export class Composer {
         });
       }
     }
-    // A verb that reads the same as another of the same action (a speech act two mods define) is offered
-    // once: the one presented as more prominent.
-    const best = new Map();
+    // Verbs that read the same (a speech act defined by two mods) are told apart by the defining mod.
+    const count = new Map();
+    for (const v of verbs) count.set(v.label, (count.get(v.label) || 0) + 1);
     for (const v of verbs) {
-      const k = `${v.action}|${v.label}`;
-      const b = best.get(k);
-      if (!b || v.rank > b.rank) best.set(k, v);
+      const def = Object.values(v.fixed)[0];
+      if (count.get(v.label) > 1 && typeof def === 'string') v.via = nsOf(def);
     }
-    this.verbs = [...best.values()];
+    this.verbs = verbs;
   }
 
   slotsOf(verb) {
@@ -776,7 +774,7 @@ export class Composer {
         if (c.kind === 'verb')
           return `<button class="cand ${hl} ${c.verb.sexual ? 'sexual' : ''}" data-c="cand" data-i="${i}">${icon(c.verb.icon)}<b>${esc(
             c.verb.label,
-          )}</b></button>`;
+          )}</b>${c.verb.via ? `<small>${esc(c.verb.via)}</small>` : ''}</button>`;
         const note = c.note || c.group;
         const label = c.kind === 'ent' ? this.app.thingHtml(c.id) : `<b>${esc(c.label)}</b>`;
         return `<button class="cand ${hl}" data-c="cand" data-i="${i}">${label}${c.count > 1 ? `<span class="count">×${c.count}</span>` : ''}${

@@ -255,17 +255,12 @@ fn wear_words(level: f32) -> Option<(&'static str, Tone)> {
 fn thing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     let v = seen.view(&sim.world);
     if let Some(m) = v.try_cloned::<&matter::Make>() {
-        let name = p.name.plain();
-        if !name.to_lowercase().contains(&m.brand.to_lowercase()) {
-            p.name = Rich::seq([
-                Span::new().text(m.brand.clone()).strong().into(),
-                Rich::text(" "),
-                std::mem::take(&mut p.name),
-            ]);
-        }
-        if !m.model.is_empty() {
-            p.detail("base:model", "model", format!("{} {}", m.brand, m.model));
-        }
+        let make = if m.model.is_empty() {
+            m.brand
+        } else {
+            format!("{} {}", m.brand, m.model)
+        };
+        p.detail("base:make", "make", make);
     }
     let mg = matter::mass_mg(sim, seen);
     match matter::measure(sim, seen) {

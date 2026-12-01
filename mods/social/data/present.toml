@@ -1,129 +1,128 @@
-# How social's verbs and speech acts read and look, and what its refusals mean. Its acts rank above
-# base's of the same name, so a person is offered the one social reads in full.
+# How social's verbs and speech acts read and look, and what its refusals mean.
 
 [[def]]
 id = "verb/browse"
-components."base:Verb" = { action = "social:browse", label = "scroll", icon = "mdi:cellphone", group = "base:verbs/leisure", rank = 90 }
+components."base:Verb" = { action = "social:browse", label = "scroll", icon = "mdi:cellphone" }
 
 [[def]]
 id = "verb/consume"
-components."base:Verb" = { action = "social:consume", label = "watch, read or listen", icon = "mdi:television", group = "base:verbs/leisure", rank = 80 }
+components."base:Verb" = { action = "social:consume", label = "watch, read or listen", icon = "mdi:television" }
 
 [[def]]
 id = "verb/post"
-components."base:Verb" = { action = "social:post", label = "post", icon = "mdi:send", group = "base:verbs/leisure", rank = 60 }
+components."base:Verb" = { action = "social:post", label = "post", icon = "mdi:send" }
 
 [[def]]
 id = "verb/act_greet"
-components."base:Verb" = { action = "base:speak", with = "act/greet", label = "greet", icon = "mdi:hand-wave", rank = 130 }
+components."base:Verb" = { action = "base:speak", with = "act/greet", label = "greet", icon = "mdi:hand-wave" }
 
 [[def]]
 id = "verb/act_ask"
-components."base:Verb" = { action = "base:speak", with = "act/ask", label = "ask", icon = "mdi:help", rank = 127 }
+components."base:Verb" = { action = "base:speak", with = "act/ask", label = "ask", icon = "mdi:help" }
 
 [[def]]
 id = "verb/act_assert"
-components."base:Verb" = { action = "base:speak", with = "act/assert", label = "tell", icon = "mdi:message-text", rank = 124 }
+components."base:Verb" = { action = "base:speak", with = "act/assert", label = "tell", icon = "mdi:message-text" }
 
 [[def]]
 id = "verb/act_request"
-components."base:Verb" = { action = "base:speak", with = "act/request", label = "ask for", icon = "mdi:hand-extended", rank = 121 }
+components."base:Verb" = { action = "base:speak", with = "act/request", label = "ask for", icon = "mdi:hand-extended" }
 
 [[def]]
 id = "verb/act_propose"
-components."base:Verb" = { action = "base:speak", with = "act/propose", label = "suggest", icon = "mdi:lightbulb-on", rank = 118 }
+components."base:Verb" = { action = "base:speak", with = "act/propose", label = "suggest", icon = "mdi:lightbulb-on" }
 
 [[def]]
 id = "verb/act_offer"
-components."base:Verb" = { action = "base:speak", with = "act/offer", label = "offer", icon = "mdi:gift", rank = 115 }
+components."base:Verb" = { action = "base:speak", with = "act/offer", label = "offer", icon = "mdi:gift" }
 
 [[def]]
 id = "verb/act_accept"
-components."base:Verb" = { action = "base:speak", with = "act/accept", label = "accept", icon = "mdi:check", rank = 112 }
+components."base:Verb" = { action = "base:speak", with = "act/accept", label = "accept", icon = "mdi:check" }
 
 [[def]]
 id = "verb/act_agree"
-components."base:Verb" = { action = "base:speak", with = "act/agree", label = "agree", icon = "mdi:thumb-up", rank = 109 }
+components."base:Verb" = { action = "base:speak", with = "act/agree", label = "agree", icon = "mdi:thumb-up" }
 
 [[def]]
 id = "verb/act_refuse"
-components."base:Verb" = { action = "base:speak", with = "act/refuse", label = "refuse", icon = "mdi:thumb-down", rank = 106 }
+components."base:Verb" = { action = "base:speak", with = "act/refuse", label = "refuse", icon = "mdi:thumb-down" }
 
 [[def]]
 id = "verb/act_disagree"
-components."base:Verb" = { action = "base:speak", with = "act/disagree", label = "disagree", icon = "mdi:close", rank = 103 }
+components."base:Verb" = { action = "base:speak", with = "act/disagree", label = "disagree", icon = "mdi:close" }
 
 [[def]]
 id = "verb/act_thank"
-components."base:Verb" = { action = "base:speak", with = "act/thank", label = "thank", icon = "mdi:hand-heart", rank = 100 }
+components."base:Verb" = { action = "base:speak", with = "act/thank", label = "thank", icon = "mdi:hand-heart" }
 
 [[def]]
 id = "verb/act_farewell"
-components."base:Verb" = { action = "base:speak", with = "act/farewell", label = "say goodbye", icon = "mdi:hand-wave-outline", rank = 97 }
+components."base:Verb" = { action = "base:speak", with = "act/farewell", label = "say goodbye", icon = "mdi:hand-wave-outline" }
 
 [[def]]
 id = "verb/act_comfort"
-components."base:Verb" = { action = "base:speak", with = "act/comfort", label = "comfort", icon = "mdi:hand-heart", rank = 94 }
+components."base:Verb" = { action = "base:speak", with = "act/comfort", label = "comfort", icon = "mdi:hand-heart" }
 
 [[def]]
 id = "verb/act_joke"
-components."base:Verb" = { action = "base:speak", with = "act/joke", label = "joke", icon = "mdi:emoticon-happy", rank = 91 }
+components."base:Verb" = { action = "base:speak", with = "act/joke", label = "joke", icon = "mdi:emoticon-happy" }
 
 [[def]]
 id = "verb/act_compliment"
-components."base:Verb" = { action = "base:speak", with = "act/compliment", label = "compliment", icon = "mdi:star", rank = 88 }
+components."base:Verb" = { action = "base:speak", with = "act/compliment", label = "compliment", icon = "mdi:star" }
 
 [[def]]
 id = "verb/act_complain"
-components."base:Verb" = { action = "base:speak", with = "act/complain", label = "complain", icon = "mdi:emoticon-sad", rank = 85 }
+components."base:Verb" = { action = "base:speak", with = "act/complain", label = "complain", icon = "mdi:emoticon-sad" }
 
 [[def]]
 id = "verb/act_recommend"
-components."base:Verb" = { action = "base:speak", with = "act/recommend", label = "recommend", icon = "mdi:thumb-up", rank = 82 }
+components."base:Verb" = { action = "base:speak", with = "act/recommend", label = "recommend", icon = "mdi:thumb-up" }
 
 [[def]]
 id = "verb/act_react"
-components."base:Verb" = { action = "base:speak", with = "act/react", label = "react", icon = "mdi:emoticon-excited", rank = 79 }
+components."base:Verb" = { action = "base:speak", with = "act/react", label = "react", icon = "mdi:emoticon-excited" }
 
 [[def]]
 id = "verb/act_exclaim"
-components."base:Verb" = { action = "base:speak", with = "act/exclaim", label = "exclaim", icon = "mdi:exclamation", rank = 76 }
+components."base:Verb" = { action = "base:speak", with = "act/exclaim", label = "exclaim", icon = "mdi:exclamation" }
 
 [[def]]
 id = "verb/act_apologize"
-components."base:Verb" = { action = "base:speak", with = "act/apologize", label = "apologize", icon = "mdi:emoticon-sad", rank = 73 }
+components."base:Verb" = { action = "base:speak", with = "act/apologize", label = "apologize", icon = "mdi:emoticon-sad" }
 
 [[def]]
 id = "verb/act_promise"
-components."base:Verb" = { action = "base:speak", with = "act/promise", label = "promise", icon = "mdi:handshake", rank = 70 }
+components."base:Verb" = { action = "base:speak", with = "act/promise", label = "promise", icon = "mdi:handshake" }
 
 [[def]]
 id = "verb/act_call"
-components."base:Verb" = { action = "base:speak", with = "act/call", label = "call", icon = "mdi:phone", rank = 67 }
+components."base:Verb" = { action = "base:speak", with = "act/call", label = "call", icon = "mdi:phone" }
 
 [[def]]
 id = "verb/act_quote"
-components."base:Verb" = { action = "base:speak", with = "act/quote", label = "quote", icon = "mdi:format-quote-close", rank = 64 }
+components."base:Verb" = { action = "base:speak", with = "act/quote", label = "quote", icon = "mdi:format-quote-close" }
 
 [[def]]
 id = "verb/act_backchannel"
-components."base:Verb" = { action = "base:speak", with = "act/backchannel", label = "nod along", icon = "mdi:message-processing", rank = 61 }
+components."base:Verb" = { action = "base:speak", with = "act/backchannel", label = "nod along", icon = "mdi:message-processing" }
 
 [[def]]
 id = "verb/act_silence"
-components."base:Verb" = { action = "base:speak", with = "act/silence", label = "say nothing", icon = "mdi:dots-horizontal", rank = 58 }
+components."base:Verb" = { action = "base:speak", with = "act/silence", label = "say nothing", icon = "mdi:dots-horizontal" }
 
 [[def]]
 id = "verb/act_insult"
-components."base:Verb" = { action = "base:speak", with = "act/insult", label = "insult", icon = "mdi:emoticon-angry", rank = 55 }
+components."base:Verb" = { action = "base:speak", with = "act/insult", label = "insult", icon = "mdi:emoticon-angry" }
 
 [[def]]
 id = "verb/act_threaten"
-components."base:Verb" = { action = "base:speak", with = "act/threaten", label = "threaten", icon = "mdi:alert", rank = 52 }
+components."base:Verb" = { action = "base:speak", with = "act/threaten", label = "threaten", icon = "mdi:alert" }
 
 [[def]]
 id = "verb/act_proposition"
-components."base:Verb" = { action = "base:speak", with = "act/proposition", label = "proposition", icon = "mdi:heart-multiple", rank = 49 }
+components."base:Verb" = { action = "base:speak", with = "act/proposition", label = "proposition", icon = "mdi:heart-multiple" }
 
 [[def]]
 id = "reason/unknown_word"

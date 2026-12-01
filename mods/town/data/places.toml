@@ -1,7 +1,7 @@
-# Millbrook around Maple Street. Places nest: the town holds streets and buildings, a building its floors,
-# a floor its rooms. Exits join the places people stand in (rooms, streets, the park); distances are
+# Millbrook around Maple Street. Places nest: the town holds streets and buildings, a building its rooms
+# (or flats, which hold rooms). Exits join the places people stand in (rooms, streets, the park); distances are
 # walking metres between their usual entry points. Things kept in a building go in the rooms their kinds
-# belong in (`base:Belongs`); a thing put straight in a building or floor is settled into one when the
+# belong in (`base:Belongs`); a thing put straight in a building is settled into one when the
 # world starts.
 
 [[def]]
@@ -56,26 +56,10 @@ relations = [["base:In", "place/town"]]
 components."base:Name" = { text = "the Ortiz house" }
 
 [[def]]
-id = "place/ortiz_ground"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/ortiz_house"]]
-components."base:Name" = { text = "downstairs" }
-components."base:Storey" = { n = 0 }
-
-[[def]]
-id = "place/ortiz_upstairs"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/ortiz_house"]]
-components."base:Name" = { text = "upstairs" }
-components."base:Storey" = { n = 1 }
-
-[[def]]
 id = "place/ortiz_hall"
 is_a = "base:room/hall"
 tags = ["base:Place"]
-relations = [["base:In", "place/ortiz_ground"]]
+relations = [["base:In", "place/ortiz_house"]]
 components."base:Exits".list = [
   { to = "place/ortiz_kitchen", distance_m = 5.0 },
   { to = "place/ortiz_living", distance_m = 4.0 },
@@ -87,7 +71,7 @@ components."base:Exits".list = [
 id = "place/ortiz_kitchen"
 is_a = "base:room/kitchen"
 tags = ["base:Place"]
-relations = [["base:In", "place/ortiz_ground"]]
+relations = [["base:In", "place/ortiz_house"]]
 components."base:Exits".list = [
   { to = "place/ortiz_living", distance_m = 5.0 },
   { to = "place/ortiz_garden", distance_m = 4.0 },
@@ -97,13 +81,13 @@ components."base:Exits".list = [
 id = "place/ortiz_living"
 is_a = "base:room/living_room"
 tags = ["base:Place"]
-relations = [["base:In", "place/ortiz_ground"]]
+relations = [["base:In", "place/ortiz_house"]]
 
 [[def]]
 id = "place/ortiz_wc"
 is_a = "base:room/toilet"
 tags = ["base:Place"]
-relations = [["base:In", "place/ortiz_ground"]]
+relations = [["base:In", "place/ortiz_house"]]
 components."base:Name" = { text = "downstairs toilet" }
 
 [[def]]
@@ -117,7 +101,7 @@ components."base:Name" = { text = "back garden" }
 id = "place/ortiz_landing"
 is_a = "base:room/landing"
 tags = ["base:Place"]
-relations = [["base:In", "place/ortiz_upstairs"]]
+relations = [["base:In", "place/ortiz_house"]]
 components."base:Exits".list = [
   { to = "place/ortiz_bedroom", distance_m = 3.0 },
   { to = "place/ortiz_kids_room", distance_m = 4.0 },
@@ -128,21 +112,21 @@ components."base:Exits".list = [
 id = "place/ortiz_bedroom"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
-relations = [["base:In", "place/ortiz_upstairs"]]
+relations = [["base:In", "place/ortiz_house"]]
 components."base:Name" = { text = "Maria and David's bedroom" }
 
 [[def]]
 id = "place/ortiz_kids_room"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
-relations = [["base:In", "place/ortiz_upstairs"]]
+relations = [["base:In", "place/ortiz_house"]]
 components."base:Name" = { text = "Sofia and Leo's room" }
 
 [[def]]
 id = "place/ortiz_bathroom"
 is_a = "base:room/bathroom"
 tags = ["base:Place"]
-relations = [["base:In", "place/ortiz_upstairs"]]
+relations = [["base:In", "place/ortiz_house"]]
 
 # ----- Maple Court: flats over three floors; flat 4B is shared by two housemates -------------------------
 
@@ -216,26 +200,10 @@ relations = [["base:In", "place/town"]]
 components."base:Name" = { text = "the Berg house" }
 
 [[def]]
-id = "place/berg_ground"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/berg_house"]]
-components."base:Name" = { text = "downstairs" }
-components."base:Storey" = { n = 0 }
-
-[[def]]
-id = "place/berg_upstairs"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/berg_house"]]
-components."base:Name" = { text = "upstairs" }
-components."base:Storey" = { n = 1 }
-
-[[def]]
 id = "place/berg_hall"
 is_a = "base:room/hall"
 tags = ["base:Place"]
-relations = [["base:In", "place/berg_ground"]]
+relations = [["base:In", "place/berg_house"]]
 components."base:Exits".list = [
   { to = "place/berg_kitchen", distance_m = 5.0 },
   { to = "place/berg_living", distance_m = 3.0 },
@@ -246,7 +214,7 @@ components."base:Exits".list = [
 id = "place/berg_kitchen"
 is_a = "base:room/kitchen"
 tags = ["base:Place"]
-relations = [["base:In", "place/berg_ground"]]
+relations = [["base:In", "place/berg_house"]]
 components."base:Name" = { text = "kitchen-diner" }
 components."base:Exits".list = [{ to = "place/berg_garden", distance_m = 4.0 }]
 
@@ -254,7 +222,7 @@ components."base:Exits".list = [{ to = "place/berg_garden", distance_m = 4.0 }]
 id = "place/berg_living"
 is_a = "base:room/living_room"
 tags = ["base:Place"]
-relations = [["base:In", "place/berg_ground"]]
+relations = [["base:In", "place/berg_house"]]
 
 [[def]]
 id = "place/berg_garden"
@@ -267,7 +235,7 @@ components."base:Name" = { text = "back yard" }
 id = "place/berg_landing"
 is_a = "base:room/landing"
 tags = ["base:Place"]
-relations = [["base:In", "place/berg_upstairs"]]
+relations = [["base:In", "place/berg_house"]]
 components."base:Exits".list = [
   { to = "place/berg_bedroom", distance_m = 3.0 },
   { to = "place/jordan_room", distance_m = 4.0 },
@@ -278,21 +246,21 @@ components."base:Exits".list = [
 id = "place/berg_bedroom"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
-relations = [["base:In", "place/berg_upstairs"]]
+relations = [["base:In", "place/berg_house"]]
 components."base:Name" = { text = "Hannah's bedroom" }
 
 [[def]]
 id = "place/jordan_room"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
-relations = [["base:In", "place/berg_upstairs"]]
+relations = [["base:In", "place/berg_house"]]
 components."base:Name" = { text = "Jordan's room" }
 
 [[def]]
 id = "place/berg_bathroom"
 is_a = "base:room/bathroom"
 tags = ["base:Place"]
-relations = [["base:In", "place/berg_upstairs"]]
+relations = [["base:In", "place/berg_house"]]
 
 # ----- Okafor's café, with Sam's flat above it -------------------------------------------------------------
 
@@ -304,26 +272,10 @@ relations = [["base:In", "place/town"]]
 components."base:Name" = { text = "Okafor's café" }
 
 [[def]]
-id = "place/cafe_ground"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/cafe_building"]]
-components."base:Name" = { text = "ground floor" }
-components."base:Storey" = { n = 0 }
-
-[[def]]
-id = "place/cafe_upstairs"
-is_a = "base:place/floor"
-tags = ["base:Place"]
-relations = [["base:In", "place/cafe_building"]]
-components."base:Name" = { text = "first floor" }
-components."base:Storey" = { n = 1 }
-
-[[def]]
 id = "place/cafe"
 is_a = "base:room/shop_floor"
 tags = ["base:Place"]
-relations = [["base:In", "place/cafe_ground"]]
+relations = [["base:In", "place/cafe_building"]]
 components."base:Name" = { text = "Okafor's café" }
 components."base:Exits".list = [
   { to = "place/park", distance_m = 90.0 },
@@ -335,14 +287,14 @@ components."base:Exits".list = [
 id = "place/cafe_kitchen"
 is_a = "base:room/kitchen"
 tags = ["base:Place"]
-relations = [["base:In", "place/cafe_ground"]]
+relations = [["base:In", "place/cafe_building"]]
 components."base:Name" = { text = "café kitchen" }
 
 [[def]]
 id = "place/cafe_toilet"
 is_a = "base:room/toilet"
 tags = ["base:Place"]
-relations = [["base:In", "place/cafe_ground"]]
+relations = [["base:In", "place/cafe_building"]]
 components."base:Name" = { text = "customer toilet" }
 
 # ----- outdoors and the school ---------------------------------------------------------------------------

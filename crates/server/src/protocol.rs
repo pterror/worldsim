@@ -258,14 +258,12 @@ impl Server {
                     .collect();
                 let verbs: Vec<Value> = present::verbs(&self.sim)
                     .into_iter()
-                    .map(|(v, g)| {
+                    .map(|v| {
                         json!({
                             "action": v.action,
                             "with": v.with.and_then(|d| self.sim.defs.name_of(d).map(str::to_string)),
                             "label": v.label,
                             "icon": v.icon,
-                            "group": g.map(|g| json!({"label": g.label, "icon": g.icon, "color": g.color})),
-                            "rank": v.rank,
                         })
                     })
                     .collect();

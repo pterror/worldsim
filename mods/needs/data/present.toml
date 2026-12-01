@@ -2,11 +2,11 @@
 
 [[def]]
 id = "verb/eat"
-components."base:Verb" = { action = "needs:eat", label = "eat", icon = "mdi:silverware-fork-knife", group = "base:verbs/eat", rank = 90 }
+components."base:Verb" = { action = "needs:eat", label = "eat", icon = "mdi:silverware-fork-knife" }
 
 [[def]]
 id = "verb/sleep"
-components."base:Verb" = { action = "needs:sleep", label = "sleep", icon = "mdi:sleep", group = "base:verbs/rest", rank = 100 }
+components."base:Verb" = { action = "needs:sleep", label = "sleep", icon = "mdi:sleep" }
 
 [[def]]
 id = "reason/no_bed"

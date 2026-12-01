@@ -2,63 +2,63 @@
 
 [[def]]
 id = "verb/pee"
-components."base:Verb" = { action = "body:pee", label = "pee", icon = "mdi:toilet", group = "base:verbs/body", rank = 100 }
+components."base:Verb" = { action = "body:pee", label = "pee", icon = "mdi:toilet" }
 
 [[def]]
 id = "verb/poop"
-components."base:Verb" = { action = "body:poop", label = "poop", icon = "mdi:toilet", group = "base:verbs/body", rank = 99 }
+components."base:Verb" = { action = "body:poop", label = "poop", icon = "mdi:toilet" }
 
 [[def]]
 id = "verb/wash"
-components."base:Verb" = { action = "body:wash", label = "wash", icon = "mdi:shower", group = "base:verbs/body", rank = 90 }
+components."base:Verb" = { action = "body:wash", label = "wash", icon = "mdi:shower" }
 
 [[def]]
 id = "verb/shave"
-components."base:Verb" = { action = "body:shave", label = "shave", icon = "mdi:razor-double-edge", group = "base:verbs/body", rank = 60 }
+components."base:Verb" = { action = "body:shave", label = "shave", icon = "mdi:razor-double-edge" }
 
 [[def]]
 id = "verb/cut_hair"
-components."base:Verb" = { action = "body:cut_hair", label = "cut hair", icon = "mdi:content-cut", group = "base:verbs/body", rank = 40 }
+components."base:Verb" = { action = "body:cut_hair", label = "cut hair", icon = "mdi:content-cut" }
 
 [[def]]
 id = "verb/do_hair"
-components."base:Verb" = { action = "body:do_hair", label = "do hair", icon = "mdi:hair-dryer", group = "base:verbs/body", rank = 70 }
+components."base:Verb" = { action = "body:do_hair", label = "do hair", icon = "mdi:hair-dryer" }
 
 [[def]]
 id = "verb/dye_hair"
-components."base:Verb" = { action = "body:dye_hair", label = "dye hair", icon = "mdi:palette", group = "base:verbs/body", rank = 25 }
+components."base:Verb" = { action = "body:dye_hair", label = "dye hair", icon = "mdi:palette" }
 
 [[def]]
 id = "verb/brush_teeth"
-components."base:Verb" = { action = "body:brush_teeth", label = "brush teeth", icon = "mdi:toothbrush", group = "base:verbs/body", rank = 95 }
+components."base:Verb" = { action = "body:brush_teeth", label = "brush teeth", icon = "mdi:toothbrush" }
 
 [[def]]
 id = "verb/tattoo"
-components."base:Verb" = { action = "body:tattoo", label = "tattoo", icon = "mdi:fountain-pen-tip", group = "base:verbs/body", rank = 15 }
+components."base:Verb" = { action = "body:tattoo", label = "tattoo", icon = "mdi:fountain-pen-tip" }
 
 [[def]]
 id = "verb/use_menstrual_product"
-components."base:Verb" = { action = "body:use_menstrual_product", label = "use a pad or tampon", icon = "mdi:water", group = "base:verbs/body", rank = 50 }
+components."base:Verb" = { action = "body:use_menstrual_product", label = "use a pad or tampon", icon = "mdi:water" }
 
 [[def]]
 id = "verb/consume"
-components."base:Verb" = { action = "body:consume", label = "take", icon = "mdi:pill", group = "base:verbs/care", rank = 90 }
+components."base:Verb" = { action = "body:consume", label = "take", icon = "mdi:pill" }
 
 [[def]]
 id = "verb/tend"
-components."base:Verb" = { action = "body:tend", label = "tend to", icon = "mdi:bandage", group = "base:verbs/care", rank = 80 }
+components."base:Verb" = { action = "body:tend", label = "tend to", icon = "mdi:bandage" }
 
 [[def]]
 id = "verb/strike"
-components."base:Verb" = { action = "body:strike", label = "hit", icon = "mdi:hand-back-right", group = "base:verbs/talk", rank = 5 }
+components."base:Verb" = { action = "body:strike", label = "hit", icon = "mdi:hand-back-right" }
 
 [[def]]
 id = "verb/engage"
-components."base:Verb" = { action = "body:engage", label = "make a move", icon = "mdi:heart", group = "base:verbs/intimate", rank = 60 }
+components."base:Verb" = { action = "body:engage", label = "make a move", icon = "mdi:heart" }
 
 [[def]]
 id = "verb/sex"
-components."base:Verb" = { action = "body:sex", label = "have sex", icon = "mdi:heart-multiple", group = "base:verbs/intimate", rank = 50 }
+components."base:Verb" = { action = "body:sex", label = "have sex", icon = "mdi:heart-multiple" }
 
 [[patch]]
 id = "fixture/toilet"

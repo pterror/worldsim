@@ -196,8 +196,6 @@ impl Mod for Base {
         sim.component::<body::PartKind>("base:PartKind")?;
         sim.component::<body::Body>("base:Body")?;
         sim.component::<body::BodyPart>("base:BodyPart")?;
-        sim.component::<body::Regions>("base:Regions")?;
-        sim.component::<body::Figure>("base:Figure")?;
 
         sim.tag::<space::Place>("base:Place")?;
         sim.relation::<space::In>("base:In")?;
@@ -207,7 +205,6 @@ impl Mod for Base {
             .add(flecs::DontFragment);
         space::register(sim);
         sim.component::<space::Exits>("base:Exits")?;
-        sim.component::<space::Storey>("base:Storey")?;
         sim.component::<space::Belongs>("base:Belongs")?;
         sim.component::<matter::Measure>("base:Measure")?;
         sim.component::<matter::Make>("base:Make")?;
@@ -226,8 +223,6 @@ impl Mod for Base {
         // Kind-level data is shared by instances rather than copied into each.
         inherit::<body::BodyPlan>(sim);
         inherit::<body::PartKind>(sim);
-        inherit::<body::Regions>(sim);
-        inherit::<body::Figure>(sim);
         inherit::<matter::Material>(sim);
         inherit::<space::Belongs>(sim);
         inherit::<matter::Measure>(sim);
