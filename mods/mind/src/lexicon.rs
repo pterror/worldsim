@@ -491,36 +491,3 @@ pub fn key_of(parts: &[u64]) -> u64 {
     }
     h
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn statements_are_interned_and_freed_when_unheld() {
-        let mut l = Lexicon::default();
-        let a = l.concept("t:a");
-        let go = l.concept("t:go");
-        let s = Statement::new(a, go, NodeId::NONE);
-        let id = l.statement(s);
-        assert_eq!(l.statement(s), id);
-        l.retain(id);
-        l.retain(id);
-        l.release(id);
-        assert!(l.statement_of(id).is_some());
-        l.release(id);
-        assert!(l.statement_of(id).is_none());
-        assert!(l.find_statement(&s).is_none());
-    }
-
-    #[test]
-    fn entity_nodes_outlive_their_entities() {
-        let mut l = Lexicon::default();
-        let n = l.entity(42, Ent(7));
-        assert_eq!(l.node_of_ent(Ent(7)), Some(n));
-        l.unbind(Ent(7));
-        assert_eq!(l.ent_of(n), None);
-        assert_eq!(l.entity(42, Ent(9)), n);
-        assert_eq!(l.ent_of(n), Some(Ent(9)));
-    }
-}

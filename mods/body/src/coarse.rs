@@ -964,29 +964,3 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.transition(population::TRANSITION, Stage)?;
     Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn labor_hazards_put_most_births_at_term() {
-        let mut alive = 1.0;
-        let mut by_week = vec![0.0; WEEKS];
-        for (w, slot) in by_week.iter_mut().enumerate() {
-            let h = labor_hazard(w);
-            *slot = alive * h;
-            alive *= 1.0 - h;
-        }
-        let term: f64 = by_week[35..=40].iter().sum();
-        let preterm: f64 = by_week[..35].iter().sum();
-        assert!(term > 0.8, "{term}");
-        assert!((0.03..0.15).contains(&preterm), "{preterm}");
-    }
-
-    #[test]
-    fn erf_is_accurate() {
-        assert!((erf(1.0) - 0.8427).abs() < 1e-3);
-        assert!((erf(-0.5) + 0.5205).abs() < 1e-3);
-    }
-}

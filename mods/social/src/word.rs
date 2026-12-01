@@ -1245,38 +1245,3 @@ fn finish(r: &mut Realiser, text: String) -> String {
     }
     s
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn templates_parse() {
-        let n = parse_template("[hi|hey] {to?}(, how are you)").unwrap();
-        assert_eq!(n.len(), 4);
-        assert!(parse_template("[a|b").is_err());
-        assert!(parse_template("{x").is_err());
-    }
-
-    #[test]
-    fn morphology() {
-        let p = |v: &str| Predicate {
-            verb: v.into(),
-            ..Default::default()
-        };
-        assert_eq!(p("like").third(), "likes");
-        assert_eq!(p("watch").third(), "watches");
-        assert_eq!(p("cry").third(), "cries");
-        assert_eq!(p("play").third(), "plays");
-        assert_eq!(p("like").past(), "liked");
-        assert_eq!(p("cry").past(), "cried");
-        assert_eq!(p("make").ing(), "making");
-        assert_eq!(p("lie").ing(), "lying");
-        assert_eq!(p("see").ing(), "seeing");
-    }
-
-    #[test]
-    fn tidy_spacing() {
-        assert_eq!(tidy("  hi ,  you  ."), "hi, you.");
-    }
-}

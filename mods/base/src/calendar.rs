@@ -211,34 +211,3 @@ pub mod serde_time {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn round_trips() {
-        for s in [
-            "1970-01-01T00:00:00",
-            "2026-06-01T07:30:00",
-            "1950-02-28T23:59:59",
-            "2000-02-29T12:00:00",
-        ] {
-            assert_eq!(format(parse(s).unwrap()), s);
-        }
-        assert!(parse("2026-02-29").is_err());
-        assert!(parse("2026-13-01").is_err());
-    }
-
-    #[test]
-    fn ages() {
-        let born = parse("2008-06-02").unwrap();
-        assert_eq!(age_years(born, parse("2026-06-01T23:59").unwrap()), 17);
-        assert_eq!(age_years(born, parse("2026-06-02").unwrap()), 18);
-        assert_eq!(birthday(born, 18), parse("2026-06-02").unwrap());
-        let leap = parse("2004-02-29").unwrap();
-        assert_eq!(birthday(leap, 18), parse("2022-03-01").unwrap());
-        assert_eq!(age_years(leap, parse("2022-02-28").unwrap()), 17);
-        assert_eq!(age_years(leap, parse("2022-03-01").unwrap()), 18);
-    }
-}

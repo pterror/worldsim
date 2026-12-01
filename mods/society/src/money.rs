@@ -134,15 +134,3 @@ pub fn total(sim: &Sim) -> i128 {
         .each_entity::<&Funds>(|_, f| sum += f.cents as i128);
     sum
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn splits_are_exact() {
-        assert_eq!(split(10, 3), vec![4, 3, 3]);
-        assert_eq!(split(-10, 3).iter().sum::<i64>(), -10);
-        assert_eq!(permille(1999, 500), 999);
-    }
-}

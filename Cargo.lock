@@ -787,7 +787,6 @@ dependencies = [
  "worldsim-body",
  "worldsim-engine",
  "worldsim-food",
- "worldsim-needs",
  "worldsim-society",
 ]
 
@@ -835,9 +834,7 @@ dependencies = [
  "worldsim-body",
  "worldsim-clothing",
  "worldsim-engine",
- "worldsim-food",
  "worldsim-mind",
- "worldsim-needs",
  "worldsim-society",
 ]
 

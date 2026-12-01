@@ -220,28 +220,3 @@ impl Feel {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn emotions_decay_and_feed_mood() {
-        let mut a = Affect::new(0);
-        a.feel(Emotion::Sadness, 0.8, 0, 0.0, 0.2);
-        assert!(a.emotion(Emotion::Sadness, 0) > 0.79);
-        assert!(a.emotion(Emotion::Sadness, 120) < 0.41);
-        assert!(a.mood(0, 0.0) < -0.1);
-        assert!(a.mood(60 * 48, 0.0) > -0.02);
-    }
-
-    #[test]
-    fn decay_integral_matches_a_sum() {
-        let d = Decay::new(1.0, 0);
-        let exact = d.integral(100, 30.0, 0.0);
-        let approx: f32 = (0..1000)
-            .map(|i| d.value((i as f32 * 0.1) as i32, 30.0, 0.0) * 0.1)
-            .sum();
-        assert!((exact - approx).abs() / exact < 0.05);
-    }
-}

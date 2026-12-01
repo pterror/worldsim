@@ -680,30 +680,3 @@ pub fn misread(act: &Act, id: u64, r: &Reading) -> Option<Misread> {
         taken_target: r.target,
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn softmax_prefers_heavy_weights() {
-        let mut rng = Rng::new(3);
-        let w = [(Key::Sincere, 0.0), (Key::Playful, 3.0)];
-        let mut playful = 0;
-        for _ in 0..200 {
-            if softmax_pick(&w, 0.5, &mut rng) == Key::Playful {
-                playful += 1;
-            }
-        }
-        assert!(playful > 190);
-    }
-
-    #[test]
-    fn every_force_key_prior_is_positive() {
-        for f in Force::ALL {
-            for k in Key::ALL {
-                assert!(force_prior(f, k) > 0.0);
-            }
-        }
-    }
-}

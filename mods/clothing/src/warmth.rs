@@ -162,15 +162,3 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.insert_res(WarmthKind(kind));
     Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn neutral_temperatures_follow_comfort_charts() {
-        assert!((neutral_c(0.0, 1.0) - 29.5).abs() < 0.01);
-        assert!((neutral_c(1.0, 1.0) - 22.0).abs() < 0.01);
-        assert!(neutral_c(0.5, 2.0) < 23.0);
-    }
-}

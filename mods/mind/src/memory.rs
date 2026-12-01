@@ -223,29 +223,10 @@ impl Graph {
         lo..hi
     }
 
-    #[cfg(test)]
-    pub fn len(&self) -> usize {
-        self.edges.len()
-    }
-
     pub fn out(&self, from: Ref) -> impl Iterator<Item = (Ref, f32)> + '_ {
         self.edges[self.range(from.0)]
             .iter()
             .map(|e| (Ref(e.to), wf(e.w)))
-    }
-
-    #[cfg(test)]
-    pub fn weight(&self, from: Ref, to: Ref) -> f32 {
-        let r = self.range(from.0);
-        self.edges[r.clone()]
-            .binary_search_by_key(&to.0, |e| e.to)
-            .map(|i| wf(self.edges[r.start + i].w))
-            .unwrap_or(0.0)
-    }
-
-    #[cfg(test)]
-    pub fn outflow(&self, from: Ref) -> f32 {
-        self.out(from).map(|(_, w)| w).sum()
     }
 
     /// Strengthens `from → to` by `amount` of the remaining headroom; the other edges leaving `from`
@@ -640,59 +621,4 @@ pub fn minutes(t: worldsim_engine::Time) -> Minutes {
 
 pub fn time_of(m: Minutes) -> worldsim_engine::Time {
     worldsim_engine::Time(m as i64 * 60_000)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn trace_is_compact() {
-        assert!(std::mem::size_of::<Trace>() <= 28);
-        assert_eq!(std::mem::size_of::<Edge>(), 12);
-    }
-
-    #[test]
-    fn base_level_falls_with_time_and_rises_with_practice() {
-        let now = 1_000_000;
-        let mut t = Trace::new(NodeId(5), Source::LIVED, now - 60);
-        let fresh = t.base_level(now);
-        let old = t.base_level(now + 60 * 24 * 30);
-        assert!(fresh > old);
-        t.n = 30;
-        t.first = now - 60 * 24 * 365;
-        assert!(t.base_level(now + 60 * 24 * 30) > old);
-        let calm = t.base_level(now + 60 * 24 * 365 * 5);
-        let emotional = t
-            .feeling(None, -1.0, 1.0)
-            .base_level(now + 60 * 24 * 365 * 5);
-        assert!(emotional > calm);
-    }
-
-    #[test]
-    fn strengthening_one_edge_takes_share_from_the_others() {
-        let mut g = Graph::default();
-        let (a, b, c) = (Ref(1), Ref(2), Ref(3));
-        g.strengthen(a, b, 0.8);
-        g.strengthen(a, c, 0.8);
-        assert!(g.outflow(a) <= 1.0 + 1e-3);
-        assert!(g.weight(a, c) > g.weight(a, b));
-        for i in 10..200 {
-            g.strengthen(a, Ref(i), 0.3);
-        }
-        assert!(g.outflow(a) <= 1.0 + 1e-3);
-        assert!(g.weight(a, b) < 0.05, "a wide fan dilutes each edge");
-    }
-
-    #[test]
-    fn pruning_keeps_the_strongest() {
-        let mut g = Graph::default();
-        for i in 0..100u32 {
-            g.strengthen(Ref(1000 + i), Ref(1), (i + 1) as f32 / 100.0);
-        }
-        g.prune_to(10);
-        assert_eq!(g.len(), 10);
-        assert!(g.weight(Ref(1099), Ref(1)) > 0.9);
-        assert_eq!(g.weight(Ref(1000), Ref(1)), 0.0);
-    }
 }

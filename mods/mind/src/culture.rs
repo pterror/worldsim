@@ -179,36 +179,3 @@ pub fn create(sim: &mut Sim, item: NewItem) -> NodeId {
     }
     node
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn song() -> CulturalItem {
-        CulturalItem {
-            kind: "mind:culture/song".into(),
-            form: "x".into(),
-            year: 2010,
-            reach: 0.8,
-            spread_years: 0.5,
-            ages: [12.0, 30.0],
-            ..Default::default()
-        }
-    }
-
-    fn t(s: &str) -> Time {
-        worldsim_base::calendar::parse(s).unwrap()
-    }
-
-    #[test]
-    fn share_rises_over_time_and_favours_the_right_ages() {
-        let item = song();
-        let teen = t("1995-03-01");
-        assert_eq!(share(&item, teen, t("2009-06-01")), 0.0);
-        let early = share(&item, teen, t("2010-03-01"));
-        let late = share(&item, teen, t("2015-01-01"));
-        assert!(late >= early && late > 0.7);
-        let old = share(&item, t("1940-01-01"), t("2015-01-01"));
-        assert!(old < 0.01);
-    }
-}

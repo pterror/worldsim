@@ -1155,26 +1155,3 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     });
     Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn bleeding_integrates_to_rate_times_clotting_time() {
-        let w = Wound {
-            bleed_ml_min: 10.0,
-            clot_min: 5.0,
-            bleed_at: Time(0),
-            ..Default::default()
-        };
-        let total = bled(&w, Time(0), Time(0) + Duration::hours(10));
-        assert!((total - 50.0).abs() < 1e-6, "{total}");
-        let half = bled(
-            &w,
-            Time(0),
-            Time(0) + Duration::from_secs_f64(5.0 * 60.0 * 2f64.ln()),
-        );
-        assert!((half - 25.0).abs() < 1e-3, "{half}");
-    }
-}

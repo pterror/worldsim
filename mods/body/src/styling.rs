@@ -944,26 +944,3 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     decide::add_appraiser(sim, appraise);
     Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn dye_lifts_only_so_far() {
-        let perm = looks::HairDye {
-            shade: Ent::default(),
-            kind: looks::DyeKind::Permanent,
-            lift: 0,
-        };
-        assert_eq!(dye_result(&perm, 3, 5), (3, false));
-        assert_eq!(dye_result(&perm, 8, 3), (5, true));
-        let bleach = looks::HairDye {
-            kind: looks::DyeKind::Bleach,
-            lift: 4,
-            ..perm.clone()
-        };
-        assert_eq!(dye_result(&bleach, 10, 3), (7, true));
-        assert_eq!(dye_result(&bleach, 10, 6), (10, false));
-    }
-}

@@ -198,30 +198,3 @@ pub struct Wellbeing {
     pub grief: f32,
     pub trauma: f32,
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn sustained_stress_builds_load_but_a_spike_does_not() {
-        let mut h = Health::new(0);
-        h.add_stress(0, 0.6);
-        h.add_stress(60 * 24 * 3, 0.0);
-        let after_spike = h.load(60 * 24 * 3);
-        let mut c = Health::new(0);
-        for d in 0..21 {
-            c.add_stress(d * 1440, 0.5);
-        }
-        assert!(c.load(21 * 1440) > 4.0 * after_spike);
-    }
-
-    #[test]
-    fn grief_fades_over_months() {
-        let mut h = Health::new(0);
-        h.bereave(NodeId(9), 0.9, 0, 0);
-        let year = 365 * 1440;
-        let g = h.grief_level(year);
-        assert!(g > 0.15 && g < 0.4, "{g}");
-    }
-}

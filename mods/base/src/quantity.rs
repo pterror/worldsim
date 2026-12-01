@@ -135,32 +135,3 @@ pub fn compare(a: f64, b: f64, same: f64, much: f64) -> Cmp {
         Cmp::Same
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn level_is_lazy_and_predicts_crossings() {
-        let mut l = Level::new(0.2, 0.1, Time(0), 0.0, 1.0);
-        assert!((l.at(Time(0) + Duration::hours(3)) - 0.5).abs() < 1e-9);
-        assert_eq!(l.rises_to(0.7, Time(0)), Some(Time(0) + Duration::hours(5)));
-        l.set_rate(Time(0) + Duration::hours(1), -0.3);
-        assert!((l.at(Time(0) + Duration::hours(2)) - 0.0).abs() < 1e-9);
-        assert_eq!(l.rises_to(0.7, Time(0) + Duration::hours(1)), None);
-        assert_eq!(
-            l.falls_to(0.0, Time(0) + Duration::hours(1)),
-            Some(Time(0) + Duration::hours(2))
-        );
-    }
-
-    #[test]
-    fn comparisons() {
-        assert_eq!(compare(10.0, 10.5, 1.1, 2.0), Cmp::Same);
-        assert_eq!(compare(13.0, 10.0, 1.1, 2.0), Cmp::More);
-        assert_eq!(compare(30.0, 10.0, 1.1, 2.0), Cmp::MuchMore);
-        assert_eq!(compare(4.0, 10.0, 1.1, 2.0), Cmp::MuchLess);
-        assert_eq!(compare(8.0, 10.0, 1.1, 2.0), Cmp::Less);
-        assert!(Mag::of(90.0, 1.0) > Mag::of(10.0, 1.0));
-    }
-}

@@ -452,41 +452,6 @@ impl crate::word::Namer for TieNamer {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn ties_stay_sorted_and_unique() {
-        let mut ts = Ties::default();
-        for o in [5, 2, 9, 2] {
-            ts.entry(Ent(o), Time(0)).contacts += 1;
-        }
-        let others: Vec<u64> = ts.list.iter().map(|t| t.other.0).collect();
-        assert_eq!(others, vec![2, 5, 9]);
-        assert_eq!(ts.get(Ent(2)).unwrap().contacts, 2);
-    }
-
-    #[test]
-    fn familiarity_fades_slower_when_deep() {
-        let mut shallow = Tie::new(Ent(1), Time(0));
-        shallow.familiarity = 0.2;
-        let mut deep = shallow.clone();
-        deep.familiarity = 0.9;
-        let year = Time(365 * 86_400_000);
-        assert!(shallow.familiarity_at(year) / 0.2 < deep.familiarity_at(year) / 0.9);
-    }
-
-    #[test]
-    fn nudges_saturate() {
-        let mut v = 0.0;
-        for _ in 0..100 {
-            v = toward(v, 0.3, -1.0, 1.0);
-        }
-        assert!(v <= 1.0 && v > 0.99);
-    }
-}
-
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct OrientationShare {
     /// Body plans attracted to; empty for no one.

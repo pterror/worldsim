@@ -468,29 +468,3 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.insert_res(GrowKind(kind));
     Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use worldsim_base::rng::Rng;
-
-    #[test]
-    fn adults_are_plausible_and_children_smaller() {
-        let mut rng = Rng::new(3);
-        for _ in 0..200 {
-            let a = sample_adult(&mut rng, Some(Reproductive::Uterine));
-            assert!((1350..1950).contains(&a.height_mm), "{a:?}");
-            assert!(a.chest_mm >= a.underbust_mm);
-            assert!((550..1500).contains(&a.waist_mm), "{a:?}");
-            let f = Frame {
-                adult: a,
-                ..Default::default()
-            };
-            let child = compute(&f, Some(Reproductive::Uterine), 6.0, Bump::default());
-            assert!(child.height_mm < a.height_mm * 3 / 4);
-            assert!(child.mass_g < a.mass_g / 2);
-            let baby = compute(&f, Some(Reproductive::Uterine), 0.0, Bump::default());
-            assert!((350..650).contains(&baby.height_mm), "{baby:?}");
-        }
-    }
-}

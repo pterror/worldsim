@@ -16,7 +16,3 @@ flecs_ecs.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 anyhow.workspace = true
-
-[dev-dependencies]
-worldsim-needs.workspace = true
-worldsim-food.workspace = true

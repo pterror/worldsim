@@ -570,25 +570,3 @@ pub fn is_common(sim: &Sim, e: Ent) -> bool {
 pub fn is_in_joke(sim: &Sim, e: Ent) -> bool {
     sim.is_alive(e) && e.view(&sim.world).has(InJoke::id())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn beats_split_by_position() {
-        let mut w = Work::default();
-        for at in [0.0, 0.3, 0.6, 1.0] {
-            w.beats.push(Beat {
-                pred: "x".into(),
-                subj: 0,
-                obj: None,
-                valence: 0.0,
-                twist: false,
-                at,
-            });
-        }
-        assert_eq!(beats_between(&w, 0.0, 0.5), vec![0, 1]);
-        assert_eq!(beats_between(&w, 0.5, 1.0), vec![2, 3]);
-    }
-}

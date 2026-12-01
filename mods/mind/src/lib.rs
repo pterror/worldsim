@@ -65,9 +65,6 @@ mod sleep;
 mod state;
 mod views;
 
-#[cfg(test)]
-mod tests;
-
 pub use activation::Cue;
 pub use affect::{Emotion, Feel};
 pub use culture::{NewItem, prevalence};

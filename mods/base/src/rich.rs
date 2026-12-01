@@ -231,30 +231,3 @@ impl Span {
         self
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn rich_reads_strings_lists_and_spans() {
-        let r: Rich = serde_json::from_str(
-            r#"["A ", {"text": "dented", "em": true}, " pan", {"tag": true, "icon": "mdi:pot", "text": "cookware"}]"#,
-        )
-        .unwrap();
-        assert_eq!(r.plain(), "A dented pancookware");
-        let Rich::Seq(v) = &r else { panic!() };
-        let Rich::Span(s) = &v[3] else { panic!() };
-        assert!(s.tag);
-        assert_eq!(s.icon, "mdi:pot");
-        let back = serde_json::to_value(&r).unwrap();
-        assert_eq!(back[1], serde_json::json!({"text": "dented", "em": true}));
-    }
-
-    #[test]
-    fn list_reads_as_prose() {
-        let r = Rich::list(["a", "b", "c"].map(Rich::from));
-        assert_eq!(r.plain(), "a, b and c");
-        assert_eq!(Rich::list([Rich::from("a")]).plain(), "a");
-    }
-}

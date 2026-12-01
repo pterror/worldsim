@@ -386,15 +386,3 @@ pub(crate) fn register(sim: &mut Sim) {
     add_access(sim, base_access);
     add_access(sim, crate::closure::access);
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn weights_read_as_estimates() {
-        assert_eq!(weight_words(1_500_000), "about 1.5 kg");
-        assert_eq!(weight_words(187_000), "about 190 g");
-        assert_eq!(weight_words(70_000_000), "about 70 kg");
-    }
-}

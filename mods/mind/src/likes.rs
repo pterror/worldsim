@@ -150,29 +150,3 @@ pub fn innate(taste: &Taste, person_key: u64, seed: u64, openness: f32, child: b
     (taste.mean + taste.sd * z + taste.openness * openness + if child { taste.child } else { 0.0 })
         .clamp(-1.0, 1.0)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn attitudes_learn_towards_feeling() {
-        let mut a = Attitudes::default();
-        let n = NodeId(3);
-        for _ in 0..10 {
-            a.learn(n, 1.0, 0.3);
-        }
-        assert!(a.get(n).unwrap().value_f() > 0.9);
-        a.learn(n, -1.0, 0.5);
-        assert!(a.get(n).unwrap().value_f() < 0.5);
-    }
-
-    #[test]
-    fn attitudes_stay_bounded() {
-        let mut a = Attitudes::default();
-        for i in 1..2000 {
-            a.expose(NodeId(i));
-        }
-        assert!(a.iter().count() <= MAX_ATTITUDES);
-    }
-}

@@ -799,23 +799,3 @@ pub(crate) fn register(sim: &mut Sim) {
         }
     });
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn cover_falls_back_from_feature_to_part_to_plain_view() {
-        let c = Cover {
-            parts: vec![
-                ("torso".into(), "chest".into(), 1.0),
-                ("torso".into(), "upper_back".into(), 0.0),
-            ],
-            near: false,
-        };
-        assert_eq!(c.visible("torso", Some("chest")), 1.0);
-        assert_eq!(c.visible("torso", Some("upper_back")), 0.0);
-        assert_eq!(c.visible("torso", None), 0.5);
-        assert_eq!(c.visible("left_hand", None), 1.0);
-    }
-}

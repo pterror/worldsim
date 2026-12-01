@@ -15,7 +15,3 @@ anyhow.workspace = true
 worldsim-food.workspace = true
 worldsim-society.workspace = true
 worldsim-body.workspace = true
-
-[dev-dependencies]
-worldsim-needs.workspace = true
-

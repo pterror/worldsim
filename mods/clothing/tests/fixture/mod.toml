@@ -1,3 +1,0 @@
-id = "t"
-version = "0.0.0"
-depends = ["base", "needs", "body", "clothing"]

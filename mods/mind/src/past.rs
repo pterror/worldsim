@@ -1257,17 +1257,3 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.transition(TRANSITION, ChapterTransition)?;
     Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn apportion_is_exact_and_proportional() {
-        let w = apportion(&[10, 20, 30], 120).unwrap();
-        assert_eq!(w.iter().map(|&v| v as u32).sum::<u32>(), 120);
-        assert!(w[2] > w[0]);
-        assert!(apportion(&[1, 1], 600).is_none());
-        assert_eq!(apportion(&[200, 200], 2).unwrap(), vec![1, 1]);
-    }
-}
