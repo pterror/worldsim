@@ -1,7 +1,8 @@
 //! Sleep and dreams.
 //!
-//! While someone sleeps (any action whose `mind:Reaction` says `sleep`), a REM period comes about every
-//! 90 minutes, and each brings a dream. A dream is an experience in the dreamer's dream frame, built from
+//! Sleep itself is the body's: the area that owns it tells the mind when someone falls asleep
+//! ([`crate::fell_asleep`]) and wakes ([`crate::woke`]). While someone sleeps, a REM period comes about
+//! every 90 minutes, and each brings a dream. A dream is an experience in the dreamer's dream frame, built from
 //! what is active: the day's residue, unresolved emotional memories, and older traces pulled in by
 //! association, recombined (people swapped between events, an event moved to another place). Its tone
 //! follows mood and worry. Nightmares come with trauma, anxiety and stress; a traumatic memory may be
@@ -20,8 +21,8 @@ use crate::memory::{Source, SourceKind, TraceId, flags};
 use crate::perceive::{Encoding, encode};
 use crate::state::{minds, minds_mut, now_min, statement, sync};
 use serde::Serialize;
-use worldsim_base::agency::{self, ActionStarted};
 use worldsim_base::WorldRng;
+use worldsim_base::agency;
 use worldsim_engine::{Duration, Ent, EventId, Sim, Time};
 
 pub const REM_CYCLE: Duration = Duration::mins(90);
@@ -38,18 +39,15 @@ pub struct Dreamed {
     pub at: Time,
 }
 
-pub(crate) fn on_started(sim: &mut Sim, s: &ActionStarted) {
-    if !minds(sim).catalog.is_sleep(&s.request.action) {
-        return;
-    }
+pub(crate) fn fell_asleep(sim: &mut Sim, who: Ent) {
     let now = now_min(sim);
     let kind = minds(sim).kinds().rem;
-    let Some(old) = minds(sim).people.get(&s.actor).map(|m| m.sleep.rem) else {
+    let Some(old) = minds(sim).people.get(&who).map(|m| m.sleep.rem) else {
         return;
     };
     sim.cancel(old);
-    let ev = sim.schedule_in(REM_CYCLE, kind, s.actor.0, 0);
-    let m = minds_mut(sim).people.get_mut(&s.actor).expect("mind");
+    let ev = sim.schedule_in(REM_CYCLE, kind, who.0, 0);
+    let m = minds_mut(sim).people.get_mut(&who).expect("mind");
     m.sleep.since = Some(now);
     m.sleep.rem = ev;
     m.sleep.cycles = 0;
@@ -235,11 +233,8 @@ pub fn dream(sim: &mut Sim, who: Ent) -> bool {
     wakes
 }
 
-/// A sleep ended, completed or cut short.
-pub(crate) fn on_ended(sim: &mut Sim, who: Ent, action: &str, woken: bool) {
-    if !minds(sim).catalog.is_sleep(action) {
-        return;
-    }
+/// A sleep ended; `woken` when it was cut short.
+pub(crate) fn woke(sim: &mut Sim, who: Ent, woken: bool) {
     let now = now_min(sim);
     let Some(m) = minds_mut(sim).people.get_mut(&who) else {
         return;

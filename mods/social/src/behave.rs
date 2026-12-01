@@ -325,12 +325,11 @@ fn replies(sim: &Sim, me: Ent, r: &Reading, rng: &mut Rng) -> Vec<Compose> {
             };
             out.push(Compose::new("social:act/call").to(s).key(key));
         }
-        // A proposition the body area takes up is answered by consenting or declining there.
-        Force::Proposition
-            if worldsim_body::sex::invitation(sim, me)
-                .is_some_and(|i| i.from == s && i.until > sim.now()) => {}
+        // Yes when they want it and want them, as the body has it.
         Force::Proposition => {
-            let yes = attraction > 0.55 && affection > 0.2;
+            let yes = worldsim_body::sex::desire(sim, me) - 0.55
+                + worldsim_body::sex::interest(sim, me, s)
+                > 0.15;
             let force = if yes {
                 "social:act/accept"
             } else {
@@ -489,6 +488,18 @@ fn initiatives(
     if !in_conv && since > 3 * 3_600_000 {
         out.push((Compose::new("social:act/greet").to(other), "social:greet"));
     }
+    if worldsim_society::household::means_to_ask_to_live(sim, me).contains(&other) {
+        out.push((
+            Compose::new("social:act/invite_to_live").to(other),
+            "social:invite_to_live",
+        ));
+    }
+    if may_proposition(sim, me, other) {
+        out.push((
+            Compose::new("social:act/proposition").to(other),
+            "social:proposition",
+        ));
+    }
     if !in_conv {
         return;
     }
@@ -621,6 +632,81 @@ fn initiatives(
     }
 }
 
+/// Hours after propositioning anyone before asking again, if nothing came of it.
+const ASK_AGAIN_H: f64 = 4.0;
+/// Hours after being turned down before asking anyone again.
+const REBUFFED_H: f64 = 36.0;
+
+/// Whether `me` would think of propositioning `other` now: they want sex, have waited since last asking
+/// or being turned down, no child is in the room, and `other` is someone they are drawn to who is in a
+/// state to be asked.
+fn may_proposition(sim: &Sim, me: Ent, other: Ent) -> bool {
+    use worldsim_body::sex;
+    if sex::drive(sim, me) < 0.6
+        || !sex::available(sim, other)
+        || sex::interest(sim, me, other) <= 0.3
+    {
+        return false;
+    }
+    let now = sim.now();
+    let hours = |t: Time| (now.0 - t.0) as f64 / 3_600_000.0;
+    let a = crate::effects::advances(sim, me);
+    if hours(a.asked) < ASK_AGAIN_H || hours(a.rebuffed) < REBUFFED_H {
+        return false;
+    }
+    space::place_of(sim, me).is_some_and(|here| {
+        space::contents(sim, here)
+            .into_iter()
+            .filter(|p| life::is_person(sim, *p))
+            .all(|p| life::is_adult(sim, p))
+    })
+}
+
+/// How well an act fits how the speaker feels: anger makes a real insult likelier, shame an apology, joy
+/// and affection thanks and compliments, joy a joke.
+fn mood_fit(sim: &Sim, me: Ent, req: &ActionRequest) -> f64 {
+    if req.action != "base:speak" {
+        return 0.0;
+    }
+    let Some(def) = req.params.get("act").and_then(Value::as_str) else {
+        return 0.0;
+    };
+    let Ok(af) = crate::act::act_force(sim, def) else {
+        return 0.0;
+    };
+    let key = req
+        .params
+        .get("key")
+        .and_then(|k| serde_json::from_value::<Key>(k.clone()).ok())
+        .or(af.key)
+        .unwrap_or_default();
+    let p = mindlink::traits(sim, me);
+    let emo = |e: mindlink::Emotion| mindlink::emotion(sim, me, e);
+    let liking = if req.targets.is_empty() {
+        0.0
+    } else {
+        req.targets
+            .iter()
+            .map(|t| mindlink::liking(sim, me, *t))
+            .sum::<f32>()
+            / req.targets.len() as f32
+    };
+    use mindlink::Emotion as E;
+    let fit = match af.force {
+        Force::Insult if key != Key::Playful => {
+            0.7 * emo(E::Anger) - 0.1 * p.agreeableness - 0.5 - 0.3 * liking
+        }
+        Force::Apologize => 0.6 * emo(E::Shame) - 0.2,
+        Force::Thank | Force::Compliment => {
+            0.25 * emo(E::Joy) + 0.2 * emo(E::Affection) + 0.05 * p.agreeableness
+        }
+        Force::Joke => 0.2 * emo(E::Joy) + 0.05 * p.extraversion - 0.25 * emo(E::Sadness),
+        Force::Greet => 0.05 * p.extraversion,
+        _ => 0.0,
+    };
+    fit as f64
+}
+
 fn remap_prop(p: &Prop, map: &std::collections::HashMap<u8, u8>) -> Prop {
     let t = |t: &Term| -> Term {
         match t {
@@ -734,7 +820,9 @@ pub fn register(sim: &mut Sim) {
         };
         let mut others: Vec<(f32, Ent)> = space::contents(sim, here)
             .into_iter()
-            .filter(|e| *e != me && life::is_person(sim, *e) && !mindlink::asleep(sim, *e))
+            .filter(|e| {
+                *e != me && life::is_person(sim, *e) && !worldsim_body::sleep::asleep(sim, *e)
+            })
             .map(|e| {
                 let c = ties::tie(sim, me, e)
                     .map(|t| t.closeness(now))
@@ -787,6 +875,7 @@ pub fn register(sim: &mut Sim) {
         media_options(sim, me, out);
     });
 
+    decide::add_appraiser(sim, mood_fit);
     decide::add_appraiser(sim, |sim, me, req| {
         let Some(purpose) = req.params.get("purpose").and_then(Value::as_str) else {
             return 0.0;
@@ -869,6 +958,16 @@ pub fn register(sim: &mut Sim) {
                 let a = to.map(|t| ties::attraction(sim, me, t)).unwrap_or(0.0);
                 -0.2 + 0.5 * a + 0.1 * p.extraversion - if family { 1.0 } else { 0.0 } + floor
             }
+            "social:proposition" => match to {
+                Some(t) => {
+                    use worldsim_body::sex;
+                    (sex::desire(sim, me) - 1.1
+                        + sex::interest(sim, me, t)
+                        + sex::receptive(sim, t, me)) as f32
+                }
+                None => 0.0,
+            },
+            "social:invite_to_live" => 0.45,
             "social:in_joke" => 0.3 * close + 0.2 * mood + 0.3 * joy + floor,
             "social:recommend" => -0.05 + 0.2 * close + floor,
             "social:joke" => -0.15 + 0.15 * p.extraversion + 0.2 * mood + 0.3 * joy + floor,

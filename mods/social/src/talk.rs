@@ -80,7 +80,7 @@ fn hearers(sim: &Sim, place: Ent, speaker: Ent, to: &[Ent]) -> Vec<Ent> {
     space::contents(sim, place)
         .into_iter()
         .filter(|e| *e != speaker && life::is_person(sim, *e))
-        .filter(|e| to.contains(e) || !mindlink::asleep(sim, *e))
+        .filter(|e| to.contains(e) || !worldsim_body::sleep::asleep(sim, *e))
         .collect()
 }
 
@@ -192,12 +192,16 @@ pub fn on_uttered(sim: &mut Sim, u: &Uttered) {
             r.listener.view(&sim.world).set(h);
         }
     }
+    mindlink::remember_said(sim, &act, &readings);
+    let answered_turn = act
+        .re
+        .and_then(|re| convo::conversation(sim, c).and_then(|cv| cv.turn(re).cloned()))
+        .filter(|t| t.to.contains(&act.speaker));
+    crate::effects::apply(sim, &act, &readings, answered_turn.as_ref());
     if act.force == Force::Accept
-        && let Some(re) = act.re
-        && let Some(turn) = convo::conversation(sim, c).and_then(|cv| cv.turn(re).cloned())
-        && turn.to.contains(&act.speaker)
+        && let Some(turn) = &answered_turn
     {
-        crate::behave::on_accepted(sim, act.speaker, &turn);
+        crate::behave::on_accepted(sim, act.speaker, turn);
     }
     // Returning a greeting, an apology or a call answers it; it is not owed an answer in turn.
     let returned =
@@ -265,7 +269,7 @@ pub fn on_reply_due(sim: &mut Sim, c: Ent, turn: u64, ev: worldsim_engine::Event
     let present = space::place_of(sim, x.from) == space::place_of(sim, x.asker);
     // Someone busy with something they cannot put down is excused; someone idle or chatting is not.
     let excused = !present
-        || mindlink::asleep(sim, x.from)
+        || worldsim_body::sleep::asleep(sim, x.from)
         || agency::doing(sim, x.from).is_some_and(|d| {
             let def = sim.res::<agency::Actions>().get(&d.request.action);
             def.is_some_and(|d| !d.wakeable) && d.request.action != "base:speak"

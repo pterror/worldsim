@@ -711,3 +711,16 @@ impl Compose {
         }
     }
 }
+
+/// On an act def: what saying it does to the speaker's household's home, through the society area.
+#[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum HouseholdAct {
+    /// The addressees may come in and stay a while.
+    #[default]
+    InviteIn,
+    /// The addressees are to leave.
+    AskToLeave,
+    /// The addressees may move in.
+    InviteToLive,
+}

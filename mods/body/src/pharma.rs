@@ -1393,7 +1393,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     });
     // A stimulant keeps people up; a depressant sends them to sleep.
     decide::add_appraiser(sim, |sim, who, req| {
-        if req.action != "needs:sleep" {
+        if !agency::sleeps_through(sim, &req.action) {
             return 0.0;
         }
         let Some(c) = crate::condition(sim, who) else {

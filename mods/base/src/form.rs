@@ -104,7 +104,7 @@ pub enum ParamKind {
     Choice {
         options: Vec<String>,
     },
-    /// The def id of an entity having at least one of these names (`base:act/greet` for
+    /// The def id of an entity having at least one of these names (a speech act def for
     /// `base:SpeechAct`).
     Def {
         with_any: Vec<String>,

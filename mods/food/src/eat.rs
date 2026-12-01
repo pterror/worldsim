@@ -17,6 +17,7 @@ use worldsim_base::{Refusal, life, matter};
 use worldsim_body::disease::{self, Via};
 use worldsim_engine::store::set_owned;
 use worldsim_engine::{Duration, Ent, Sim, Time};
+use worldsim_mind::{Emotion, Experience, Feel};
 
 /// Grams eaten per minute.
 pub const EATING_G_PER_MIN: f32 = 30.0;
@@ -489,4 +490,23 @@ pub fn refuses(sim: &Sim, who: Ent, food: Ent) -> bool {
         }
     }
     state::looks_spoiled(sim, food)
+}
+
+/// A meal is an experience: how much the eater liked it (joy or disgust) conditions how they feel about
+/// the dish and whoever cooked it, and it smells of food.
+pub(crate) fn remember(sim: &mut Sim, a: &Ate) {
+    let l = a.liking.clamp(-1.0, 1.0);
+    let feel = if l >= 0.0 {
+        Feel::new(Emotion::Joy, 0.5 * l)
+    } else {
+        Feel::new(Emotion::Disgust, -0.5 * l)
+    };
+    let mut e = Experience::new("food:eat")
+        .about(a.what)
+        .cue("mind:smell/food")
+        .feel(feel);
+    if let Some(c) = a.cook.filter(|c| *c != a.who) {
+        e = e.about(c);
+    }
+    worldsim_mind::experience(sim, a.who, &e);
 }

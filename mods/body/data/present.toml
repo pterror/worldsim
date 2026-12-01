@@ -248,3 +248,7 @@ components."base:Reason" = { code = "body:covered", say = "That part of them is 
 [[def]]
 id = "reason/no_room_for_tattoo"
 components."base:Reason" = { code = "body:no_room", say = "There's already a tattoo there." }
+
+[[def]]
+id = "reason/in_someones_hair"
+components."base:Reason" = { code = "body:in_someones_hair", say = "That's in someone's hair." }

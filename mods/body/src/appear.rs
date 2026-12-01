@@ -91,10 +91,7 @@ pub fn can_perceive(sim: &Sim, observer: Ent) -> bool {
     if crate::is_dead(sim, observer) {
         return false;
     }
-    if agency::doing(sim, observer).is_some_and(|d| d.request.action == "needs:sleep") {
-        return false;
-    }
-    crate::condition(sim, observer).is_none_or(|c| c.conscious)
+    crate::sleep::aware(sim, observer)
 }
 
 /// Whether `observer` can see `seen` from where they are: themselves, or someone in the same place.

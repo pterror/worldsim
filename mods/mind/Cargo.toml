@@ -12,6 +12,3 @@ flecs_ecs.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 anyhow.workspace = true
-worldsim-food.workspace = true
-worldsim-society.workspace = true
-worldsim-body.workspace = true

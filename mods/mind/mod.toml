@@ -1,5 +1,5 @@
 id = "mind"
 version = "0.1.0"
-depends = ["base", "needs", "body", "society", "food"]
+depends = ["base"]
 code = true
 description = "Minds: one graph of items, statements in frames and per-person traces with ACT-R activation; emotion and mood, personality, likes, mental health, sleep and dreams, perception into memory, and generated pasts."

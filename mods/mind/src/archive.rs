@@ -317,17 +317,19 @@ pub(crate) fn holds(sim: &Sim, scope: Ent, key: u64, content: NodeId) -> bool {
 
 /// Keys of the archived people holding `content`.
 pub(crate) fn holders(sim: &Sim, scope: Ent, content: NodeId) -> HashSet<u64> {
-    scope.view(&sim.world).try_get::<Option<&MindArchive>>(|a| {
-        a.map(|a| {
-            a.people
-                .iter()
-                .filter(|p| p.traces.iter().any(|t| t.content == content))
-                .map(|p| p.key)
-                .collect()
+    scope
+        .view(&sim.world)
+        .try_get::<Option<&MindArchive>>(|a| {
+            a.map(|a| {
+                a.people
+                    .iter()
+                    .filter(|p| p.traces.iter().any(|t| t.content == content))
+                    .map(|p| p.key)
+                    .collect()
+            })
+            .unwrap_or_default()
         })
         .unwrap_or_default()
-    })
-    .unwrap_or_default()
 }
 
 /// The member with `key` of the coarse population on `scope` comes to hold `content` (a cultural item

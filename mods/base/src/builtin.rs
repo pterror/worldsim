@@ -48,7 +48,8 @@ pub struct Uttered {
     pub at: Time,
 }
 
-/// On a speech act def (`base:act/greet`). Speech acts are data; any mod can add more.
+/// On a speech act def. Base is only the carrier of utterances and defines no acts; the mod that reads
+/// speech defines them as data.
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct SpeechAct {
     /// Sexual in itself (flirting, propositioning). Content can also make an act sexual through a

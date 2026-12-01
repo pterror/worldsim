@@ -16,7 +16,7 @@ use crate::wear;
 use flecs_ecs::prelude::*;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
-use worldsim_base::agency::ActionRequest;
+use worldsim_base::agency::{self, ActionRequest};
 use worldsim_base::{calendar, decide, life, space};
 use worldsim_engine::{Duration, Ent, Sim, Time};
 
@@ -1054,7 +1054,7 @@ fn appraise(sim: &Sim, who: Ent, req: &ActionRequest) -> f64 {
         _ => match req.action.as_str() {
             // Bed in day clothes when nightwear is at hand is worse than changing first, once it is time to
             // change for bed: a nap is taken in what one has on.
-            "needs:sleep" => {
+            a if agency::sleeps_through(sim, a) => {
                 if wanted(sim, who) == Occasion::Sleep
                     && dressed_for(sim, who) != Some(Occasion::Sleep)
                     && available(sim, who)

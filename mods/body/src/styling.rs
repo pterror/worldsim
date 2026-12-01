@@ -100,7 +100,7 @@ pub fn check_in_hair(sim: &Sim, actor: Ent, who: Ent, item: Ent) -> Result<(), R
         return Err(Refusal::new("body:not_for_hair", name(sim, item)));
     }
     if in_hair(sim, item).is_some() {
-        return Err(Refusal::new("clothing:being_worn", name(sim, item)));
+        return Err(Refusal::new("body:in_someones_hair", name(sim, item)));
     }
     if !reachable(sim, actor, item) {
         return Err(Refusal::new("base:out_of_reach", name(sim, item)));
@@ -860,7 +860,6 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
 
     // Sleep musses a daily style; washing the body washes the hair.
     sim.subscribe::<agency::ActionCompleted>(|sim, s| match s.request.action.as_str() {
-        "needs:sleep" => looks::slept(sim, s.actor),
         "body:wash" if param_str(&s.request, "what") == Some("body") => {
             for a in looks::hair_washed(sim, s.actor) {
                 take_from_hair(sim, a, s.actor);

@@ -1,14 +1,19 @@
 //! Seed of the needs area: hunger and fatigue.
 //!
 //! This mod exists to show how an area plugs into the substrate, and to give the populated world a reason
-//! to move. It is a starting point for the needs area, not its design. It uses only base extension points:
+//! to move. It is a starting point for the needs area, not its design. It uses base extension points, the
+//! body's public interface and the mind's data:
 //!
 //! - per-person state set up on [`worldsim_base::Appeared`];
 //! - continuous quantities as lazy [`Level`]s, with an event scheduled for the moment a level crosses a
 //!   threshold (no ticking), which wakes the person through [`agency::wake`];
 //! - actions defined with [`ActionDef`] (`needs:eat`, `needs:sleep`), usable by the player and NPCs alike;
 //! - decision hooks: proposers offer eating and sleeping, appraisers score them by how pressing the need is;
-//! - properties on shared kinds from data: `needs:Food` on food kinds, `needs:Bed` on bed kinds.
+//! - properties on shared kinds from data: `needs:Food` on food kinds, `needs:Bed` on bed kinds;
+//! - the body's state: `needs:sleep` is slept through, so the body has the sleeper asleep, and fatigue
+//!   follows [`worldsim_body::sleep::SleepChanged`]; `needs:eat` is declared as eating, and what is eaten
+//!   goes into the body ([`worldsim_body::ingest`]);
+//! - how its actions feel, for the mind, as `mind:Reaction` in its data.
 
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -56,6 +61,8 @@ const WAKE_HOUR: f64 = 7.0;
 const MAX_NIGHT_SLEEP_H: f64 = 12.0;
 /// From this hour (local) a sleep is the night's sleep, not a nap.
 const EVENING_FROM_HOUR: f64 = 19.0;
+/// What a whole-item meal is drunk with, in ml.
+const MEAL_WATER_ML: f64 = 150.0;
 
 struct AlarmKind(EventKind);
 
@@ -66,14 +73,10 @@ pub fn needs(sim: &Sim, who: Ent) -> Option<Needs> {
     who.view(&sim.world).try_cloned::<&Needs>()
 }
 
-fn is_sleeping(sim: &Sim, who: Ent) -> bool {
-    agency::doing(sim, who).is_some_and(|d| d.request.action == "needs:sleep")
-}
-
 /// Sets rates for the person's current activity and schedules the next threshold crossing.
 fn update(sim: &mut Sim, who: Ent, mut n: Needs) {
     let now = sim.now();
-    let asleep = is_sleeping(sim, who);
+    let asleep = worldsim_body::sleep::asleep(sim, who);
     n.hunger.set_rate(
         now,
         if asleep {
@@ -135,6 +138,14 @@ pub fn satiate(sim: &mut Sim, who: Ent, kcal: f64) {
 pub fn kcal_to_sate(sim: &Sim, who: Ent) -> Option<f64> {
     needs(sim, who).map(|n| n.hunger.at(sim.now()) / HUNGER_PER_KCAL)
 }
+
+/// Whether `req` is a trip this area proposed to get to a bed.
+pub fn going_to_bed(req: &ActionRequest) -> bool {
+    req.action == "base:go"
+        && req.params.get("purpose").and_then(|p| p.as_str()) == Some(BED_PURPOSE)
+}
+
+const BED_PURPOSE: &str = "needs:bed";
 
 fn reachable(sim: &Sim, actor: Ent, item: Ent) -> bool {
     if space::is_within(sim, item, actor) {
@@ -311,6 +322,9 @@ impl Mod for NeedsMod {
                     Ok(())
                 })
                 .duration(|_, _, _, _| Duration::mins(15))
+                .on_start(|sim, actor, req| {
+                    worldsim_body::ingest::eaten(sim, actor, req.targets[0]);
+                })
                 .effect(|sim, actor, req, _| {
                     let food = req.targets[0];
                     let kcal = food
@@ -322,6 +336,7 @@ impl Mod for NeedsMod {
                         n.hunger.add(sim.now(), -(kcal as f64) * HUNGER_PER_KCAL);
                         update(sim, actor, n);
                     }
+                    worldsim_body::basics::ingest(sim, actor, kcal as f64, MEAL_WATER_ML);
                     sim.delete(food);
                     Step::Done
                 }),
@@ -355,11 +370,6 @@ impl Mod for NeedsMod {
                         0.0
                     };
                     Duration::from_secs_f64(rested.max(to_morning.min(MAX_NIGHT_SLEEP_H)) * 3600.0)
-                })
-                .on_start(|sim, actor, _| {
-                    if let Some(n) = needs(sim, actor) {
-                        update(sim, actor, n);
-                    }
                 }),
         )?;
         perceive::add_view(sim, felt);
@@ -378,19 +388,11 @@ impl Mod for NeedsMod {
                 ));
             }
         });
-        // Waking up, however it happens, puts the rates back to those of being awake.
-        sim.subscribe::<agency::ActionCompleted>(|sim, s| {
-            if s.request.action == "needs:sleep"
-                && let Some(n) = needs(sim, s.actor)
-            {
-                update(sim, s.actor, n);
-            }
-        });
-        sim.subscribe::<agency::ActionInterrupted>(|sim, s| {
-            if s.request.action == "needs:sleep"
-                && let Some(n) = needs(sim, s.actor)
-            {
-                update(sim, s.actor, n);
+        worldsim_body::ingest::declare_eating(sim, "needs:eat");
+        // Falling asleep and waking, however it happens, set the rates.
+        sim.subscribe::<worldsim_body::sleep::SleepChanged>(|sim, s| {
+            if let Some(n) = needs(sim, s.who) {
+                update(sim, s.who, n);
             }
         });
 
@@ -423,7 +425,7 @@ impl Mod for NeedsMod {
                     None => out.extend(nearest_with::<Bed>(sim, actor, here).map(|p| {
                         ActionRequest::new("base:go")
                             .target(p)
-                            .param("purpose", "needs:bed")
+                            .param("purpose", BED_PURPOSE)
                     })),
                 }
             }
@@ -442,7 +444,7 @@ impl Mod for NeedsMod {
                 "needs:sleep" => fatigue * 2.0 - 0.8 + night,
                 "base:go" => match req.params.get("purpose").and_then(|p| p.as_str()) {
                     Some("needs:food") => hunger * 1.8 - 0.6,
-                    Some("needs:bed") => fatigue * 1.8 - 0.8 + night,
+                    Some(BED_PURPOSE) => fatigue * 1.8 - 0.8 + night,
                     _ => 0.0,
                 },
                 _ => 0.0,

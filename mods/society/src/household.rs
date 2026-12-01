@@ -17,7 +17,6 @@ use crate::{Economy, jobs, school};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
-use worldsim_base::builtin::Uttered;
 use worldsim_base::life::{self, Birth, PersonName};
 use worldsim_base::rng::Rng;
 use worldsim_base::{Refusal, WorldStart, calendar, decide, space};
@@ -716,26 +715,58 @@ fn invite_of(sim: &Sim, who: Ent) -> Option<LivingInvite> {
         .filter(|i| i.until > sim.now() && sim.is_alive(i.household))
 }
 
-fn on_uttered(sim: &mut Sim, u: &Uttered) {
-    let Some(h) = household_of(sim, u.speaker) else {
+// ----- invitations: what members of a household grant others ----------------------------------------------
+
+/// How long someone invited in may stay, in hours.
+const VISIT_HOURS: u64 = 4;
+/// How long an invitation to live together stands.
+const LIVING_INVITE: Duration = Duration::days(30);
+
+/// `host` invites `guests` into their household's home: they may come in and stay a while.
+pub fn invite_in(sim: &mut Sim, host: Ent, guests: &[Ent]) {
+    if let Some(h) = household_of(sim, host) {
+        property::admit(sim, h, guests, VISIT_HOURS);
+    }
+}
+
+/// `host` asks `guests` to leave their household's home: whatever invitation they had ends.
+pub fn ask_to_leave(sim: &mut Sim, host: Ent, guests: &[Ent]) {
+    if let Some(h) = household_of(sim, host) {
+        property::dismiss(sim, h, guests);
+    }
+}
+
+/// `host` invites `others` to come and live in their household; each may then move in
+/// (`society:move_in`) for a while. Asking is done once: the host no longer means to ask them.
+pub fn invite_to_live(sim: &mut Sim, host: Ent, others: &[Ent]) {
+    drop_intent(
+        sim,
+        host,
+        |i| matches!(i, Intent::AskToLiveTogether { partner } if others.contains(partner)),
+    );
+    let Some(h) = household_of(sim, host) else {
         return;
     };
-    match u.act.as_str() {
-        "society:act/invite_in" => property::admit(sim, h, &u.to, 4),
-        "society:act/ask_to_leave" => property::dismiss(sim, h, &u.to),
-        "society:act/invite_to_live" => {
-            let until = sim.now() + Duration::days(30);
-            for &to in &u.to {
-                if household_of(sim, to) != Some(h) {
-                    to.view(&sim.world).set(LivingInvite {
-                        household: h,
-                        until,
-                    });
-                }
-            }
+    let until = sim.now() + LIVING_INVITE;
+    for &to in others {
+        if household_of(sim, to) != Some(h) {
+            to.view(&sim.world).set(LivingInvite {
+                household: h,
+                until,
+            });
         }
-        _ => {}
     }
+}
+
+/// The people `who` means to ask to live together, for whatever carries the asking (conversation).
+pub fn means_to_ask_to_live(sim: &Sim, who: Ent) -> Vec<Ent> {
+    intents_of(sim, who)
+        .into_iter()
+        .filter_map(|i| match i {
+            Intent::AskToLiveTogether { partner } => Some(partner),
+            _ => None,
+        })
+        .collect()
 }
 
 /// Monthly life review for an NPC: whether to move out, or to ask a partner to live together.
@@ -861,16 +892,8 @@ fn propose(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
                     );
                 }
             }
-            Intent::AskToLiveTogether { partner } => {
-                if space::place_of(sim, partner) == here {
-                    out.push(
-                        ActionRequest::new("base:speak")
-                            .target(partner)
-                            .param("act", "society:act/invite_to_live")
-                            .param("purpose", "society:life_event"),
-                    );
-                }
-            }
+            // Asking is done in conversation, through `means_to_ask_to_live` and `invite_to_live`.
+            Intent::AskToLiveTogether { .. } => {}
         }
     }
 }
@@ -901,16 +924,6 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.observable::<TenancyChanged>("society:TenancyChanged")?;
 
     sim.subscribe::<Birth>(on_birth);
-    // The body area announces its births with a signal of its own; taking both in is idempotent.
-    sim.subscribe::<worldsim_body::repro::Birth>(|sim, b| {
-        let birth = Birth {
-            child: b.child,
-            mother: b.mother,
-            father: Some(b.father).filter(|f| !f.is_none()),
-        };
-        on_birth(sim, &birth);
-    });
-    sim.subscribe::<Uttered>(on_uttered);
 
     agency::define(
         sim,
@@ -1011,18 +1024,6 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             }),
     )?;
 
-    // Asking someone to live together is done once.
-    sim.subscribe::<Uttered>(|sim, u| {
-        if u.act == "society:act/invite_to_live" {
-            let to = u.to.clone();
-            drop_intent(
-                sim,
-                u.speaker,
-                move |i| matches!(i, Intent::AskToLiveTogether { partner } if to.contains(partner)),
-            );
-        }
-    });
-
     decide::add_proposer(sim, propose);
     decide::add_appraiser(sim, |_, _, req| {
         if req.params.get("purpose").and_then(|p| p.as_str()) == Some("society:life_event") {
@@ -1034,4 +1035,58 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         }
     });
     Ok(())
+}
+
+// ----- newcomers ------------------------------------------------------------------------------------------
+
+/// `who`, arriving from beyond the town, rents the vacant `dwelling` as a new household named `family`,
+/// bringing the deposit and two months' rent from the wider economy, and moves in. Returns the household.
+/// On a refusal nothing is left changed.
+pub fn settle_newcomer(
+    sim: &mut Sim,
+    who: Ent,
+    family: &str,
+    dwelling: Ent,
+) -> Result<Ent, Refusal> {
+    let lease = vacancies(sim)
+        .into_iter()
+        .find(|(v, _)| *v == dwelling)
+        .map(|(_, l)| l)
+        .ok_or_else(|| Refusal::new("society:not_vacant", life::display_name(sim, dwelling)))?;
+    let h = create(sim, family, dwelling);
+    let bring = lease.deposit_cents + 2 * lease.rent_cents_per_month;
+    let signed = money::transfer(sim, money::outside(sim), h, bring, "society:newcomer")
+        .and_then(|_| sign_lease(sim, dwelling, h, h));
+    if let Err(r) = signed {
+        let back = money::balance(sim, h);
+        let _ = money::transfer(sim, h, money::outside(sim), back, "society:newcomer");
+        sim.delete(h);
+        return Err(r);
+    }
+    relocate(sim, &[who], h);
+    Ok(h)
+}
+
+/// Undoes [`settle_newcomer`] once nobody is left in the household `h`: the tenancy ends with the rent
+/// paid back, whatever it owned is no one's, and its money goes back to the wider economy.
+pub fn withdraw_newcomer(sim: &mut Sim, h: Ent, dwelling: Ent) {
+    if !sim.is_alive(h) || !members(sim, h).is_empty() {
+        return;
+    }
+    if let Some(l) = lease(sim, dwelling).filter(|l| l.tenant == h) {
+        end_lease(sim, dwelling);
+        money::transfer_upto(
+            sim,
+            l.landlord,
+            h,
+            l.rent_cents_per_month,
+            "society:newcomer",
+        );
+    }
+    for e in property::owned_by(sim, h) {
+        property::clear_owner(sim, e);
+    }
+    let back = money::balance(sim, h);
+    let _ = money::transfer(sim, h, money::outside(sim), back, "society:newcomer");
+    sim.delete(h);
 }

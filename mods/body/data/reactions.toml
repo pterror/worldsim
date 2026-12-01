@@ -1,0 +1,50 @@
+# How people feel about the body's actions, for the mind: as the one doing it, the one it is done to,
+# or a witness.
+
+[[def]]
+id = "reaction/sex"
+components."mind:Reaction" = { action = "body:sex", actor = { emotion = "joy", intensity = 0.5 }, target = { emotion = "joy", intensity = 0.5 }, witness = { emotion = "shame", intensity = 0.3 }, social = true }
+
+[[def]]
+id = "reaction/strike"
+components."mind:Reaction" = { action = "body:strike", actor = { emotion = "anger", intensity = 0.3 }, target = { emotion = "fear", intensity = 0.5 }, witness = { emotion = "fear", intensity = 0.3 }, cues = ["mind:concept/conflict"] }
+
+[[def]]
+id = "reaction/tend"
+components."mind:Reaction" = { action = "body:tend", target = { emotion = "affection", intensity = 0.2 }, social = true }
+
+[[def]]
+id = "reaction/wash"
+components."mind:Reaction" = { action = "body:wash", ignore = true }
+
+[[def]]
+id = "reaction/shave"
+components."mind:Reaction" = { action = "body:shave", ignore = true }
+
+[[def]]
+id = "reaction/cut_hair"
+components."mind:Reaction" = { action = "body:cut_hair", ignore = true }
+
+[[def]]
+id = "reaction/do_hair"
+components."mind:Reaction" = { action = "body:do_hair", ignore = true }
+
+[[def]]
+id = "reaction/brush_teeth"
+components."mind:Reaction" = { action = "body:brush_teeth", ignore = true }
+
+[[def]]
+id = "reaction/pee"
+components."mind:Reaction" = { action = "body:pee", ignore = true }
+
+[[def]]
+id = "reaction/poop"
+components."mind:Reaction" = { action = "body:poop", ignore = true }
+
+[[def]]
+id = "reaction/menstrual"
+components."mind:Reaction" = { action = "body:use_menstrual_product", ignore = true }
+
+[[def]]
+id = "reaction/medicine"
+components."mind:Reaction" = { action = "body:consume", ignore = true }

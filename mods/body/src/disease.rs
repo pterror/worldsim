@@ -34,7 +34,7 @@ use crate::{Condition, Reproductive, Soiled, getter, people_in};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use worldsim_base::agency::{ActionCompleted, ActionStarted};
+use worldsim_base::agency::ActionCompleted;
 use worldsim_base::builtin::{Moved, Uttered};
 use worldsim_base::rng::Rng;
 use worldsim_base::{calendar, life, space};
@@ -1007,7 +1007,7 @@ fn ensure_review(sim: &mut Sim, who: Ent) {
 }
 
 /// Eating an object: what is on it and some of what is on the hands is swallowed.
-fn ingest(sim: &mut Sim, who: Ent, item: Ent) {
+pub(crate) fn ingest(sim: &mut Sim, who: Ent, item: Ent) {
     let mut doses: Vec<(Ent, f64)> = contamination(sim, item)
         .iter()
         .map(|u| (u.pathogen, u.amount))
@@ -1986,13 +1986,6 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             for (p, d) in &doses {
                 expose(sim, to, *p, *d, Via::Droplet);
             }
-        }
-    });
-    sim.subscribe::<ActionStarted>(|sim, s| {
-        if s.request.action == "needs:eat"
-            && let Some(&food) = s.request.targets.first()
-        {
-            ingest(sim, s.actor, food);
         }
     });
     sim.subscribe::<ActionCompleted>(|sim, s| {

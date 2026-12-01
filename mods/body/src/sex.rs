@@ -1,5 +1,11 @@
 //! Sex: drive and arousal, consent, sexual acts and their consequences.
 //!
+//! **Invitations.** The body has no speech in it. The area that carries what people say about sex (the
+//! social area: propositions, saying yes, turning someone down) drives the body through [`invite`],
+//! [`consent`] and [`decline`], and reads [`desire`], [`interest`], [`receptive`] and [`available`] to
+//! decide what to say; [`stimulate`] is arousal from outside (being flirted with). Someone who has
+//! consented to an invitation goes on to engage with whoever invited them.
+//!
 //! **Consent is participation.** A partner consents by doing `body:engage` towards the initiator, an
 //! action of their own, naming the acts they agree to; stopping it (being interrupted, choosing to) is
 //! withdrawing consent. `body:sex` checks at every step that each partner is still engaged with the actor
@@ -24,7 +30,6 @@ use serde::{Deserialize, Serialize};
 use worldsim_base::agency::{
     self, ActionCompleted, ActionDef, ActionFailed, ActionInterrupted, ActionRequest, Step,
 };
-use worldsim_base::builtin::Uttered;
 use worldsim_base::form::{Form, ParamKind};
 use worldsim_base::quantity::Level;
 use worldsim_base::{Refusal, calendar, decide, invariant, life, space};
@@ -72,21 +77,18 @@ pub struct Sexuality {
     pub condom_use: f32,
     #[serde(with = "calendar::serde_time")]
     pub last_orgasm: Time,
-    /// When they last propositioned anyone.
-    #[serde(default, with = "calendar::serde_time")]
-    pub asked: Time,
-    /// When they were last turned down.
-    #[serde(default, with = "calendar::serde_time")]
-    pub rebuffed: Time,
 }
 
-/// Someone proposed sex. Sexual state.
+/// Someone invited this person to sex. Sexual state.
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct Invitation {
     pub from: Ent,
     pub acts: Vec<String>,
     #[serde(with = "calendar::serde_time")]
     pub until: Time,
+    /// They said yes, and will engage.
+    #[serde(default)]
+    pub consented: bool,
 }
 
 /// A sex act under way, on its initiator. Sexual state.
@@ -452,8 +454,6 @@ pub(crate) fn setup(sim: &mut Sim, who: Ent) {
         responsiveness,
         condom_use,
         last_orgasm: crate::before(now, crate::from_days(drive / rate.max(1e-9) / 24.0)),
-        asked: Time::default(),
-        rebuffed: Time::default(),
     });
 }
 
@@ -463,15 +463,74 @@ pub(crate) fn stop(sim: &mut Sim, who: Ent) {
     }
 }
 
+// ----- the interface for what is said about sex -----------------------------------------------------------
 
-/// Hours after propositioning anyone before asking again, if nothing came of it.
-const ASK_AGAIN_H: f64 = 4.0;
-/// Hours after being turned down before asking anyone again.
-const REBUFFED_H: f64 = 36.0;
+/// How long an invitation stands unanswered.
+const INVITATION_WAIT: Duration = Duration::mins(15);
+/// How long a consent given stands before the two begin.
+const CONSENT_WAIT: Duration = Duration::mins(30);
 
-/// Whether someone is in a state to be asked at all: awake, not unwell or in pain, not in the middle of
-/// something (anything but waiting or idling).
-fn open_to_asking(sim: &Sim, who: Ent) -> bool {
+/// `from` invites `to` to `acts` (`["any"]` for whatever they get to). Being asked arouses a little. Does
+/// nothing unless both are adults with a sexuality.
+pub fn invite(sim: &mut Sim, from: Ent, to: Ent, acts: Vec<String>) {
+    if from == to
+        || sexuality(sim, from).is_none()
+        || sexuality(sim, to).is_none()
+        || invariant::check(sim, [from, to]).is_err()
+    {
+        return;
+    }
+    add_arousal(sim, to, 0.1, 1.0);
+    let until = sim.now() + INVITATION_WAIT;
+    to.view(&sim.world).set(Invitation {
+        from,
+        acts,
+        until,
+        consented: false,
+    });
+}
+
+/// `who` says yes to `from`'s standing invitation: they go on to engage with them.
+pub fn consent(sim: &mut Sim, who: Ent, from: Ent) {
+    let Some(mut inv) = invitation(sim, who).filter(|i| i.from == from && i.until > sim.now())
+    else {
+        return;
+    };
+    inv.consented = true;
+    inv.until = sim.now() + CONSENT_WAIT;
+    who.view(&sim.world).set(inv);
+    agency::wake(sim, who);
+}
+
+/// `who` turns down `from`'s invitation, if they hold one.
+pub fn decline(sim: &mut Sim, who: Ent, from: Ent) {
+    if invitation(sim, who).is_some_and(|i| i.from == from) {
+        who.view(&sim.world).remove(Invitation::id());
+    }
+}
+
+/// Arousal from outside the body (being flirted with): `amount` at ordinary responsiveness.
+pub fn stimulate(sim: &mut Sim, who: Ent, amount: f32) {
+    if sexuality(sim, who).is_some() {
+        add_arousal(sim, who, amount, 1.0);
+    }
+}
+
+/// How much `who` wants sex now, whoever with: drive and arousal against malaise, pain and their own odor.
+pub fn desire(sim: &Sim, who: Ent) -> f64 {
+    let c = crate::condition(sim, who).unwrap_or_default();
+    drive(sim, who) * 0.6 + arousal(sim, who) * 0.5
+        - c.malaise as f64
+        - c.pain as f64
+        - c.odor as f64 * 0.2
+}
+
+/// Whether someone is in a state to be asked at all: an adult with a sexuality, conscious, not unwell or
+/// in pain, not in the middle of something (anything but waiting or idling).
+pub fn available(sim: &Sim, who: Ent) -> bool {
+    if sexuality(sim, who).is_none() {
+        return false;
+    }
     let c = crate::condition(sim, who).unwrap_or_default();
     if !c.conscious || c.malaise > 0.35 || c.pain > 0.35 || c.nausea > 0.3 {
         return false;
@@ -479,11 +538,12 @@ fn open_to_asking(sim: &Sim, who: Ent) -> bool {
     agency::doing(sim, who).is_none_or(|d| d.request.action == "base:wait")
 }
 
-/// How likely `other` seems to welcome `asker`'s proposition, as the asker reads them: their own desire
-/// and their interest in the asker, from about −0.6 to 0.6.
-fn receptive(sim: &Sim, other: Ent, asker: Ent) -> f64 {
+/// How likely `other` is to welcome `asker`: their own desire and their interest in the asker, from about
+/// −0.6 to 0.6.
+pub fn receptive(sim: &Sim, other: Ent, asker: Ent) -> f64 {
     0.8 * (drive(sim, other) - 0.5) + 0.3 * interest(sim, other, asker).clamp(-1.0, 1.0)
 }
+
 /// Drive now, with the cycle's mid-cycle rise.
 pub fn drive(sim: &Sim, who: Ent) -> f64 {
     let Some(s) = sexuality(sim, who) else {
@@ -649,57 +709,6 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.subscribe::<ActionInterrupted>(move |sim, s| finish(sim, s.actor, &s.request.action));
     sim.subscribe::<ActionFailed>(move |sim, s| finish(sim, s.actor, &s.request.action));
 
-    sim.subscribe::<Uttered>(|sim, u| {
-        let now = sim.now();
-        // Turned down by someone they asked.
-        if u.act == "base:act/refuse"
-            && invitation(sim, u.speaker).is_some_and(|i| u.to.contains(&i.from))
-        {
-            for &to in &u.to {
-                if let Some(mut s) = sexuality(sim, to) {
-                    s.rebuffed = now;
-                    to.view(&sim.world).set(s);
-                }
-            }
-            u.speaker.view(&sim.world).remove(Invitation::id());
-            return;
-        }
-        let flirt = u.act == "base:act/flirt";
-        if u.act != "base:act/proposition" && !flirt {
-            return;
-        }
-        if !flirt
-            && let Some(mut s) = sexuality(sim, u.speaker)
-        {
-            s.asked = now;
-            u.speaker.view(&sim.world).set(s);
-        }
-        let acts: Vec<String> = u
-            .params
-            .get("acts")
-            .and_then(|v| v.as_array())
-            .map(|a| {
-                a.iter()
-                    .filter_map(|x| x.as_str().map(str::to_string))
-                    .collect()
-            })
-            .unwrap_or_else(|| vec!["any".into()]);
-        for &to in &u.to {
-            // Speaking a sexual act passed the invariant for everyone addressed, so they are adults.
-            if sexuality(sim, to).is_none() {
-                continue;
-            }
-            add_arousal(sim, to, if flirt { 0.05 } else { 0.1 }, 1.0);
-            if !flirt {
-                to.view(&sim.world).set(Invitation {
-                    from: u.speaker,
-                    acts: acts.clone(),
-                    until: now + Duration::mins(15),
-                });
-            }
-        }
-    });
-
     decide::add_proposer(sim, |sim, who, out| {
         if sexuality(sim, who).is_none() || session(sim, who).is_some() {
             return;
@@ -713,6 +722,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             .filter(|p| *p != who)
             .collect();
         if let Some(inv) = invitation(sim, who)
+            && inv.consented
             && inv.until > now
             && present.contains(&inv.from)
         {
@@ -720,12 +730,6 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 ActionRequest::new("body:engage")
                     .target(inv.from)
                     .param("acts", serde_json::json!(inv.acts)),
-            );
-            out.push(
-                ActionRequest::new("base:speak")
-                    .target(inv.from)
-                    .param("act", "base:act/refuse")
-                    .param("purpose", "body:decline"),
             );
         }
         // Partners engaged with me: the acts we could do.
@@ -759,87 +763,39 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 }
             }
         }
-        let d = drive(sim, who);
-        let s = sexuality(sim, who).unwrap_or_default();
-        // Having asked lately, or been turned down, people wait before asking again.
-        let waited = crate::hours(now - s.asked) >= ASK_AGAIN_H && crate::hours(now - s.rebuffed) >= REBUFFED_H;
-        // Nobody asks with a child in the room.
-        let child_here = present.iter().any(|p| !life::is_adult(sim, *p));
-        if d >= 0.6 && waited && !child_here {
-            // Only towards people this person is drawn to; without anyone registering interest, nobody.
-            let mut drawn: Vec<(f64, Ent)> = present
-                .iter()
-                .filter(|p| sexuality(sim, **p).is_some() && open_to_asking(sim, **p))
-                .map(|p| (interest(sim, who, *p), *p))
-                .filter(|(i, _)| *i > 0.3)
-                .collect();
-            drawn.sort_by(|a, b| b.0.total_cmp(&a.0));
-            for &(_, p) in drawn.iter().take(2) {
-                {
-                    out.push(
-                        ActionRequest::new("base:speak")
-                            .target(p)
-                            .param("act", "base:act/proposition")
-                            .param("purpose", "body:proposition"),
-                    );
-                }
-            }
-            if present.is_empty() {
-                for (id, _) in acts.iter().filter(|(_, a)| a.solo) {
-                    out.push(ActionRequest::new("body:sex").param("act", id.as_str()));
-                }
+        if present.is_empty() && drive(sim, who) >= 0.6 {
+            for (id, _) in acts.iter().filter(|(_, a)| a.solo) {
+                out.push(ActionRequest::new("body:sex").param("act", id.as_str()));
             }
         }
     });
-    decide::add_appraiser(sim, |sim, who, req| {
-        let base = || {
-            let c = crate::condition(sim, who).unwrap_or_default();
-            drive(sim, who) * 0.6 + arousal(sim, who) * 0.5
-                - c.malaise as f64
-                - c.pain as f64
-                - c.odor as f64 * 0.2
-        };
-        match req.action.as_str() {
-            "base:speak" => match req.params.get("purpose").and_then(|p| p.as_str()) {
-                Some("body:proposition") => {
-                    base() - 1.1
-                        + req
-                            .targets
-                            .first()
-                            .map(|p| interest(sim, who, *p))
-                            .unwrap_or(0.0)
-                        + req.targets.first().map(|p| receptive(sim, *p, who)).unwrap_or(0.0)
-                }
-                Some("body:decline") => 0.15,
-                _ => 0.0,
-            },
-            "body:engage" => {
-                base() - 0.55
-                    + req
-                        .targets
-                        .first()
-                        .map(|p| interest(sim, who, *p))
-                        .unwrap_or(0.0)
-            }
-            "body:sex" => {
-                let (partners, condom) = split(sim, req);
-                if partners.is_empty() {
-                    return base() * 1.2 - 0.75;
-                }
-                let s = sexuality(sim, who).unwrap_or_default();
-                let act = param_str(req, "act")
-                    .and_then(|a| act_def(sim, a))
-                    .unwrap_or_default();
-                let pleasure = (act.receptive_arousal.max(act.insertive_arousal) as f64) * 2.0;
-                let protect = if condom.is_some() {
-                    s.condom_use as f64 * 0.8 - 0.1
-                } else {
-                    0.0
-                };
-                0.9 + base() + pleasure + protect
-            }
-            _ => 0.0,
+    decide::add_appraiser(sim, |sim, who, req| match req.action.as_str() {
+        "body:engage" => {
+            let with = req.targets.first().copied();
+            let consented =
+                invitation(sim, who).is_some_and(|i| i.consented && Some(i.from) == with);
+            desire(sim, who) - 0.55
+                + with.map(|p| interest(sim, who, p)).unwrap_or(0.0)
+                + if consented { 0.8 } else { 0.0 }
         }
+        "body:sex" => {
+            let (partners, condom) = split(sim, req);
+            if partners.is_empty() {
+                return desire(sim, who) * 1.2 - 0.75;
+            }
+            let s = sexuality(sim, who).unwrap_or_default();
+            let act = param_str(req, "act")
+                .and_then(|a| act_def(sim, a))
+                .unwrap_or_default();
+            let pleasure = (act.receptive_arousal.max(act.insertive_arousal) as f64) * 2.0;
+            let protect = if condom.is_some() {
+                s.condom_use as f64 * 0.8 - 0.1
+            } else {
+                0.0
+            };
+            0.9 + desire(sim, who) + pleasure + protect
+        }
+        _ => 0.0,
     });
     Ok(())
 }

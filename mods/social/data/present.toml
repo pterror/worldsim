@@ -125,6 +125,18 @@ id = "verb/act_proposition"
 components."base:Verb" = { action = "base:speak", with = "act/proposition", label = "proposition", icon = "mdi:heart-multiple" }
 
 [[def]]
+id = "verb/act_invite_in"
+components."base:Verb" = { action = "base:speak", with = "act/invite_in", label = "invite in", icon = "mdi:door-open" }
+
+[[def]]
+id = "verb/act_ask_to_leave"
+components."base:Verb" = { action = "base:speak", with = "act/ask_to_leave", label = "ask to leave", icon = "mdi:door-closed" }
+
+[[def]]
+id = "verb/act_invite_to_live"
+components."base:Verb" = { action = "base:speak", with = "act/invite_to_live", label = "ask to move in", icon = "mdi:home-plus" }
+
+[[def]]
 id = "reason/unknown_word"
 components."base:Reason" = { code = "social:unknown_word", say = "That isn't something you can put into words." }
 

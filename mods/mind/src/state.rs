@@ -32,11 +32,7 @@ pub struct Minds {
     /// What each actor's current action involves, taken when it starts: an action may consume what it
     /// acts on (eating deletes the food), and it is still remembered as what it was.
     pub seen: HashMap<Ent, crate::perceive::Seen>,
-    /// Areas that interpret utterances for their listeners ([`crate::add_speech_reader`]).
-    pub speech_readers: Vec<SpeechReader>,
 }
-
-pub type SpeechReader = Rc<dyn Fn(&Sim, &worldsim_base::builtin::Uttered) -> bool>;
 
 impl Default for Minds {
     fn default() -> Self {
@@ -51,7 +47,6 @@ impl Default for Minds {
             kinds: None,
             loaded: false,
             seen: HashMap::new(),
-            speech_readers: Vec::new(),
         }
     }
 }

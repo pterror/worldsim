@@ -3,8 +3,8 @@
 //! - `mind:Episode` on a def: a kind of life event a generated past can contain.
 //! - `mind:CulturalItem` on a def: a song, show, meme, phrase or bit of slang of its time, with how it
 //!   spread.
-//! - `mind:Reaction` on a speech act def, or on any def naming an action: how the actor, the target and
-//!   witnesses feel about it, and what it evokes.
+//! - `mind:Reaction` on a def naming an action: how the actor, the target and witnesses feel about it, and
+//!   what it evokes. The area that owns the action declares it in its own data.
 //! - `mind:Setting` on places: what kind of setting a generated past may use them as.
 //! - `mind:Links` on any def: associations the whole culture shares (the smell of sunscreen and summer).
 //! - `mind:Taste` on a def and `mind:Features` on kinds: see [`crate::likes`].
@@ -125,8 +125,7 @@ fn all_ages() -> [f32; 2] {
     [0.0, 200.0]
 }
 
-/// How people react to an action or speech act. On a speech act def it applies to that act; elsewhere
-/// it applies to the action named in `action`.
+/// How people react to an action, named in `action`. Declared in data by the area that owns the action.
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct Reaction {
     #[serde(default)]
@@ -146,9 +145,6 @@ pub struct Reaction {
     /// Not worth remembering (waiting).
     #[serde(default)]
     pub ignore: bool,
-    /// The action is sleeping: dreams happen during it, memory consolidates at its end.
-    #[serde(default)]
-    pub sleep: bool,
     /// The action is social contact for the actor and targets.
     #[serde(default)]
     pub social: bool,
@@ -218,14 +214,9 @@ impl Catalog {
             }
         });
         c.cultural.sort_by(|a, b| a.0.cmp(&b.0));
-        sim.world.each_entity::<&Reaction>(|e, r| {
-            let key = if r.action.is_empty() {
-                name(Ent::from(e))
-            } else {
-                Some(r.action.clone())
-            };
-            if let Some(k) = key {
-                c.reactions.insert(k, r.clone());
+        sim.world.each_entity::<&Reaction>(|_, r| {
+            if !r.action.is_empty() {
+                c.reactions.insert(r.action.clone(), r.clone());
             }
         });
         sim.world.each_entity::<&Taste>(|_, t| {
@@ -256,9 +247,5 @@ impl Catalog {
 
     pub fn reaction(&self, action: &str) -> Option<&Reaction> {
         self.reactions.get(action)
-    }
-
-    pub fn is_sleep(&self, action: &str) -> bool {
-        self.reaction(action).is_some_and(|r| r.sleep)
     }
 }

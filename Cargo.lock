@@ -732,7 +732,7 @@ dependencies = [
  "serde_json",
  "worldsim-base",
  "worldsim-engine",
- "worldsim-needs",
+ "worldsim-mind",
 ]
 
 [[package]]
@@ -771,6 +771,7 @@ dependencies = [
  "worldsim-base",
  "worldsim-body",
  "worldsim-engine",
+ "worldsim-mind",
  "worldsim-needs",
  "worldsim-society",
 ]
@@ -784,10 +785,7 @@ dependencies = [
  "serde",
  "serde_json",
  "worldsim-base",
- "worldsim-body",
  "worldsim-engine",
- "worldsim-food",
- "worldsim-society",
 ]
 
 [[package]]
@@ -799,6 +797,7 @@ dependencies = [
  "serde",
  "serde_json",
  "worldsim-base",
+ "worldsim-body",
  "worldsim-engine",
 ]
 
@@ -849,6 +848,7 @@ dependencies = [
  "worldsim-base",
  "worldsim-body",
  "worldsim-engine",
+ "worldsim-mind",
  "worldsim-needs",
 ]
 

@@ -1,0 +1,14 @@
+# How people feel about the food area's actions, for the mind. The eater's own meal is recorded by food,
+# which knows how much they liked it; only others present take it in from here.
+
+[[def]]
+id = "reaction/eat"
+components."mind:Reaction" = { action = "food:eat", witness_only = true, cues = ["mind:smell/food"] }
+
+[[def]]
+id = "reaction/cook"
+components."mind:Reaction" = { action = "food:cook", actor = { emotion = "joy", intensity = 0.15 }, cues = ["mind:smell/food", "mind:concept/kitchen"] }
+
+[[def]]
+id = "reaction/serve"
+components."mind:Reaction" = { action = "food:serve", target = { emotion = "affection", intensity = 0.15 }, social = true }

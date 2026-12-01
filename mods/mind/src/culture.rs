@@ -92,10 +92,7 @@ pub fn knows(seed: u64, key: u64, born: Time, now: Time, def: &str, item: &Cultu
 }
 
 /// The data definition of a cultural item node, if it is a data-defined item.
-fn defined(
-    m: &crate::state::Minds,
-    item: NodeId,
-) -> Option<&(String, Ent, CulturalItem)> {
+fn defined(m: &crate::state::Minds, item: NodeId) -> Option<&(String, Ent, CulturalItem)> {
     m.catalog
         .cultural
         .iter()
@@ -138,7 +135,8 @@ pub fn prevalence(sim: &Sim, scope: Ent, item: NodeId) -> (u64, u64) {
         for slot in 0..c.count {
             let key = crate::state::member_key(sim, scope, c.plan, c.born_year, slot);
             total += 1;
-            let generated = def.is_some_and(|(d, _, ci)| knows(m.catalog.seed, key, born, now, d, ci));
+            let generated =
+                def.is_some_and(|(d, _, ci)| knows(m.catalog.seed, key, born, now, d, ci));
             if generated || acquired.contains(&key) {
                 holders += 1;
             }

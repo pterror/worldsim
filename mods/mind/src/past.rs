@@ -416,7 +416,7 @@ pub struct PastUntil {
 }
 
 /// The personality a person's mind invents for them when it is set up, unless one is already set.
-pub fn invent_personality(sim: &mut Sim, who: Ent) -> Personality {
+pub(crate) fn invent_personality(sim: &mut Sim, who: Ent) -> Personality {
     ensure_loaded(sim);
     let key = entity_key(sim, who);
     Personality::generate(&mut Rng::keyed(minds(sim).catalog.seed, &[key, 0x9E450]))
@@ -1198,12 +1198,7 @@ pub fn recount(sim: &Sim, who: Ent) -> Option<Recounted> {
             }
             if e.trauma {
                 line.push(Rich::text(" "));
-                line.push(
-                    Span::new()
-                        .text("left its mark")
-                        .tone(Tone::Bad)
-                        .into(),
-                );
+                line.push(Span::new().text("left its mark").tone(Tone::Bad).into());
             }
             events.push(Rich::seq(line));
         }

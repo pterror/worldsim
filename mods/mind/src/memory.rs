@@ -278,7 +278,6 @@ impl Graph {
         self.strengthen(b, a, amount);
     }
 
-
     fn drop_weak(&mut self, from: u32) {
         let min = wq(MIN_WEIGHT);
         let r = self.range(from);

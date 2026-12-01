@@ -11,7 +11,6 @@ use crate::state::{self, Profile, stable_key, world_seed};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashSet, VecDeque};
-use std::rc::Rc;
 use worldsim_base::population::Member;
 use worldsim_base::rng::Rng;
 use worldsim_base::{life, space};
@@ -233,16 +232,6 @@ pub struct Foodways {
     pub allergies: Vec<Weighted>,
     /// Cuisines whose people tend to like more chilli heat.
     pub hot_cuisines: Vec<String>,
-}
-
-/// Extra liking terms from other mods (the mind's likes and associations): f(sim, person, food) -> -1..1.
-#[derive(Default, Clone)]
-pub struct LikingSources(pub Vec<LikingSource>);
-
-pub type LikingSource = Rc<dyn Fn(&Sim, Ent, Ent) -> f32>;
-
-pub fn add_liking_source(sim: &mut Sim, f: impl Fn(&Sim, Ent, Ent) -> f32 + 'static) {
-    sim.res_mut::<LikingSources>().0.push(Rc::new(f));
 }
 
 pub fn get<T: ComponentId + DataComponent + Clone + ComponentType<flecs_ecs::core::Struct>>(
@@ -509,9 +498,8 @@ pub fn liking_of(sim: &Sim, who: Ent, palate: &Palate, food: Ent, p: &Profile) -
             l -= 1.2;
         }
     }
-    for src in sim.res::<LikingSources>().0.clone() {
-        l += src(sim, who, food);
-    }
+    // What they have come to think of it and of things like it.
+    l += worldsim_mind::learned_liking(sim, who, food);
     l.clamp(-1.5, 1.5)
 }
 

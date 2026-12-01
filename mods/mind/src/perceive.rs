@@ -1,16 +1,14 @@
 //! Perception into memory: whatever happens in the world becomes traces for those present.
 //!
 //! Any completed action, from any mod, is a statement in the reality frame ("Maria ate a sandwich in
-//! the kitchen") that the actor, anyone it was done to and everyone else in the place may encode. Speech
-//! acts are the same, from [`Uttered`]; arrivals from [`Moved`]. How each person feels about it comes from
-//! data (`mind:Reaction` for the action or speech act, by role), scaled by their personality; tasting
-//! something comes from their innate taste for its features. What an utterance means to a listener
-//! (whether a "lmao" was mockery) is interpretation: when an area registered with
-//! [`crate::add_speech_reader`] reads it, listeners and witnesses remember it here without the act's
-//! face-value feeling, and that area adds its readings with their feelings through [`crate::add_trace`].
+//! the kitchen") that the actor, anyone it was done to and everyone else in the place may encode;
+//! arrivals come from [`Moved`]. How each person feels about it comes from the `mind:Reaction` the
+//! action's own area declares, by role, scaled by their personality; tasting something comes from their
+//! innate taste for its features. Everything else (what was said and how it was taken, an injury, a meal)
+//! is told to the mind by the area that knows it, through [`crate::experience`].
 //!
-//! Nobody under 18 encodes anything sexual: a sexual action or speech act creates no trace in a minor
-//! present, and [`crate::state::may_hold`] refuses any such trace however it is offered.
+//! Nobody under 18 encodes anything sexual: a sexual action creates no trace in a minor present, and
+//! [`crate::state::may_hold`] refuses any such trace however it is offered.
 
 use crate::activation::Cue;
 use crate::affect::{Emotion, Feel};
@@ -21,7 +19,7 @@ use crate::memory::{MAX_TRACES, Ref, Source, SourceKind, Trace, TraceId, flags};
 use crate::recall::resurface;
 use crate::state::{feel_in, may_hold, minds, minds_mut, node_of, now_min, statement, sync};
 use worldsim_base::agency::{self, ActionCompleted, ActionStarted};
-use worldsim_base::builtin::{Moved, Uttered};
+use worldsim_base::builtin::Moved;
 use worldsim_base::{WorldRng, life, space};
 use worldsim_engine::{Ent, Sim};
 
@@ -225,7 +223,7 @@ pub(crate) fn on_started(sim: &mut Sim, s: &ActionStarted) {
     }
     let catalog = minds(sim).catalog.clone();
     let reaction = catalog.reaction(action);
-    if reaction.is_some_and(|r| r.ignore || r.sleep) {
+    if reaction.is_some_and(|r| r.ignore) {
         return;
     }
     let nodes: Vec<(Ent, NodeId)> = s
@@ -278,7 +276,7 @@ pub(crate) fn on_completed(sim: &mut Sim, s: &ActionCompleted) {
     };
     let catalog = minds(sim).catalog.clone();
     let reaction = catalog.reaction(action);
-    if reaction.is_some_and(|r| r.ignore || r.sleep) {
+    if reaction.is_some_and(|r| r.ignore) {
         return;
     }
     let observers = present(sim, s.place, &[s.actor]);
@@ -356,66 +354,6 @@ pub(crate) fn on_completed(sim: &mut Sim, s: &ActionCompleted) {
     minds_mut(sim).lex.drop_if_unheld(content);
 }
 
-pub(crate) fn on_uttered(sim: &mut Sim, u: &Uttered) {
-    let observers = present(sim, u.place, &[u.speaker]);
-    if observers.is_empty() {
-        return;
-    }
-    let catalog = minds(sim).catalog.clone();
-    let reaction = catalog.reaction(&u.act);
-    // What hearing it does to a listener is then that area's reading, not the act's face value.
-    let interpreted = minds(sim).speech_readers.clone().iter().any(|f| f(sim, u));
-    let pred = minds_mut(sim).lex.concept(&u.act);
-    let sexual = minds(sim).lex.is_sexual(pred);
-    let subj = node_of(sim, u.speaker);
-    let first = u.to.first().or(u.about.first()).copied();
-    let obj = first.map(|e| node_of(sim, e)).unwrap_or_default();
-    let place = u.place.map(|p| node_of(sim, p)).unwrap_or_default();
-    let mut extra: Vec<NodeId> =
-        u.to.iter()
-            .chain(&u.about)
-            .copied()
-            .filter(|e| Some(*e) != first)
-            .collect::<Vec<_>>()
-            .into_iter()
-            .map(|e| node_of(sim, e))
-            .collect();
-    extra.extend(cue_nodes(sim, reaction));
-    let st = Statement::new(subj, pred, obj).at(now_min(sim), place);
-    let Ok(content) = statement(sim, st) else {
-        return;
-    };
-    for who in observers {
-        if sexual && !life::is_adult(sim, who) {
-            continue;
-        }
-        let role = if who == u.speaker {
-            Role::Actor
-        } else if u.to.contains(&who) {
-            Role::Target
-        } else {
-            Role::Witness
-        };
-        let mut enc = Encoding::new(content, Source::LIVED);
-        enc.feel = if interpreted && role != Role::Actor {
-            None
-        } else {
-            feel_for(reaction, role)
-        };
-        enc.attention = if role == Role::Witness { 0.4 } else { 1.0 };
-        enc.extra = extra.clone();
-        enc.about = match role {
-            Role::Actor => u.to.iter().map(|e| node_of(sim, *e)).collect(),
-            _ => vec![subj],
-        };
-        encode(sim, who, enc);
-        if role != Role::Witness {
-            social_contact(sim, who);
-        }
-    }
-    minds_mut(sim).lex.drop_if_unheld(content);
-}
-
 pub(crate) fn on_moved(sim: &mut Sim, mv: &Moved) {
     let place = node_of(sim, mv.to);
     if let Some(m) = minds_mut(sim).people.get_mut(&mv.who) {
@@ -443,8 +381,8 @@ pub(crate) fn on_moved(sim: &mut Sim, mv: &Moved) {
     minds_mut(sim).lex.drop_if_unheld(content);
 }
 
-/// Being spoken to, or speaking to someone, is social contact.
-pub fn social_contact(sim: &mut Sim, who: Ent) {
+/// Contact with other people, which keeps loneliness at bay.
+pub(crate) fn social_contact(sim: &mut Sim, who: Ent) {
     let now = now_min(sim);
     if let Some(m) = minds_mut(sim).people.get_mut(&who) {
         m.last_social = now;

@@ -7,7 +7,8 @@
 //! - [`space`]: places and containment; [`matter`]: objects, materials, mass and volume;
 //! - [`agency`]: actions with durations, identical for the player and NPCs;
 //! - [`decide`]: the hooks NPC decision-making uses (proposers and appraisers);
-//! - [`builtin`]: waiting, walking, handling objects and structured speech acts;
+//! - [`builtin`]: waiting, walking, handling objects, and speaking (the carrier of utterances, whose acts
+//!   other mods define);
 //! - [`population`]: people at coarse resolution and the transition to individuals;
 //! - [`invariant`]: the minor/adult invariant;
 //! - [`quantity`]: shared representations of quantities; [`calendar`]: dates; [`rng`]: determinism.

@@ -73,8 +73,21 @@ pub fn set(sim: &mut Sim, action: &str, posture: Posture, motion: Motion) {
         .insert(action.to_string(), Pose { posture, motion });
 }
 
-/// The pose of `who` now, from what they are doing.
+/// The pose of `who` now: lying still asleep, sitting still eating (the body's state, whoever's action
+/// it is), else from what they are doing.
 pub fn pose(sim: &Sim, who: Ent) -> Pose {
+    if worldsim_body::sleep::asleep(sim, who) {
+        return Pose {
+            posture: Posture::Lying,
+            motion: Motion::Still,
+        };
+    }
+    if worldsim_body::ingest::ingesting(sim, who) {
+        return Pose {
+            posture: Posture::Sitting,
+            motion: Motion::Still,
+        };
+    }
     agency::doing(sim, who)
         .and_then(|d| {
             sim.res::<Postures>()
@@ -96,8 +109,6 @@ pub(crate) fn register(sim: &mut Sim) {
         ("base:put", Bending, Active),
         ("base:drop", Leaning, Still),
         ("base:speak", Standing, Still),
-        ("needs:eat", Sitting, Still),
-        ("needs:sleep", Lying, Still),
         ("clothing:put_on", ArmsRaised, Active),
         ("clothing:take_off", ArmsRaised, Active),
         ("clothing:change", ArmsRaised, Active),

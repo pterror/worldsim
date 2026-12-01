@@ -611,7 +611,7 @@ fn appraise(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
                 0.15
             }
         }
-        ("needs:sleep", _) => {
+        (a, _) if agency::sleeps_through(sim, a) => {
             let mut s = 0.0;
             if night {
                 s += 0.7;
@@ -623,14 +623,14 @@ fn appraise(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
             }
             s
         }
-        ("base:go", Some("needs:bed")) => {
+        ("base:go", _) if worldsim_needs::going_to_bed(req) => {
             if sleeps_away(sim, actor, req.targets.first().copied()) {
                 -AWAY_FROM_HOME
             } else {
                 0.0
             }
         }
-        ("needs:eat", _) => {
+        (a, _) if worldsim_body::ingest::eats(sim, a) => {
             let h = hunger(sim, actor);
             let lunch = (11 * 60 + 30..14 * 60).contains(&clock::minute_of_day(now));
             (if lunch && h >= 0.45 { 0.8 } else { 0.0 }) + if h >= 0.8 { 0.5 } else { 0.0 }

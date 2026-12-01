@@ -615,10 +615,7 @@ pub fn others_present(sim: &Sim, who: Ent) -> Vec<Ent> {
 
 /// Whether `viewer` can see at all now.
 fn can_see(sim: &Sim, viewer: Ent) -> bool {
-    if agency::doing(sim, viewer).is_some_and(|d| d.request.action == "needs:sleep") {
-        return false;
-    }
-    worldsim_body::condition(sim, viewer).is_none_or(|c| c.conscious)
+    worldsim_body::sleep::aware(sim, viewer)
 }
 
 /// Where `viewer` is relative to `subject` for a glance now.

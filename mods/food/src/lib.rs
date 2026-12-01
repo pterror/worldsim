@@ -12,6 +12,10 @@
 //! - [`larder`]: household stocks at coarse resolution, with spoilage, and the transition to objects;
 //! - [`forms`]: the shapes of food's requests, for clients;
 //! - [`decide`]: what people propose to do about food.
+//!
+//! `food:eat` is declared to the body as eating, so the body has the eater ingesting while it runs. Every
+//! meal is told to the mind as an experience, with how much it was liked; liking takes in what the mind
+//! has learned of the dish ([`worldsim_mind::learned_liking`]) beside food's own palate.
 
 pub mod cook;
 pub mod decide;
@@ -74,7 +78,6 @@ impl Mod for FoodMod {
         inherit::<kind::Food>(sim);
         inherit::<kind::Storage>(sim);
         inherit::<kind::Tool>(sim);
-        sim.insert_res(person::LikingSources::default());
 
         // Food keeps its state true to where it is: whenever it, or anything holding it, is put somewhere,
         // it is evaluated up to now under its old surroundings and takes on the new ones.
@@ -104,6 +107,8 @@ impl Mod for FoodMod {
         ] {
             worldsim_base::carry::set_hands(sim, action, hands);
         }
+        worldsim_body::ingest::declare_eating(sim, "food:eat");
+        sim.subscribe::<eat::Ate>(eat::remember);
 
         sim.subscribe::<worldsim_base::Appeared>(|sim, a| person::setup(sim, a.who));
         // Opening or closing a fridge changes what its food is kept at from then on.

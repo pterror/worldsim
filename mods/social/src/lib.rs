@@ -8,12 +8,16 @@
 //!   model.
 //! - [`convo`], [`talk`]: conversations, owed replies, silence, accommodation, in-jokes being born.
 //! - [`interpret`]: each listener's own reading, from cues, context, relationship, beliefs and what is on
-//!   their mind (through the mind mod, [`mindlink`]); misunderstandings emerge from it.
+//!   their mind (through the mind mod, [`mindlink`]); misunderstandings emerge from it. Social owns every
+//!   speech act: base only carries utterances. Each listener's reading, and the moment itself for
+//!   everyone who took part, is written into their mind.
 //! - [`ties`]: relationships (familiarity, affection, trust, respect, attraction, banter, bonds),
 //!   reputation and gossip.
 //! - [`culture`], [`media`]: works with authored and generated content, characters, copies and devices,
 //!   reading, watching, browsing and posting; private memes.
-//! - [`behave`]: what NPCs choose to say and do.
+//! - [`behave`]: what NPCs choose to say and do, including what their feelings make them say;
+//! - [`effects`]: what saying something does in other areas: propositions, consent and refusals drive the
+//!   body's sexual interface, and acts about a home drive the society's households.
 //! - [`coarse`]: social networks and information spread at coarse resolution, a stage of
 //!   `base:population`.
 
@@ -25,6 +29,7 @@ pub mod coarse;
 pub mod compose;
 pub mod convo;
 pub mod culture;
+pub mod effects;
 pub mod interpret;
 pub mod media;
 pub mod mindlink;
@@ -122,6 +127,7 @@ impl Mod for SocialMod {
 
     fn register(&self, sim: &mut Sim) -> anyhow::Result<()> {
         sim.component::<act::ActForce>("social:ActForce")?;
+        sim.component::<act::HouseholdAct>("social:HouseholdAct")?;
         sim.component::<word::Predicate>("social:Predicate")?;
         sim.component::<word::Quality>("social:Quality")?;
         sim.component::<word::Noun>("social:Noun")?;
@@ -159,6 +165,8 @@ impl Mod for SocialMod {
             .add_trait::<(flecs::OnInstantiate, flecs::Inherit)>();
         let attracted = sim.id("social:AttractedTo");
         invariant::guard_relation(sim, attracted);
+        let advances = sim.component::<effects::Advances>("social:Advances")?;
+        invariant::guard_component(sim, advances);
 
         sim.observable::<talk::Said>("social:Said")?;
         sim.observable::<interpret::Reading>("social:Read")?;
@@ -237,11 +245,6 @@ impl Mod for SocialMod {
         behave::register(sim);
         views::register(sim);
         mindlink::provide_pasts(sim);
-        // Social reads every utterance it can parse said somewhere (`talk::on_uttered`), so the
-        // listeners' feelings about it are their readings.
-        worldsim_mind::add_speech_reader(sim, |sim, u| {
-            u.place.is_some() && act::from_uttered(sim, u).is_ok()
-        });
         worldsim_body::sex::add_interest(sim, ties::sexual_interest);
         ties::add_attraction_term(sim, worldsim_clothing::norms::attraction_term);
         ties::add_attraction_term(sim, |sim, _, seen| {

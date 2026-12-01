@@ -1,4 +1,4 @@
-# The modern-day defaults of the society mod: the wider economy's account, speech acts about homes,
+# The modern-day defaults of the society mod: the wider economy's account,
 # norms of conduct and dress, and laws. A setting may override any of them.
 
 [[def]]
@@ -6,20 +6,6 @@ id = "org/outside"
 tags = ["society:Sovereign"]
 components."base:Name" = { text = "the wider economy" }
 components."society:Funds" = { cents = 0 }
-
-# ----- speech acts ---------------------------------------------------------------------------------------
-
-[[def]]
-id = "act/invite_in"
-components."base:SpeechAct" = { seconds = 3.0 }
-
-[[def]]
-id = "act/ask_to_leave"
-components."base:SpeechAct" = { seconds = 3.0 }
-
-[[def]]
-id = "act/invite_to_live"
-components."base:SpeechAct" = { seconds = 20.0 }
 
 # ----- norms ---------------------------------------------------------------------------------------------
 # Judgments: fine < odd < rude < offensive < illegal. `before`: always (even alone), anyone (someone else
@@ -109,8 +95,6 @@ intimate = "norms/intimate"
 
 [singleton."society:ConductMap"]
 actions = [
-  { action = "needs:sleep", class = "sleep" },
-  { action = "needs:eat", class = "eat" },
   { action = "society:force_entry", class = "force_entry" },
 ]
 

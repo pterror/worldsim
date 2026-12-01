@@ -214,15 +214,6 @@ pub struct LaborStarted {
     pub who: Ent,
 }
 
-/// A child was born: a new person exists.
-#[derive(Serialize, Clone, Debug)]
-pub struct Birth {
-    pub mother: Ent,
-    pub father: Ent,
-    pub child: Ent,
-    pub at: Time,
-}
-
 #[derive(Serialize, Clone, Debug)]
 pub struct PeriodStarted {
     pub who: Ent,
@@ -979,11 +970,10 @@ fn deliver(sim: &mut Sim, mother: Ent, p: &Pregnancy, f: Fetus, ga: f64) {
     let mut ob = obstetric(sim, mother).unwrap_or_default();
     ob.births += 1;
     mother.view(&sim.world).set(ob);
-    sim.emit(Birth {
-        mother,
-        father: p.father,
+    sim.emit(life::Birth {
         child,
-        at: now,
+        mother,
+        father: Some(p.father).filter(|f| !f.is_none()),
     });
 }
 
@@ -1392,7 +1382,6 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.observable::<PregnancyNoticed>("body:PregnancyNoticed")?;
     sim.observable::<PregnancyLost>("body:PregnancyLost")?;
     sim.observable::<LaborStarted>("body:LaborStarted")?;
-    sim.observable::<Birth>("body:Birth")?;
     sim.observable::<PeriodStarted>("body:PeriodStarted")?;
     let cycle_kind = sim.on_event("body:cycle", |sim, ev| {
         let who = Ent(ev.subject);

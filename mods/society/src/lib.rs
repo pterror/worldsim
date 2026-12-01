@@ -8,17 +8,24 @@
 //! - [`household`]: households, kinship, homes, rent and bills, moving out and in, births;
 //! - [`supplies`]: what a household keeps in besides food, and buys again;
 //! - [`routine`]: the shape of a day;
-//! - [`norms`]: what is appropriate where and before whom, as hooks for clothing, social and mind;
+//! - [`norms`]: what is appropriate where and before whom;
 //! - [`law`]: offences, reports, fines and records;
 //! - [`coarse`]: the aggregate forms for coarse populations, a stage of `base:population`.
 //!
 //! The calendar of the economy is one event a night (00:05): restocking, rent and bills, the end of the
 //! school day's register, weekly pay on Saturday, monthly benefits, grants and life plans on the 1st, and
 //! the new school year on 1 September.
+//!
+//! What people go through here (a job got or lost, an eviction, graduating, a norm broken before others)
+//! is told to the mind. Sleeping and eating are read from the body's state, never from another area's
+//! actions. Inviting someone in, asking them to leave and inviting them to live together are
+//! [`household::invite_in`], [`household::ask_to_leave`] and [`household::invite_to_live`]: what is said
+//! that brings them about is the business of the area that carries conversation.
 
 pub mod business;
 pub mod clock;
 pub mod coarse;
+mod felt;
 pub mod household;
 pub mod jobs;
 pub mod law;
@@ -183,6 +190,7 @@ impl Mod for SocietyMod {
         coarse::register(sim)?;
         supplies::register(sim)?;
         views::register(sim);
+        felt::register(sim);
 
         let kind = sim.on_event("society:nightly", |sim, _| nightly(sim))?;
         sim.insert_res(Nightly(kind));

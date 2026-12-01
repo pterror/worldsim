@@ -3,8 +3,9 @@
 //!
 //! The actions are ordinary actions in the registry, so the player can cry or reminisce too. The
 //! appraisers make NPCs choose like people with inner lives: they eat what they like, avoid places tied
-//! to trauma, seek out people they like when lonely, withdraw when depressed or grieving, lash out when
-//! angry and apologize when ashamed.
+//! to trauma, seek out people they like when lonely and withdraw when depressed or grieving. What a
+//! feeling makes someone say (lashing out, apologizing) is the business of the area that reads speech,
+//! through [`crate::emotion`].
 
 use crate::affect::Emotion;
 use crate::lexicon::NodeData;
@@ -97,8 +98,8 @@ fn appraise(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
             }
             None => 0.0,
         },
+        // How much someone wants company at all; which act fits the moment is for the area that reads speech.
         "base:speak" => {
-            let act = req.params.get("act").and_then(|a| a.as_str()).unwrap_or("");
             let liking: f32 = if req.targets.is_empty() {
                 0.0
             } else {
@@ -108,27 +109,10 @@ fn appraise(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
                     .sum::<f32>()
                     / req.targets.len() as f32
             };
-            let social = 0.25 * liking + 0.06 * p.extraversion + 0.3 * lonely
+            0.25 * liking + 0.06 * p.extraversion + 0.3 * lonely
                 - 0.3 * dep
                 - 0.15 * grief
-                - 0.12 * anxiety * (1.0 + p.neuroticism.max(0.0));
-            let mood_fit = match act {
-                "base:act/insult" => {
-                    0.7 * emo(Emotion::Anger) - 0.1 * p.agreeableness - 0.5 - 0.3 * liking
-                }
-                "base:act/apologize" => 0.6 * emo(Emotion::Shame) - 0.2,
-                "base:act/thank" | "base:act/compliment" => {
-                    0.25 * emo(Emotion::Joy)
-                        + 0.2 * emo(Emotion::Affection)
-                        + 0.05 * p.agreeableness
-                }
-                "base:act/joke" => {
-                    0.2 * emo(Emotion::Joy) + 0.05 * p.extraversion - 0.25 * emo(Emotion::Sadness)
-                }
-                "base:act/greet" => 0.05 * p.extraversion,
-                _ => 0.0,
-            };
-            social + mood_fit
+                - 0.12 * anxiety * (1.0 + p.neuroticism.max(0.0))
         }
         other => {
             let tastes = m.catalog.reaction(other).is_some_and(|r| r.taste);

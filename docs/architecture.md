@@ -9,13 +9,13 @@ current requirements are the Claude Doc versions; `docs/requirements.md` is out 
 | --- | --- | --- |
 | `crates/engine` | `worldsim-engine` | Zero-core engine: scheduler, data store, mod host, resolution contract |
 | `mods/base` | `worldsim-base` | Base mod: the shared world substrate every area builds on |
-| `mods/needs` | `worldsim-needs` | Seed of the needs area (hunger, fatigue); a worked example of an area mod |
-| `mods/mind` | `worldsim-mind` | Minds: one graph of items, statements in frames and per-person traces (ACT-R activation); emotion and mood, personality, likes, mental health, sleep and dreams, perception into memory, generated pasts. Its crate docs are the API other areas build on |
+| `mods/mind` | `worldsim-mind` | Minds, as generic cognition: one graph of items, statements in frames and per-person traces (ACT-R activation); emotion and mood, personality, likes, mental health, dreams and memory consolidation, perception of actions into memory, generated pasts. Depends only on base; every other area tells it what its people go through. Its crate docs are the API |
+| `mods/body` | `worldsim-body` | The body: injury and blood, disease (within-host loads, transmission through air, droplets, hands and objects, sex, blood), medicines and other substances (alcohol, caffeine, nicotine, cannabis, food toxins: intoxication, hangover, tolerance, withdrawal, habits), chronic conditions, menstrual cycle, conception, pregnancy, birth, sex as a physical thing (drive, arousal, invitations, consent as participation, acts), bladder, bowel, hygiene, hair, and body measurements in mm for clothing; looks (skin, eyes, hair shade, texture, greying, hair loss, cut, style and dye, freckles, moles, birthmarks, tattoos, teeth and gums, the scalp) that change over time, and the actions that change them; being asleep, conscious and eating as the body's state; population-level incidence, prevalence, pregnancies, births and deaths as a stage of `base:population`. `Condition` summarises a body for other areas |
+| `mods/needs` | `worldsim-needs` | Seed of the needs area (hunger, fatigue, eating and sleeping); a worked example of an area mod |
 | `mods/society` | `worldsim-society` | Society: money, ownership and access, businesses and shops, jobs, school, households and families, rent and bills, routines, norms and laws, with aggregate forms for coarse populations |
-| `mods/body` | `worldsim-body` | The body: injury and blood, disease (within-host loads, transmission through air, droplets, hands and objects, sex, blood), medicines and other substances (alcohol, caffeine, nicotine, cannabis, food toxins: intoxication, hangover, tolerance, withdrawal, habits), chronic conditions, menstrual cycle, conception, pregnancy, birth, sex with consent as participation, bladder, bowel, hygiene, hair, and body measurements in mm for clothing; looks (skin, eyes, hair shade, texture, greying, hair loss, cut, style and dye, freckles, moles, birthmarks, tattoos, teeth and gums, the scalp) that change over time, and the actions that change them (shave, cut, dye and do hair, brush teeth, tattoo); population-level incidence, prevalence, pregnancies, births and deaths as a stage of `base:population`. `Condition` summarises a body for other areas |
 | `mods/food` | `worldsim-food` | Food: ingredients whose state changes over time (temperature, spoilage flora, pathogens and toxins, staling), spoilage by storage, ingredient-level stocks and shopping through the economy, a library of multi-step recipes with substitutions, improvised and written recipes, cooking skill, eating with portions, satiety, nutrition and tastes; household stocks at coarse resolution (`food:larder`) |
-| `mods/social` | `worldsim-social` | Social: the act space every utterance is built in, wording in each speaker's voice (no language model), conversations and owed replies, each listener's own interpretation (cues, context, relationship, beliefs, what is on their mind through the mind API), relationships with reputation and gossip, culture and media (works with authored and generated content, characters, copies and devices, posts, in-jokes), NPC social choices, and coarse social networks and spread as a stage of `base:population` |
 | `mods/clothing` | `worldsim-clothing` | Clothing and appearance: garments placed on bodies by landmark levels and girths read from `body:Measurements` (fit with no geometry: slipping, riding up, spilling, gaping, bursting, off the shoulder, tied round the waist, under a belly), what shows and what each viewer sees from where (`clothing:Seen`, `clothing:ExposureChanged`), dressing and adjusting actions, jewelry through clothing, laundry, wear and damage, warmth, dress codes and norm hooks, wardrobes drawn per person from data, and a garment library |
+| `mods/social` | `worldsim-social` | Social: every speech act, its wording in each speaker's voice (no language model) and each listener's interpretation (cues, context, relationship, beliefs, what is on their mind), written into their minds; conversations and owed replies; what saying something does elsewhere (propositions and consent through the body, invitations into and out of homes through society); relationships with reputation and gossip; culture and media (works with authored and generated content, characters, copies and devices, posts, in-jokes); NPC social choices; coarse social networks and spread as a stage of `base:population` |
 | `mods/town` | (data only) | A small neighbourhood: places, people, objects, a coarse population |
 | `crates/server` | `worldsim-server` | Headless server binary and the client protocol |
 | `client` | (static files) | The web client: plain ES modules and CSS, no build step |
@@ -32,6 +32,72 @@ with the web client from `./client` (or `--client DIR`): open `http://127.0.0.1:
 picks who to play; `?server=ws://host:port` points a client served from elsewhere at a server). With every mod, the town (20 individuals) runs
 14 simulated days in about 14 s (about 4,300 events/s in release builds on a desktop) and peaks at about 81 MB resident;
 with its populations refined (50 individuals) about 31 s and 102 MB. See `docs/running.md`.
+
+## Areas and their boundaries
+
+Every concept has exactly one owner, and every other area reaches it through that owner's public
+interface. No mod recognizes a state by matching another mod's action ids, and no mod (nor the server)
+uses another's internals: every reference goes through a dependency declared in `mod.toml` and `Cargo.toml`.
+
+| Mod | Depends on |
+| --- | --- |
+| `base` | nothing |
+| `mind` | base |
+| `body` | base, mind |
+| `needs` | base, mind (data), body |
+| `society` | base, mind, needs, body |
+| `food` | base, mind, needs, society, body |
+| `clothing` | base, needs, body |
+| `social` | base, mind, needs, body, clothing, society |
+
+Dependencies run from the areas to the mind: the mind is generic cognition and knows nothing of any
+other area; each area tells it what its people go through.
+
+### Who owns what
+
+- **Asleep and aware: the body** (`body::sleep`). Someone is asleep from the moment an action they sleep
+  through (`ActionDef::asleep()`, read with `agency::sleeps_through`) starts until it ends, however it ends;
+  `body:Asleep` holds it. `sleep::asleep` and `sleep::aware` (alive, conscious and awake) are what every
+  other area reads; `body:SleepChanged` (with `roused`) announces each change. The body tells the mind
+  (`worldsim_mind::fell_asleep`, `woke`), which dreams in between and consolidates memory on waking. An
+  area that defines a sleeping action (needs: `needs:sleep`) needs nothing else; appraisals of sleeping
+  (illness makes rest attractive, a stimulant keeps people up, the toilet first, nightwear, bedtime) apply
+  to any request that `sleeps_through`.
+- **Eating: the body** (`body::ingest`). An area whose action eats declares it with `declare_eating`
+  (`needs:eat`, `food:eat`); while it runs its actor is ingesting (`body:Ingesting`, read with
+  `ingest::ingesting`), and `ingest::eats` says whether a request would eat. Nausea, a full mouth, the
+  posture of eating, the `eat` conduct class and mealtimes all read these. What a meal brings in is told
+  with `basics::ingest` (stool and urine), `pharma::ingest` (substances its kind contains) and
+  `ingest::eaten` (germs on it and on the hands).
+- **Experiences: the mind** (`worldsim_mind::experience`). An `Experience` names what happened as a
+  concept or action id, who did it (`by`), what and whom it involved (`about`, the main one first), what it
+  evokes (`cues`), how it felt, where, how much attention it had, and whether it was traumatic, salient,
+  sexual (never held by anyone under 18) or social contact. Beside it: `feel` (a feeling with no memory),
+  `learn_attitude`, `grieve`, `person_died`. Actions anyone sees are perceived without help; the area that
+  owns an action declares how it feels, by role, as `mind:Reaction` defs in its own data (`action`,
+  `actor`/`target`/`witness` feelings, `cues`, `taste`, `social`, `ignore`, `witness_only` when the area
+  records the actor's own experience itself), and shared associations as `mind:Links`. Who reports what:
+  the body (dying, injury, illness, losing a pregnancy, a child born), society (a job got or lost, eviction,
+  graduating, a norm broken before others), food (every meal, with how much it was liked), social (every
+  utterance for everyone who took part, and each listener's reading).
+- **Speech: social.** Base keeps `base:speak` and `Uttered` as the generic carrier of an utterance and
+  defines no acts; neither do society or the body. Every speech act is a social def (`social:act/…`); social
+  words it, reads it against each listener's mind and writes the result there, and decides what NPCs say,
+  including what their feelings make them say (a real insult when angry, an apology when ashamed).
+- **Sex: the body, as a physical thing; what is said about it: social.** The body has no speech in it. It
+  offers `sex::invite`, `consent` and `decline` (an invitation and its answer), `stimulate` (arousal from
+  outside), and `desire`, `interest`, `receptive` and `available` to decide by. Social propositions,
+  answers and turns people down in conversation and drives the body through these; someone who has
+  consented goes on to `body:engage` (consent as participation), and the acts follow.
+- **Homes: society.** `household::invite_in`, `ask_to_leave` and `invite_to_live` grant and withdraw what a
+  household's members may grant; `household::means_to_ask_to_live` says whom an NPC intends to ask. Social
+  acts carrying `social:HouseholdAct` drive them when said.
+- **Births: base's `life::Birth`**, which the body emits when it delivers a child; families, households,
+  looks and the parents' joy all follow from it.
+- **Character creation.** Each area offers and sets its own part before a person appears: the body
+  (`body::chosen::offer`, `plan_offer`, `check`, `choose`), the mind (`worldsim_mind::TRAITS`,
+  `ChosenTraits`, `choose_personality`) and society (`household::settle_newcomer`, `withdraw_newcomer`).
+  The server's creator only composes them.
 
 ## The engine
 
@@ -113,7 +179,10 @@ Component values are the component's serde form. Entity fields (`Ent`) may be wr
 4. An event's subject may have been deleted by the time it fires: check `sim.is_alive(e)`.
 5. Keep the boundary WASM-shaped: talk to the engine only through `Sim`, to other mods only through their
    registered names, resources, signals and public functions; no global mutable state; components are data.
-6. Deleting a container leaves its contents nowhere. Move contents first (`base::remove_person` does).
+6. Name another mod (its crate, its components, its actions) only if it is in your `depends`, and only
+   through what it offers as its interface. Never recognize a state by another mod's action ids: read the
+   state from its owner (see [who owns what](#who-owns-what)).
+7. Deleting a container leaves its contents nowhere. Move contents first (`base::remove_person` does).
 
 ## The resolution contract
 
@@ -151,7 +220,7 @@ Areas meet through these, not through each other.
 | `quantity` | `Level` (a number changing at a rate between events, evaluated lazily, with predicted threshold crossings), `Mag` and `compare` for order-of-magnitude judgements |
 | `agency` | `ActionDef` / `ActionRequest` / `act` / `interrupt` / `wake` / `rouse`; signals `ActionStarted`, `ActionCompleted`, `ActionFailed`, `ActionInterrupted` |
 | `decide` | NPC decision hooks; external control; `AWAITING_INPUT` halts |
-| `builtin` | `base:wait`, `base:go`, `base:take`, `base:drop`, `base:put`, `base:speak`; data-defined speech acts; signals `Moved`, `Uttered` |
+| `builtin` | `base:wait`, `base:go`, `base:take`, `base:drop`, `base:put`, `base:speak` (the carrier of an utterance; the acts are defined by the mod that reads speech, with `base:SpeechAct`); signals `Moved`, `Uttered` |
 | `form` | `Form`: the shape of an action's requests (target slots, refs slots in order, params), for clients composing them; a slot's `role` is the word joining it to the verb ("to", "for"; empty for what the verb acts on) and `hint` what fits; `implicit` params are inferred by the action (`ActionDef::infer`) and never asked; `base:Form` on a def extends the form of an action that takes that def; `Choices` sources for `pick` params; a slot marked `actor` may be filled by the actor themselves (cooking for oneself), whom referents leave out |
 | `refer` | Referents: what an agent can name in a request (here, carried, nearby, inside containers as far as they know what is in them; mods add what it knows) |
 | `perceive` | The knowledge layer: `Percept`s, what an agent perceives and knows of something (how they name it, its look, prose, facts at a glance or in detail, where on a body it sits, how much of what is inside it they know and what they know is inside it, `inside`), from views and access sources registered by the mods that own the state |
@@ -171,9 +240,10 @@ Areas meet through these, not through each other.
 - **Per-person state.** Subscribe to `base::Appeared` (a person now exists as an individual: from data, birth
   or refinement) and `base::Leaving` (about to stop existing as one). Keep what is already set: whoever decides
   something about a person (data, a character creator) sets it between `base::create_person` and
-  `base::setup_person`, and `Appeared` handlers invent only the rest. The body reads a creator's partial choices
-  from `body:Chosen` (`worldsim_body::chosen`) while it generates; the mind keeps a `mind:Personality` already
-  set (`worldsim_mind::invent_personality` is what it would draw) and generates the past from it.
+  `base::setup_person`, and `Appeared` handlers invent only the rest. An area that lets a creator choose
+  offers its choices and sets them through its own interface: the body checks and sets a body's choices
+  (`body::chosen::check`, `choose`, kept as `body:Chosen` while it generates); the mind sets the chosen
+  personality traits and draws the rest (`worldsim_mind::choose_personality`), then generates the past from it.
 - **Actions.** `agency::define(sim, ActionDef::new("cooking:fry").validate(…).duration(…).effect(…))`. An action
   runs in steps; each step has a duration and its effects happen at its end; return `Step::Continue` for
   another step. Every entity an action involves goes in `targets` (participants, things acted on) or `refs`
@@ -189,26 +259,30 @@ Areas meet through these, not through each other.
   something (`"purpose": "needs:food"` in params) for its own appraiser. Call `agency::wake(sim, who)` when
   something happens that someone may respond to: someone doing something wakeable (player or NPC) stops only
   if a proposal now outscores carrying on, and sleepers stay asleep. Actions the actor sleeps through
-  are `ActionDef::asleep()`, and only `agency::rouse` ends them: call it for what wakes people (being spoken
-  to, an alarm clock, pain, an urgent bladder, cold). Proposers run on every decision of every NPC, so they
-  must be cheap: look things up (`space::contents` is an index, queries by component find the few things of
-  a kind) rather than walk places and their contents.
+  are `ActionDef::asleep()` (the body has their actor asleep while one runs), and only `agency::rouse` ends
+  them: call it for what wakes people (being spoken to, an alarm clock, pain, an urgent bladder, cold).
+  Proposers run on every decision of every NPC, so they must be cheap: look things up (`space::contents` is an
+  index, queries by component find the few things of a kind) rather than walk places and their contents.
 - **Continuous processes.** Keep a `Level`, schedule an event at `rises_to` / `falls_to`, and re-schedule
   whenever the rate changes. Nothing ticks.
-- **Speech.** Speech acts are defs with `base:SpeechAct` (`base:act/greet`, `ask`, `tell`, `flirt`, …).
-  `base:speak` takes `params.act`, addressees in `targets`, what it is about in `refs`, and content in
-  `params`; it emits `Uttered` and wakes addressees. Wording is generated from the act by whoever presents it.
-  A mod that gives acts structured content checks it with `builtin::add_speech_validator`; a request it
-  cannot read is refused. The social mod reads every `Uttered` as an act (`social::act`): give a speech act
-  def `social:ActForce` to say what it does, and readings, wording (`social:Said`) and relationship effects
-  follow; a form in `social:Phrasing` may name the act defs it is written for (`acts`). Speech-act feelings
-  belong to interpretation: an area that reads utterances registers `worldsim_mind::add_speech_reader`, and
-  for what it reads a `mind:Reaction` on the speech act gives only the speaker's own feeling (social reads
-  every utterance it can parse, so listeners feel only their own reading).
+- **Speech.** `base:speak` takes `params.act` (a def with `base:SpeechAct`), addressees in `targets`, what it
+  is about in `refs`, and content in `params`; it emits `Uttered` and wakes addressees. Base defines no acts:
+  every act is the social mod's (`social:act/greet`, `ask`, `assert`, `offer`, `proposition`, `invite_in`, …),
+  with `social:ActForce` saying what it does. A mod that gives acts structured content checks it with
+  `builtin::add_speech_validator`; a request it cannot read is refused. Social reads every `Uttered` as an act
+  (`social::act`): wording (`social:Said`) in the speaker's voice, from forms in `social:Phrasing` (which may
+  name the act defs they are written for, `acts`); each listener's reading, with the feelings, beliefs and
+  relationship changes it brings; the moment itself and each reading written into everyone's mind
+  (`social::mindlink`); and what the act does elsewhere (`social::effects`: a proposition invites through the
+  body, an answer to one consents or declines, an act with `social:HouseholdAct` drives society's households).
+  An area that wants something said proposes nothing of its own: it offers state that social reads (society's
+  `household::means_to_ask_to_live`, the body's `sex::desire`).
 - **Relationships and culture.** `social::ties::tie(sim, a, b)` is a's view of b. `ties::add_attraction_term`
   lets areas that know appearance or hygiene shape attraction (social registers clothing's
   `norms::attraction_term` and the body's odor). Social registers `ties::sexual_interest` with
-  `body::sex::add_interest`, which is what makes NPCs proposition each other. Objects get `social:Device { media }` or
+  `body::sex::add_interest`; NPCs proposition people they are drawn to when they want sex
+  (`body::sex::drive`, `interest`, `available`), and wait after asking or being turned down
+  (`social:Advances`). Objects get `social:Device { media }` or
   `social:CopyOf { work }` to make works reachable; works are `social:Work` defs, with `mind:CulturalItem`
   where people should already know them.
 - **Composing requests.** Give every action a form, `ActionDef::form(Form::new().target("to", &["base:Place"]))`:
@@ -303,10 +377,12 @@ Areas meet through these, not through each other.
   `member_key` names a member before they exist), and is in their memory once they are refined.
 - **Vocabulary.** Declare data-only tags and relations in `[declare]`.
 
-- **Society hooks** (`worldsim-society`). Clothing installs `norms::set_appearance` and calls `norms::reassess`
-  after a change of dress; mind installs `norms::set_compliance` and, with social, reads `norms::judge` and
-  reacts to `society:NormBreach`; any mod adds conduct classes (`norms::add_classifier`, or lines in
-  `society:ConductMap`). Food installs `business::set_food_value` (kcal per unit) and `business::set_gone_off`
+- **Society hooks** (`worldsim-society`). `norms::set_appearance` (how someone looks) and
+  `norms::set_compliance` (how much they mind norms) are hooks no mod installs yet; `norms::reassess` judges
+  someone's dress again. Any mod reads `norms::judge` and `society:NormBreach`, and adds conduct classes
+  (`norms::add_classifier`, or lines in `society:ConductMap`); `sleep` and `eat` are classed from the body
+  (`agency::sleeps_through`, `body::ingest::eats`). Society tells the mind what its people go through: a job
+  got or lost, eviction, graduating, and a norm broken before others (shame, and disapproval in witnesses). Food installs `business::set_food_value` (kcal per unit) and `business::set_gone_off`
   (what is no longer fit to sell or eat: shops write it off nightly, coarse populations throw it out, both as
   `society:WrittenOff`), receives each shop delivery as `society:Restocked`, and takes over household grocery
   shopping and putting it away with `routine::leave_groceries_to_others`. Coarse populations eat
@@ -318,21 +394,24 @@ Areas meet through these, not through each other.
   A shop served by staff other than sellers names their duty (`Shop.duty`, a clinic's dispensary).
   Food's cooking techniques hurt cooks through `worldsim_body::injury::injure` (`food:Technique.hazards`). Social sets
   `household::set_partners` for couples who form (`social::bonds`, from repeated contact, mutual affection and
-  attraction) and `household::end_partnership` when they break up; couples then move in together through
-  `society:act/invite_to_live`. Social reads the households, kinship, jobs and classes society declares
+  attraction) and `household::end_partnership` when they break up; a partner who means to live together
+  (`household::means_to_ask_to_live`) asks in conversation (`social:act/invite_to_live`), which grants it
+  (`household::invite_to_live`) and lets the other `society:move_in`. Inviting someone in and asking them to
+  leave are `household::invite_in` and `ask_to_leave`, driven by `social:act/invite_in` and `ask_to_leave`. Social reads the households, kinship, jobs and classes society declares
   (`social::acquaint`) as everyone's starting acquaintances, for people loaded from data and for people
   refined later, and tells the mind through `worldsim_mind::shared_past_changed`.
 
 - **Food hooks** (`worldsim-food`). Anything is food once its kind has `food:Food` (a setting's groceries
   inherit it with `is_a` from the food mod's kinds, so recipes accept them). Food objects carry a lazily
   evaluated `food:FoodState` that an observer on `base:In` rebases whenever they or their container move;
-  read it with `state::state`. Eating (`food:eat`) feeds `worldsim_needs::satiate`, the body's bowel and
+  read it with `state::state`. Eating (`food:eat`, declared to the body as eating) feeds `worldsim_needs::satiate`, the body's bowel and
   bladder (`basics::ingest`) and its infections (`disease::expose` for microbes naming a body pathogen as
   their `illness`); every meal is `food:Ate` (with the eater's liking and the cook) and anything harmful in
   it `food:Ingested` (doses in CFU, preformed toxins in µg, allergens). Preformed toxins act through the body's
   substances (a microbe's `toxin.substance` names a `body:Drug` def; `pharma::absorb`), and what a food kind
-  contains (`body:Contains`, caffeine in coffee) through `pharma::ingest`. Mind adds liking terms with
-  `person::add_liking_source`; food-borne illness teaches an aversion (`person::attribute_illness`).
+  contains (`body:Contains`, caffeine in coffee) through `pharma::ingest`. Every meal is told to the mind as
+  an experience, with how much it was liked; liking takes in what the mind has learned of the dish
+  (`worldsim_mind::learned_liking`) beside food's own palate; food-borne illness teaches an aversion (`person::attribute_illness`).
   Recipes and methods are data (`food:Recipe`, `food:Method`); a recipe without a product gets a dish kind
   `food:dish/<name>`.
   Kitchens (`food:Kitchen`, which the kind `base:room/kitchen` carries) nobody in their home or one exit away is
@@ -366,9 +445,15 @@ Areas meet through these, not through each other.
   `intoxication`, `euphoria` and `stimulation` for other areas. `basics::add_odor_source` adds to how a
   person smells (clothing: worn clothes by their dirt); `appear::add_cover` says what of a body an observer
   can see past what covers it. `measure::sample_sized` draws a frame at a given height and build;
-  `measure::height_fraction` is how much of their adult height someone has at an age.
+  `measure::height_fraction` is how much of their adult height someone has at an age. Being asleep
+  (`sleep`), eating (`ingest`) and sex as a physical thing (`sex`: invitations, consent, engaging) are the
+  body's, with interfaces described under [who owns what](#who-owns-what). The body tells the mind of
+  deaths, injuries, illness, lost pregnancies and births.
 - **Needs.** `worldsim_needs::satiate(sim, who, kcal)` relieves hunger for eating another mod models, and
   `kcal_to_sate` says how much would; `needs:eat` stays the whole-item eating of plain `needs:Food` things.
+  `needs:sleep` is slept through, so the body has the sleeper asleep, and fatigue follows
+  `body:SleepChanged`; `worldsim_needs::going_to_bed` says whether a trip is one needs proposed to get to a
+  bed.
 
 ### The minor/adult invariant
 
@@ -396,6 +481,10 @@ The sexual parts of the simulation never involve minors. It is enforced as state
    classifiers, guards; subscribe to `Appeared`, `Leaving` and action signals; register transitions; insert
    any registry other mods should extend as a resource.
 3. Put setting content in `data/`: kinds, materials, properties on base defs.
+4. Tell the mind what your people go through (`worldsim_mind::experience`), and how your actions feel to
+   those who do them, have them done to them or see them (`mind:Reaction` defs in your data); declare actions
+   that eat to the body (`body::ingest::declare_eating`) and mark actions slept through `asleep()`. Read
+   other areas' state through their interfaces, never their action ids.
 
 ## Protocol
 
@@ -424,7 +513,7 @@ pushes it caused.
 | `{"type":"advance","until":"time","ms":n}` | Runs exactly `ms`; controlled agents left idle stay idle |
 | `{"type":"watch"/"unwatch","entities":[…]}` | `watching` |
 | `{"type":"creator"}` | `creator`: everything the character creator offers, as data with labels (colours, icons): `plans` (body plans people have: `id`, `def`, `label`, default `pronouns` index, `anatomy`, adult `height` mean/sd/min/max in mm, `growth` `[[age, fraction of adult height]]`, `given_names`), `pronouns` (`label`, `set`), `age` (`min`, `max`, `adult`), `build` (body mass index range and `words`), `hair_lengths` (`mm`, `label`), `textures`, `skin`, `hair`, `eyes`, `cuts`, `styles`, `freckles`, `birthmarks` and `motifs` (with `sites`), `traits` (personality: `key`, `label`, `low`, `high`, `about`, `min`, `max`), `family_names`, `households` (to join: `name`, `home`, `members` with ages) and `vacancies` (to rent: `label`, `rent`, `rent_cents`, `deposit_cents`) |
-| `{"type":"create","spec":{…}}` | `created`: `entity`, `name`, `percept` (how they perceive themselves) and `past` (as `past`). Makes a person the way the world makes anyone: the spec's choices are set before they appear (`body:Chosen`, `base:Pronouns`, `mind:Personality`) and every mod invents the rest. Spec fields, all optional: `seed` (varies what is left to chance), `plan`, `pronouns` (an offered set), `age`, `given`, `family`, `height_mm` (now), `bmi`, `hair_mm`, `skin`, `hair` (natural shade), `eyes` (one or two), `texture`, `cut`, `style`, `dye` (`{"shade": e or null}`), `freckling`, `birthmarks` and `tattoos` (`[{"def","part","feature"}]`, replacing what would be drawn; tattoos for adults only), `personality` (`{trait: score}`), `home` (`{"kind":"none"}`, `{"kind":"household","household":e}` to join one and move into its home, `{"kind":"dwelling","dwelling":e}` to rent a vacant home as a new household, arriving with the deposit and two months' rent from outside). The person is this connection's draft until it `control`s them; drafts are discarded when it disconnects |
+| `{"type":"create","spec":{…}}` | `created`: `entity`, `name`, `percept` (how they perceive themselves) and `past` (as `past`). Makes a person the way the world makes anyone: each area checks and sets what the spec chooses before they appear, through its own creation interface (`body::chosen::check` and `choose`, `base:Pronouns`, `worldsim_mind::choose_personality`, `household::settle_newcomer`), and every mod invents the rest. Spec fields, all optional: `seed` (varies what is left to chance), `plan`, `pronouns` (an offered set), `age`, `given`, `family`, `height_mm` (now), `bmi`, `hair_mm`, `skin`, `hair` (natural shade), `eyes` (one or two), `texture`, `cut`, `style`, `dye` (`{"shade": e or null}`), `freckling`, `birthmarks` and `tattoos` (`[{"def","part","feature"}]`, replacing what would be drawn; tattoos for adults only), `personality` (`{trait: score}`), `home` (`{"kind":"none"}`, `{"kind":"household","household":e}` to join one and move into its home, `{"kind":"dwelling","dwelling":e}` to rent a vacant home as a new household, arriving with the deposit and two months' rent from outside). The person is this connection's draft until it `control`s them; drafts are discarded when it disconnects |
 | `{"type":"discard","entity":e}` | `discarded`: removes a draft of this connection with everything they had and undoes a tenancy taken for them |
 | `{"type":"past","entity":e?}` | `past`: `past` is `{home, chapters: [{label, ages, events}], people}` (rich text), the generated past of the controlled agent or of a draft of this connection, as they would recount it (`worldsim_mind::recount`); `null` before their mind is set up |
 

@@ -1,5 +1,5 @@
 id = "needs"
 version = "0.1.0"
-depends = ["base"]
+depends = ["base", "mind", "body"]
 code = true
 description = "Seed of the needs area: hunger and fatigue, with eating and sleeping."

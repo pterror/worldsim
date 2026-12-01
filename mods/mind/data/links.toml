@@ -28,10 +28,5 @@ components."mind:Links".list = [
   { a = "mind:concept/heartbreak", b = "mind:feeling/sadness", w = 0.4 },
   { a = "mind:concept/night", b = "mind:concept/street", w = 0.1 },
   { a = "mind:thing/dog", b = "mind:feeling/affection", w = 0.2 },
-  { a = "needs:eat", b = "mind:smell/food", w = 0.3 },
-  { a = "needs:sleep", b = "mind:concept/night", w = 0.3 },
-  { a = "base:act/insult", b = "mind:concept/conflict", w = 0.4 },
-  { a = "base:act/joke", b = "mind:concept/laughter", w = 0.5 },
-  { a = "base:act/compliment", b = "mind:feeling/joy", w = 0.2 },
   { a = "mind:concept/internet", b = "mind:concept/laughter", w = 0.1 },
 ]

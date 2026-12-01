@@ -275,26 +275,26 @@ components."social:Phrasing" = { force = "proposition", forms = [
   { t = "I want you" },
 ] }
 
-# The society mod's speech acts about homes.
+# Acts about a household's home.
 
 [[def]]
-id = "phrase/society_homes"
+id = "phrase/home_invite"
 components."social:Phrasing" = { force = "offer", forms = [
-  { t = "come on in(, {to})", acts = ["society:act/invite_in"] },
-  { t = "[come in|do come in], [please|make yourself at home]", formal = [0.4, 1.0], acts = ["society:act/invite_in"] },
+  { t = "come on in(, {to})", acts = ["social:act/invite_in"] },
+  { t = "[come in|do come in], [please|make yourself at home]", formal = [0.4, 1.0], acts = ["social:act/invite_in"] },
 ] }
 
 [[def]]
-id = "phrase/society_leave"
+id = "phrase/home_leave"
 components."social:Phrasing" = { force = "request", forms = [
-  { t = "I think you should go(, {to})", acts = ["society:act/ask_to_leave"] },
-  { t = "I'd like you to leave now", formal = [0.4, 1.0], acts = ["society:act/ask_to_leave"] },
-  { t = "get out", keys = ["angry"], acts = ["society:act/ask_to_leave"] },
+  { t = "I think you should go(, {to})", acts = ["social:act/ask_to_leave"] },
+  { t = "I'd like you to leave now", formal = [0.4, 1.0], acts = ["social:act/ask_to_leave"] },
+  { t = "get out", keys = ["angry"], acts = ["social:act/ask_to_leave"] },
 ] }
 
 [[def]]
-id = "phrase/society_live"
+id = "phrase/home_live"
 components."social:Phrasing" = { force = "propose", forms = [
-  { t = "what if we moved in together?", acts = ["society:act/invite_to_live"] },
-  { t = "(I've been thinking...) [do you|would you] want to move in with me?", acts = ["society:act/invite_to_live"] },
+  { t = "what if we moved in together?", acts = ["social:act/invite_to_live"] },
+  { t = "(I've been thinking...) [do you|would you] want to move in with me?", acts = ["social:act/invite_to_live"] },
 ] }

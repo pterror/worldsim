@@ -126,11 +126,14 @@ fn lodged(sim: &Sim, who: Ent) -> Vec<(Ent, Carried)> {
         .collect()
 }
 
-/// Actions that need the mouth free.
-const BY_MOUTH: [&str; 4] = ["base:speak", "food:eat", "needs:eat", "body:consume"];
+/// Whether a request needs the mouth free: speaking, eating, taking something by mouth.
+fn by_mouth(sim: &Sim, req: &ActionRequest) -> bool {
+    matches!(req.action.as_str(), "base:speak" | "body:consume")
+        || crate::ingest::eats(sim, &req.action)
+}
 
 fn constraint(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refusal> {
-    if BY_MOUTH.contains(&req.action.as_str()) {
+    if by_mouth(sim, req) {
         let full = lodged(sim, actor)
             .into_iter()
             .any(|(e, c)| c.feature == "mouth" && !req.targets.contains(&e));

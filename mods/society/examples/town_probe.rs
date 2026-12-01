@@ -20,6 +20,8 @@ fn main() {
         mods,
         &[
             &worldsim_base::Base,
+            &worldsim_mind::MindMod,
+            &worldsim_body::BodyMod,
             &worldsim_needs::NeedsMod,
             &worldsim_society::SocietyMod,
         ],

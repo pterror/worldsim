@@ -299,6 +299,11 @@ pub fn pace(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
         .product()
 }
 
+/// Whether the actor sleeps through `action` ([`ActionDef::asleep`]).
+pub fn sleeps_through(sim: &Sim, action: &str) -> bool {
+    sim.res::<Actions>().get(action).is_some_and(|d| d.asleep)
+}
+
 pub fn is_sexual(sim: &Sim, actor: Ent, req: &ActionRequest) -> bool {
     let actions = sim.res::<Actions>();
     actions.get(&req.action).is_some_and(|d| d.sexual)

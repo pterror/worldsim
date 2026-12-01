@@ -145,7 +145,7 @@ export class World {
   }
 }
 
-/** A readable label for a def id: `base:act/greet` → `greet`, `town:place/park` → `park`. */
+/** A readable label for a def id: `social:act/greet` → `greet`, `town:place/park` → `park`. */
 export function defLabel(def) {
   const local = def.includes(':') ? def.slice(def.indexOf(':') + 1) : def;
   const last = local.includes('/') ? local.slice(local.lastIndexOf('/') + 1) : local;

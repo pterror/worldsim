@@ -188,82 +188,36 @@ is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 4.0, sexual = true }
 components."social:ActForce" = { force = "proposition" }
 
-# Base's own speech acts, read through the same act space.
+# Acts about a household's home. What they grant is the society area's: saying one, as a member of a
+# household, drives it (`social:HouseholdAct`).
 
-[[patch]]
-id = "base:act/greet"
-components."social:ActForce" = { force = "greet" }
-
-[[patch]]
-id = "base:act/farewell"
-components."social:ActForce" = { force = "farewell" }
-
-[[patch]]
-id = "base:act/ask"
-components."social:ActForce" = { force = "ask" }
-
-[[patch]]
-id = "base:act/tell"
-components."social:ActForce" = { force = "assert" }
-
-[[patch]]
-id = "base:act/answer"
-components."social:ActForce" = { force = "assert" }
-
-[[patch]]
-id = "base:act/agree"
-components."social:ActForce" = { force = "agree" }
-
-[[patch]]
-id = "base:act/refuse"
-components."social:ActForce" = { force = "refuse" }
-
-[[patch]]
-id = "base:act/thank"
-components."social:ActForce" = { force = "thank" }
-
-[[patch]]
-id = "base:act/apologize"
-components."social:ActForce" = { force = "apologize" }
-
-[[patch]]
-id = "base:act/joke"
-components."social:ActForce" = { force = "joke", key = "playful" }
-
-[[patch]]
-id = "base:act/compliment"
-components."social:ActForce" = { force = "compliment" }
-
-[[patch]]
-id = "base:act/insult"
-components."social:ActForce" = { force = "insult" }
-
-[[patch]]
-id = "base:act/propose"
-components."social:ActForce" = { force = "propose" }
-
-[[patch]]
-id = "base:act/lie"
-components."social:ActForce" = { force = "assert", deceive = true }
-
-[[patch]]
-id = "base:act/flirt"
-components."social:ActForce" = { force = "compliment", key = "flirty" }
-
-[[patch]]
-id = "base:act/proposition"
-components."social:ActForce" = { force = "proposition", key = "flirty" }
-
-# The society mod's speech acts about homes.
-
-[[patch]]
-id = "society:act/invite_in"
+[[def]]
+id = "act/invite_in"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 3.0 }
 components."social:ActForce" = { force = "offer" }
+components."social:HouseholdAct" = "invite_in"
 
-[[patch]]
-id = "society:act/ask_to_leave"
+[[def]]
+id = "act/ask_to_leave"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 3.0 }
 components."social:ActForce" = { force = "request" }
+components."social:HouseholdAct" = "ask_to_leave"
 
-[[patch]]
-id = "society:act/invite_to_live"
+[[def]]
+id = "act/invite_to_live"
+is_a = "act/_content"
+components."base:SpeechAct" = { seconds = 20.0 }
 components."social:ActForce" = { force = "propose", key = "tender" }
+components."social:HouseholdAct" = "invite_to_live"
+
+# Associations the culture shares about acts.
+
+[[def]]
+id = "links/acts"
+components."mind:Links".list = [
+  { a = "social:act/insult", b = "mind:concept/conflict", w = 0.4 },
+  { a = "social:act/joke", b = "mind:concept/laughter", w = 0.5 },
+  { a = "social:act/compliment", b = "mind:feeling/joy", w = 0.2 },
+]

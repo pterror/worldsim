@@ -13,7 +13,9 @@
 //! - [`pharma`]: medicines and other substances (alcohol, caffeine, nicotine, cannabis, food toxins): their
 //!   kinetics, effects, intoxication, tolerance and withdrawal, regimens and habits;
 //! - [`repro`]: menstrual cycle, fertility, conception, pregnancy, labor, birth, postpartum, lactation;
-//! - [`sex`]: arousal, drive, consent as participation, sexual acts, contraception and their consequences;
+//! - [`sex`]: arousal, drive, invitations and consent as participation, sexual acts, contraception and
+//!   their consequences (the physical side only: what is said about sex is the social area's);
+//! - [`sleep`]: whether someone is asleep or aware; [`ingest`]: whether someone is eating;
 //! - [`appear`]: what an observer perceives of a body from where they are, past what covers it;
 //! - [`carry`]: hands an injury leaves unable to hold, and what fits in the mouth, vagina and anus;
 //! - [`chosen`]: what a character creator chose about a body, which its generation keeps;
@@ -24,6 +26,10 @@
 //!   stage of `base:population`.
 //!
 //! [`Condition`] is the summary other areas read: pain, temperature, symptoms, mobility, consciousness.
+//! Being asleep, conscious and eating are the body's state, and other areas read them here
+//! ([`sleep::asleep`], [`sleep::aware`], [`ingest::ingesting`]) rather than by anyone's action ids. What
+//! people go through in their bodies (dying, injury, illness, losing a pregnancy, a child born) the body
+//! tells the mind.
 
 pub mod appear;
 pub mod basics;
@@ -31,12 +37,15 @@ pub mod carry;
 pub mod chosen;
 pub mod coarse;
 pub mod disease;
+mod felt;
+pub mod ingest;
 pub mod injury;
 pub mod looks;
 pub mod measure;
 pub mod pharma;
 pub mod repro;
 pub mod sex;
+pub mod sleep;
 pub mod styling;
 
 use flecs_ecs::prelude::*;
@@ -634,6 +643,9 @@ impl Mod for BodyMod {
         })?;
         sim.insert_res(Kinds { mortality });
 
+        sleep::register(sim)?;
+        ingest::register(sim)?;
+        felt::register(sim);
         measure::register(sim)?;
         basics::register(sim)?;
         injury::register(sim)?;
@@ -664,23 +676,22 @@ impl Mod for BodyMod {
             stop_processes(sim, l.who);
         });
 
-        // Illness, pain and blood loss make resting attractive and everything else less so.
+        // Illness, pain and blood loss make resting attractive and everything else less so; nausea puts
+        // people off eating.
         decide::add_appraiser(sim, |sim, who, req| {
-            if !matches!(
-                req.action.as_str(),
-                "needs:sleep" | "base:wait" | "base:go" | "needs:eat"
-            ) {
-                return 0.0;
-            }
             let Some(c) = condition(sim, who) else {
                 return 0.0;
             };
             let unwell = (c.malaise + c.pain * 0.7 + c.nausea * 0.3).min(1.5) as f64;
+            if agency::sleeps_through(sim, &req.action) {
+                return unwell * 0.8;
+            }
+            if ingest::eats(sim, &req.action) {
+                return -(c.nausea as f64) * 1.5;
+            }
             match req.action.as_str() {
-                "needs:sleep" => unwell * 0.8,
                 "base:wait" => unwell * 0.3,
                 "base:go" => -unwell * 0.5,
-                "needs:eat" => -(c.nausea as f64) * 1.5,
                 _ => 0.0,
             }
         });

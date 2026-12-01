@@ -291,7 +291,11 @@ pub fn resurface(sim: &mut Sim, who: Ent, cues: &[Cue]) -> Option<TraceId> {
             return None;
         }
     }
-    if agency::doing(sim, who).is_some_and(|d| minds(sim).catalog.is_sleep(&d.request.action)) {
+    if minds(sim)
+        .people
+        .get(&who)
+        .is_some_and(|m| m.sleep.since.is_some())
+    {
         return None;
     }
     let mut s = spread_for(sim, who, cues, true);

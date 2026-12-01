@@ -7,13 +7,15 @@
 //!
 //! Conduct classes are names: `sexual` for anything the action registry deems sexual (`sexual_talk` when it is speech), `trespass` and
 //! `use_others` for what access forbids, `underdressed` and `nude` from appearance, and whatever the
-//! [`ConductMap`] (data) or a registered classifier says an action is (`sleep`, `eat`, `undress`, …).
+//! [`ConductMap`] (data) or a registered classifier says an action is (`undress`, `force_entry`, …).
+//! `sleep` and `eat` come from the body: any action slept through, and any the body knows eats.
 //!
 //! The hooks other areas use:
 //! - clothing installs an [`Appearance`] reader ([`set_appearance`]) and calls [`reassess`] when someone
 //!   dresses or undresses;
-//! - mind and social read [`judge`] (how an act would be judged here and now) and react to
-//!   [`NormBreach`], emitted when someone does something judged at least odd in front of others;
+//! - other areas read [`judge`] (how an act would be judged here and now) and react to [`NormBreach`],
+//!   emitted when someone does something judged at least odd in front of others; society itself tells the
+//!   mind of the breacher's shame and the witnesses' disapproval;
 //! - any mod adds conduct classes with [`add_classifier`];
 //! - NPCs avoid breaches through an appraiser scaled by [`set_compliance`] (personality).
 
@@ -229,15 +231,11 @@ pub fn norm_set(sim: &Sim, place: Ent) -> NormSet {
     .unwrap_or_default()
 }
 
-fn asleep(sim: &Sim, who: Ent) -> bool {
-    agency::doing(sim, who).is_some_and(|d| d.request.action == "needs:sleep")
-}
-
-/// People at `place` who would notice what `who` does: everyone else there awake.
+/// People at `place` who would notice what `who` does: everyone else there awake and aware.
 pub fn witnesses(sim: &Sim, who: Ent, place: Ent) -> Vec<Ent> {
     space::contents(sim, place)
         .into_iter()
-        .filter(|p| *p != who && life::is_person(sim, *p) && !asleep(sim, *p))
+        .filter(|p| *p != who && life::is_person(sim, *p) && worldsim_body::sleep::aware(sim, *p))
         .collect()
 }
 
@@ -277,6 +275,13 @@ pub fn classes(sim: &Sim, actor: Ent, req: &ActionRequest) -> Vec<String> {
             }
             .to_string(),
         );
+    }
+    // Sleeping and eating are classed by what the body does, whichever area's action it is.
+    if agency::sleeps_through(sim, &req.action) {
+        out.push("sleep".into());
+    }
+    if worldsim_body::ingest::eats(sim, &req.action) {
+        out.push("eat".into());
     }
     if let Some(map) = sim.world.try_cloned::<&ConductMap>() {
         out.extend(

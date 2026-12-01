@@ -1,5 +1,5 @@
 id = "body"
 version = "0.1.0"
-depends = ["base", "needs"]
+depends = ["base", "mind"]
 code = true
 description = "The body: injury, disease, reproduction, sex, hygiene, bodily basics and body measurements."

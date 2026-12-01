@@ -12,7 +12,8 @@ use std::collections::HashMap;
 use worldsim_base::life;
 use worldsim_engine::{Ent, Sim};
 use worldsim_mind::{
-    Cue, Encoding, Feel, FrameKind, NewItem, NodeData, NodeId, Source, SourceKind, Statement,
+    Cue, Encoding, Experience, Feel, FrameKind, NewItem, NodeData, NodeId, Source, SourceKind,
+    Statement,
 };
 use worldsim_mind::{fnv, key_of};
 
@@ -51,17 +52,14 @@ pub fn mood(sim: &Sim, who: Ent) -> (f32, f32) {
         .unwrap_or((0.0, 0.3))
 }
 
-/// How strongly `who` feels `e` now, as far as their dominant feeling shows it.
+/// How strongly `who` feels `e` now, 0..1.
 pub fn emotion(sim: &Sim, who: Ent, e: Emotion) -> f32 {
-    worldsim_mind::wellbeing(sim, who)
-        .filter(|w| w.feeling.as_deref() == Some(e.name()))
-        .map(|w| w.feeling_level)
-        .unwrap_or(0.0)
+    worldsim_mind::emotion(sim, who, e)
 }
 
-/// Whether `who` is asleep, and so neither hears nor answers.
-pub fn asleep(sim: &Sim, who: Ent) -> bool {
-    worldsim_mind::asleep(sim, who)
+/// How much `who` likes `e`, -1..1.
+pub fn liking(sim: &Sim, who: Ent, e: Ent) -> f32 {
+    worldsim_mind::liking(sim, who, e)
 }
 
 pub fn feel(sim: &mut Sim, who: Ent, e: Emotion, intensity: f32) {
@@ -731,4 +729,58 @@ pub fn beat_source(sim: &Sim, who: Ent, work_ent: Ent, w: &Work, i: usize) -> Op
     let s = find_statement(sim, &act, &prop, false)?;
     let node = worldsim_mind::lexicon(sim).find_statement(&s)?;
     worldsim_mind::holds(sim, who, node).map(|r| r.source.kind)
+}
+
+// ----- the moment itself ----------------------------------------------------------------------------------
+
+/// How saying it feels to the speaker: thanks and compliments warm them, an apology or a lie leaves some
+/// shame, a joke amuses, a real insult carries their anger.
+fn speaker_feel(act: &Act) -> Option<Feel> {
+    use crate::act::{Force, Key};
+    if act.deceive {
+        return Some(Feel::new(Emotion::Shame, 0.1));
+    }
+    match (act.force, act.key) {
+        (Force::Thank, _) => Some(Feel::new(Emotion::Affection, 0.1)),
+        (Force::Compliment, Key::Flirty) | (Force::Proposition, _) => {
+            Some(Feel::new(Emotion::Joy, 0.1))
+        }
+        (Force::Compliment, _) => Some(Feel::new(Emotion::Affection, 0.1)),
+        (Force::Apologize, _) => Some(Feel::new(Emotion::Shame, 0.2)),
+        (Force::Joke, _) => Some(Feel::new(Emotion::Joy, 0.2)),
+        (Force::Insult, k) if k != Key::Playful => Some(Feel::new(Emotion::Anger, 0.2)),
+        _ => None,
+    }
+}
+
+/// Everyone who took part keeps the moment: the speaker, with how saying it felt, and each listener who
+/// caught it (how they took it is their reading, kept by [`remember_utterance`]). Speaking to someone and
+/// being spoken to are company.
+pub fn remember_said(sim: &mut Sim, act: &Act, readings: &[crate::interpret::Reading]) {
+    let sexual = crate::act::is_sexual(sim, act);
+    let mut e = Experience::new(&act.def).sexual(sexual);
+    if let Some(p) = act.place {
+        e = e.at(p);
+    }
+    for x in act.to.iter().chain(&act.topics()) {
+        if !e.about.contains(x) {
+            e = e.about(*x);
+        }
+    }
+    let mut own = e.clone();
+    own.feel = speaker_feel(act);
+    if !act.to.is_empty() {
+        own = own.social();
+    }
+    worldsim_mind::experience(sim, act.speaker, &own);
+    let heard = e.by(act.speaker);
+    for r in readings.iter().filter(|r| !r.missed) {
+        let mut mine = heard.clone();
+        if r.addressed {
+            mine = mine.social();
+        } else {
+            mine = mine.attention(0.4);
+        }
+        worldsim_mind::experience(sim, r.listener, &mine);
+    }
 }

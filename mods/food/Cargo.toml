@@ -8,6 +8,7 @@ description = "Food: ingredients with state over time, spoilage, stocks and shop
 [dependencies]
 worldsim-engine.workspace = true
 worldsim-base.workspace = true
+worldsim-mind.workspace = true
 worldsim-needs.workspace = true
 worldsim-society.workspace = true
 worldsim-body.workspace = true

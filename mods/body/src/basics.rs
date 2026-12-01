@@ -59,9 +59,6 @@ pub struct Basics {
     pub hands_dirty: bool,
     /// How much this person cares about washing: 0 to 1. Personality, invented when they appear.
     pub fastidious: f32,
-    /// Energy of the meal being eaten, until it is swallowed.
-    #[serde(default)]
-    pub meal_kcal: f64,
     #[serde(default)]
     pub alarm: EventId,
 }
@@ -169,10 +166,12 @@ pub(crate) fn length(h: &Hair, born: Time, now: Time) -> f32 {
 }
 
 fn exertion(sim: &Sim, who: Ent) -> f64 {
+    if crate::sleep::asleep(sim, who) {
+        return 0.05;
+    }
     match agency::doing(sim, who).map(|d| d.request.action) {
         Some(a) if a == "base:go" => 1.0,
         Some(a) if a == "body:sex" || a == "body:engage" => 0.8,
-        Some(a) if a == "needs:sleep" => 0.05,
         Some(a) if a == "body:labor" => 1.0,
         _ => 0.2,
     }
@@ -185,7 +184,7 @@ pub(crate) fn update(sim: &mut Sim, who: Ent) {
     };
     let now = sim.now();
     let c = crate::condition(sim, who).unwrap_or_default();
-    let asleep = agency::doing(sim, who).is_some_and(|d| d.request.action == "needs:sleep");
+    let asleep = crate::sleep::asleep(sim, who);
     let age = crate::age(sim, who).unwrap_or(30.0);
     let size = (age / 14.0).clamp(0.3, 1.0);
     let urine = URINE_ML_PER_HOUR
@@ -432,7 +431,6 @@ pub(crate) fn setup(sim: &mut Sim, who: Ent) {
         hair,
         hands_dirty: false,
         fastidious,
-        meal_kcal: 0.0,
         alarm: EventId::default(),
     };
     who.view(&sim.world).set(b);
@@ -512,31 +510,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.insert_res(Kinds { alarm: alarm_kind });
 
     // Activity changes how fast people sweat and get dirty, and sleep slows the kidneys.
-    sim.subscribe::<ActionStarted>(|sim, s| {
-        // The food is deleted when eating completes, so what it holds is read now.
-        if s.request.action == "needs:eat"
-            && let Some(&food) = s.request.targets.first()
-            && let Some(mut b) = basics(sim, s.actor)
-        {
-            b.meal_kcal = food
-                .view(&sim.world)
-                .try_cloned::<&worldsim_needs::Food>()
-                .map(|f| f.kcal as f64)
-                .unwrap_or(0.0);
-            s.actor.view(&sim.world).set(b);
-        }
-        update(sim, s.actor)
-    });
-    sim.subscribe::<ActionCompleted>(|sim, s| {
-        if s.request.action == "needs:eat"
-            && let Some(mut b) = basics(sim, s.actor)
-        {
-            let kcal = std::mem::take(&mut b.meal_kcal);
-            s.actor.view(&sim.world).set(b);
-            ingest(sim, s.actor, kcal, 150.0);
-        }
-        update(sim, s.actor)
-    });
+    sim.subscribe::<ActionStarted>(|sim, s| update(sim, s.actor));
+    sim.subscribe::<ActionCompleted>(|sim, s| update(sim, s.actor));
     sim.subscribe::<ActionInterrupted>(|sim, s| update(sim, s.actor));
     sim.subscribe::<ActionFailed>(|sim, s| update(sim, s.actor));
 
@@ -698,8 +673,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     decide::add_appraiser(sim, |sim, who, req| {
         if !matches!(
             req.action.as_str(),
-            "body:pee" | "body:poop" | "body:wash" | "base:go" | "needs:sleep"
-        ) {
+            "body:pee" | "body:poop" | "body:wash" | "base:go"
+        ) && !agency::sleeps_through(sim, &req.action)
+        {
             return 0.0;
         }
         let Some(b) = basics(sim, who) else {
@@ -756,7 +732,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 Some("body:wash") => (b.dirt.at(now) - 0.45) * 1.5 + b.fastidious as f64 * 0.2,
                 _ => first(),
             },
-            "needs:sleep" => first(),
+            a if agency::sleeps_through(sim, a) => first(),
             _ => 0.0,
         }
     });
