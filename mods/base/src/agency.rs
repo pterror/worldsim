@@ -1,9 +1,17 @@
 //! Actions: everything an agent does, the same for the player and for NPCs.
 //!
 //! An action is requested as an [`ActionRequest`] (what to do, to whom or what, about whom or what, with
-//! which parameters) and defined by an [`ActionDef`] that any mod can register. Actions take time: each
-//! runs in one or more steps, each step with a duration, and its effects happen at the end of the step.
-//! Nothing happens between events, so a long action costs one scheduled event per step.
+//! which parameters). What is done is a general operation (go, put, use, consume, speak …); an operation that
+//! things afford in different ways is done in one of those ways, an affordance: an [`ActionDef`] made with
+//! [`ActionDef::of`], defined by the mod that knows what affords it, and named by the request's `how`. What
+//! affords a request is its first target, the place the actor is in, or the actor themselves
+//! ([`affording`]), and the registry refuses a request whose affording thing does not afford it.
+//!
+//! A request refused for something an obvious step clears runs that step first, as part of the same action
+//! ([`add_preparation`], [`plan`]); a step that is itself impossible refuses the request with its own
+//! reason. Actions take time: each runs in one or more steps, each step with a duration, and its effects
+//! happen at the end of the step. Nothing happens between events, so a long action costs one scheduled event
+//! per step.
 //!
 //! Who decides what an agent does next is separate (see [`crate::decide`]): an agent driven from outside
 //! the simulation (the player) waits for input, an NPC chooses through the decision hooks. Both then go
@@ -37,6 +45,13 @@ pub struct AwaitingInput;
 
 /// What an agent does.
 ///
+/// `action` is a general operation (going somewhere, putting something somewhere, using something,
+/// consuming something, speaking). An operation that things afford in different ways (a sink is used to
+/// wash, a bed to sleep in) takes `how`, the affordance; what the request is, as anything else matches on
+/// it, is [`ActionRequest::kind`]. What affords it is the first target; the actor, when the affordance is
+/// the actor's own and the request names no target; or the place the actor is in, for what a place
+/// affords to whoever is in it (cooking in a kitchen).
+///
 /// `targets` are the participants and things acted on; `refs` are what the action is about without
 /// acting on it (the subject of a remark). Every entity the action involves goes in one of the two, never
 /// in `params`, because the invariant checks run over them. Actions ignore params they do not know, so a
@@ -44,6 +59,8 @@ pub struct AwaitingInput;
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct ActionRequest {
     pub action: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub how: Option<String>,
     #[serde(default)]
     pub targets: Vec<Ent>,
     #[serde(default)]
@@ -58,6 +75,26 @@ impl ActionRequest {
             action: action.to_string(),
             ..Default::default()
         }
+    }
+    /// A request to do operation `op` the way affordance `how` does it.
+    pub fn afforded(op: &str, how: &str) -> Self {
+        ActionRequest {
+            action: op.to_string(),
+            how: Some(how.to_string()),
+            ..Default::default()
+        }
+    }
+    /// A request to use something the way affordance `how` does (`base:use`).
+    pub fn using(how: &str) -> Self {
+        Self::afforded(crate::builtin::USE, how)
+    }
+    /// A request to consume something the way affordance `how` does (`base:consume`).
+    pub fn consuming(how: &str) -> Self {
+        Self::afforded(crate::builtin::CONSUME, how)
+    }
+    /// What the request is: its affordance, or the operation itself when it takes none.
+    pub fn kind(&self) -> &str {
+        self.how.as_deref().unwrap_or(&self.action)
     }
     pub fn target(mut self, e: Ent) -> Self {
         self.targets.push(e);
@@ -83,6 +120,10 @@ impl ActionRequest {
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct Doing {
     pub request: ActionRequest,
+    /// What follows in the same action: the request the actor made, after the steps it implies
+    /// ([`add_preparation`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub then: Vec<ActionRequest>,
     pub started: Time,
     pub step: u32,
     pub step_started: Time,
@@ -104,6 +145,39 @@ pub type Classifier = Rc<dyn Fn(&Sim, Ent, &ActionRequest) -> bool>;
 pub type Constraint = Rc<dyn Fn(&Sim, Ent, &ActionRequest) -> Result<(), Refusal>>;
 pub type Pace = Rc<dyn Fn(&Sim, Ent, &ActionRequest) -> f64>;
 pub type Infer = Rc<dyn Fn(&Sim, Ent, &mut ActionRequest)>;
+pub type Afforder = Rc<dyn Fn(&Sim, Ent, Ent) -> bool>;
+pub type Preparation = Rc<dyn Fn(&Sim, Ent, &ActionRequest, &Refusal) -> Option<ActionRequest>>;
+
+/// What affords an affordance: what offers this way of doing an operation.
+#[derive(Clone, Default)]
+pub struct Afforded {
+    /// The operation it is a way of doing (`base:use`, `base:consume`).
+    pub op: String,
+    /// Names (components or tags) of which an affording entity has at least one.
+    pub by: Vec<String>,
+    /// The actor affords it themselves when the request names no target (crying, relieving oneself where
+    /// one stands).
+    pub actor: bool,
+    /// Only someone other than the actor affords it (hitting someone).
+    pub others: bool,
+    /// The place the actor is in affords it; the request does not name it, and its targets are free for
+    /// what else it takes (cooking in a kitchen, with the ingredients as targets).
+    pub here: bool,
+    /// A further condition on an entity having one of the names: `(sim, actor, thing)`.
+    pub when: Option<Afforder>,
+}
+
+impl std::fmt::Debug for Afforded {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Afforded")
+            .field("op", &self.op)
+            .field("by", &self.by)
+            .field("actor", &self.actor)
+            .field("others", &self.others)
+            .field("here", &self.here)
+            .finish()
+    }
+}
 
 /// The shortest step. Keeps a misbehaving action from looping at one instant.
 pub const MIN_STEP: Duration = Duration::ms(100);
@@ -126,7 +200,10 @@ pub struct ActionDef {
     on_start: Option<Hook>,
     on_interrupt: Option<Interrupted>,
     infer: Option<Infer>,
-    /// The shape of its requests, for clients composing them.
+    /// Set on an affordance: the operation it is a way of doing and what affords it.
+    pub afforded: Option<Afforded>,
+    /// The shape of its requests, for clients composing them. An affordance's first target slot is what
+    /// affords it.
     pub form: Option<crate::form::Form>,
 }
 
@@ -145,8 +222,52 @@ impl ActionDef {
             on_start: None,
             on_interrupt: None,
             infer: None,
+            afforded: None,
             form: None,
         }
+    }
+    /// Makes it an affordance: a way of doing operation `op` that what affords it offers. Requests name the
+    /// operation as `action` and this as `how`. What affords it is set with [`ActionDef::by`],
+    /// [`ActionDef::by_actor`], [`ActionDef::by_others`] and [`ActionDef::when`].
+    pub fn of(mut self, op: &str) -> Self {
+        self.afforded = Some(Afforded {
+            op: op.to_string(),
+            ..Default::default()
+        });
+        self
+    }
+    fn afforded_mut(&mut self) -> &mut Afforded {
+        self.afforded
+            .as_mut()
+            .expect("ActionDef::of comes first: only an affordance is afforded")
+    }
+    /// Entities having any of these names afford it.
+    pub fn by(mut self, names: &[&str]) -> Self {
+        self.afforded_mut()
+            .by
+            .extend(names.iter().map(|s| s.to_string()));
+        self
+    }
+    /// The actor affords it themselves when the request names no target.
+    pub fn by_actor(mut self) -> Self {
+        self.afforded_mut().actor = true;
+        self
+    }
+    /// Only someone other than the actor affords it.
+    pub fn by_others(mut self) -> Self {
+        self.afforded_mut().others = true;
+        self
+    }
+    /// The place the actor is in affords it, without the request naming it.
+    pub fn here(mut self) -> Self {
+        self.afforded_mut().here = true;
+        self
+    }
+    /// A further condition on what affords it, beyond its names: `(sim, actor, thing)`. Keep it cheap: it
+    /// runs for everything a player looks at.
+    pub fn when(mut self, f: impl Fn(&Sim, Ent, Ent) -> bool + 'static) -> Self {
+        self.afforded_mut().when = Some(Rc::new(f));
+        self
     }
     /// Fills in what a request leaves out that the actor would never state (the form's `implicit`
     /// params), from the actor's situation. It runs before validation, in [`check`] and [`act`].
@@ -227,7 +348,11 @@ impl std::fmt::Debug for ActionDef {
 
 #[derive(Default)]
 pub struct Actions {
+    /// Operations and affordances, by id.
     defs: BTreeMap<String, Rc<ActionDef>>,
+    /// Each operation's affordances, by id.
+    affordances: BTreeMap<String, Vec<String>>,
+    preparations: Vec<Preparation>,
     classifiers: Vec<Classifier>,
     constraints: Vec<Constraint>,
     paces: Vec<Pace>,
@@ -235,8 +360,25 @@ pub struct Actions {
 }
 
 impl Actions {
+    /// An operation or an affordance.
     pub fn get(&self, id: &str) -> Option<Rc<ActionDef>> {
         self.defs.get(id).cloned()
+    }
+    /// The definition a request runs: its affordance, or its operation.
+    pub fn for_request(&self, req: &ActionRequest) -> Option<Rc<ActionDef>> {
+        self.get(req.kind())
+    }
+    /// The affordances of operation `op`.
+    pub fn affordances(&self, op: &str) -> impl Iterator<Item = Rc<ActionDef>> + '_ {
+        self.affordances
+            .get(op)
+            .into_iter()
+            .flatten()
+            .filter_map(|id| self.get(id))
+    }
+    /// Whether operation `op` is done in ways things afford, so that its requests take `how`.
+    pub fn is_afforded_op(&self, op: &str) -> bool {
+        self.affordances.contains_key(op)
     }
     pub fn ids(&self) -> impl Iterator<Item = &str> {
         self.defs.keys().map(String::as_str)
@@ -246,7 +388,8 @@ impl Actions {
     }
 }
 
-/// Registers an action. Its id must be in the registering mod's namespace.
+/// Registers an operation, or an affordance of one ([`ActionDef::of`]). Its id must be in the registering
+/// mod's namespace; an affordance's operation must be defined first.
 pub fn define(sim: &mut Sim, def: ActionDef) -> anyhow::Result<()> {
     let ns = sim.namespace();
     if !ns.is_empty() && !def.id.starts_with(&format!("{ns}:")) {
@@ -259,8 +402,96 @@ pub fn define(sim: &mut Sim, def: ActionDef) -> anyhow::Result<()> {
     if actions.defs.contains_key(&def.id) {
         anyhow::bail!("action {:?} defined twice", def.id);
     }
+    if let Some(a) = &def.afforded {
+        if actions.defs.get(&a.op).is_none_or(|o| o.afforded.is_some()) {
+            anyhow::bail!("affordance {:?} of unknown operation {:?}", def.id, a.op);
+        }
+        actions
+            .affordances
+            .entry(a.op.clone())
+            .or_default()
+            .push(def.id.clone());
+    }
     actions.defs.insert(def.id.clone(), Rc::new(def));
     Ok(())
+}
+
+/// Adds a step that a refused request implies: something obviously part of doing it that clears what
+/// refused it (taking off a garment to put it away, picking up what is to be put somewhere). The step runs
+/// first, as part of the same action, for the player and NPCs alike; when the step is itself impossible,
+/// the request is refused for the step's reason, which says what is in the way. Return `None` for
+/// refusals the step does not clear.
+pub fn add_preparation(
+    sim: &mut Sim,
+    f: impl Fn(&Sim, Ent, &ActionRequest, &Refusal) -> Option<ActionRequest> + 'static,
+) {
+    sim.res_mut::<Actions>().preparations.push(Rc::new(f));
+}
+
+/// Whether `thing` affords `def` to `actor`: it has one of the affordance's names and meets its condition
+/// (and, for what a place affords whoever is in it, the actor is there).
+pub fn affords(sim: &Sim, actor: Ent, thing: Ent, def: &ActionDef) -> bool {
+    let Some(a) = &def.afforded else {
+        return false;
+    };
+    if !sim.is_alive(thing)
+        || (a.others && thing == actor)
+        || (a.here && space::place_of(sim, actor) != Some(thing))
+    {
+        return false;
+    }
+    let v = thing.view(&sim.world);
+    let named = a
+        .by
+        .iter()
+        .any(|n| sim.names.id(n).is_some_and(|id| v.has(Entity::new(id))));
+    named && a.when.as_ref().is_none_or(|w| w(sim, actor, thing))
+}
+
+/// The affordances `thing` offers `actor`, of every operation.
+pub fn afforded_by(sim: &Sim, actor: Ent, thing: Ent) -> Vec<Rc<ActionDef>> {
+    sim.res::<Actions>()
+        .defs
+        .values()
+        .filter(|d| affords(sim, actor, thing, d))
+        .cloned()
+        .collect()
+}
+
+/// What the place `actor` is in affords whoever is there (cooking in a kitchen).
+pub fn here(sim: &Sim, actor: Ent) -> Vec<Rc<ActionDef>> {
+    let Some(place) = space::place_of(sim, actor) else {
+        return Vec::new();
+    };
+    sim.res::<Actions>()
+        .defs
+        .values()
+        .filter(|d| d.afforded.as_ref().is_some_and(|a| a.here) && affords(sim, actor, place, d))
+        .cloned()
+        .collect()
+}
+
+/// The affordances the actor offers themselves with no target (crying, reminiscing).
+pub fn own(sim: &Sim) -> Vec<Rc<ActionDef>> {
+    sim.res::<Actions>()
+        .defs
+        .values()
+        .filter(|d| d.afforded.as_ref().is_some_and(|a| a.actor))
+        .cloned()
+        .collect()
+}
+
+/// What affords a request of affordance `def`: the place the actor is in, for what a place affords;
+/// otherwise its first target, or the actor when it names none.
+pub fn affording(sim: &Sim, actor: Ent, def: &ActionDef, req: &ActionRequest) -> Option<Ent> {
+    let a = def.afforded.as_ref()?;
+    if a.here {
+        return space::place_of(sim, actor);
+    }
+    match req.targets.first() {
+        Some(&t) => Some(t),
+        None => a.actor.then_some(actor),
+    }
 }
 
 /// Adds a classifier that can mark a request as sexual, for actions whose sexual nature depends on their
@@ -299,20 +530,123 @@ pub fn pace(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
         .product()
 }
 
-/// Whether the actor sleeps through `action` ([`ActionDef::asleep`]).
-pub fn sleeps_through(sim: &Sim, action: &str) -> bool {
-    sim.res::<Actions>().get(action).is_some_and(|d| d.asleep)
+/// Whether the actor sleeps through what `kind` names ([`ActionDef::asleep`]): an operation or an
+/// affordance, as [`ActionRequest::kind`] gives it.
+pub fn sleeps_through(sim: &Sim, kind: &str) -> bool {
+    sim.res::<Actions>().get(kind).is_some_and(|d| d.asleep)
 }
 
 pub fn is_sexual(sim: &Sim, actor: Ent, req: &ActionRequest) -> bool {
     let actions = sim.res::<Actions>();
-    actions.get(&req.action).is_some_and(|d| d.sexual)
+    actions.for_request(req).is_some_and(|d| d.sexual)
         || actions.classifiers.iter().any(|c| c(sim, actor, req))
 }
 
-/// Everything the registry requires of a request, without starting it.
+/// Everything the registry requires of a request, without starting it: it can be done now, or the steps
+/// it implies can (it is checked again when its turn comes).
 pub fn check(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<Rc<ActionDef>, Refusal> {
-    prepare(sim, actor, req).map(|(def, _)| def)
+    plan(sim, actor, req)?;
+    resolve(sim, &completed(sim, actor, req.clone()))
+}
+
+/// How many implied steps deep a request may go.
+const MAX_PREPARATION: usize = 3;
+
+/// What doing `req` takes: the steps it implies, then `req`, each with what it infers filled in. Refused
+/// when `req` cannot be done and nothing it implies clears the way, or when what it implies cannot be done
+/// (for that step's reason, which says what is in the way).
+pub fn plan(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<Vec<ActionRequest>, Refusal> {
+    plan_at(sim, actor, req, 0)
+}
+
+fn plan_at(
+    sim: &Sim,
+    actor: Ent,
+    req: &ActionRequest,
+    depth: usize,
+) -> Result<Vec<ActionRequest>, Refusal> {
+    let why = match prepare(sim, actor, req) {
+        Ok((_, req)) => return Ok(vec![req]),
+        Err(r) => r,
+    };
+    if depth >= MAX_PREPARATION || !involved_alive(sim, actor, req) {
+        return Err(why);
+    }
+    let preparations = sim.res::<Actions>().preparations.clone();
+    for p in preparations {
+        let Some(step) = p(sim, actor, req, &why) else {
+            continue;
+        };
+        if step == *req {
+            continue;
+        }
+        let mut steps = plan_at(sim, actor, &step, depth + 1)?;
+        steps.push(completed(sim, actor, req.clone()));
+        return Ok(steps);
+    }
+    Err(why)
+}
+
+fn involved_alive(sim: &Sim, actor: Ent, req: &ActionRequest) -> bool {
+    sim.is_alive(actor) && req.involved().all(|e| sim.is_alive(e))
+}
+
+/// The definition `req` runs, with `how` as it stands.
+fn resolve(sim: &Sim, req: &ActionRequest) -> Result<Rc<ActionDef>, Refusal> {
+    let actions = sim.res::<Actions>();
+    let op = actions
+        .get(&req.action)
+        .filter(|d| d.afforded.is_none())
+        .ok_or_else(|| Refusal::new("base:unknown_action", req.action.clone()))?;
+    match &req.how {
+        None if actions.is_afforded_op(&req.action) => {
+            Err(Refusal::new("base:how", req.action.clone()))
+        }
+        None => Ok(op),
+        Some(how) => actions
+            .get(how)
+            .filter(|d| d.afforded.as_ref().is_some_and(|a| a.op == req.action))
+            .ok_or_else(|| Refusal::new("base:unknown_action", how.clone())),
+    }
+}
+
+/// Whether what `req` names as affording it does so for `actor`, and a thing is within their reach.
+fn check_afforded(
+    sim: &Sim,
+    actor: Ent,
+    def: &ActionDef,
+    req: &ActionRequest,
+) -> Result<(), Refusal> {
+    let Some(a) = &def.afforded else {
+        return Ok(());
+    };
+    let Some(thing) = affording(sim, actor, def, req) else {
+        return Err(Refusal::new(
+            if a.here { "base:nowhere" } else { "base:bad_request" },
+            format!("{} needs what affords it", def.id),
+        ));
+    };
+    if a.actor && !a.here && req.targets.is_empty() {
+        return Ok(());
+    }
+    if !affords(sim, actor, thing, def) {
+        return Err(Refusal::new(
+            if a.here { "base:not_here" } else { "base:not_afforded" },
+            format!("{} by {}", def.id, crate::life::display_name(sim, thing)),
+        ));
+    }
+    // Places and people are where they are; the affordance says where one must be to use them.
+    let v = thing.view(&sim.world);
+    if !v.has(space::Place::id())
+        && !crate::life::is_person(sim, thing)
+        && !crate::carry::within_reach(sim, actor, thing)
+    {
+        return Err(Refusal::new(
+            "base:out_of_reach",
+            crate::life::display_name(sim, thing),
+        ));
+    }
+    Ok(())
 }
 
 /// Checks `req` and returns it with what its action infers filled in. Nothing of the request reaches the
@@ -325,16 +659,14 @@ fn prepare(
     if !sim.world.is_alive(Entity::new(actor.0)) || !actor.view(&sim.world).has(Agent::id()) {
         return Err(Refusal::new("base:not_an_agent", format!("#{}", actor.0)));
     }
-    let def = sim
-        .res::<Actions>()
-        .get(&req.action)
-        .ok_or_else(|| Refusal::new("base:unknown_action", req.action.clone()))?;
     for e in req.involved() {
         if !sim.world.is_alive(Entity::new(e.0)) {
             return Err(Refusal::new("base:no_such_entity", format!("#{}", e.0)));
         }
     }
     let mut req = req.clone();
+    let def = resolve(sim, &req)?;
+    check_afforded(sim, actor, &def, &req)?;
     if let Some(f) = &def.infer {
         f(sim, actor, &mut req);
     }
@@ -361,9 +693,12 @@ pub fn is_busy(sim: &Sim, actor: Ent) -> bool {
 
 /// The request with what it leaves out inferred by its action ([`ActionDef::infer`]).
 pub fn completed(sim: &Sim, actor: Ent, mut req: ActionRequest) -> ActionRequest {
+    if !involved_alive(sim, actor, &req) {
+        return req;
+    }
     if let Some(f) = sim
         .res::<Actions>()
-        .get(&req.action)
+        .for_request(&req)
         .and_then(|d| d.infer.clone())
     {
         f(sim, actor, &mut req);
@@ -371,15 +706,28 @@ pub fn completed(sim: &Sim, actor: Ent, mut req: ActionRequest) -> ActionRequest
     req
 }
 
-/// Starts an action. Refused if the actor is busy; call [`interrupt`] first to switch.
+/// Starts an action, with the steps it implies first. Refused if the actor is busy; call [`interrupt`]
+/// first to switch.
 pub fn act(sim: &mut Sim, actor: Ent, req: ActionRequest) -> Result<(), Refusal> {
-    let (def, req) = prepare(sim, actor, &req)?;
+    let mut steps = plan(sim, actor, &req)?;
     if is_busy(sim, actor) {
         return Err(Refusal::new("base:busy", "already doing something"));
     }
     actor.view(&sim.world).remove(AwaitingInput::id());
+    let first = steps.remove(0);
+    start(sim, actor, first, steps)
+}
+
+/// Starts one step of an action, `then` the rest.
+fn start(
+    sim: &mut Sim,
+    actor: Ent,
+    req: ActionRequest,
+    then: Vec<ActionRequest>,
+) -> Result<(), Refusal> {
+    let (def, req) = prepare(sim, actor, &req)?;
     let now = sim.now();
-    schedule_step(sim, actor, req.clone(), &def, 0, now);
+    schedule_step(sim, actor, req.clone(), then, &def, 0, now);
     sim.emit(ActionStarted {
         actor,
         request: req.clone(),
@@ -396,6 +744,7 @@ fn schedule_step(
     sim: &mut Sim,
     actor: Ent,
     request: ActionRequest,
+    then: Vec<ActionRequest>,
     def: &ActionDef,
     step: u32,
     started: Time,
@@ -412,6 +761,7 @@ fn schedule_step(
     let event = sim.schedule_in(d, kind, actor, step as u64);
     actor.view(&sim.world).set(Doing {
         request,
+        then,
         started,
         step,
         step_started: now,
@@ -428,7 +778,7 @@ pub(crate) fn on_step(sim: &mut Sim, actor: Ent, step: u32) {
         return;
     }
     let req = doing.request;
-    let def = match check(sim, actor, &req) {
+    let def = match prepare(sim, actor, &req).map(|(d, _)| d) {
         Ok(def) => def,
         Err(refusal) => {
             actor.view(&sim.world).remove(Doing::id());
@@ -443,10 +793,11 @@ pub(crate) fn on_step(sim: &mut Sim, actor: Ent, step: u32) {
     };
     match (def.effect)(sim, actor, &req, step) {
         Step::Continue if sim.world.is_alive(Entity::new(actor.0)) => {
-            schedule_step(sim, actor, req, &def, step + 1, doing.started);
+            schedule_step(sim, actor, req, doing.then, &def, step + 1, doing.started);
         }
         _ => {
-            if sim.world.is_alive(Entity::new(actor.0)) {
+            let alive = sim.world.is_alive(Entity::new(actor.0));
+            if alive {
                 actor.view(&sim.world).remove(Doing::id());
             }
             let place = space::place_of(sim, actor);
@@ -457,6 +808,24 @@ pub(crate) fn on_step(sim: &mut Sim, actor: Ent, step: u32) {
                 place,
                 at: now,
             });
+            // The next step is planned again as it now stands: what the last step left may imply more.
+            let mut then = doing.then;
+            if alive && !then.is_empty() && !is_busy(sim, actor) {
+                let next = then.remove(0);
+                let started = plan(sim, actor, &next).and_then(|mut steps| {
+                    let first = steps.remove(0);
+                    steps.extend(then);
+                    start(sim, actor, first, steps)
+                });
+                match started {
+                    Ok(()) => return,
+                    Err(refusal) => sim.emit(ActionFailed {
+                        actor,
+                        request: next,
+                        refusal,
+                    }),
+                }
+            }
             crate::decide::idle(sim, actor);
         }
     }
@@ -471,7 +840,7 @@ pub fn interrupt(sim: &mut Sim, actor: Ent) -> bool {
     sim.cancel(doing.event);
     actor.view(&sim.world).remove(Doing::id());
     let elapsed = sim.now() - doing.step_started;
-    if let Some(def) = sim.res::<Actions>().get(&doing.request.action)
+    if let Some(def) = sim.res::<Actions>().for_request(&doing.request)
         && let Some(f) = &def.on_interrupt
     {
         f(sim, actor, &doing.request, elapsed);
@@ -502,7 +871,7 @@ fn reconsider(sim: &mut Sim, actor: Ent, rouse: bool) {
         Some(d) => {
             let (asleep, wakeable) = sim
                 .res::<Actions>()
-                .get(&d.request.action)
+                .for_request(&d.request)
                 .map_or((false, false), |def| (def.asleep, def.wakeable));
             // A sleeper roused is awake whatever comes next; someone merely given the chance to reconsider
             // stops only for something they would rather do.

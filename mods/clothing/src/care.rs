@@ -16,6 +16,7 @@ use crate::wear::{self, Cause};
 use flecs_ecs::prelude::*;
 use serde::Serialize;
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
+use worldsim_base::builtin::USE;
 use worldsim_base::form::{Form, ParamKind, Slot};
 use worldsim_base::quantity::Level;
 use worldsim_base::{Refusal, WorldRng, life, space};
@@ -493,20 +494,24 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.subscribe::<worldsim_body::Soiled>(on_soiled);
     worldsim_body::basics::add_odor_source(sim, odor);
 
-    // A running machine keeps its door shut.
+    // A running machine keeps its door shut: nothing comes out of it or goes into it.
     agency::add_constraint(sim, |sim, _, req| {
         if !matches!(
-            req.action.as_str(),
-            "base:take"
-                | "clothing:put_away"
-                | "clothing:hang"
-                | "clothing:put_on"
-                | "clothing:dry"
+            req.kind(),
+            "base:take" | "base:put" | "clothing:put_on" | "clothing:dry"
         ) {
             return Ok(());
         }
+        let into = (req.kind() == "base:put")
+            .then(|| req.targets.get(1).copied())
+            .flatten();
         for t in &req.targets {
-            if let Some(m) = space::container(sim, *t)
+            let m = if Some(*t) == into {
+                Some(*t)
+            } else {
+                space::container(sim, *t)
+            };
+            if let Some(m) = m
                 && running(sim, m)
             {
                 return Err(Refusal::new(
@@ -517,11 +522,37 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         }
         Ok(())
     });
+    // Put on a rack, a garment is spread out to dry; put in a wardrobe or a hamper, it is folded away.
+    sim.subscribe::<agency::ActionCompleted>(|sim, s| {
+        if s.request.kind() != "base:put" {
+            return;
+        }
+        let (Some(&g), Some(&into)) = (s.request.targets.first(), s.request.targets.get(1)) else {
+            return;
+        };
+        if !sim.is_alive(g) || !sim.is_alive(into) || !wear::is_garment(sim, g) {
+            return;
+        }
+        let v = into.view(&sim.world);
+        let spread = if v.has(Rack::id()) {
+            true
+        } else if v.has(Wardrobe::id()) || v.has(Hamper::id()) {
+            false
+        } else {
+            return;
+        };
+        let mut c = care(sim, g);
+        c.spread = spread;
+        write(sim, g, c);
+        update_rates(sim, g);
+    });
 
     let garments_slot = || Slot::object("garments", &["clothing:Garment"]).many();
     agency::define(
         sim,
         ActionDef::new("clothing:wash")
+            .of(USE)
+            .by(&["clothing:Washer"])
             .form(
                 Form::new()
                     .object("machine", &["clothing:Washer"])
@@ -592,15 +623,16 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("clothing:dry")
+            .of(USE)
+            .by(&["clothing:Dryer"])
             .form(
                 Form::new()
-                    .object("dryer or rack", &["clothing:Dryer", "clothing:Rack"])
+                    .object("dryer", &["clothing:Dryer"])
                     .slot(garments_slot().optional()),
             )
             .validate(|sim, actor, req| {
                 let m = first_with::<Dryer>(sim, req)
-                    .or_else(|| first_with::<Rack>(sim, req))
-                    .ok_or_else(|| Refusal::new("base:bad_request", "expects a dryer or a rack"))?;
+                    .ok_or_else(|| Refusal::new("base:bad_request", "expects a dryer"))?;
                 if !reachable(sim, actor, m) {
                     return Err(Refusal::new(
                         "base:out_of_reach",
@@ -628,10 +660,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 Duration::from_secs_f64(40.0 + 15.0 * garments_from(sim, req).len() as f64)
             })
             .effect(|sim, _, req, _| {
-                let garments = garments_from(sim, req);
                 if let Some(d) = first_with::<Dryer>(sim, req) {
-                    for g in &garments {
-                        space::put_in(sim, *g, d);
+                    for g in garments_from(sim, req) {
+                        space::put_in(sim, g, d);
                     }
                     let minutes = d
                         .view(&sim.world)
@@ -639,67 +670,6 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                         .map(|w| w.minutes)
                         .unwrap_or(50.0);
                     start(sim, d, None, minutes);
-                } else if let Some(r) = first_with::<Rack>(sim, req) {
-                    for g in garments {
-                        space::put_in(sim, g, r);
-                        let mut c = care(sim, g);
-                        c.spread = true;
-                        write(sim, g, c);
-                        update_rates(sim, g);
-                    }
-                }
-                Step::Done
-            }),
-    )?;
-
-    agency::define(
-        sim,
-        ActionDef::new("clothing:put_away")
-            .form(
-                Form::new()
-                    .target("into", &["clothing:Wardrobe", "clothing:Hamper"])
-                    .slot(garments_slot()),
-            )
-            .validate(|sim, actor, req| {
-                let into = first_with::<Wardrobe>(sim, req)
-                    .or_else(|| first_with::<Hamper>(sim, req))
-                    .ok_or_else(|| {
-                        Refusal::new("base:bad_request", "expects a wardrobe or a hamper")
-                    })?;
-                if !reachable(sim, actor, into) {
-                    return Err(Refusal::new(
-                        "base:out_of_reach",
-                        life::display_name(sim, into),
-                    ));
-                }
-                let gs = garments_from(sim, req);
-                if gs.is_empty() {
-                    return Err(Refusal::new("base:bad_request", "expects garments"));
-                }
-                for g in gs {
-                    not_worn(sim, g)?;
-                    if !reachable(sim, actor, g) {
-                        return Err(Refusal::new(
-                            "base:out_of_reach",
-                            life::display_name(sim, g),
-                        ));
-                    }
-                }
-                Ok(())
-            })
-            .duration(|sim, _, req, _| {
-                Duration::from_secs_f64(5.0 + 12.0 * garments_from(sim, req).len() as f64)
-            })
-            .effect(|sim, _, req, _| {
-                let into = first_with::<Wardrobe>(sim, req)
-                    .or_else(|| first_with::<Hamper>(sim, req))
-                    .expect("validated");
-                for g in garments_from(sim, req) {
-                    space::put_in(sim, g, into);
-                    let mut c = care(sim, g);
-                    c.spread = false;
-                    write(sim, g, c);
-                    update_rates(sim, g);
                 }
                 Step::Done
             }),
@@ -708,6 +678,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("clothing:hand_wash")
+            .of(USE)
+            .by(&["clothing:Basin"])
             .form(
                 Form::new()
                     .object("basin", &["clothing:Basin"])
@@ -755,16 +727,18 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("clothing:mend")
+            .of(USE)
+            .by(&["clothing:SewingKit"])
             .form(
                 Form::new()
-                    .object("garment", &["clothing:Garment"])
-                    .object("kit", &["clothing:SewingKit"]),
+                    .object("sewing kit", &["clothing:SewingKit"])
+                    .object("garment", &["clothing:Garment"]),
             )
             .validate(|sim, actor, req| {
-                let [g, kit] = req.targets.as_slice() else {
+                let [kit, g] = req.targets.as_slice() else {
                     return Err(Refusal::new(
                         "base:bad_request",
-                        "expects [garment, sewing kit]",
+                        "expects [sewing kit, garment]",
                     ));
                 };
                 if !wear::is_garment(sim, *g) || !kit.view(&sim.world).has(SewingKit::id()) {
@@ -795,7 +769,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 Ok(())
             })
             .duration(|sim, _, req, _| {
-                let n = care(sim, req.targets[0])
+                let n = care(sim, req.targets[1])
                     .damage
                     .iter()
                     .filter(|d| d.kind != DamageKind::Stain)
@@ -803,7 +777,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 Duration::from_secs_f64(600.0 * n as f64)
             })
             .effect(|sim, _, req, _| {
-                let g = req.targets[0];
+                let g = req.targets[1];
                 let mut c = care(sim, g);
                 c.damage.retain(|d| d.kind == DamageKind::Stain);
                 c.wear = (c.wear - 0.05).max(0.0);

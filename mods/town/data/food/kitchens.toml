@@ -1043,3 +1043,106 @@ components."base:Stock".items = [
   { kind = "food:ingredient/cheddar", count = 1 },
   { kind = "food:ingredient/bacon", count = 1 },
 ]
+
+# A bin and a notebook in every kitchen: for throwing things away, and for writing in (a recipe, a list,
+# whatever is on one's mind).
+
+[[def]]
+id = "kitchen/ortiz_bin"
+is_a = "base:item/bin"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/ortiz_notebook"
+is_a = "base:item/notebook"
+relations = [["base:In", "place/ortiz_kitchen"]]
+
+[[def]]
+id = "kitchen/flat_4b_bin"
+is_a = "base:item/bin"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/flat_4b_notebook"
+is_a = "base:item/notebook"
+relations = [["base:In", "place/flat_4b"]]
+
+[[def]]
+id = "kitchen/berg_bin"
+is_a = "base:item/bin"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/berg_notebook"
+is_a = "base:item/notebook"
+relations = [["base:In", "place/berg_house"]]
+
+[[def]]
+id = "kitchen/okafor_bin"
+is_a = "base:item/bin"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/okafor_notebook"
+is_a = "base:item/notebook"
+relations = [["base:In", "place/cafe_flat"]]
+
+[[def]]
+id = "kitchen/novak_bin"
+is_a = "base:item/bin"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/novak_notebook"
+is_a = "base:item/notebook"
+relations = [["base:In", "place/novak_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_bin"
+is_a = "base:item/bin"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/adeyemi_notebook"
+is_a = "base:item/notebook"
+relations = [["base:In", "place/adeyemi_house"]]
+
+[[def]]
+id = "kitchen/kowalski_bin"
+is_a = "base:item/bin"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/kowalski_notebook"
+is_a = "base:item/notebook"
+relations = [["base:In", "place/kowalski_flat"]]
+
+[[def]]
+id = "kitchen/flat_2a_bin"
+is_a = "base:item/bin"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "kitchen/flat_2a_notebook"
+is_a = "base:item/notebook"
+relations = [["base:In", "place/flat_2a"]]
+
+[[def]]
+id = "kitchen/flat_1a_bin"
+is_a = "base:item/bin"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "kitchen/flat_1a_notebook"
+is_a = "base:item/notebook"
+relations = [["base:In", "place/flat_1a"]]
+
+[[def]]
+id = "kitchen/linden_bin"
+is_a = "base:item/bin"
+relations = [["base:In", "place/linden_cottage"]]
+
+[[def]]
+id = "kitchen/linden_notebook"
+is_a = "base:item/notebook"
+relations = [["base:In", "place/linden_cottage"]]

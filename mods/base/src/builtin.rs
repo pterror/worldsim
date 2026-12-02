@@ -1,4 +1,6 @@
-//! The actions every agent has from the base mod: waiting, walking, handling objects and speaking.
+//! The general operations every agent has from the base mod: waiting, walking, taking and putting things
+//! somewhere, using and consuming things (in the ways the things afford, [`USE`] and [`CONSUME`]), and
+//! speaking.
 
 use crate::agency::{ActionDef, ActionRequest, Step, define, rouse};
 use crate::carry;
@@ -12,6 +14,12 @@ use worldsim_engine::{Duration, Ent, Sim, Time};
 
 /// Walking speed in metres per second.
 pub const WALK_SPEED_M_S: f64 = 1.4;
+
+/// Using something the way it affords: a sink to wash, a bed to sleep in, a television to watch something.
+/// Its ways are affordances other mods define ([`crate::agency::ActionDef::of`]).
+pub const USE: &str = "base:use";
+/// Taking something into the body the way it affords: eating food, taking a pill, drinking.
+pub const CONSUME: &str = "base:consume";
 
 fn one_target(req: &ActionRequest) -> Result<Ent, Refusal> {
     match req.targets.as_slice() {
@@ -249,35 +257,15 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             }),
     )?;
 
-    define(
-        sim,
-        ActionDef::new("base:drop")
-            .form(Form::new().object("item", &["base:Item"]))
-            .validate(|sim, actor, req| {
-                let item = one_target(req)?;
-                if !carry::has_on_them(sim, actor, item) {
-                    return Err(Refusal::new("base:not_held", life::display_name(sim, item)));
-                }
-                place_of(sim, actor)
-                    .map(|_| ())
-                    .ok_or_else(|| Refusal::new("base:nowhere", "actor is not in a place"))
-            })
-            .duration(|_, _, _, _| Duration::secs(2))
-            .effect(|sim, actor, req, _| {
-                if let Some(here) = place_of(sim, actor) {
-                    put_in(sim, req.targets[0], here);
-                }
-                Step::Done
-            }),
-    )?;
-
+    // Putting something somewhere: down where one is, or into a container or a body cavity. What one has
+    // not got on them is picked up first, as part of putting it there.
     define(
         sim,
         ActionDef::new("base:put")
             .form(
-                Form::new()
-                    .object("item", &["base:Item"])
-                    .target("into", &["base:Container", "base:Cavity"]),
+                Form::new().object("item", &["base:Item"]).slot(
+                    Slot::new("into", &["base:Container", "base:Cavity"]).optional(),
+                ),
             )
             // Whose body a cavity is in is involved, so the minor/adult invariant reaches them.
             .infer(|sim, _, req| {
@@ -288,11 +276,15 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 }
             })
             .validate(|sim, actor, req| {
-                let [item, into] = req.targets.as_slice() else {
-                    return Err(Refusal::new(
-                        "base:bad_request",
-                        "expects [item, container]",
-                    ));
+                let (item, into) = match req.targets.as_slice() {
+                    [item] => (item, None),
+                    [item, into] => (item, Some(*into)),
+                    _ => {
+                        return Err(Refusal::new(
+                            "base:bad_request",
+                            "expects [item] or [item, where]",
+                        ));
+                    }
                 };
                 if !carry::has_on_them(sim, actor, *item) {
                     return Err(Refusal::new(
@@ -300,8 +292,19 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                         life::display_name(sim, *item),
                     ));
                 }
-                let cavity = carry::cavity_of(sim, *into);
-                let at = cavity.as_ref().map_or(*into, |(owner, _)| *owner);
+                let Some(into) = into else {
+                    return place_of(sim, actor)
+                        .map(|_| ())
+                        .ok_or_else(|| Refusal::new("base:nowhere", "actor is not in a place"));
+                };
+                if into == *item || space::is_within(sim, into, *item) {
+                    return Err(Refusal::new(
+                        "base:bad_request",
+                        "cannot put something into itself",
+                    ));
+                }
+                let cavity = carry::cavity_of(sim, into);
+                let at = cavity.as_ref().map_or(into, |(owner, _)| *owner);
                 if place_of(sim, at) != place_of(sim, actor) {
                     return Err(Refusal::new(
                         "base:out_of_reach",
@@ -312,24 +315,54 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 if cavity.is_some() {
                     return Ok(());
                 }
-                carry::fits_in(sim, *item, *into)
+                carry::fits_in(sim, *item, into)
             })
             .duration(|sim, actor, req, _| {
                 let from_hand = req
                     .targets
                     .first()
                     .is_some_and(|i| space::container(sim, *i) == Some(actor));
-                Duration::secs(if from_hand { 3 } else { 5 })
+                Duration::secs(match (req.targets.len(), from_hand) {
+                    (1, _) => 2,
+                    (_, true) => 3,
+                    _ => 5,
+                })
             })
-            .effect(|sim, _, req, _| {
-                let (item, into) = (req.targets[0], req.targets[1]);
-                if carry::cavity_of(sim, into).is_some() {
-                    carry::put_inside(sim, item, into);
-                } else {
-                    put_in(sim, item, into);
+            .effect(|sim, actor, req, _| {
+                let item = req.targets[0];
+                match req.targets.get(1) {
+                    None => {
+                        if let Some(here) = place_of(sim, actor) {
+                            put_in(sim, item, here);
+                        }
+                    }
+                    Some(&into) if carry::cavity_of(sim, into).is_some() => {
+                        carry::put_inside(sim, item, into)
+                    }
+                    Some(&into) => put_in(sim, item, into),
                 }
                 Step::Done
             }),
+    )?;
+    // Something within reach that one has not got on them is picked up to be put somewhere.
+    crate::agency::add_preparation(sim, |sim, actor, req, why| {
+        if req.kind() != "base:put" || why.code != "base:not_held" {
+            return None;
+        }
+        let item = *req.targets.first()?;
+        (space::container(sim, item) != Some(actor) && carry::within_reach(sim, actor, item))
+            .then(|| ActionRequest::new("base:take").target(item))
+    });
+
+    // Using and consuming are done in the ways things afford; the affordances are defined by the mods that
+    // know the things.
+    define(
+        sim,
+        ActionDef::new(USE).form(Form::new().object("thing", &[])),
+    )?;
+    define(
+        sim,
+        ActionDef::new(CONSUME).form(Form::new().object("thing", &[])),
     )?;
 
     // Speaking: a structured speech act addressed to people present. Anyone addressed is woken, so they
@@ -394,7 +427,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             }),
     )?;
     crate::agency::add_sexual_classifier(sim, |sim, _, req| {
-        req.action == "base:speak" && speech_act(sim, req).is_ok_and(|(_, a)| a.sexual)
+        req.kind() == "base:speak" && speech_act(sim, req).is_ok_and(|(_, a)| a.sexual)
     });
     Ok(())
 }

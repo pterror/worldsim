@@ -13,6 +13,7 @@ use crate::state::{self, Made};
 use flecs_ecs::prelude::*;
 use serde::Serialize;
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
+use worldsim_base::builtin::{CONSUME, USE};
 use worldsim_base::{Refusal, life, matter, space};
 use worldsim_body::disease::{self, Via};
 use worldsim_engine::store::set_owned;
@@ -137,13 +138,13 @@ fn validate(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refusal> {
 }
 
 /// Someone other than `actor` eating `food` now. Whoever eats something can reach it, so they are where it is.
-fn eater_besides(sim: &Sim, actor: Ent, food: Ent) -> Option<Ent> {
+pub(crate) fn eater_besides(sim: &Sim, actor: Ent, food: Ent) -> Option<Ent> {
     let place = space::place_of(sim, food)?;
     space::contents(sim, place).into_iter().find(|p| {
         *p != actor
             && life::is_person(sim, *p)
             && agency::doing(sim, *p).is_some_and(|d| {
-                d.request.action == "food:eat" && d.request.targets.first() == Some(&food)
+                d.request.kind() == "food:eat" && d.request.targets.first() == Some(&food)
             })
     })
 }
@@ -428,6 +429,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("food:eat")
+            .of(CONSUME)
+            .by(&["food:Food"])
             .form(crate::forms::eat())
             .validate(validate)
             .duration(|sim, actor, req, _| {
@@ -445,6 +448,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("food:serve")
+            .of(USE)
+            .by(&["food:Food"])
+            .when(|sim, _, dish| state::made(sim, dish).is_some())
             .form(crate::forms::serve())
             .validate(validate_serve)
             .duration(|_, _, req, _| Duration::secs(20 + 25 * req.targets.len() as u64))
@@ -453,46 +459,37 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 Step::Done
             }),
     )?;
-    agency::define(
-        sim,
-        ActionDef::new("food:discard")
-            .form(crate::forms::discard())
-            .validate(|sim, actor, req| {
-                let [food] = req.targets.as_slice() else {
-                    return Err(Refusal::new("base:bad_request", "expects [food]"));
-                };
-                if !state::is_food(sim, *food) {
-                    return Err(Refusal::new(
-                        "food:not_food",
-                        life::display_name(sim, *food),
-                    ));
-                }
-                if !kitchen::reachable(sim, actor, *food) {
-                    return Err(Refusal::new(
-                        "base:out_of_reach",
-                        life::display_name(sim, *food),
-                    ));
-                }
-                Ok(())
-            })
-            .duration(|_, _, _, _| Duration::secs(30))
-            .effect(|sim, actor, req, _| {
-                let food = req.targets[0];
-                let grams = state::mass_g(&sim.world, food);
-                let spoiled = state::looks_spoiled(sim, food);
-                let kind = state::kind_of(&sim.world, food);
-                sim.delete(food);
-                sim.emit(Discarded {
-                    who: actor,
-                    kind,
-                    grams,
-                    spoiled,
-                });
-                Step::Done
-            }),
-    )?;
+    // Food put in a bin is thrown away.
+    sim.subscribe::<agency::ActionCompleted>(|sim, s| {
+        if s.request.kind() != "base:put" {
+            return;
+        }
+        let (Some(&food), Some(&into)) = (s.request.targets.first(), s.request.targets.get(1)) else {
+            return;
+        };
+        let bin = sim
+            .names
+            .id(BIN)
+            .is_some_and(|id| sim.is_alive(into) && into.view(&sim.world).has(Entity::new(id)));
+        if !bin || !sim.is_alive(food) || !state::is_food(sim, food) {
+            return;
+        }
+        let grams = state::mass_g(&sim.world, food);
+        let spoiled = state::looks_spoiled(sim, food);
+        let kind = state::kind_of(&sim.world, food);
+        sim.delete(food);
+        sim.emit(Discarded {
+            who: s.actor,
+            kind,
+            grams,
+            spoiled,
+        });
+    });
     Ok(())
 }
+
+/// What rubbish goes into: base's vocabulary.
+pub(crate) const BIN: &str = "base:Bin";
 
 /// Whether `who` would refuse `food` outright: diet, belief, allergy, or visibly off.
 pub fn refuses(sim: &Sim, who: Ent, food: Ent) -> bool {

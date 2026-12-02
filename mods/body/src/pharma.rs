@@ -29,6 +29,7 @@ use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::f64::consts::LN_2;
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
+use worldsim_base::builtin::CONSUME;
 use worldsim_base::form::{Form, Slot};
 use worldsim_base::{Refusal, access, calendar, decide, life};
 use worldsim_engine::{Duration, Ent, EventId, EventKind, Sim, Time};
@@ -1254,6 +1255,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:consume")
+            .of(CONSUME)
+            .by(&["body:Drug"])
             .form(Form::new().slot(Slot::object("what", &["body:Drug"])))
             .validate(|sim, actor, req| {
                 let [item] = req.targets.as_slice() else {
@@ -1313,7 +1316,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                     .find(|i| drug_kind(sim, **i) == r.drug && access::permitted(sim, who, **i))
                 {
                     out.push(
-                        ActionRequest::new("body:consume")
+                        ActionRequest::consuming("body:consume")
                             .target(*item)
                             .param("purpose", "body:regimen"),
                     );
@@ -1330,7 +1333,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 }
                 if helps(&d, &c) > 0.3 && access::permitted(sim, who, *item) {
                     out.push(
-                        ActionRequest::new("body:consume")
+                        ActionRequest::consuming("body:consume")
                             .target(*item)
                             .param("purpose", "body:relief"),
                     );
@@ -1343,7 +1346,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             }
             if let Some(item) = supply(sim, who, h.substance).first() {
                 out.push(
-                    ActionRequest::new("body:consume")
+                    ActionRequest::consuming("body:consume")
                         .target(*item)
                         .param("purpose", "body:habit"),
                 );
@@ -1351,7 +1354,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         }
     });
     decide::add_appraiser(sim, |sim, who, req| {
-        if req.action != "body:consume" {
+        if req.kind() != "body:consume" {
             return 0.0;
         }
         match req.params.get("purpose").and_then(|p| p.as_str()) {
@@ -1393,7 +1396,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     });
     // A stimulant keeps people up; a depressant sends them to sleep.
     decide::add_appraiser(sim, |sim, who, req| {
-        if !agency::sleeps_through(sim, &req.action) {
+        if !agency::sleeps_through(sim, req.kind()) {
             return 0.0;
         }
         let Some(c) = crate::condition(sim, who) else {

@@ -7,18 +7,20 @@
 //! - per-person state set up on [`worldsim_base::Appeared`];
 //! - continuous quantities as lazy [`Level`]s, with an event scheduled for the moment a level crosses a
 //!   threshold (no ticking), which wakes the person through [`agency::wake`];
-//! - actions defined with [`ActionDef`] (`needs:eat`, `needs:sleep`), usable by the player and NPCs alike;
-//! - decision hooks: proposers offer eating and sleeping, appraisers score them by how pressing the need is;
-//! - properties on shared kinds from data: `needs:Food` on food kinds, `needs:Bed` on bed kinds;
+//! - an affordance defined with [`ActionDef::of`]: a bed affords sleeping (`needs:sleep`, a way of
+//!   `base:use`); the player and NPCs use it alike;
+//! - decision hooks: a proposer offers sleeping, appraisers score it by how tired someone is;
+//! - properties on shared kinds from data: `needs:Bed` on bed kinds;
 //! - the body's state: `needs:sleep` is slept through, so the body has the sleeper asleep, and fatigue
-//!   follows [`worldsim_body::sleep::SleepChanged`]; `needs:eat` is declared as eating, and what is eaten
-//!   goes into the body ([`worldsim_body::ingest`]);
+//!   follows [`worldsim_body::sleep::SleepChanged`]; hunger is relieved by the area that models eating
+//!   ([`satiate`]);
 //! - how its actions feel, for the mind, as `mind:Reaction` in its data.
 
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashSet, VecDeque};
-use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
+use worldsim_base::agency::{self, ActionDef, ActionRequest};
+use worldsim_base::builtin::USE;
 use worldsim_base::form::Form;
 use worldsim_base::interact::{self, Offer};
 use worldsim_base::perceive::{self, Percept};
@@ -27,12 +29,6 @@ use worldsim_base::rich::{Span, Tone};
 use worldsim_base::{Appeared, Refusal, WorldRng, access, calendar, decide, life, space};
 use worldsim_engine::modhost::Mod;
 use worldsim_engine::{Duration, Ent, EventId, EventKind, Sim, Time};
-
-/// Food energy, on food kinds.
-#[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Default)]
-pub struct Food {
-    pub kcal: f32,
-}
 
 /// Something to sleep in, on bed kinds.
 #[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, Default)]
@@ -53,7 +49,7 @@ const SLEEP_RECOVERY_PER_HOUR: f64 = -1.0 / 7.5;
 /// Hunger and fatigue at which a person reconsiders what they are doing.
 const HUNGER_ALARM: f64 = 0.6;
 const FATIGUE_ALARM: f64 = 0.75;
-/// Hunger removed per kcal eaten.
+/// Hunger removed per kcal of satiety.
 const HUNGER_PER_KCAL: f64 = 1.0 / 1000.0;
 const SEARCH_HOPS: usize = 8;
 /// Hour of day (local, fractional) a night's sleep runs to, and the longest such sleep in hours.
@@ -61,8 +57,6 @@ const WAKE_HOUR: f64 = 7.0;
 const MAX_NIGHT_SLEEP_H: f64 = 12.0;
 /// From this hour (local) a sleep is the night's sleep, not a nap.
 const EVENING_FROM_HOUR: f64 = 19.0;
-/// What a whole-item meal is drunk with, in ml.
-const MEAL_WATER_ML: f64 = 150.0;
 
 struct AlarmKind(EventKind);
 
@@ -125,8 +119,7 @@ fn update(sim: &mut Sim, who: Ent, mut n: Needs) {
     who.view(&sim.world).set(n);
 }
 
-/// Relieves hunger by `kcal` of satiety, for eating modelled by another mod (portions, nutrition,
-/// spoilage) rather than by `needs:eat`.
+/// Relieves hunger by `kcal` of satiety, for the area that models eating.
 pub fn satiate(sim: &mut Sim, who: Ent, kcal: f64) {
     if let Some(mut n) = needs(sim, who) {
         n.hunger.add(sim.now(), -kcal.max(0.0) * HUNGER_PER_KCAL);
@@ -141,7 +134,7 @@ pub fn kcal_to_sate(sim: &Sim, who: Ent) -> Option<f64> {
 
 /// Whether `req` is a trip this area proposed to get to a bed.
 pub fn going_to_bed(req: &ActionRequest) -> bool {
-    req.action == "base:go"
+    req.kind() == "base:go"
         && req.params.get("purpose").and_then(|p| p.as_str()) == Some(BED_PURPOSE)
 }
 
@@ -258,12 +251,8 @@ impl Mod for NeedsMod {
     }
 
     fn register(&self, sim: &mut Sim) -> anyhow::Result<()> {
-        sim.component::<Food>("needs:Food")?;
         sim.tag::<Bed>("needs:Bed")?;
         sim.component::<Needs>("needs:Needs")?;
-        sim.world
-            .component::<Food>()
-            .add_trait::<(flecs::OnInstantiate, flecs::Inherit)>();
 
         let kind = sim.on_event("needs:alarm", |sim, ev| {
             let who = ev.subject;
@@ -295,56 +284,9 @@ impl Mod for NeedsMod {
 
         agency::define(
             sim,
-            ActionDef::new("needs:eat")
-                .form(Form::new().object("food", &["needs:Food"]))
-                .validate(|sim, actor, req| {
-                    let [food] = req.targets.as_slice() else {
-                        return Err(Refusal::new("base:bad_request", "expects [food]"));
-                    };
-                    if !food.view(&sim.world).has(Food::id()) {
-                        return Err(Refusal::new(
-                            "needs:not_food",
-                            life::display_name(sim, *food),
-                        ));
-                    }
-                    if !reachable(sim, actor, *food) {
-                        return Err(Refusal::new(
-                            "base:out_of_reach",
-                            life::display_name(sim, *food),
-                        ));
-                    }
-                    if needs(sim, actor).is_none() {
-                        return Err(Refusal::new(
-                            "needs:no_needs",
-                            life::display_name(sim, actor),
-                        ));
-                    }
-                    Ok(())
-                })
-                .duration(|_, _, _, _| Duration::mins(15))
-                .on_start(|sim, actor, req| {
-                    worldsim_body::ingest::eaten(sim, actor, req.targets[0]);
-                })
-                .effect(|sim, actor, req, _| {
-                    let food = req.targets[0];
-                    let kcal = food
-                        .view(&sim.world)
-                        .try_cloned::<&Food>()
-                        .map(|f| f.kcal)
-                        .unwrap_or(0.0);
-                    if let Some(mut n) = needs(sim, actor) {
-                        n.hunger.add(sim.now(), -(kcal as f64) * HUNGER_PER_KCAL);
-                        update(sim, actor, n);
-                    }
-                    worldsim_body::basics::ingest(sim, actor, kcal as f64, MEAL_WATER_ML);
-                    sim.delete(food);
-                    Step::Done
-                }),
-        )?;
-
-        agency::define(
-            sim,
             ActionDef::new("needs:sleep")
+                .of(USE)
+                .by(&["needs:Bed"])
                 .form(Form::new().target("in", &["needs:Bed"]))
                 .asleep()
                 .clock_bound()
@@ -373,22 +315,15 @@ impl Mod for NeedsMod {
                 }),
         )?;
         perceive::add_view(sim, felt);
-        worldsim_base::carry::set_hands(sim, "needs:eat", 1.0);
         interact::add_offers(sim, |sim, _actor, thing, out| {
             let v = thing.view(&sim.world);
             if v.has(Bed::id()) {
                 out.push(Offer::new(
-                    ActionRequest::new("needs:sleep").target(thing),
-                    6.0,
-                ));
-            } else if v.has(Food::id()) {
-                out.push(Offer::new(
-                    ActionRequest::new("needs:eat").target(thing),
+                    ActionRequest::using("needs:sleep").target(thing),
                     6.0,
                 ));
             }
         });
-        worldsim_body::ingest::declare_eating(sim, "needs:eat");
         // Falling asleep and waking, however it happens, set the rates.
         sim.subscribe::<worldsim_body::sleep::SleepChanged>(|sim, s| {
             if let Some(n) = needs(sim, s.who) {
@@ -402,26 +337,9 @@ impl Mod for NeedsMod {
                 return;
             };
             let now = sim.now();
-            if n.hunger.at(now) >= 0.35 {
-                let food = item_with::<Food>(sim, actor, here).or_else(|| {
-                    worldsim_base::carry::at_hand(sim, actor)
-                        .into_iter()
-                        .find(|f| {
-                            f.view(&sim.world).has(Food::id()) && access::permitted(sim, actor, *f)
-                        })
-                });
-                match food {
-                    Some(f) => out.push(ActionRequest::new("needs:eat").target(f)),
-                    None => out.extend(nearest_with::<Food>(sim, actor, here).map(|p| {
-                        ActionRequest::new("base:go")
-                            .target(p)
-                            .param("purpose", "needs:food")
-                    })),
-                }
-            }
             if n.fatigue.at(now) >= 0.5 || is_night(now) {
                 match item_with::<Bed>(sim, actor, here) {
-                    Some(b) => out.push(ActionRequest::new("needs:sleep").target(b)),
+                    Some(b) => out.push(ActionRequest::using("needs:sleep").target(b)),
                     None => out.extend(nearest_with::<Bed>(sim, actor, here).map(|p| {
                         ActionRequest::new("base:go")
                             .target(p)
@@ -436,14 +354,12 @@ impl Mod for NeedsMod {
                 return 0.0;
             };
             let now = sim.now();
-            let (hunger, fatigue) = (n.hunger.at(now), n.fatigue.at(now));
+            let fatigue = n.fatigue.at(now);
             // At night people sleep, or go back to sleep, whether or not they feel tired.
             let night = if is_night(now) { 1.2 } else { 0.0 };
-            match req.action.as_str() {
-                "needs:eat" => hunger * 2.0 - 0.6,
+            match req.kind() {
                 "needs:sleep" => fatigue * 2.0 - 0.8 + night,
                 "base:go" => match req.params.get("purpose").and_then(|p| p.as_str()) {
-                    Some("needs:food") => hunger * 1.8 - 0.6,
                     Some(BED_PURPOSE) => fatigue * 1.8 - 0.8 + night,
                     _ => 0.0,
                 },

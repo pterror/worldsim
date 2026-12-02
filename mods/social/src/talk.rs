@@ -272,8 +272,8 @@ pub fn on_reply_due(sim: &mut Sim, c: Ent, turn: u64, ev: worldsim_engine::Event
     let excused = !present
         || worldsim_body::sleep::asleep(sim, x.from)
         || agency::doing(sim, x.from).is_some_and(|d| {
-            let def = sim.res::<agency::Actions>().get(&d.request.action);
-            def.is_some_and(|d| !d.wakeable) && d.request.action != "base:speak"
+            let def = sim.res::<agency::Actions>().get(d.request.kind());
+            def.is_some_and(|d| !d.wakeable) && d.request.kind() != "base:speak"
         });
     let stakes = conv
         .turn(turn)

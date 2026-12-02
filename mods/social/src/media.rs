@@ -1,5 +1,7 @@
-//! Taking in works and posting: `social:consume` (read a book, watch a show, play a song), `social:browse`
-//! (scroll a feed of posts and memes on a phone) and `social:post`.
+//! Taking in works and posting, as what copies and devices afford ([`USE`]): a book is read
+//! (`social:read`), a television or a phone watched (`social:watch`), a song put on (`social:listen`), a
+//! game played (`social:play`); a phone also scrolled (`social:browse`, a feed of posts and memes) and posted
+//! from (`social:post`).
 //!
 //! Taking in a work runs in sittings of up to half an hour. Each sitting meets the beats that fall in it:
 //! the person forms traces of them in the work's fiction frame and feels them, more when they care for the
@@ -15,6 +17,7 @@ use crate::interpret;
 use crate::mindlink::{self, Emotion};
 use serde_json::Value;
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
+use worldsim_base::builtin::USE;
 use worldsim_base::rng::Rng;
 use worldsim_base::{Refusal, WorldStart, life};
 use worldsim_engine::flecs_ecs::prelude::*;
@@ -30,7 +33,40 @@ fn device(sim: &Sim, e: Ent) -> Option<Device> {
         .then(|| e.view(&sim.world).try_cloned::<&Device>())?
 }
 
-/// The work a consume request is for, and why not if it cannot be.
+/// The ways of taking in a work, each with the media it is for.
+const TAKING_IN: [(&str, &[Medium]); 4] = [
+    ("social:read", &[Medium::Book]),
+    ("social:watch", &[Medium::Show, Medium::Film]),
+    ("social:listen", &[Medium::Song]),
+    ("social:play", &[Medium::Game]),
+];
+
+/// The way a work of `medium` is taken in (`social:read` for a book), if it is.
+pub fn taking_in(medium: Medium) -> Option<&'static str> {
+    TAKING_IN
+        .iter()
+        .find(|(_, m)| m.contains(&medium))
+        .map(|(id, _)| *id)
+}
+
+fn media_of(how: &str) -> &'static [Medium] {
+    TAKING_IN
+        .iter()
+        .find(|(id, _)| *id == how)
+        .map_or(&[], |(_, m)| *m)
+}
+
+/// Whether `carrier` (a copy, or a device) carries works of any of `media`.
+fn carries(sim: &Sim, carrier: Ent, media: &[Medium]) -> bool {
+    let v = carrier.view(&sim.world);
+    if let Some(c) = v.try_cloned::<&CopyOf>() {
+        return culture::work(sim, c.work).is_some_and(|w| media.contains(&w.medium));
+    }
+    v.try_cloned::<&Device>()
+        .is_some_and(|d| d.media.iter().any(|m| media.contains(m)))
+}
+
+/// The work a request to take one in is for, and why not if it cannot be.
 pub fn consumed_work(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(Ent, Work), Refusal> {
     let [carrier] = req.targets.as_slice() else {
         return Err(Refusal::new("base:bad_request", "expects [copy or device]"));
@@ -50,6 +86,9 @@ pub fn consumed_work(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(Ent,
     };
     let w = culture::work(sim, work_ent)
         .ok_or_else(|| Refusal::new("social:not_a_work", format!("#{}", work_ent.0)))?;
+    if req.how.as_deref().is_some_and(|h| !media_of(h).contains(&w.medium)) {
+        return Err(Refusal::new("social:wrong_medium", w.title.clone()));
+    }
     if !carrier.view(&sim.world).has(CopyOf::id()) {
         let d = device(sim, *carrier).ok_or_else(|| {
             Refusal::new("social:not_a_carrier", life::display_name(sim, *carrier))
@@ -130,6 +169,11 @@ fn take_in(sim: &mut Sim, who: Ent, work_ent: Ent, w: &Work, minutes: f32) -> bo
         }
     }
     done
+}
+
+/// Whether `kind` is a way of taking in a work.
+pub fn taking_in_any(kind: &str) -> bool {
+    TAKING_IN.iter().any(|(id, _)| *id == kind)
 }
 
 /// Posts by people `who` knows and public memes, not yet seen, that a feed would show now.
@@ -224,38 +268,48 @@ fn meet(sim: &mut Sim, who: Ent, item: Ent, seq: u64) {
 }
 
 pub fn register(sim: &mut Sim) -> anyhow::Result<()> {
-    agency::define(
-        sim,
-        ActionDef::new("social:consume")
-            .form(
-                worldsim_base::form::Form::new()
-                    .target("on", &["social:Device", "social:CopyOf"])
-                    .refs(worldsim_base::form::Slot::object("what", &["social:Work"]).optional()),
-            )
-            .wakeable()
-            .validate(|sim, actor, req| consumed_work(sim, actor, req).map(|_| ()))
-            .duration(|sim, actor, req, _| sitting(sim, actor, req))
-            .effect(|sim, actor, req, _| {
-                let Ok((we, w)) = consumed_work(sim, actor, req) else {
-                    return Step::Done;
-                };
-                let d = sitting(sim, actor, req);
-                if take_in(sim, actor, we, &w, d.as_secs_f64() as f32 / 60.0) {
-                    Step::Done
-                } else {
-                    Step::Continue
-                }
-            })
-            .on_interrupt(|sim, actor, req, elapsed| {
-                if let Ok((we, w)) = consumed_work(sim, actor, req) {
-                    take_in(sim, actor, we, &w, elapsed.as_secs_f64() as f32 / 60.0);
-                }
-            }),
-    )?;
+    for (id, media) in TAKING_IN {
+        agency::define(
+            sim,
+            ActionDef::new(id)
+                .of(USE)
+                .by(&["social:Device", "social:CopyOf"])
+                .when(move |sim, _, carrier| carries(sim, carrier, media))
+                .form(
+                    worldsim_base::form::Form::new()
+                        .object("copy or device", &["social:Device", "social:CopyOf"])
+                        .refs(
+                            worldsim_base::form::Slot::object("what", &["social:Work"]).optional(),
+                        ),
+                )
+                .wakeable()
+                .validate(|sim, actor, req| consumed_work(sim, actor, req).map(|_| ()))
+                .duration(|sim, actor, req, _| sitting(sim, actor, req))
+                .effect(|sim, actor, req, _| {
+                    let Ok((we, w)) = consumed_work(sim, actor, req) else {
+                        return Step::Done;
+                    };
+                    let d = sitting(sim, actor, req);
+                    if take_in(sim, actor, we, &w, d.as_secs_f64() as f32 / 60.0) {
+                        Step::Done
+                    } else {
+                        Step::Continue
+                    }
+                })
+                .on_interrupt(|sim, actor, req, elapsed| {
+                    if let Ok((we, w)) = consumed_work(sim, actor, req) {
+                        take_in(sim, actor, we, &w, elapsed.as_secs_f64() as f32 / 60.0);
+                    }
+                }),
+        )?;
+    }
     agency::define(
         sim,
         ActionDef::new("social:browse")
-            .form(worldsim_base::form::Form::new().target("on", &["social:Device"]))
+            .of(USE)
+            .by(&["social:Device"])
+            .when(|sim, _, d| carries(sim, d, &[Medium::Post]))
+            .form(worldsim_base::form::Form::new().object("phone", &["social:Device"]))
             .wakeable()
             .validate(|sim, actor, req| {
                 let [d] = req.targets.as_slice() else {
@@ -287,6 +341,9 @@ pub fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("social:post")
+            .of(USE)
+            .by(&["social:Device"])
+            .when(|sim, _, d| carries(sim, d, &[Medium::Post]))
             .form(
                 worldsim_base::form::Form::new()
                     .target("on", &["social:Device"])
@@ -349,8 +406,8 @@ pub fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 Step::Done
             }),
     )?;
-    agency::add_sexual_classifier(sim, |sim, actor, req| match req.action.as_str() {
-        "social:consume" => consumed_work(sim, actor, req).is_ok_and(|(_, w)| w.sexual),
+    agency::add_sexual_classifier(sim, |sim, actor, req| match req.kind() {
+        k if taking_in_any(k) => consumed_work(sim, actor, req).is_ok_and(|(_, w)| w.sexual),
         "social:post" => req
             .params
             .get("act")

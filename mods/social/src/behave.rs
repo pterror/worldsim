@@ -152,6 +152,7 @@ fn replies(sim: &Sim, me: Ent, r: &Reading, rng: &mut Rng) -> Vec<Compose> {
                 .and_then(|a| {
                     a.deed.map(|d| ActionRequest {
                         action: d.action,
+                        how: d.how,
                         targets: d
                             .targets
                             .iter()
@@ -469,6 +470,19 @@ fn answer(
     }
 }
 
+/// What `me` would praise or tease `other` about today: an opinion held for the day, not drawn afresh at
+/// every turn, so that saying it once has said it. `about` keeps each kind of opinion apart (1 a tease, 2 a
+/// compliment, 3 a flirt).
+fn opinion(sim: &Sim, me: Ent, other: Ent, about: u64) -> Rng {
+    let seed = sim
+        .world
+        .try_cloned::<&WorldStart>()
+        .map(|w| w.seed)
+        .unwrap_or(0);
+    let day = sim.now().0.div_euclid(86_400_000) as u64;
+    Rng::keyed(seed, &[0x0B1A, about, me.0, other.0, day])
+}
+
 /// Initiatives towards one person present.
 fn initiatives(
     sim: &Sim,
@@ -523,7 +537,7 @@ fn initiatives(
         out.push((c, "social:tell"));
     }
     if (banter > 0.25 || (affection > 0.4 && fam > 0.4))
-        && let Some(q) = pick_quality(sim, rng, teasing)
+        && let Some(q) = pick_quality(sim, &mut opinion(sim, me, other, 1), teasing)
     {
         out.push((
             Compose::new("social:act/insult")
@@ -556,7 +570,7 @@ fn initiatives(
         out.push((c, "social:ask"));
     }
     if affection > 0.2
-        && let Some(q) = pick_quality(sim, rng, |q| {
+        && let Some(q) = pick_quality(sim, &mut opinion(sim, me, other, 2), |q| {
             q.valence > 0.3 && !q.sexual && !matches!(q.domain, Domain::Mood | Domain::Taste)
         })
     {
@@ -568,7 +582,9 @@ fn initiatives(
     let attraction = ties::attraction(sim, me, other);
     if attraction > 0.35
         && ties::may_be_attracted(sim, me, other)
-        && let Some(q) = pick_quality(sim, rng, |q| q.valence > 0.3 && q.domain == Domain::Looks)
+        && let Some(q) = pick_quality(sim, &mut opinion(sim, me, other, 3), |q| {
+            q.valence > 0.3 && q.domain == Domain::Looks
+        })
     {
         out.push((
             Compose::new("social:act/compliment")
@@ -665,7 +681,7 @@ fn may_proposition(sim: &Sim, me: Ent, other: Ent) -> bool {
 /// How well an act fits how the speaker feels: anger makes a real insult likelier, shame an apology, joy
 /// and affection thanks and compliments, joy a joke.
 fn mood_fit(sim: &Sim, me: Ent, req: &ActionRequest) -> f64 {
-    if req.action != "base:speak" {
+    if req.kind() != "base:speak" {
         return 0.0;
     }
     let Some(def) = req.params.get("act").and_then(Value::as_str) else {
@@ -738,16 +754,20 @@ fn media_options(sim: &Sim, me: Ent, out: &mut Vec<ActionRequest>) {
         .unwrap_or_default();
     for c in carriers {
         let v = c.view(&sim.world);
-        if v.has(CopyOf::id()) {
-            out.push(
-                ActionRequest::new("social:consume")
-                    .target(c)
-                    .param("purpose", "social:media"),
-            );
+        if let Some(copy) = v.try_cloned::<&CopyOf>() {
+            if let Some(how) = culture::work(sim, copy.work)
+                .and_then(|w| crate::media::taking_in(w.medium))
+            {
+                out.push(
+                    ActionRequest::using(how)
+                        .target(c)
+                        .param("purpose", "social:media"),
+                );
+            }
         } else if let Some(d) = v.try_cloned::<&Device>() {
             if d.media.contains(&Medium::Post) {
                 out.push(
-                    ActionRequest::new("social:browse")
+                    ActionRequest::using("social:browse")
                         .target(c)
                         .param("purpose", "social:media"),
                 );
@@ -765,9 +785,12 @@ fn media_options(sim: &Sim, me: Ent, out: &mut Vec<ActionRequest>) {
                     .filter(|w| !md.get(*w).is_some_and(|p| p.done)),
             );
             for w in picks.into_iter().take(3) {
-                if culture::work(sim, w).is_some_and(|wk| d.media.contains(&wk.medium)) {
+                let how = culture::work(sim, w)
+                    .filter(|wk| d.media.contains(&wk.medium))
+                    .and_then(|wk| crate::media::taking_in(wk.medium));
+                if let Some(how) = how {
                     out.push(
-                        ActionRequest::new("social:consume")
+                        ActionRequest::using(how)
                             .target(c)
                             .about(w)
                             .param("purpose", "social:media"),
@@ -835,27 +858,14 @@ pub fn register(sim: &mut Sim) {
         for (_, o) in others.into_iter().take(PARTNERS) {
             initiatives(sim, me, o, &mut rng, &mut inits);
         }
-        // Nobody says exactly the same thing twice in one conversation.
-        let said: Vec<Value> = convo::conversation_of(sim, me)
+        // Nobody brings up the same thing with the same person twice in one conversation.
+        let said = convo::conversation_of(sim, me)
             .and_then(|c| convo::conversation(sim, c))
-            .map(|c| {
-                c.log
-                    .iter()
-                    .filter(|t| t.speaker == me)
-                    .map(|t| {
-                        let mut p = t.params.clone();
-                        if let Value::Object(m) = &mut p {
-                            m.remove("purpose");
-                            m.remove("reply_to");
-                        }
-                        p
-                    })
-                    .collect()
-            })
+            .map(|c| c.said)
             .unwrap_or_default();
         for (c, purpose) in inits {
             let req = c.request();
-            if said.contains(&req.params) {
+            if said.contains(&convo::Saying::new(me, &req.targets, &req.refs, &req.params)) {
                 continue;
             }
             out.push(tagged(req, purpose, None));
@@ -1013,7 +1023,7 @@ pub fn on_started(sim: &mut Sim, actor: Ent, req: &ActionRequest) {
     if let Some(mut cs) = actor.view(&sim.world).try_cloned::<&Commitments>() {
         let before = cs.list.len();
         cs.list
-            .retain(|c| !(c.request.action == req.action && c.request.targets == req.targets));
+            .retain(|c| !(c.request.kind() == req.kind() && c.request.targets == req.targets));
         let now = sim.now();
         cs.list.retain(|c| c.until > now);
         if cs.list.len() != before {
@@ -1030,6 +1040,7 @@ pub fn on_accepted(sim: &mut Sim, who: Ent, request_turn: &convo::Turn) {
     let Some(d) = a.deed else { return };
     let req = ActionRequest {
         action: d.action,
+        how: d.how,
         targets: d
             .targets
             .iter()

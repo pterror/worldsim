@@ -21,6 +21,15 @@ id = "item/phone"
 components."base:Dims" = { mm = [147, 71, 8] }
 
 [[patch]]
+id = "item/notebook"
+components."base:Dims" = { mm = [210, 148, 12] }
+
+[[patch]]
+id = "item/bin"
+components."base:Dims" = { mm = [650, 380, 300] }
+components."base:Opening" = { mm = [370, 280], depth_mm = 600 }
+
+[[patch]]
 id = "item/fridge"
 components."base:Dims" = { mm = [1780, 600, 650] }
 

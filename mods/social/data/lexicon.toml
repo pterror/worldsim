@@ -63,7 +63,7 @@ components."social:Predicate" = { verb = "show up", third = "shows up", past = "
 
 [[def]]
 id = "pred/eat"
-components."social:Predicate" = { verb = "eat", past = "ate", pp = "eaten", action = "needs:eat" }
+components."social:Predicate" = { verb = "eat", past = "ate", pp = "eaten" }
 
 [[def]]
 id = "pred/sleep"
@@ -74,16 +74,24 @@ id = "pred/take"
 components."social:Predicate" = { verb = "take", past = "took", pp = "taken", action = "base:take" }
 
 [[def]]
-id = "pred/drop"
-components."social:Predicate" = { verb = "drop", past = "dropped", ing = "dropping", action = "base:drop" }
+id = "pred/put"
+components."social:Predicate" = { verb = "put", past = "put", pp = "put", ing = "putting", action = "base:put" }
 
 [[def]]
 id = "pred/read"
-components."social:Predicate" = { verb = "read", past = "read", action = "social:consume" }
+components."social:Predicate" = { verb = "read", past = "read", action = "social:read" }
 
 [[def]]
 id = "pred/watch"
-components."social:Predicate" = { verb = "watch" }
+components."social:Predicate" = { verb = "watch", action = "social:watch" }
+
+[[def]]
+id = "pred/listen"
+components."social:Predicate" = { verb = "listen", prep = "to", action = "social:listen" }
+
+[[def]]
+id = "pred/play"
+components."social:Predicate" = { verb = "play", action = "social:play" }
 
 [[def]]
 id = "pred/talk_to"
@@ -404,10 +412,6 @@ id = "say/take"
 components."social:ActionPhrase" = { action = "base:take", vp = "grab {t0}" }
 
 [[def]]
-id = "say/drop"
-components."social:ActionPhrase" = { action = "base:drop", vp = "put {t0} down" }
-
-[[def]]
 id = "say/put"
 components."social:ActionPhrase" = { action = "base:put", vp = "put {t0} in {t1}" }
 
@@ -416,16 +420,24 @@ id = "say/wait"
 components."social:ActionPhrase" = { action = "base:wait", vp = "wait a bit" }
 
 [[def]]
-id = "say/eat"
-components."social:ActionPhrase" = { action = "needs:eat", vp = "eat {t0}" }
-
-[[def]]
 id = "say/sleep"
 components."social:ActionPhrase" = { action = "needs:sleep", vp = "get some sleep" }
 
 [[def]]
-id = "say/consume"
-components."social:ActionPhrase" = { action = "social:consume", vp = "check out {t0}" }
+id = "say/read"
+components."social:ActionPhrase" = { action = "social:read", vp = "read {t0}" }
+
+[[def]]
+id = "say/watch"
+components."social:ActionPhrase" = { action = "social:watch", vp = "watch something on {t0}" }
+
+[[def]]
+id = "say/listen"
+components."social:ActionPhrase" = { action = "social:listen", vp = "put some music on" }
+
+[[def]]
+id = "say/play"
+components."social:ActionPhrase" = { action = "social:play", vp = "play {t0}" }
 
 [[def]]
 id = "say/browse"

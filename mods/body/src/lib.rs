@@ -567,13 +567,13 @@ fn constraint(sim: &Sim, who: Ent, req: &ActionRequest) -> Result<(), Refusal> {
     let Some(c) = condition(sim, who) else {
         return Ok(());
     };
-    if !c.conscious && req.action != "base:wait" {
+    if !c.conscious && req.kind() != "base:wait" {
         return Err(Refusal::new(
             "body:unconscious",
             life::display_name(sim, who),
         ));
     }
-    if req.action == "base:go" && c.mobility < 0.12 {
+    if req.kind() == "base:go" && c.mobility < 0.12 {
         return Err(Refusal::new(
             "body:cannot_walk",
             life::display_name(sim, who),
@@ -590,9 +590,9 @@ fn pace(sim: &Sim, who: Ent, req: &ActionRequest) -> f64 {
         return 1.0;
     };
     let general = 1.0 + 0.6 * c.malaise as f64 + 0.4 * c.pain as f64;
-    match req.action.as_str() {
+    match req.kind() {
         "base:go" => general / (c.mobility as f64).max(0.12),
-        "base:take" | "base:put" | "base:drop" => general / (c.dexterity as f64).max(0.2),
+        "base:take" | "base:put" => general / (c.dexterity as f64).max(0.2),
         _ => general,
     }
 }
@@ -683,13 +683,13 @@ impl Mod for BodyMod {
                 return 0.0;
             };
             let unwell = (c.malaise + c.pain * 0.7 + c.nausea * 0.3).min(1.5) as f64;
-            if agency::sleeps_through(sim, &req.action) {
+            if agency::sleeps_through(sim, req.kind()) {
                 return unwell * 0.8;
             }
-            if ingest::eats(sim, &req.action) {
+            if ingest::eats(sim, req.kind()) {
                 return -(c.nausea as f64) * 1.5;
             }
-            match req.action.as_str() {
+            match req.kind() {
                 "base:wait" => unwell * 0.3,
                 "base:go" => -unwell * 0.5,
                 _ => 0.0,

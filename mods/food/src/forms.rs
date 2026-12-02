@@ -67,12 +67,9 @@ pub fn serve() -> Form {
         .slot(Slot::new("to", &["base:Person"]).many())
 }
 
-pub fn discard() -> Form {
-    Form::new().object("food", &["food:Food"])
-}
-
 pub fn write_recipe() -> Form {
     Form::new()
+        .target("in", &["base:Writable"])
         .refs(
             Slot::new("using", &["food:Food", "food:Technique"])
                 .optional()

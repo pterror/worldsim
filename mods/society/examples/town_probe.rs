@@ -39,7 +39,7 @@ fn main() {
         let key = format!(
             "{} {} {}",
             worldsim_base::life::display_name(sim, s.actor),
-            s.request.action,
+            s.request.kind(),
             s.request
                 .params
                 .get("purpose")
@@ -85,7 +85,7 @@ fn main() {
             .map(|x| worldsim_base::life::display_name(&sim, x))
             .unwrap_or_default();
         let doing = agency::doing(&sim, p)
-            .map(|d| d.request.action)
+            .map(|d| d.request.kind().to_string())
             .unwrap_or_default();
         println!(
             "{:<18} {:>8} {:<40} {}",

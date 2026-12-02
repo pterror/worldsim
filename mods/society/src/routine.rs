@@ -278,7 +278,7 @@ fn unsupervised_without(sim: &Sim, child: Ent, gone: Ent) -> bool {
         return false;
     }
     // In class, or with any adult who has a care or teaching duty there, or with a guardian.
-    if agency::doing(sim, child).is_some_and(|d| d.request.action == "society:attend") {
+    if agency::doing(sim, child).is_some_and(|d| d.request.kind() == "society:attend") {
         return false;
     }
     !space::contents(sim, here).iter().any(|p| {
@@ -287,7 +287,7 @@ fn unsupervised_without(sim: &Sim, child: Ent, gone: Ent) -> bool {
             && life::is_adult(sim, *p)
             && (household::is_guardian(sim, *p, child)
                 || household::household_of(sim, *p) == h && h.is_some()
-                || agency::doing(sim, *p).is_some_and(|d| d.request.action == "society:work"))
+                || agency::doing(sim, *p).is_some_and(|d| d.request.kind() == "society:work"))
     })
 }
 
@@ -327,12 +327,22 @@ fn propose(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
     }
 
     let groceries_here = sim.try_res::<GroceriesElsewhere>().is_none();
-    // Shopping goes into the larder and cupboards once home.
-    if at_home
-        && (groceries_here && !business::groceries_carried(sim, actor).is_empty()
-            || !crate::supplies::carried(sim, actor).is_empty())
-    {
-        out.push(ActionRequest::new("society:put_away"));
+    // Shopping goes into the larder and cupboards once home, one thing after another, walking to where
+    // each is kept.
+    if at_home && let Some((item, into)) = business::put_away(sim, actor).first().copied() {
+        match space::place_of(sim, into) {
+            Some(there) if there != here => out.push(
+                ActionRequest::new("base:go")
+                    .target(there)
+                    .param("purpose", PUT_AWAY),
+            ),
+            _ => out.push(
+                ActionRequest::new("base:put")
+                    .target(item)
+                    .target(into)
+                    .param("purpose", PUT_AWAY),
+            ),
+        }
     }
 
     let m = clock::minute_of_day(now);
@@ -391,12 +401,17 @@ fn propose(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
         && !(free && h.is_some_and(|h| household_food(sim, h) > 0.0))
         && !food_at_hand(sim, actor)
     {
+        let budget = crate::money::available(sim, actor);
+        // A shop counts only if it has a meal to sell them: it is what they would buy on arriving.
+        let meal = |shop: Ent| business::basket(sim, shop, 500.0, budget, Some(0));
         let shops = business::food_shops(sim, here, now);
-        if let Some(&(shop, at, dist)) = shops.iter().find(|(s, _, _)| business::staffed(sim, *s)) {
+        if let Some((shop, at, dist)) = shops
+            .iter()
+            .copied()
+            .find(|(s, _, _)| business::staffed(sim, *s) && !meal(*s).is_empty())
+        {
             if at == here {
-                let budget = crate::money::available(sim, actor);
-                let items = business::basket(sim, shop, 500.0, budget, Some(0));
-                if let Some(first) = items.first() {
+                if let Some(first) = meal(shop).first() {
                     out.push(ActionRequest::new("society:buy").target(*first));
                 }
             } else if dist < 900.0 || household::home_of(sim, actor).is_none() {
@@ -556,13 +571,51 @@ fn sleeps_away(sim: &Sim, actor: Ent, place: Option<Ent>) -> bool {
         && space::place_of(sim, actor).is_some_and(|here| space::route(sim, here, home).is_some())
 }
 
+/// What going to a young child left on their own is worth; leaving one on their own costs the same, so a
+/// parent does not go out only to be called straight back.
+const CARE: f64 = 1.6;
+
+/// Whether `actor` going to `to` would leave a young child of their household, whom they now look after,
+/// on their own.
+fn leaves_child_alone(sim: &Sim, actor: Ent, to: Ent) -> bool {
+    if !life::is_adult(sim, actor) {
+        return false;
+    }
+    let h = household::household_of(sim, actor);
+    let home = h.and_then(|h| household::home(sim, h));
+    household::children(sim, actor).into_iter().any(|child| {
+        let Some(p) = space::place_of(sim, child) else {
+            return false;
+        };
+        let still_with = to == p
+            || home.is_some_and(|home| {
+                household::is_home(sim, home, p) && household::is_home(sim, home, to)
+            });
+        life::age_years(sim, child).is_some_and(|a| a < SUPERVISION_AGE)
+            && household::household_of(sim, child) == h
+            && !still_with
+            && !unsupervised(sim, child)
+            && unsupervised_without(sim, child, actor)
+    })
+}
+
 fn appraise(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
-    let now = sim.now();
     let purpose = req.params.get("purpose").and_then(|p| p.as_str());
+    let left_alone = match (req.kind(), purpose, req.targets.first()) {
+        ("base:go", p, Some(&to)) if p != Some("society:care") => {
+            leaves_child_alone(sim, actor, to)
+        }
+        _ => false,
+    };
+    appraise_purpose(sim, actor, req, purpose) - if left_alone { CARE } else { 0.0 }
+}
+
+fn appraise_purpose(sim: &Sim, actor: Ent, req: &ActionRequest, purpose: Option<&str>) -> f64 {
+    let now = sim.now();
     let weekend = clock::weekday(now) >= 5;
     let to_bed = to_bedtime(sim, actor, now);
     let night = is_night_for(sim, actor, now);
-    match (req.action.as_str(), purpose) {
+    match (req.kind(), purpose) {
         ("base:go", Some("society:home")) => {
             // Shopping this mod puts away; groceries another mod plans are taken home by that mod.
             let carrying = !crate::supplies::carried(sim, actor).is_empty()
@@ -584,14 +637,14 @@ fn appraise(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
             };
             base + if carrying { 0.8 } else { 0.0 }
         }
-        ("society:put_away", _) => 1.0,
+        (_, Some(PUT_AWAY)) => 1.0,
         ("base:go", Some("society:shop")) => 0.55,
         ("base:go", Some("society:supplies")) => 0.4,
         ("base:go", Some("society:medicine")) => 1.0,
         ("society:buy", _) if req.params.get("for").is_some() => 0.8,
         ("base:go", Some("society:meal")) => hunger(sim, actor) * 2.0 - 0.5,
         ("society:buy", _) => hunger(sim, actor) * 2.0 - 0.2,
-        ("base:go", Some("society:care")) => 1.6,
+        ("base:go", Some("society:care")) => CARE,
         ("base:wait", Some("society:care")) => 1.0,
         ("base:go", Some("society:leisure")) => {
             if night {
@@ -668,7 +721,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     });
     for (action, hands) in [
         ("society:buy", 1.0),
-        ("society:put_away", 0.0),
+
         ("society:force_entry", 2.0),
         ("society:work", 1.0),
         ("society:study", 1.0),
@@ -679,6 +732,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
 }
 
 const PUT_DOWN: &str = "society:put_down";
+/// The purpose of putting the shopping away.
+const PUT_AWAY: &str = "society:put_away";
 
 /// At home, the bags one carried in (a handbag, a backpack, an emptied carrier bag: what has a strap or
 /// handles to carry it by) go somewhere: into the
@@ -719,7 +774,7 @@ fn propose_putting_down(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
             .find(|(_, f)| carry::fits_in(sim, e, *f).is_ok())
         {
             Some((_, f)) => ActionRequest::new("base:put").target(e).target(*f),
-            None => ActionRequest::new("base:drop").target(e),
+            None => ActionRequest::new("base:put").target(e),
         };
         out.push(req.param("purpose", PUT_DOWN));
     }

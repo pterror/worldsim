@@ -56,14 +56,14 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.component::<Ingesting>("body:Ingesting")?;
     sim.insert_res(Eating::default());
     sim.subscribe::<ActionStarted>(|sim, s| {
-        if eats(sim, &s.request.action) {
+        if eats(sim, s.request.kind()) {
             let since = sim.now();
             s.actor.view(&sim.world).set(Ingesting { since });
         }
     });
-    sim.subscribe::<ActionCompleted>(|sim, s| stop(sim, s.actor, &s.request.action));
-    sim.subscribe::<ActionInterrupted>(|sim, s| stop(sim, s.actor, &s.request.action));
-    sim.subscribe::<ActionFailed>(|sim, s| stop(sim, s.actor, &s.request.action));
+    sim.subscribe::<ActionCompleted>(|sim, s| stop(sim, s.actor, s.request.kind()));
+    sim.subscribe::<ActionInterrupted>(|sim, s| stop(sim, s.actor, s.request.kind()));
+    sim.subscribe::<ActionFailed>(|sim, s| stop(sim, s.actor, s.request.kind()));
     sim.subscribe::<Leaving>(|sim, l| {
         if ingesting(sim, l.who) {
             l.who.view(&sim.world).remove(Ingesting::id());

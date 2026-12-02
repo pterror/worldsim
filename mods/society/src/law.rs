@@ -180,7 +180,7 @@ fn on_breach(sim: &mut Sim, b: &NormBreach) {
 
 fn is_police_on_duty(sim: &Sim, who: Ent) -> bool {
     worldsim_base::agency::doing(sim, who).is_some_and(|d| {
-        d.request.action == "society:work"
+        d.request.kind() == "society:work"
             && d.request
                 .refs
                 .first()

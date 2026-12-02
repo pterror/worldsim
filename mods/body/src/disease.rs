@@ -1209,7 +1209,7 @@ fn breath(sim: &Sim, who: Ent) -> f64 {
     let age = crate::age(sim, who).unwrap_or(30.0);
     let size = (age / 14.0).clamp(0.3, 1.0);
     let exert =
-        if worldsim_base::agency::doing(sim, who).is_some_and(|d| d.request.action == "base:go") {
+        if worldsim_base::agency::doing(sim, who).is_some_and(|d| d.request.kind() == "base:go") {
             2.0
         } else {
             1.0
@@ -1397,7 +1397,7 @@ fn flare_rate_per_day(sim: &Sim, who: Ent, st: &ChronicState, d: &ChronicDef) ->
         })
     });
     let exertion = worldsim_base::agency::doing(sim, who)
-        .is_some_and(|x| matches!(x.request.action.as_str(), "base:go" | "body:sex"));
+        .is_some_and(|x| matches!(x.request.kind(), "base:go" | "body:sex"));
     let control = d.control * pharma::effect(sim, who, EffectKind::Control, Some(st.condition));
     d.flares_per_year / 365.0
         * if respiratory {
@@ -1990,8 +1990,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     });
     sim.subscribe::<ActionCompleted>(|sim, s| {
         if matches!(
-            s.request.action.as_str(),
-            "base:take" | "base:put" | "base:drop"
+            s.request.kind(),
+            "base:take" | "base:put"
         ) && let Some(&item) = s.request.targets.first()
             && sim.is_alive(item)
         {

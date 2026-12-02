@@ -20,12 +20,16 @@ id = "verb/take"
 components."base:Verb" = { action = "base:take", label = "pick up", icon = "mdi:hand-back-left" }
 
 [[def]]
-id = "verb/drop"
-components."base:Verb" = { action = "base:drop", label = "put down", icon = "mdi:arrow-down-bold" }
+id = "verb/put"
+components."base:Verb" = { action = "base:put", label = "put", icon = "mdi:package-variant" }
 
 [[def]]
-id = "verb/put"
-components."base:Verb" = { action = "base:put", label = "put in", icon = "mdi:package-variant" }
+id = "verb/use"
+components."base:Verb" = { action = "base:use", label = "use", icon = "mdi:hand-pointing-right" }
+
+[[def]]
+id = "verb/consume"
+components."base:Verb" = { action = "base:consume", label = "consume", icon = "mdi:silverware-fork-knife" }
 
 [[def]]
 id = "verb/open"
@@ -126,3 +130,15 @@ components."base:Look" = { icon = "mdi:bed" }
 [[patch]]
 id = "item/desk"
 components."base:Look" = { icon = "mdi:desk" }
+
+[[def]]
+id = "reason/not_afforded"
+components."base:Reason" = { code = "base:not_afforded", say = "That isn't something you can do with that." }
+
+[[def]]
+id = "reason/how"
+components."base:Reason" = { code = "base:how", say = "Do what with it?" }
+
+[[def]]
+id = "reason/not_here"
+components."base:Reason" = { code = "base:not_here", say = "You can't do that here." }

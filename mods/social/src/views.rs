@@ -155,7 +155,7 @@ pub fn register(sim: &mut Sim) {
     perceive::add_view(sim, view);
     // A speech act reads as what the speaker would say, in their voice.
     worldsim_base::present::add_phraser(sim, |sim, actor, req| {
-        if req.action != "base:speak" {
+        if req.kind() != "base:speak" {
             return None;
         }
         let def = req.params.get("act")?.as_str()?;

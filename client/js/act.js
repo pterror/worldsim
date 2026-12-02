@@ -5,7 +5,7 @@ import { esc } from './present.js';
 import { icon } from './icons.js';
 import { rich } from './rich.js';
 import { glanceLine, labelledLines, factList, knownInside, listing } from './views.js';
-import { offerVerb } from './compose.js';
+import { offerVerb, matches } from './compose.js';
 
 /** Everything one might do with a thing, one button per verb; one that needs more said opens the composer. */
 function actions(app, offers) {
@@ -71,7 +71,7 @@ function pastView(past) {
 /** Choosing what to say to someone: the speech verbs their offers name, the most fitting first. */
 export function talkMenu(app, verbs, offers, id, reply = false) {
   const weight = (v) => {
-    const o = offers.find((x) => x.request.action === v.action && Object.entries(v.fixed).every(([k, val]) => x.request.params && x.request.params[k] === val));
+    const o = offers.find((x) => matches(v, x.request));
     return o ? o.weight : 0;
   };
   const list = [...verbs]

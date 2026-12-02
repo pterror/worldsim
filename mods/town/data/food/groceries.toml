@@ -1,81 +1,65 @@
 # The town's groceries as food: each is a kind of the food mod's, so it has nutrients, spoils, and goes
-# into recipes. Eating it goes through `food:eat` (portions, taste, what comes in with it) rather than the
-# needs mod's whole-item `needs:eat`.
+# into recipes, and is eaten with `food:eat`.
 
 [[patch]]
 id = "item/bread"
 is_a = "food:ingredient/bread"
-remove = ["needs:Food"]
 
 [[patch]]
 id = "item/bread_roll"
 is_a = "food:ingredient/burger_buns"
-remove = ["needs:Food"]
 
 [[patch]]
 id = "item/pastry"
 is_a = "food:ingredient/croissant"
-remove = ["needs:Food"]
 
 [[patch]]
 id = "item/pasta"
 is_a = "food:ingredient/spaghetti"
-remove = ["needs:Food"]
 
 [[patch]]
 id = "item/rice"
 is_a = "food:ingredient/rice"
-remove = ["needs:Food"]
 
 [[patch]]
 id = "item/eggs"
 is_a = "food:ingredient/egg"
-remove = ["needs:Food"]
 
 [[patch]]
 id = "item/milk"
 is_a = "food:ingredient/milk"
-remove = ["needs:Food"]
 
 [[patch]]
 id = "item/cheese"
 is_a = "food:ingredient/cheddar"
-remove = ["needs:Food"]
 
 [[patch]]
 id = "item/frozen_meal"
 is_a = "food:ingredient/ready_meal"
-remove = ["needs:Food"]
 
 [[patch]]
 id = "item/beans"
 is_a = "food:ingredient/baked_beans"
-remove = ["needs:Food"]
 
 [[patch]]
 id = "item/cereal"
 is_a = "food:ingredient/cereal"
-remove = ["needs:Food"]
 
 [[patch]]
 id = "item/pub_meal"
 is_a = "food:ingredient/pub_meal"
-remove = ["needs:Food"]
 
 [[patch]]
 id = "item/sandwich"
 is_a = "food:ingredient/sandwich"
-remove = ["needs:Food"]
 
 [[patch]]
 id = "item/leftovers"
 is_a = "food:ingredient/leftovers"
-remove = ["needs:Food"]
 
 [[patch]]
 id = "item/apple"
 is_a = "food:ingredient/apple"
-remove = ["needs:Food"]
 
 # ----- Millbrook Fresh: greengrocer and butcher on the High Street ------------------------------------
 

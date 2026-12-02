@@ -217,7 +217,7 @@ fn trivial(action: &str) -> bool {
 }
 
 pub(crate) fn on_started(sim: &mut Sim, s: &ActionStarted) {
-    let action = s.request.action.as_str();
+    let action = s.request.kind();
     if trivial(action) || !crate::state::catalog_loaded(sim) {
         return;
     }
@@ -259,7 +259,7 @@ pub(crate) fn on_interrupted(sim: &mut Sim, actor: Ent) {
 }
 
 pub(crate) fn on_completed(sim: &mut Sim, s: &ActionCompleted) {
-    let action = s.request.action.as_str();
+    let action = s.request.kind();
     let seen = minds_mut(sim)
         .seen
         .remove(&s.actor)

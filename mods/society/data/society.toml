@@ -1,6 +1,21 @@
 # The modern-day defaults of the society mod: the wider economy's account,
 # norms of conduct and dress, and laws. A setting may override any of them.
 
+# What every pupil is given on enrolment and does their homework with.
+[[def]]
+id = "item/schoolbag"
+prefab = true
+tags = ["base:Item"]
+relations = [["base:MadeOf", "base:material/polyester"]]
+components."base:Name" = { text = "schoolbag" }
+components."base:Mass" = { mg = 2200000 }
+components."base:Volume" = { ul = 18000000 }
+components."base:Container" = { capacity_ul = 16000000 }
+components."base:Dims" = { mm = [420, 300, 160] }
+components."base:Strap" = { on = "back" }
+components."base:Opening" = { mm = [280, 140], depth_mm = 400 }
+components."base:Look" = { icon = "mdi:bag-personal" }
+
 [[def]]
 id = "org/outside"
 tags = ["society:Sovereign"]

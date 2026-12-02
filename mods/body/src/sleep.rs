@@ -78,22 +78,22 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.component::<Asleep>("body:Asleep")?;
     sim.observable::<SleepChanged>("body:SleepChanged")?;
     sim.subscribe::<ActionStarted>(|sim, s| {
-        if agency::sleeps_through(sim, &s.request.action) {
+        if agency::sleeps_through(sim, s.request.kind()) {
             fall_asleep(sim, s.actor);
         }
     });
     sim.subscribe::<ActionCompleted>(|sim, s| {
-        if agency::sleeps_through(sim, &s.request.action) {
+        if agency::sleeps_through(sim, s.request.kind()) {
             wake(sim, s.actor, false);
         }
     });
     sim.subscribe::<ActionInterrupted>(|sim, s| {
-        if agency::sleeps_through(sim, &s.request.action) {
+        if agency::sleeps_through(sim, s.request.kind()) {
             wake(sim, s.actor, true);
         }
     });
     sim.subscribe::<ActionFailed>(|sim, s| {
-        if agency::sleeps_through(sim, &s.request.action) {
+        if agency::sleeps_through(sim, s.request.kind()) {
             wake(sim, s.actor, true);
         }
     });

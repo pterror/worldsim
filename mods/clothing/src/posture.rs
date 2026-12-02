@@ -92,7 +92,7 @@ pub fn pose(sim: &Sim, who: Ent) -> Pose {
         .and_then(|d| {
             sim.res::<Postures>()
                 .by_action
-                .get(&d.request.action)
+                .get(d.request.kind())
                 .copied()
         })
         .unwrap_or_default()
@@ -107,7 +107,7 @@ pub(crate) fn register(sim: &mut Sim) {
         ("base:go", Standing, Walking),
         ("base:take", Bending, Active),
         ("base:put", Bending, Active),
-        ("base:drop", Leaning, Still),
+
         ("base:speak", Standing, Still),
         ("clothing:put_on", ArmsRaised, Active),
         ("clothing:take_off", ArmsRaised, Active),
@@ -115,8 +115,6 @@ pub(crate) fn register(sim: &mut Sim) {
         ("clothing:adjust", Standing, Active),
         ("clothing:wash", Bending, Active),
         ("clothing:dry", Bending, Active),
-        ("clothing:hang", ArmsRaised, Active),
-        ("clothing:put_away", Leaning, Active),
         ("clothing:hand_wash", Leaning, Active),
         ("clothing:mend", Sitting, Still),
         ("clothing:look", Standing, Still),

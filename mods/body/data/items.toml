@@ -291,25 +291,47 @@ components."base:Mass" = { mg = 60000 }
 components."base:Volume" = { ul = 150000 }
 components."body:Uses" = { left = 12 }
 
+# A pad is put on, in one's underwear; a tampon is put into the vagina (`base:BodyCare`: for the body's
+# care, not sex). Either is thrown away when it comes out.
+[[def]]
+id = "item/pad"
+prefab = true
+tags = ["base:Item"]
+components."base:Name" = { text = "pad" }
+components."base:Mass" = { mg = 7000 }
+components."base:Volume" = { ul = 30000 }
+components."base:Dims" = { mm = [240, 70, 4] }
+components."body:MenstrualProduct" = { hours = 5.0 }
+
+[[def]]
+id = "item/tampon"
+prefab = true
+tags = ["base:Item", "base:BodyCare"]
+components."base:Name" = { text = "tampon" }
+components."base:Mass" = { mg = 3000 }
+components."base:Volume" = { ul = 6000 }
+components."base:Dims" = { mm = [45, 13, 13] }
+components."body:MenstrualProduct" = { hours = 6.0, inside = true }
+
 [[def]]
 id = "item/pads"
 prefab = true
 tags = ["base:Item"]
 components."base:Name" = { text = "pack of pads" }
-components."base:Mass" = { mg = 150000 }
+components."base:Mass" = { mg = 10000 }
 components."base:Volume" = { ul = 800000 }
-components."body:MenstrualProduct" = { hours = 5.0 }
-components."body:Uses" = { left = 20 }
+components."base:Container" = { capacity_ul = 700000 }
+components."base:Stock".items = [{ kind = "item/pad", count = 20 }]
 
 [[def]]
 id = "item/tampons"
 prefab = true
 tags = ["base:Item"]
 components."base:Name" = { text = "box of tampons" }
-components."base:Mass" = { mg = 100000 }
+components."base:Mass" = { mg = 15000 }
 components."base:Volume" = { ul = 400000 }
-components."body:MenstrualProduct" = { hours = 6.0 }
-components."body:Uses" = { left = 18 }
+components."base:Container" = { capacity_ul = 300000 }
+components."base:Stock".items = [{ kind = "item/tampon", count = 18 }]
 
 # ----- grooming, and things that hurt -------------------------------------------------------------------
 

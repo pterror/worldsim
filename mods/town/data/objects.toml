@@ -1,4 +1,4 @@
-# Food and household objects. `needs:Food` and `needs:Bed` come from the needs mod.
+# Food and household objects. `needs:Bed` comes from the needs mod; what makes the food food is in `food/`.
 
 [[def]]
 id = "item/sandwich"
@@ -7,7 +7,6 @@ tags = ["base:Item"]
 components."base:Name" = { text = "sandwich" }
 components."base:Mass" = { mg = 220000 }
 components."base:Volume" = { ul = 400000 }
-components."needs:Food" = { kcal = 450.0 }
 
 [[def]]
 id = "item/leftovers"
@@ -16,7 +15,6 @@ tags = ["base:Item"]
 components."base:Name" = { text = "stew" }
 components."base:Mass" = { mg = 400000 }
 components."base:Volume" = { ul = 600000 }
-components."needs:Food" = { kcal = 600.0 }
 
 [[def]]
 id = "item/apple"
@@ -25,7 +23,6 @@ tags = ["base:Item"]
 components."base:Name" = { text = "apple" }
 components."base:Mass" = { mg = 180000 }
 components."base:Volume" = { ul = 220000 }
-components."needs:Food" = { kcal = 95.0 }
 
 [[def]]
 id = "item/bed"

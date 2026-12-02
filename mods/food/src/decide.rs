@@ -242,7 +242,7 @@ fn propose_cooking(
     scored.sort_by(|a, b| b.0.total_cmp(&a.0));
     scored.dedup_by_key(|s| s.1);
     for (score, r, servings) in scored.into_iter().take(2) {
-        let mut req = ActionRequest::new("food:cook")
+        let mut req = ActionRequest::using("food:cook")
             .about(r)
             .param("servings", servings as f64)
             .param(PURPOSE, "food:meal")
@@ -252,7 +252,7 @@ fn propose_cooking(
         }
         out.push(req);
     }
-    if out.iter().all(|r| r.action != "food:cook")
+    if out.iter().all(|r| r.kind() != "food:cook")
         && let Some(req) = improvisation(sim, actor, &caps, pool, servings)
     {
         out.push(req);
@@ -302,7 +302,7 @@ fn improvisation(
     if score < 0.35 {
         return None;
     }
-    let mut req = ActionRequest::new("food:improvise")
+    let mut req = ActionRequest::using("food:improvise")
         .about(mid)
         .param(PURPOSE, "food:meal");
     let grams: Vec<f64> = picked.iter().map(|(_, g)| *g as f64).collect();
@@ -408,7 +408,7 @@ fn propose_prep(sim: &Sim, actor: Ent, pool: &[Ent], out: &mut Vec<ActionRequest
                         feasibility_with(sim, &caps, &st, &mrec, scale, &[], None, &[]);
                     if missing.is_empty() {
                         out.push(
-                            ActionRequest::new("food:cook")
+                            ActionRequest::using("food:cook")
                                 .about(maker)
                                 .param("servings", (mrec.serves * scale) as f64)
                                 .param(PURPOSE, "food:prep"),
@@ -435,7 +435,7 @@ fn propose_stowing(sim: &Sim, actor: Ent, here: Ent, out: &mut Vec<ActionRequest
                     .param(PURPOSE, "food:stow"),
             ),
             None => out.push(
-                ActionRequest::new("base:drop")
+                ActionRequest::new("base:put")
                     .target(item)
                     .param(PURPOSE, "food:stow"),
             ),
@@ -480,14 +480,28 @@ fn propose_discard(sim: &Sim, actor: Ent, here: Ent, out: &mut Vec<ActionRequest
                 (now - s.made).as_hours_f64() > 24.0 * (6.0 - 3.0 * caution as f64)
             });
         if state::looks_spoiled(sim, item) || old_leftover {
-            out.push(
-                ActionRequest::new("food:discard")
-                    .target(item)
-                    .param(PURPOSE, "food:tidy"),
-            );
+            if let Some(bin) = bin_in(sim, here) {
+                out.push(
+                    ActionRequest::new("base:put")
+                        .target(item)
+                        .target(bin)
+                        .param(PURPOSE, TIDY),
+                );
+            }
             return;
         }
     }
+}
+
+/// Throwing food away: into a bin.
+const TIDY: &str = "food:tidy";
+
+/// A bin where `actor` is.
+fn bin_in(sim: &Sim, here: Ent) -> Option<Ent> {
+    let id = sim.names.id(crate::eat::BIN)?;
+    things_in(sim, here)
+        .into_iter()
+        .find(|e| e.view(&sim.world).has(Entity::new(id)))
 }
 
 /// What the kitchen is short of, less what `actor` is already carrying home.
@@ -581,7 +595,7 @@ fn propose_shopping(sim: &Sim, actor: Ent, here: Ent, kitchen: Ent, out: &mut Ve
 fn being_cooked_by_other(sim: &Sim, actor: Ent, b: Ent, bb: &cook::Batch) -> bool {
     bb.cook != actor
         && get::<cook::Cooking>(sim, bb.cook).is_some_and(|c| c.batch == b)
-        && agency::doing(sim, bb.cook).is_some_and(|d| d.request.action == "food:cook")
+        && agency::doing(sim, bb.cook).is_some_and(|d| d.request.kind() == "food:cook")
 }
 
 /// Hungry and nothing to eat here: go home, if there is something there to eat.
@@ -599,6 +613,7 @@ fn propose_finding_food(sim: &Sim, actor: Ent, here: Ent, h: f64, out: &mut Vec<
             && worldsim_base::access::permitted(sim, actor, f)
             && is_mine(sim, actor, f, h)
             && edible_now(sim, actor, f, h)
+            && crate::eat::eater_besides(sim, actor, f).is_none()
     }) {
         out.push(
             ActionRequest::new("base:go")
@@ -638,7 +653,7 @@ fn proposer(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
             && cook::next_step(sim, &rec, Some(&bb), b).is_ok()
         {
             out.push(
-                ActionRequest::new("food:cook")
+                ActionRequest::using("food:cook")
                     .target(b)
                     .param(PURPOSE, "food:resume"),
             );
@@ -681,7 +696,7 @@ fn proposer(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
             .collect();
         for f in &cands {
             out.push(
-                ActionRequest::new("food:eat")
+                ActionRequest::consuming("food:eat")
                     .target(*f)
                     .param(PURPOSE, "food:meal"),
             );
@@ -720,7 +735,7 @@ fn appraiser(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
     let p = purpose(req);
     let h = hunger(sim, actor);
     let meal = mealtime(sim.now());
-    match (req.action.as_str(), p) {
+    match (req.kind(), p) {
         ("food:eat", _) => {
             let Some(&food) = req.targets.first() else {
                 return 0.0;
@@ -747,8 +762,8 @@ fn appraiser(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
             h * 1.7 - 0.45 + meal * 0.35 + expect * 0.3 + skill * 0.2 + others * 0.08
         }
         ("food:improvise", _) => h * 1.6 - 0.55 + meal * 0.3,
-        ("base:put" | "base:drop" | "base:take", Some("food:stow")) => 0.55,
-        ("food:discard", _) => 0.35,
+        ("base:put" | "base:take", Some("food:stow")) => 0.55,
+        ("base:put", Some(TIDY)) => 0.35,
         ("society:buy", Some("food:shop")) => 0.7,
         ("base:go", Some("food:shop")) => 0.3,
         ("base:go", Some("food:home")) => {
@@ -771,7 +786,7 @@ fn appraiser(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
 /// ends it.
 fn track_errands(sim: &mut Sim) {
     sim.subscribe::<agency::ActionStarted>(|sim, s| {
-        if s.request.action == "base:go"
+        if s.request.kind() == "base:go"
             && purpose(&s.request) == Some("food:shop")
             && let (Some(k), Some(&shop)) = (home_kitchen(sim, s.actor), s.request.targets.first())
         {

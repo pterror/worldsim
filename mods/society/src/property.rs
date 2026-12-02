@@ -16,6 +16,7 @@ use crate::{business, jobs};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
+use worldsim_base::builtin::USE;
 use worldsim_base::population::Member;
 use worldsim_base::{Refusal, access, life, space};
 use worldsim_engine::{Duration, Ent, Sim, Time};
@@ -364,15 +365,22 @@ fn locked_against(sim: &Sim, who: Ent, place: Ent) -> bool {
 
 /// The first locked place on the way from `who`'s place to `to`, if any: a place entered on the way, or a
 /// place it is within that the way enters from outside (the front door of a house is the house's lock).
+/// A lock keeps people out, not in: whoever is inside the building a locked room is in may pass through
+/// it on the way out of the building.
 pub fn locked_on_route(sim: &Sim, who: Ent, to: Ent) -> Option<Ent> {
     let here = space::place_of(sim, who)?;
+    let leaving = |c: Ent| {
+        space::container(sim, c)
+            .filter(|b| space::is_place(sim, *b))
+            .is_some_and(|b| space::is_within(sim, here, b) && !space::arrives(sim, to, b))
+    };
     let mut prev = here;
     for (p, _) in space::route(sim, here, to)? {
         let entered = place_chain(sim, p)
             .into_iter()
             .take_while(|c| !space::arrives(sim, prev, *c));
         for c in entered {
-            if locked_against(sim, who, c) {
+            if locked_against(sim, who, c) && !leaving(c) {
                 return Some(c);
             }
         }
@@ -424,7 +432,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
 
     access::add_rule(sim, forbids);
     agency::add_constraint(sim, |sim, actor, req| {
-        if req.action != "base:go" {
+        if req.kind() != "base:go" {
             return Ok(());
         }
         match req
@@ -439,7 +447,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
 
     // Taking something fixes whose it is before it moves.
     sim.subscribe::<agency::ActionStarted>(|sim, s| {
-        if s.request.action == "base:take" {
+        if s.request.kind() == "base:take" {
             for &t in &s.request.targets {
                 settle_owner(sim, t);
             }
@@ -450,6 +458,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:force_entry")
+            .of(USE)
+            .by(&["base:Place"])
+            .when(locked_against)
             .form(worldsim_base::form::Form::new().target("into", &["base:Place"]))
             .validate(|sim, actor, req| {
                 let [place] = req.targets.as_slice() else {

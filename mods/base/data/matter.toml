@@ -1,5 +1,10 @@
 # Materials carry what is best measured; areas add their own properties to the same defs.
 
+# What things are for, where no area models more of it: what one can write in, a bin for rubbish, and what
+# is made to go inside one's own body for its care rather than for sex (a tampon).
+[declare]
+tags = ["base:Writable", "base:Bin", "base:BodyCare"]
+
 [[def]]
 id = "material/cotton"
 prefab = true
@@ -140,9 +145,29 @@ components."base:Mass" = { mg = 450000 }
 components."base:Volume" = { ul = 600000 }
 
 [[def]]
+id = "item/notebook"
+prefab = true
+tags = ["base:Item", "base:Writable"]
+relations = [["base:MadeOf", "material/paper"]]
+components."base:Name" = { text = "notebook" }
+components."base:Mass" = { mg = 200000 }
+components."base:Volume" = { ul = 350000 }
+
+[[def]]
+id = "item/bin"
+prefab = true
+tags = ["base:Item", "base:Bin"]
+relations = [["base:MadeOf", "material/plastic"]]
+components."base:Name" = { text = "bin" }
+components."base:Belongs".rooms = ["room/kitchen"]
+components."base:Mass" = { mg = 2500000 }
+components."base:Volume" = { ul = 50000000 }
+components."base:Container" = { capacity_ul = 40000000 }
+
+[[def]]
 id = "item/phone"
 prefab = true
-tags = ["base:Item"]
+tags = ["base:Item", "base:Writable"]
 relations = [["base:MadeOf", "material/glass"], ["base:MadeOf", "material/steel"]]
 components."base:Name" = { text = "phone" }
 components."base:Mass" = { mg = 190000 }

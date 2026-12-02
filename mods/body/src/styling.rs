@@ -18,6 +18,7 @@ use crate::looks::{self, InHair, Looks, Mark, MarkKind};
 use crate::{basics, getter, injury, items_near, reachable};
 use flecs_ecs::prelude::*;
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
+use worldsim_base::builtin::USE;
 use worldsim_base::form::{Form, ParamKind, Slot};
 use worldsim_base::rich::Rich;
 use worldsim_base::{Refusal, body as bbody, calendar, decide, life, space};
@@ -592,7 +593,7 @@ fn upkeep(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
             .iter()
             .any(|e| e.view(&sim.world).has(basics::Washer::id()))
     {
-        out.push(ActionRequest::new("body:brush_teeth").target(*b));
+        out.push(ActionRequest::using("body:brush_teeth").target(*b));
     } else if brush_due
         && let Some(here) = space::place_of(sim, who)
         && let Some(p) = crate::nearest_with(sim, here, 2, |e| {
@@ -615,13 +616,14 @@ fn upkeep(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
             .find(|e| grooming(e).is_some_and(|g| g.min_mm < 1.0))
     {
         out.push(
-            ActionRequest::new("body:shave")
+            ActionRequest::using("body:shave")
                 .target(*r)
                 .param("region", region.as_str()),
         );
     }
     if let Some((style, st)) = style_due {
-        let mut req = ActionRequest::new("body:do_hair")
+        let mut req = ActionRequest::using("body:do_hair")
+            .target(who)
             .param("style", sim.defs.name_of(style).unwrap_or_default());
         let held = looks::accessories(sim, who).iter().any(|a| holds(sim, *a));
         let tie = items
@@ -642,7 +644,7 @@ fn upkeep(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
             .find(|e| grooming(e).is_some_and(|g| g.min_mm <= cut.typical_mm && g.min_mm > 0.0))
     {
         out.push(
-            ActionRequest::new("body:cut_hair")
+            ActionRequest::using("body:cut_hair")
                 .target(*t)
                 .param("cut", sim.defs.name_of(c).unwrap_or_default()),
         );
@@ -654,7 +656,7 @@ fn upkeep(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
                 .is_some_and(|d| d.shade == shade)
         })
     {
-        out.push(ActionRequest::new("body:dye_hair").target(*d));
+        out.push(ActionRequest::using("body:dye_hair").target(*d));
     }
 }
 
@@ -662,7 +664,7 @@ fn appraise(sim: &Sim, who: Ent, req: &ActionRequest) -> f64 {
     let Some(l) = looks::looks(sim, who) else {
         return 0.0;
     };
-    match req.action.as_str() {
+    match req.kind() {
         "body:brush_teeth" => {
             let since = (sim.now().0 - l.mouth.brushed_at.0) as f64 / 3_600_000.0;
             0.25 + ((since - 9.0) / 15.0).clamp(0.0, 0.6)
@@ -689,6 +691,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:shave")
+            .of(USE)
+            .by(&["body:Grooming"])
             .form(tool_and_person("razor", &["body:Grooming"]).param("region", regions(), false))
             .validate(validate_shave)
             .duration(|_, _, req, _| match param_str(req, "region") {
@@ -705,6 +709,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:cut_hair")
+            .of(USE)
+            .by(&["body:Grooming"])
             .form(
                 tool_and_person("scissors or clippers", &["body:Grooming"])
                     .param(
@@ -748,6 +754,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:dye_hair")
+            .of(USE)
+            .by(&["body:HairDye"])
             .form(tool_and_person("hair dye", &["body:HairDye"]))
             .validate(validate_dye)
             .duration(|sim, _, req, _| {
@@ -771,10 +779,12 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:do_hair")
+            .of(USE)
+            .by(&["base:Person"])
             .form(
                 Form::new()
+                    .slot(Slot::object("whose hair", &["base:Person"]).or_actor())
                     .slot(Slot::new("with", &["body:HairAccessory"]).optional().many())
-                    .refs(Slot::new("on", &["base:Person"]).optional())
                     .param(
                         "style",
                         ParamKind::Def {
@@ -798,6 +808,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:brush_teeth")
+            .of(USE)
+            .by(&["body:Toothbrush"])
             .form(Form::new().object("toothbrush", &["body:Toothbrush"]))
             .validate(validate_brush)
             .duration(|_, _, _, _| Duration::secs(120))
@@ -809,6 +821,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:tattoo")
+            .of(USE)
+            .by(&["body:TattooKit"])
             .form(
                 tool_and_person("tattoo machine", &["body:TattooKit"])
                     .refs(Slot::new("on", &["base:BodyPart"]).optional())
@@ -849,7 +863,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     )?;
 
     // Shaving or doing anything to someone else's genitals or pubic hair is sexual.
-    agency::add_sexual_classifier(sim, |sim, actor, req| match req.action.as_str() {
+    agency::add_sexual_classifier(sim, |sim, actor, req| match req.kind() {
         "body:shave" => param_str(req, "region") == Some("pubic") && whom(sim, actor, req) != actor,
         "body:tattoo" => {
             let who = whom(sim, actor, req);
@@ -859,7 +873,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     });
 
     // Sleep musses a daily style; washing the body washes the hair.
-    sim.subscribe::<agency::ActionCompleted>(|sim, s| match s.request.action.as_str() {
+    sim.subscribe::<agency::ActionCompleted>(|sim, s| match s.request.kind() {
         "body:wash" if param_str(&s.request, "what") == Some("body") => {
             for a in looks::hair_washed(sim, s.actor) {
                 take_from_hair(sim, a, s.actor);
@@ -875,7 +889,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         } else {
             format!("{}'s", name(sim, who))
         };
-        let words = match req.action.as_str() {
+        let words = match req.kind() {
             "body:shave" => {
                 let region = param_str(req, "region")?;
                 let what = match region {

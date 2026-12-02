@@ -17,6 +17,7 @@ use crate::{Economy, jobs, school};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
+use worldsim_base::builtin::USE;
 use worldsim_base::life::{self, Birth, PersonName};
 use worldsim_base::rng::Rng;
 use worldsim_base::{Refusal, WorldStart, calendar, decide, space};
@@ -883,7 +884,7 @@ fn propose(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
                     "society:move_in"
                 };
                 if at_dwelling(sim, actor, dwelling) {
-                    out.push(ActionRequest::new(verb).target(dwelling));
+                    out.push(ActionRequest::using(verb).target(dwelling));
                 } else if here != Some(dwelling) {
                     out.push(
                         ActionRequest::new("base:go")
@@ -928,6 +929,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:rent_home")
+            .of(USE)
+            .by(&["society:Dwelling"])
             .form(worldsim_base::form::Form::new().object("home", &["society:Dwelling"]))
             .validate(|sim, actor, req| {
                 let d = first_target(req)?;
@@ -978,6 +981,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:move_in")
+            .of(USE)
+            .by(&["society:Dwelling"])
             .form(worldsim_base::form::Form::new().target("into", &["society:Dwelling"]))
             .validate(|sim, actor, req| {
                 let d = first_target(req)?;
@@ -1029,7 +1034,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         if req.params.get("purpose").and_then(|p| p.as_str()) == Some("society:life_event") {
             return 0.45;
         }
-        match req.action.as_str() {
+        match req.kind() {
             "society:rent_home" | "society:move_in" => 0.9,
             _ => 0.0,
         }

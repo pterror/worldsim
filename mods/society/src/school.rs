@@ -8,8 +8,9 @@
 //! track at the end of year 6 has mastered 7.0 (reception counts). A lesson happens when the pupil is
 //! attending in the class's room and its teacher is teaching there (a teacher post held by a coarse
 //! population counts as present). Each lesson hour advances the period's subject by the pupil's aptitude
-//! over the hours a school year gives that subject. Homework adds a little. Reports at the end of each
-//! term grade every subject against where the pupil should be by then.
+//! over the hours a school year gives that subject. Homework adds a little, done with one's schoolbag
+//! ([`Schoolwork`], given to every pupil on enrolment). Reports at the end of each term grade every
+//! subject against where the pupil should be by then.
 
 use crate::clock::{self, Days, Shift, Span, Tod};
 use crate::household;
@@ -17,12 +18,75 @@ use crate::jobs;
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
+use worldsim_base::builtin::USE;
 use worldsim_base::rng::Rng;
 use worldsim_base::{Refusal, WorldStart, calendar, decide, life, space};
 use worldsim_engine::{Duration, Ent, Sim, Time};
 
 /// School days a year, and lesson hours a school day, used to pace learning.
 const DAYS_PER_YEAR: f64 = 190.0;
+
+/// On a pupil's schoolbag: their books and exercise books, which homework is done with.
+#[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Default)]
+pub struct Schoolwork {
+    pub pupil: Ent,
+}
+
+/// The kind of schoolbag pupils are given, when the setting defines one.
+const SCHOOLBAG: &str = "society:item/schoolbag";
+
+/// Going to where one's schoolbag is, to do homework.
+const HOMEWORK: &str = "society:homework";
+
+/// Where `who`'s schoolbag is: on them, or at home.
+fn schoolbag(sim: &Sim, who: Ent) -> Option<Ent> {
+    let theirs = |e: &Ent| {
+        e.view(&sim.world)
+            .try_cloned::<&Schoolwork>()
+            .is_some_and(|w| w.pupil == who)
+    };
+    if let Some(b) = worldsim_base::carry::at_hand(sim, who).into_iter().find(theirs) {
+        return Some(b);
+    }
+    let home = household::home_of(sim, who)?;
+    crate::property::dwelling_places(sim, home)
+        .into_iter()
+        .flat_map(|p| things_in(sim, p))
+        .find(theirs)
+}
+
+/// What is in `place`, in containers there too, but not on anyone.
+fn things_in(sim: &Sim, place: Ent) -> Vec<Ent> {
+    let mut out = Vec::new();
+    let mut stack = vec![place];
+    while let Some(c) = stack.pop() {
+        for e in space::contents(sim, c) {
+            if life::is_person(sim, e) || e.view(&sim.world).has(space::Place::id()) {
+                continue;
+            }
+            out.push(e);
+            stack.push(e);
+        }
+    }
+    out
+}
+
+/// Gives a pupil who has none a schoolbag, which they carry.
+pub(crate) fn give_schoolbag(sim: &mut Sim, who: Ent) {
+    let Some(kind) = sim.def(SCHOOLBAG) else {
+        return;
+    };
+    let has = worldsim_base::carry::at_hand(sim, who).into_iter().any(|e| {
+        e.view(&sim.world)
+            .try_cloned::<&Schoolwork>()
+            .is_some_and(|s| s.pupil == who)
+    });
+    if !has {
+        let bag = worldsim_base::matter::spawn_item(sim, kind, who);
+        bag.view(&sim.world).set(Schoolwork { pupil: who });
+        worldsim_base::carry::settle(sim, who);
+    }
+}
 
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct School {
@@ -165,7 +229,7 @@ pub(crate) fn just_before(t: Time) -> Time {
 }
 
 fn attending(sim: &Sim, actor: Ent) -> bool {
-    agency::doing(sim, actor).is_some_and(|d| d.request.action == "society:attend")
+    agency::doing(sim, actor).is_some_and(|d| d.request.kind() == "society:attend")
 }
 
 pub fn in_session(s: &School, t: Time) -> bool {
@@ -381,6 +445,9 @@ pub fn place_child(sim: &mut Sim, who: Ent) {
                     class: c,
                     ..Default::default()
                 });
+                if is_enrolled(sim, who) {
+                    give_schoolbag(sim, who);
+                }
             }
         }
         (None, Some(e)) => {
@@ -499,7 +566,11 @@ fn propose(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
     if let Some((class_e, c, s)) = due_at_school(sim, actor, now) {
         if here == Some(c.room) {
             if in_session(&s, now) {
-                out.push(ActionRequest::new("society:attend").about(class_e));
+                out.push(
+                    ActionRequest::using("society:attend")
+                        .target(c.room)
+                        .about(class_e),
+                );
             }
         } else {
             out.push(
@@ -523,8 +594,25 @@ fn propose(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
     let m = clock::minute_of_day(now);
     if school_day(&s, now) && (16 * 60..19 * 60).contains(&m) && household::at_home(sim, actor) {
         let day = clock::day_start(now).0 / clock::MS_PER_DAY;
-        if let Some(subject) = s.subjects.get(day as usize % s.subjects.len().max(1)) {
-            out.push(ActionRequest::new("society:study").about(*subject));
+        let Some(subject) = s.subjects.get(day as usize % s.subjects.len().max(1)) else {
+            return;
+        };
+        match schoolbag(sim, actor) {
+            Some(bag) if worldsim_base::carry::within_reach(sim, actor, bag) => out.push(
+                ActionRequest::using("society:study")
+                    .target(bag)
+                    .about(*subject),
+            ),
+            Some(bag) => {
+                if let Some(there) = space::place_of(sim, bag).filter(|p| Some(*p) != here) {
+                    out.push(
+                        ActionRequest::new("base:go")
+                            .target(there)
+                            .param("purpose", HOMEWORK),
+                    );
+                }
+            }
+            None => {}
         }
     }
 }
@@ -536,6 +624,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.component::<Enrolled>("society:Enrolled")?;
     sim.component::<Learning>("society:Learning")?;
     sim.component::<Reports>("society:Reports")?;
+    sim.component::<Schoolwork>("society:Schoolwork")?;
     sim.observable::<ReportCard>("society:ReportCard")?;
     sim.observable::<Absent>("society:Absent")?;
     sim.observable::<Graduated>("society:Graduated")?;
@@ -543,12 +632,27 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:attend")
+            .of(USE)
+            .by(&["base:Place"])
+            .when(|sim, actor, room| {
+                enrolment(sim, actor)
+                    .and_then(|e| class(sim, e.class))
+                    .is_some_and(|c| c.room == room)
+            })
             .form(
-                worldsim_base::form::Form::new().refs(worldsim_base::form::Slot::object(
-                    "class",
-                    &["society:Class"],
-                )),
+                worldsim_base::form::Form::new()
+                    .target("in", &["base:Place"])
+                    .refs(
+                        worldsim_base::form::Slot::object("class", &["society:Class"]).optional(),
+                    ),
             )
+            .infer(|sim, actor, req| {
+                if req.refs.is_empty()
+                    && let Some(e) = enrolment(sim, actor)
+                {
+                    req.refs.push(e.class);
+                }
+            })
             .wakeable()
             .clock_bound()
             .validate(validate_attend)
@@ -573,11 +677,20 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:study")
+            .of(USE)
+            .by(&["society:Schoolwork"])
+            .when(|sim, actor, bag| {
+                bag.view(&sim.world)
+                    .try_cloned::<&Schoolwork>()
+                    .is_some_and(|w| w.pupil == actor)
+            })
             .form(
-                worldsim_base::form::Form::new().refs(worldsim_base::form::Slot::object(
-                    "subject",
-                    &["society:Subject"],
-                )),
+                worldsim_base::form::Form::new()
+                    .object("schoolwork", &["society:Schoolwork"])
+                    .refs(worldsim_base::form::Slot::object(
+                        "subject",
+                        &["society:Subject"],
+                    )),
             )
             .wakeable()
             .clock_bound()
@@ -611,9 +724,14 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     decide::add_proposer(sim, propose);
     decide::add_appraiser(sim, |sim, actor, req| {
         let purpose = req.params.get("purpose").and_then(|p| p.as_str());
-        match (req.action.as_str(), purpose) {
+        match (req.kind(), purpose) {
             ("society:attend", _) => 1.4,
             ("base:go", Some("society:school")) => 1.3,
+            // Fetching the schoolbag is worth what the homework is, before the walk.
+            ("base:go", Some(HOMEWORK)) => {
+                let age = life::age_years(sim, actor).unwrap_or(10) as f64;
+                0.45 - (age - 10.0).abs() * 0.01
+            }
             // Homework is done grudgingly, and less the older and busier the pupil.
             ("society:study", _) => {
                 let age = life::age_years(sim, actor).unwrap_or(10) as f64;

@@ -22,6 +22,7 @@ use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
+use worldsim_base::builtin::USE;
 use worldsim_base::life::{self, Name};
 use worldsim_base::matter::{self, Container, Item, Origin};
 use worldsim_base::space;
@@ -1618,6 +1619,10 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("food:cook")
+            .of(USE)
+            .by(&["base:Place"])
+            .here()
+            .when(kitchen::equipped)
             .form(crate::forms::cook())
             .infer(infer_eaters)
             .validate(validate_cook)
@@ -1640,7 +1645,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             .on_interrupt(|sim, actor, _, _| stop_cooking(sim, actor)),
     )?;
     sim.subscribe::<agency::ActionFailed>(|sim, f| {
-        if f.request.action == "food:cook" {
+        if f.request.kind() == "food:cook" {
             stop_cooking(sim, f.actor);
         }
     });
@@ -1648,6 +1653,10 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("food:improvise")
+            .of(USE)
+            .by(&["base:Place"])
+            .here()
+            .when(kitchen::equipped)
             .form(crate::forms::improvise())
             .validate(validate_improvise)
             .duration(|sim, actor, req, _| {
@@ -1672,6 +1681,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("food:write_recipe")
+            .of(USE)
+            .by(&["base:Writable"])
             .form(crate::forms::write_recipe())
             .validate(validate_write)
             .duration(|_, _, req, _| {

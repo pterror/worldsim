@@ -208,7 +208,7 @@ impl Mod for SocialMod {
             act::parse(sim, actor, def, &req.targets, &req.refs, &req.params).map(|_| ())
         });
         agency::add_sexual_classifier(sim, |sim, actor, req| {
-            req.action == "base:speak"
+            req.kind() == "base:speak"
                 && req
                     .params
                     .get("act")
@@ -236,7 +236,10 @@ impl Mod for SocialMod {
         compose::register(sim)?;
         media::register(sim)?;
         for (action, hands) in [
-            ("social:consume", 0.5),
+            ("social:read", 1.0),
+            ("social:watch", 0.0),
+            ("social:listen", 0.0),
+            ("social:play", 1.0),
             ("social:browse", 1.0),
             ("social:post", 2.0),
         ] {

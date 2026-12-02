@@ -273,10 +273,6 @@ id = "verb/serve"
 components."base:Verb" = { action = "food:serve", label = "serve", icon = "mdi:room-service" }
 
 [[def]]
-id = "verb/discard"
-components."base:Verb" = { action = "food:discard", label = "throw away", icon = "mdi:delete" }
-
-[[def]]
 id = "verb/write_recipe"
 components."base:Verb" = { action = "food:write_recipe", label = "write a recipe", icon = "mdi:notebook-edit" }
 

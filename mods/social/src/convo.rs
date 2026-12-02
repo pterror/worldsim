@@ -102,6 +102,35 @@ pub struct Conversation {
     pub expects: Vec<Expect>,
     #[serde(default)]
     pub end_event: EventId,
+    /// Everything said in it, once each, for as long as it lasts (the log keeps only the last turns).
+    #[serde(default)]
+    pub said: Vec<Saying>,
+}
+
+/// What someone said to whom: the act and its content, without the manner of saying it or what prompted it.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Saying {
+    pub speaker: Ent,
+    pub to: Vec<Ent>,
+    pub refs: Vec<Ent>,
+    pub params: Value,
+}
+
+impl Saying {
+    pub fn new(speaker: Ent, to: &[Ent], refs: &[Ent], params: &Value) -> Self {
+        let mut params = params.clone();
+        if let Value::Object(m) = &mut params {
+            for k in ["purpose", "reply_to", "re", "re_marked", "key", "cue", "intensity"] {
+                m.remove(k);
+            }
+        }
+        Saying {
+            speaker,
+            to: to.to_vec(),
+            refs: refs.to_vec(),
+            params,
+        }
+    }
 }
 
 impl Conversation {
@@ -333,6 +362,10 @@ pub fn record(
     let now = sim.now();
     for t in topics {
         conv.touch_topic(*t, 1.0, now);
+    }
+    let saying = Saying::new(turn.speaker, &turn.to, &turn.refs, &turn.params);
+    if !conv.said.contains(&saying) {
+        conv.said.push(saying);
     }
     conv.log.push(turn);
     if conv.log.len() > LOG_LEN {

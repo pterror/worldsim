@@ -15,6 +15,23 @@ use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
 use worldsim_base::{Refusal, decide, life, space};
 use worldsim_engine::{Duration, Ent, Sim};
 
+/// Things one can write in (a notebook, a phone's notes): base's vocabulary.
+const WRITABLE: &str = "base:Writable";
+
+/// Something `actor` could write in: on them, or where they are.
+fn to_write_in(sim: &Sim, actor: Ent) -> Option<Ent> {
+    let id = sim.names.id(WRITABLE)?;
+    let writable = |e: &Ent| {
+        e.view(&sim.world)
+            .has(worldsim_engine::flecs_ecs::prelude::Entity::new(id))
+    };
+    let here = space::place_of(sim, actor)?;
+    worldsim_base::carry::at_hand(sim, actor)
+        .into_iter()
+        .chain(space::contents(sim, here))
+        .find(|e| writable(e) && worldsim_base::access::permitted(sim, actor, *e))
+}
+
 fn has_mind(sim: &Sim, actor: Ent) -> Result<(), Refusal> {
     if minds(sim).people.contains_key(&actor) {
         Ok(())
@@ -72,7 +89,7 @@ fn appraise(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
     let grief = h.grief_level(now);
     let lonely = crate::routine::loneliness(mind, now);
     let anxiety = h.anxiety(&p, now);
-    let score = match req.action.as_str() {
+    let score = match req.kind() {
         "mind:cry" => emo(Emotion::Sadness) * 1.6 - 0.6 - 0.15 * others_present(sim, actor) as f32,
         "mind:compose" => {
             emo(Emotion::Anger).max(emo(Emotion::Fear)).max(anxiety) * 1.2 - 0.45
@@ -136,6 +153,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("mind:cry")
+            .of(worldsim_base::builtin::USE)
+            .by_actor()
             .form(worldsim_base::form::Form::new())
             .validate(|sim, actor, _| has_mind(sim, actor))
             .duration(|_, _, _, _| Duration::mins(8))
@@ -154,7 +173,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("mind:compose")
-            .form(worldsim_base::form::Form::new())
+            .of(worldsim_base::builtin::USE)
+            .by(&[WRITABLE])
+            .form(worldsim_base::form::Form::new().object("something to write in", &[WRITABLE]))
             .wakeable()
             .validate(|sim, actor, _| has_mind(sim, actor))
             .duration(|_, _, _, _| Duration::mins(5))
@@ -178,6 +199,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("mind:reminisce")
+            .of(worldsim_base::builtin::USE)
+            .by_actor()
             .form(
                 worldsim_base::form::Form::new().refs(
                     worldsim_base::form::Slot::new("about", &[])
@@ -206,15 +229,15 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         };
         let now = now_min(sim);
         if m.affect.emotion(Emotion::Sadness, now) >= 0.5 {
-            out.push(ActionRequest::new("mind:cry"));
+            out.push(ActionRequest::using("mind:cry"));
         }
-        if m.affect.emotion(Emotion::Anger, now) >= 0.45
+        let upset = m.affect.emotion(Emotion::Anger, now) >= 0.45
             || m.affect.emotion(Emotion::Fear, now) >= 0.45
-            || m.health.anxiety(&m.personality, now) >= 0.55
-        {
-            out.push(ActionRequest::new("mind:compose"));
+            || m.health.anxiety(&m.personality, now) >= 0.55;
+        if upset && let Some(w) = to_write_in(sim, actor) {
+            out.push(ActionRequest::using("mind:compose").target(w));
         }
-        let mut r = ActionRequest::new("mind:reminisce");
+        let mut r = ActionRequest::using("mind:reminisce");
         if let Some(g) = m
             .health
             .grief

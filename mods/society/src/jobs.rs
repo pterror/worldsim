@@ -17,6 +17,7 @@ use crate::{Economy, business, school};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
+use worldsim_base::builtin::USE;
 use worldsim_base::{Refusal, decide, life, space};
 use worldsim_engine::{Duration, Ent, Sim, Time};
 
@@ -133,6 +134,38 @@ pub fn vacancies(sim: &Sim, pos: Ent) -> u32 {
         .saturating_sub(holders(sim, pos).len() as u32 + coarse::jobs_held(sim, pos))
 }
 
+/// The position `who` holds at workplace `place`, if any.
+pub fn held_at(sim: &Sim, who: Ent, place: Ent) -> Option<Ent> {
+    jobs(sim, who)
+        .into_iter()
+        .map(|e| e.position)
+        .find(|p| position(sim, *p).is_some_and(|x| x.workplace == place))
+}
+
+/// The positions open at workplace `place` that `who` could apply for.
+fn open_at(sim: &Sim, who: Ent, place: Ent) -> Vec<Ent> {
+    let age = life::age_years(sim, who).unwrap_or(0);
+    all_positions(sim)
+        .into_iter()
+        .filter(|(pe, p)| {
+            p.workplace == place
+                && p.min_age <= age
+                && !holds(sim, who, *pe)
+                && vacancies(sim, *pe) > 0
+        })
+        .map(|(pe, _)| pe)
+        .collect()
+}
+
+/// The position a request at a workplace is about: the one it names, or else `pick`'s.
+fn infer_position(req: &mut ActionRequest, pick: Option<Ent>) {
+    if req.refs.is_empty()
+        && let Some(p) = pick
+    {
+        req.refs.push(p);
+    }
+}
+
 pub fn all_positions(sim: &Sim) -> Vec<(Ent, Position)> {
     let mut out = Vec::new();
     sim.world
@@ -206,7 +239,7 @@ pub fn duty_covered(sim: &Sim, employer: Ent, duty: &str, place: Option<Ent>) ->
     let mut working = false;
     sim.world.each_entity::<&agency::Doing>(|_, d| {
         working = working
-            || d.request.action == "society:work"
+            || d.request.kind() == "society:work"
                 && d.request
                     .refs
                     .first()
@@ -243,6 +276,12 @@ fn validate_work(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refus
     let [pos] = req.refs.as_slice() else {
         return Err(Refusal::new("base:bad_request", "expects refs [position]"));
     };
+    if position(sim, *pos).is_none_or(|p| req.targets.first() != Some(&p.workplace)) {
+        return Err(Refusal::new(
+            "society:not_employed",
+            life::display_name(sim, *pos),
+        ));
+    }
     let emp = jobs(sim, actor)
         .into_iter()
         .find(|e| e.position == *pos)
@@ -260,7 +299,7 @@ fn validate_work(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refus
         return Err(Refusal::new("society:on_leave", "on leave"));
     }
     let soon = clock::next_start(&p.shifts, now).is_some_and(|s| s.since(now) <= LEAD);
-    let ending = agency::doing(sim, actor).is_some_and(|d| d.request.action == "society:work")
+    let ending = agency::doing(sim, actor).is_some_and(|d| d.request.kind() == "society:work")
         && clock::running(&p.shifts, crate::school::just_before(now)).is_some();
     if clock::running(&p.shifts, now).is_none() && !soon && !ending {
         return Err(Refusal::new("society:off_shift", "not a shift"));
@@ -395,7 +434,11 @@ fn propose(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
     let here = space::place_of(sim, actor);
     if let Some((pos, p, _)) = due_at_work(sim, actor, now) {
         if here == Some(p.workplace) {
-            out.push(ActionRequest::new("society:work").about(pos));
+            out.push(
+                ActionRequest::using("society:work")
+                    .target(p.workplace)
+                    .about(pos),
+            );
         } else {
             out.push(
                 ActionRequest::new("base:go")
@@ -415,7 +458,11 @@ fn propose(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
         });
         if let Some((pe, p)) = open {
             if here == Some(p.workplace) {
-                out.push(ActionRequest::new("society:apply").about(pe));
+                out.push(
+                    ActionRequest::using("society:apply")
+                        .target(p.workplace)
+                        .about(pe),
+                );
             } else {
                 out.push(
                     ActionRequest::new("base:go")
@@ -436,10 +483,18 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:work")
+            .of(USE)
+            .by(&["base:Place"])
+            .when(|sim, actor, place| held_at(sim, actor, place).is_some())
             .form(
                 worldsim_base::form::Form::new()
-                    .refs(worldsim_base::form::Slot::new("as", &["society:Position"])),
+                    .target("at", &["base:Place"])
+                    .refs(worldsim_base::form::Slot::new("as", &["society:Position"]).optional()),
             )
+            .infer(|sim, actor, req| {
+                let held = req.targets.first().and_then(|w| held_at(sim, actor, *w));
+                infer_position(req, held);
+            })
             .wakeable()
             .clock_bound()
             .validate(validate_work)
@@ -464,17 +519,35 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:apply")
+            .of(USE)
+            .by(&["base:Place"])
+            .when(|sim, _, place| {
+                all_positions(sim)
+                    .iter()
+                    .any(|(pe, p)| p.workplace == place && vacancies(sim, *pe) > 0)
+            })
             .form(
                 worldsim_base::form::Form::new()
-                    .refs(worldsim_base::form::Slot::new("for", &["society:Position"])),
+                    .target("at", &["base:Place"])
+                    .refs(worldsim_base::form::Slot::new("for", &["society:Position"]).optional()),
             )
+            .infer(|sim, actor, req| {
+                let open = req
+                    .targets
+                    .first()
+                    .and_then(|w| open_at(sim, actor, *w).first().copied());
+                infer_position(req, open);
+            })
             .validate(|sim, actor, req| {
                 let [pos] = req.refs.as_slice() else {
-                    return Err(Refusal::new("base:bad_request", "expects refs [position]"));
+                    return Err(Refusal::new("society:no_vacancy", "no job open here"));
                 };
                 let p = position(sim, *pos).ok_or_else(|| {
                     Refusal::new("society:no_such_job", life::display_name(sim, *pos))
                 })?;
+                if req.targets.first() != Some(&p.workplace) {
+                    return Err(Refusal::new("society:no_such_job", p.title));
+                }
                 if holds(sim, actor, *pos) {
                     return Err(Refusal::new("society:already_employed", p.title));
                 }
@@ -505,12 +578,25 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("society:quit")
+            .of(USE)
+            .by(&["base:Place"])
+            .when(|sim, actor, place| held_at(sim, actor, place).is_some())
             .form(
                 worldsim_base::form::Form::new()
-                    .refs(worldsim_base::form::Slot::new("as", &["society:Position"])),
+                    .target("at", &["base:Place"])
+                    .refs(worldsim_base::form::Slot::new("as", &["society:Position"]).optional()),
             )
+            .infer(|sim, actor, req| {
+                let held = req.targets.first().and_then(|w| held_at(sim, actor, *w));
+                infer_position(req, held);
+            })
             .validate(|sim, actor, req| match req.refs.as_slice() {
-                [pos] if holds(sim, actor, *pos) => Ok(()),
+                [pos]
+                    if holds(sim, actor, *pos)
+                        && space::place_of(sim, actor) == req.targets.first().copied() =>
+                {
+                    Ok(())
+                }
                 _ => Err(Refusal::new(
                     "society:not_employed",
                     "expects refs [position held]",
@@ -527,7 +613,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     // Work comes first during a shift; only a pressing need outweighs it.
     decide::add_appraiser(sim, |_, _, req| {
         let purpose = req.params.get("purpose").and_then(|p| p.as_str());
-        match (req.action.as_str(), purpose) {
+        match (req.kind(), purpose) {
             ("society:work", _) => 1.4,
             ("base:go", Some("society:work")) => 1.3,
             ("society:apply", _) => 0.7,

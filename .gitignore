@@ -4,3 +4,4 @@ target/
 # Nix
 result
 .direnv/
+world.save

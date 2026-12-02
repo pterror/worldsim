@@ -12,3 +12,11 @@ components."mind:Reaction" = { action = "food:cook", actor = { emotion = "joy", 
 [[def]]
 id = "reaction/serve"
 components."mind:Reaction" = { action = "food:serve", target = { emotion = "affection", intensity = 0.15 }, social = true }
+
+# Associations the culture shares about eating.
+
+[[def]]
+id = "links/everyday"
+components."mind:Links".list = [
+  { a = "food:eat", b = "mind:smell/food", w = 0.3 },
+]

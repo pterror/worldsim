@@ -32,6 +32,15 @@ pub fn reachable(sim: &Sim, actor: Ent, item: Ent) -> bool {
 }
 
 /// Everything in `place` at any depth, not inside people or nested places.
+/// Whether `place` is somewhere to cook: a kitchen, or a place with kitchen things in it (a flat that is
+/// one room). For [`worldsim_base::agency::ActionDef::when`]: `(sim, actor, place)`.
+pub fn equipped(sim: &Sim, _actor: Ent, place: Ent) -> bool {
+    place.view(&sim.world).has(crate::person::Kitchen::id())
+        || space::contents(sim, place)
+            .into_iter()
+            .any(|e| e.view(&sim.world).has(crate::kind::Tool::id()))
+}
+
 pub fn things_in(sim: &Sim, place: Ent) -> Vec<Ent> {
     let mut out = Vec::new();
     let mut stack = vec![place];

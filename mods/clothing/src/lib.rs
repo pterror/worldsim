@@ -196,7 +196,6 @@ impl Mod for ClothingMod {
             ("clothing:pierce", 2.0),
             ("clothing:wash", 2.0),
             ("clothing:dry", 2.0),
-            ("clothing:put_away", 1.0),
             ("clothing:hand_wash", 2.0),
             ("clothing:mend", 2.0),
         ] {
@@ -225,7 +224,7 @@ impl Mod for ClothingMod {
 
         // A hem too narrow to stride in shortens the step.
         agency::add_pace(sim, |sim, actor, req| {
-            if req.action != "base:go" {
+            if req.kind() != "base:go" {
                 return 1.0;
             }
             let narrow = wear::fit_of(sim, actor)

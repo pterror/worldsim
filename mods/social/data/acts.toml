@@ -24,7 +24,7 @@ components."base:Form" = { params = [
 id = "act/assert"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 4.0 }
-components."social:ActForce" = { force = "assert" }
+components."social:ActForce" = { force = "assert", needs = ["prop", "quality", "item", "expr", "about"], missing = "Say what?" }
 
 [[def]]
 id = "act/greet"
@@ -42,61 +42,61 @@ components."social:ActForce" = { force = "farewell" }
 id = "act/ask"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 3.0 }
-components."social:ActForce" = { force = "ask" }
+components."social:ActForce" = { force = "ask", needs = ["prop", "about", "item", "quality", "deed", "re"], missing = "Ask what?" }
 
 [[def]]
 id = "act/request"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 3.0 }
-components."social:ActForce" = { force = "request" }
+components."social:ActForce" = { force = "request", needs = ["deed"], missing = "Ask them to do what?" }
 
 [[def]]
 id = "act/propose"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 3.0 }
-components."social:ActForce" = { force = "propose" }
+components."social:ActForce" = { force = "propose", needs = ["deed"], missing = "Suggest doing what?" }
 
 [[def]]
 id = "act/offer"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 3.0 }
-components."social:ActForce" = { force = "offer" }
+components."social:ActForce" = { force = "offer", needs = ["deed", "item", "about"], missing = "Offer what?" }
 
 [[def]]
 id = "act/promise"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 3.0 }
-components."social:ActForce" = { force = "promise" }
+components."social:ActForce" = { force = "promise", needs = ["deed", "prop"], missing = "Promise what?" }
 
 [[def]]
 id = "act/threaten"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 3.0 }
-components."social:ActForce" = { force = "threaten" }
+components."social:ActForce" = { force = "threaten", needs = ["deed", "prop", "about"], missing = "Threaten what?" }
 
 [[def]]
 id = "act/accept"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 1.5 }
-components."social:ActForce" = { force = "accept" }
+components."social:ActForce" = { force = "accept", needs = ["re", "deed"], missing = "Accept what? Nothing has been offered or asked." }
 
 [[def]]
 id = "act/refuse"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 1.5 }
-components."social:ActForce" = { force = "refuse" }
+components."social:ActForce" = { force = "refuse", needs = ["re", "deed"], missing = "Refuse what? Nothing has been offered or asked." }
 
 [[def]]
 id = "act/agree"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 1.0 }
-components."social:ActForce" = { force = "agree" }
+components."social:ActForce" = { force = "agree", needs = ["re", "prop"], missing = "Agree with what?" }
 
 [[def]]
 id = "act/disagree"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 2.0 }
-components."social:ActForce" = { force = "disagree" }
+components."social:ActForce" = { force = "disagree", needs = ["re", "prop"], missing = "Disagree with what?" }
 
 [[def]]
 id = "act/thank"
@@ -114,25 +114,25 @@ components."social:ActForce" = { force = "apologize" }
 id = "act/compliment"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 3.0 }
-components."social:ActForce" = { force = "compliment" }
+components."social:ActForce" = { force = "compliment", needs = ["quality", "about", "item", "prop"], missing = "Compliment what?" }
 
 [[def]]
 id = "act/insult"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 2.5 }
-components."social:ActForce" = { force = "insult" }
+components."social:ActForce" = { force = "insult", needs = ["quality", "about", "expr", "prop"], missing = "Insult them how?" }
 
 [[def]]
 id = "act/joke"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 6.0 }
-components."social:ActForce" = { force = "joke" }
+components."social:ActForce" = { force = "joke", needs = ["about", "prop", "item", "expr", "re"], missing = "Joke about what?" }
 
 [[def]]
 id = "act/react"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 1.0 }
-components."social:ActForce" = { force = "react" }
+components."social:ActForce" = { force = "react", needs = ["re", "expr"], missing = "React to what?" }
 
 [[def]]
 id = "act/backchannel"
@@ -156,19 +156,19 @@ components."social:ActForce" = { force = "comfort" }
 id = "act/complain"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 4.0 }
-components."social:ActForce" = { force = "complain" }
+components."social:ActForce" = { force = "complain", needs = ["about", "prop", "quality", "re"], missing = "Complain about what?" }
 
 [[def]]
 id = "act/recommend"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 4.0 }
-components."social:ActForce" = { force = "recommend" }
+components."social:ActForce" = { force = "recommend", needs = ["item", "about"], missing = "Recommend what?" }
 
 [[def]]
 id = "act/quote"
 is_a = "act/_content"
 components."base:SpeechAct" = { seconds = 2.0 }
-components."social:ActForce" = { force = "quote" }
+components."social:ActForce" = { force = "quote", needs = ["item", "expr"], missing = "Quote what?" }
 
 [[def]]
 id = "act/call"

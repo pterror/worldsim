@@ -168,7 +168,7 @@ fn run(roots: &[PathBuf], opts: &RunOpts) -> anyhow::Result<()> {
     let tally: Rc<RefCell<BTreeMap<String, u64>>> = Default::default();
     let t = tally.clone();
     sim.subscribe::<agency::ActionCompleted>(move |_, s| {
-        *t.borrow_mut().entry(s.request.action.clone()).or_default() += 1
+        *t.borrow_mut().entry(s.request.kind().to_string()).or_default() += 1
     });
     let t = tally.clone();
     sim.subscribe::<Uttered>(move |_, u| *t.borrow_mut().entry(u.act.clone()).or_default() += 1);
@@ -233,7 +233,7 @@ fn run(roots: &[PathBuf], opts: &RunOpts) -> anyhow::Result<()> {
             .map(|pl| life::display_name(&sim, pl))
             .unwrap_or_default();
         let doing = worldsim_base::agency::doing(&sim, p)
-            .map(|d| d.request.action)
+            .map(|d| d.request.kind().to_string())
             .unwrap_or_else(|| "idle".into());
         println!(
             "  {:<18} age {:>2}  {:<32} {}",

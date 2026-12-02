@@ -155,7 +155,7 @@ pub struct Consumed {
 }
 
 /// How much food energy (kcal) one unit of a kind provides, for deciding what counts as groceries. The
-/// food area may install its own reading; by default it is `needs:Food`.
+/// food area installs it; until it does, nothing is food.
 type KcalOf = Rc<dyn Fn(&Sim, Ent) -> Option<f64>>;
 
 pub struct FoodValue(pub KcalOf);
@@ -203,12 +203,6 @@ pub fn write_off(sim: &mut Sim, owner: Ent, items: Vec<Ent>) {
 /// kcal in one unit of `kind_or_item`, if it is food.
 pub fn kcal(sim: &Sim, e: Ent) -> Option<f64> {
     (sim.res::<FoodValue>().0)(sim, e).filter(|k| *k > 0.0)
-}
-
-fn needs_food(sim: &Sim, e: Ent) -> Option<f64> {
-    sim.names
-        .get_json(&sim.world, e.into(), "needs:Food")
-        .and_then(|v| v.get("kcal").and_then(|k| k.as_f64()))
 }
 
 pub fn business(sim: &Sim, b: Ent) -> Option<Business> {
@@ -718,7 +712,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.observable::<Purchased>("society:Purchased")?;
     sim.observable::<Consumed>("society:Consumed")?;
     sim.observable::<WrittenOff>("society:WrittenOff")?;
-    sim.insert_res(FoodValue(Rc::new(needs_food)));
+    sim.insert_res(FoodValue(Rc::new(|_, _| None)));
 
     agency::define(
         sim,
@@ -735,63 +729,41 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             }),
     )?;
 
-    // Putting the shopping away: groceries (unless another mod plans them) into the home's larders, supplies
-    // where they are kept.
-    agency::define(
-        sim,
-        ActionDef::new("society:put_away")
-            .form(worldsim_base::form::Form::new())
-            .validate(|sim, actor, _| {
-                let home = household::home_of(sim, actor)
-                    .ok_or_else(|| Refusal::new("society:homeless", "no home"))?;
-                if !household::at_home(sim, actor) {
-                    return Err(Refusal::new(
-                        "base:out_of_reach",
-                        life::display_name(sim, home),
-                    ));
-                }
-                if to_put_away(sim, actor).is_empty() {
-                    return Err(Refusal::new("base:not_held", "nothing to put away"));
-                }
-                Ok(())
-            })
-            .duration(|sim, actor, _, _| {
-                Duration::secs(30 + 5 * to_put_away(sim, actor).len() as u64)
-            })
-            .effect(|sim, actor, _, _| {
-                let Some(home) = household::home_of(sim, actor) else {
-                    return Step::Done;
-                };
-                let larders = larders(sim, home);
-                let places = property::dwelling_places(sim, home);
-                for (item, store) in to_put_away(sim, actor) {
-                    let kept = (!store.is_none()
-                        && sim.is_alive(store)
-                        && space::place_of(sim, store).is_some_and(|p| places.contains(&p)))
-                    .then_some(store);
-                    let fits = || {
-                        larders.iter().copied().find(|l| {
-                            let cap = l
-                                .view(&sim.world)
-                                .try_cloned::<&matter::Container>()
-                                .map(|c| c.capacity_ul)
-                                .unwrap_or(0);
-                            let used: i64 = space::contents(sim, *l)
-                                .iter()
-                                .map(|e| matter::volume_ul(sim, *e))
-                                .sum();
-                            used + matter::volume_ul(sim, item) <= cap
-                        })
-                    };
-                    let into = kept.or_else(fits).or_else(|| space::place_of(sim, actor));
-                    if let Some(into) = into {
-                        space::put_in(sim, item, into);
-                    }
-                }
-                Step::Done
-            }),
-    )?;
     Ok(())
+}
+
+/// Where `actor` puts away the shopping they carry at home, one thing at a time: groceries (unless another
+/// mod plans them) into the home's larders, supplies where they are kept. Each thing with where it goes.
+pub fn put_away(sim: &Sim, actor: Ent) -> Vec<(Ent, Ent)> {
+    let Some(home) = household::home_of(sim, actor) else {
+        return Vec::new();
+    };
+    let larders = larders(sim, home);
+    let places = property::dwelling_places(sim, home);
+    to_put_away(sim, actor)
+        .into_iter()
+        .filter_map(|(item, store)| {
+            let kept = (!store.is_none()
+                && sim.is_alive(store)
+                && space::place_of(sim, store).is_some_and(|p| places.contains(&p)))
+            .then_some(store);
+            let fits = || {
+                larders.iter().copied().find(|l| {
+                    let cap = l
+                        .view(&sim.world)
+                        .try_cloned::<&matter::Container>()
+                        .map(|c| c.capacity_ul)
+                        .unwrap_or(0);
+                    let used: i64 = space::contents(sim, *l)
+                        .iter()
+                        .map(|e| matter::volume_ul(sim, *e))
+                        .sum();
+                    used + matter::volume_ul(sim, item) <= cap
+                })
+            };
+            kept.or_else(fits).map(|into| (item, into))
+        })
+        .collect()
 }
 
 /// What `actor` would put away at home, each with where it is kept (none: a larder).

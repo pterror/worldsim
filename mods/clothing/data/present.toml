@@ -179,10 +179,6 @@ id = "verb/look"
 components."base:Verb" = { action = "clothing:look", label = "look at", icon = "mdi:eye" }
 
 [[def]]
-id = "verb/put_away"
-components."base:Verb" = { action = "clothing:put_away", label = "put clothes away", icon = "mdi:wardrobe" }
-
-[[def]]
 id = "verb/wash"
 components."base:Verb" = { action = "clothing:wash", label = "do the laundry", icon = "mdi:washing-machine" }
 
@@ -295,3 +291,7 @@ components."base:Reason" = { code = "clothing:not_for_piercing", say = "That isn
 [[def]]
 id = "reason/not_garment"
 components."base:Reason" = { code = "clothing:not_garment", say = "That isn't something you wear." }
+
+[[def]]
+id = "reason/no_underwear"
+components."base:Reason" = { code = "clothing:no_underwear", say = "A pad needs knickers on to stay in place." }

@@ -21,8 +21,7 @@ use crate::measure::{Bump, interp};
 use crate::{Condition, Reproductive, Soiled, getter, items_near, role};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
-use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
-use worldsim_base::form::Form;
+use worldsim_base::agency::{self, ActionRequest};
 use worldsim_base::population::{Member, NamePool};
 use worldsim_base::{PersonSpec, Refusal, calendar, decide, life, space, spawn_person};
 use worldsim_engine::{Duration, Ent, EventId, EventKind, Sim, Time};
@@ -39,10 +38,128 @@ pub struct OffspringPlan {
     pub weight: f64,
 }
 
-/// Something that absorbs menstrual flow, on item kinds: hours of protection per use.
+/// Something that absorbs menstrual flow, on item kinds: how many hours one lasts once in place, and whether
+/// it goes inside (a tampon, put into the vagina with `base:put`) or is worn in underwear (a pad, put on
+/// through the area that dresses people: [`check_pad`], [`wear_pad`], [`remove_pad`]).
 #[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Default)]
 pub struct MenstrualProduct {
     pub hours: f32,
+    #[serde(default)]
+    pub inside: bool,
+}
+
+/// On a menstrual product in place: whose it is and since when. A pad with it is worn (a placement); a
+/// tampon is carried inside the body as anything put there is.
+#[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Default)]
+pub struct Absorbing {
+    pub by: Ent,
+    #[serde(with = "calendar::serde_time")]
+    pub since: Time,
+}
+
+fn product(sim: &Sim, item: Ent) -> Option<MenstrualProduct> {
+    sim.is_alive(item)
+        .then(|| item.view(&sim.world).try_cloned::<&MenstrualProduct>())?
+}
+
+fn absorbing(sim: &Sim, item: Ent) -> Option<Absorbing> {
+    sim.is_alive(item)
+        .then(|| item.view(&sim.world).try_cloned::<&Absorbing>())?
+}
+
+/// Menstrual products in place on or in `who`, each with whether it still absorbs.
+fn in_place(sim: &Sim, who: Ent) -> Vec<(Ent, bool)> {
+    let now = sim.now();
+    space::contents(sim, who)
+        .into_iter()
+        .filter_map(|e| {
+            let a = absorbing(sim, e).filter(|a| a.by == who)?;
+            let p = product(sim, e)?;
+            Some((e, a.since + crate::from_hours(p.hours as f64) > now))
+        })
+        .collect()
+}
+
+/// Whether a menstrual product in place on `who` still absorbs.
+pub fn protected(sim: &Sim, who: Ent) -> bool {
+    in_place(sim, who).iter().any(|(_, fresh)| *fresh)
+}
+
+/// Whether `who` has a period and nothing in place that still absorbs it.
+pub fn needs_protection(sim: &Sim, who: Ent) -> bool {
+    menstruating(sim, who) && !protected(sim, who)
+}
+
+/// Menstrual products in place on `who` that have done their time.
+pub fn spent(sim: &Sim, who: Ent) -> Vec<Ent> {
+    in_place(sim, who)
+        .into_iter()
+        .filter(|(_, fresh)| !fresh)
+        .map(|(e, _)| e)
+        .collect()
+}
+
+/// Whether `item` is a pad: a menstrual product worn in underwear.
+pub fn is_pad(sim: &Sim, item: Ent) -> bool {
+    product(sim, item).is_some_and(|p| !p.inside)
+}
+
+/// Whom a pad is worn by.
+pub fn pad_worn_by(sim: &Sim, item: Ent) -> Option<Ent> {
+    absorbing(sim, item)
+        .filter(|_| is_pad(sim, item))
+        .map(|a| a.by)
+}
+
+/// Whether `actor` can put pad `item` in place on `who`: only on oneself, and only once. Whether there is
+/// underwear to hold it is for the area that knows what someone wears.
+pub fn check_pad(sim: &Sim, actor: Ent, who: Ent, item: Ent) -> Result<(), Refusal> {
+    if !is_pad(sim, item) {
+        return Err(Refusal::new(
+            "body:not_a_pad",
+            life::display_name(sim, item),
+        ));
+    }
+    if who != actor {
+        return Err(Refusal::new("body:only_oneself", life::display_name(sim, who)));
+    }
+    if absorbing(sim, item).is_some() {
+        return Err(Refusal::new("body:used", life::display_name(sim, item)));
+    }
+    if !crate::reachable(sim, actor, item) {
+        return Err(Refusal::new(
+            "base:out_of_reach",
+            life::display_name(sim, item),
+        ));
+    }
+    if vagina(sim, who).is_none() {
+        return Err(Refusal::new("body:anatomy", "vulva"));
+    }
+    Ok(())
+}
+
+/// The part of `who`'s body with a vagina, if they have one.
+fn vagina(sim: &Sim, who: Ent) -> Option<Ent> {
+    let body = who
+        .view(&sim.world)
+        .try_cloned::<&worldsim_base::body::Body>()?;
+    body.parts.into_iter().find(|p| {
+        worldsim_base::carry::cavity_of(sim, *p).is_some_and(|(_, c)| c.feature == "vagina")
+    })
+}
+
+pub fn wear_pad(sim: &mut Sim, who: Ent, item: Ent) {
+    let since = sim.now();
+    item.view(&sim.world).set(Absorbing { by: who, since });
+    space::put_in(sim, item, who);
+    crate::basics::mark_hands(sim, who);
+}
+
+/// Takes off a pad. A pad that has been worn is thrown away.
+pub fn remove_pad(sim: &mut Sim, item: Ent) {
+    if pad_worn_by(sim, item).is_some() {
+        sim.delete(item);
+    }
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -86,9 +203,7 @@ pub struct Cycle {
     /// Cycling is paused until then (after birth, while breastfeeding).
     #[serde(with = "calendar::serde_time")]
     pub paused_until: Time,
-    /// Menstrual product in place until then.
-    #[serde(with = "calendar::serde_time")]
-    pub protected_until: Time,
+
     #[serde(with = "calendar::serde_time")]
     pub soil_at: Time,
     /// How bad this person's period cramps are: 0 to 1.
@@ -644,7 +759,7 @@ fn cycle_tick(sim: &mut Sim, who: Ent) {
             c = after;
         }
         if now < c.menses_end && now >= c.soil_at {
-            if now >= c.protected_until {
+            if !protected(sim, who) {
                 sim.emit(Soiled {
                     who,
                     what: "menstrual_blood".into(),
@@ -1056,7 +1171,7 @@ pub(crate) fn allowed_in_labor(sim: &Sim, who: Ent, req: &ActionRequest) -> bool
         .and_then(|p| p.labor)
         .map(|l| l.stage)
         .unwrap_or(0);
-    match req.action.as_str() {
+    match req.kind() {
         "base:wait" | "base:speak" => true,
         "base:go" | "body:pee" | "body:poop" | "body:consume" | "body:wash" => stage <= 1,
         _ => stage == 0,
@@ -1364,6 +1479,7 @@ pub(crate) struct Kinds {
 pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.component::<Offspring>("body:Offspring")?;
     sim.component::<MenstrualProduct>("body:MenstrualProduct")?;
+    sim.component::<Absorbing>("body:Absorbing")?;
     sim.world
         .component::<Offspring>()
         .add_trait::<(flecs::OnInstantiate, flecs::Inherit)>();
@@ -1413,57 +1529,67 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     let adult_kind = sim.on_event("body:adulthood", |sim, ev| adult(sim, ev.subject))?;
     sim.insert_res(AdultKind(adult_kind));
 
-    agency::define(
-        sim,
-        ActionDef::new("body:use_menstrual_product")
-            .form(Form::new().object("product", &["body:MenstrualProduct"]))
-            .validate(|sim, actor, req| {
-                let [item] = req.targets.as_slice() else {
-                    return Err(Refusal::new("base:bad_request", "expects [product]"));
-                };
-                if item
-                    .view(&sim.world)
-                    .try_cloned::<&MenstrualProduct>()
-                    .is_none()
-                    || !crate::reachable(sim, actor, *item)
-                {
-                    return Err(Refusal::new(
-                        "body:not_a_menstrual_product",
-                        life::display_name(sim, *item),
-                    ));
-                }
-                Ok(())
-            })
-            .duration(|_, _, _, _| Duration::mins(3))
-            .effect(|sim, actor, req, _| {
-                let item = req.targets[0];
-                let hours = item
-                    .view(&sim.world)
-                    .try_cloned::<&MenstrualProduct>()
-                    .map(|m| m.hours)
-                    .unwrap_or(4.0);
-                crate::injury::use_up(sim, item);
-                if let Some(mut c) = cycle(sim, actor) {
-                    c.protected_until = sim.now() + crate::from_hours(hours as f64);
-                    actor.view(&sim.world).set(c);
-                }
-                crate::basics::mark_hands(sim, actor);
-                Step::Done
-            }),
-    )?;
-    decide::add_proposer(sim, |sim, who, out| {
-        if !menstruating(sim, who) || cycle(sim, who).is_none_or(|c| c.protected_until > sim.now())
-        {
+    // A tampon put into a vagina is in place from then; one taken out is thrown away.
+    sim.subscribe::<agency::ActionCompleted>(|sim, s| {
+        let Some(&item) = s.request.targets.first() else {
+            return;
+        };
+        if !product(sim, item).is_some_and(|p| p.inside) {
             return;
         }
-        if let Some(item) =
-            items_near(sim, who, |e| e.view(&sim.world).has(MenstrualProduct::id())).first()
-        {
-            out.push(ActionRequest::new("body:use_menstrual_product").target(*item));
+        match s.request.kind() {
+            "base:put" => {
+                if let Some((owner, _)) = s
+                    .request
+                    .targets
+                    .get(1)
+                    .and_then(|e| worldsim_base::carry::cavity_of(sim, *e))
+                {
+                    let since = sim.now();
+                    item.view(&sim.world).set(Absorbing { by: owner, since });
+                    crate::basics::mark_hands(sim, s.actor);
+                }
+            }
+            "base:take" if absorbing(sim, item).is_some() => sim.delete(item),
+            _ => {}
+        }
+    });
+    worldsim_base::carry::add_placement(sim, |sim, e| pad_worn_by(sim, e).is_some());
+    // Changing a tampon: the spent one out, a fresh one in. Pads are worn through the area that dresses
+    // people, which reads `needs_protection` and `spent`.
+    decide::add_proposer(sim, |sim, who, out| {
+        if !menstruating(sim, who) {
+            return;
+        }
+        for e in spent(sim, who) {
+            if product(sim, e).is_some_and(|p| p.inside) {
+                out.push(
+                    ActionRequest::new("base:take")
+                        .target(e)
+                        .param("purpose", PERIOD),
+                );
+            }
+        }
+        if !needs_protection(sim, who) {
+            return;
+        }
+        let Some(vulva) = vagina(sim, who) else {
+            return;
+        };
+        let fresh = items_near(sim, who, |e| {
+            product(sim, e).is_some_and(|p| p.inside) && absorbing(sim, e).is_none()
+        });
+        if let Some(t) = fresh.first() {
+            out.push(
+                ActionRequest::new("base:put")
+                    .target(*t)
+                    .target(vulva)
+                    .param("purpose", PERIOD),
+            );
         }
     });
     decide::add_appraiser(sim, |_, _, req| {
-        if req.action == "body:use_menstrual_product" {
+        if req.params.get("purpose").and_then(|p| p.as_str()) == Some(PERIOD) {
             1.0
         } else {
             0.0
@@ -1471,3 +1597,6 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     });
     Ok(())
 }
+
+/// The purpose of what someone does about their period, for its appraisal.
+pub const PERIOD: &str = "body:period";

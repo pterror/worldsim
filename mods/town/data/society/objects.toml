@@ -1,4 +1,4 @@
-# What the new places hold, and the groceries the shops sell. Food energy (`needs:Food`) is per unit.
+# What the new places hold, and the groceries the shops sell (as food: `food/groceries.toml`).
 
 # ----- groceries ------------------------------------------------------------------------------------------
 
@@ -8,7 +8,6 @@ prefab = true
 tags = ["base:Item"]
 components."base:Mass" = { mg = 450000 }
 components."base:Volume" = { ul = 2500000 }
-components."needs:Food" = { kcal = 1100.0 }
 
 [[def]]
 id = "item/bread_roll"
@@ -17,7 +16,6 @@ tags = ["base:Item"]
 components."base:Name" = { text = "bread roll" }
 components."base:Mass" = { mg = 85000 }
 components."base:Volume" = { ul = 400000 }
-components."needs:Food" = { kcal = 230.0 }
 
 [[def]]
 id = "item/pastry"
@@ -26,7 +24,6 @@ tags = ["base:Item"]
 components."base:Name" = { text = "pastry" }
 components."base:Mass" = { mg = 90000 }
 components."base:Volume" = { ul = 300000 }
-components."needs:Food" = { kcal = 360.0 }
 
 [[def]]
 id = "item/pasta"
@@ -34,7 +31,6 @@ prefab = true
 tags = ["base:Item"]
 components."base:Mass" = { mg = 500000 }
 components."base:Volume" = { ul = 1200000 }
-components."needs:Food" = { kcal = 1750.0 }
 
 [[def]]
 id = "item/rice"
@@ -42,7 +38,6 @@ prefab = true
 tags = ["base:Item"]
 components."base:Mass" = { mg = 500000 }
 components."base:Volume" = { ul = 650000 }
-components."needs:Food" = { kcal = 1800.0 }
 
 [[def]]
 id = "item/eggs"
@@ -50,7 +45,6 @@ prefab = true
 tags = ["base:Item"]
 components."base:Mass" = { mg = 330000 }
 components."base:Volume" = { ul = 900000 }
-components."needs:Food" = { kcal = 430.0 }
 
 [[def]]
 id = "item/milk"
@@ -58,7 +52,6 @@ prefab = true
 tags = ["base:Item"]
 components."base:Mass" = { mg = 1040000 }
 components."base:Volume" = { ul = 1050000 }
-components."needs:Food" = { kcal = 640.0 }
 
 [[def]]
 id = "item/cheese"
@@ -66,7 +59,6 @@ prefab = true
 tags = ["base:Item"]
 components."base:Mass" = { mg = 250000 }
 components."base:Volume" = { ul = 250000 }
-components."needs:Food" = { kcal = 1000.0 }
 
 [[def]]
 id = "item/frozen_meal"
@@ -75,7 +67,6 @@ tags = ["base:Item"]
 components."base:Name" = { text = "frozen ready meal" }
 components."base:Mass" = { mg = 400000 }
 components."base:Volume" = { ul = 600000 }
-components."needs:Food" = { kcal = 480.0 }
 
 [[def]]
 id = "item/beans"
@@ -83,7 +74,6 @@ prefab = true
 tags = ["base:Item"]
 components."base:Mass" = { mg = 450000 }
 components."base:Volume" = { ul = 420000 }
-components."needs:Food" = { kcal = 310.0 }
 
 [[def]]
 id = "item/cereal"
@@ -91,7 +81,6 @@ prefab = true
 tags = ["base:Item"]
 components."base:Mass" = { mg = 500000 }
 components."base:Volume" = { ul = 3000000 }
-components."needs:Food" = { kcal = 1900.0 }
 
 [[def]]
 id = "item/pub_meal"
@@ -100,7 +89,6 @@ tags = ["base:Item"]
 components."base:Name" = { text = "pub meal" }
 components."base:Mass" = { mg = 550000 }
 components."base:Volume" = { ul = 1200000 }
-components."needs:Food" = { kcal = 950.0 }
 
 # ----- shop fittings --------------------------------------------------------------------------------------
 

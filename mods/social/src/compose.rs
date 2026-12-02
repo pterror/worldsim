@@ -103,6 +103,7 @@ pub fn register(sim: &mut Sim) -> anyhow::Result<()> {
         ParamKind::Record {
             fields: vec![
                 p("action", ParamKind::Text, false),
+                p("how", ParamKind::Text, true),
                 p(
                     "targets",
                     ParamKind::List {

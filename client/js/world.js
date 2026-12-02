@@ -152,7 +152,7 @@ export function defLabel(def) {
   return last.replace(/_/g, ' ');
 }
 
-/** `needs:eat` → `eat`. */
+/** `food:eat` → `eat`. */
 export function actionLabel(id) {
   return defLabel(id);
 }

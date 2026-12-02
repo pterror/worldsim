@@ -1,10 +1,13 @@
 // Composing action requests: the player's only way to act, with exactly the actions NPCs have.
 //
-// Verbs come from the server's action registry. An action whose form takes a def parameter (`base:speak`
-// takes a speech act) is offered once per def, so `greet`, `ask`, `flirt` are verbs of their own. Each verb's
-// slots come from its form: positional targets, refs ("about"), params. Candidates for entity slots are the
-// player's referents (what they perceive, carry, know), filtered by the slot's names. Actions without a
-// form get open slots (any targets, any refs, free params), so nothing a mod defines is out of reach.
+// Verbs come from the server's action registry: the general operations (go, put, take, speak, put on …) and
+// the ways things afford of using or consuming them (a sink's `wash`, a book's `read`), each of those a verb
+// of its own that requests its operation with `how`. An operation whose form takes a def parameter
+// (`base:speak` takes a speech act) is offered once per def, so `greet`, `ask`, `flirt` are verbs of their
+// own. Each verb's slots come from its form: positional targets, refs ("about"), params. Candidates for
+// entity slots are the player's referents (what they perceive, carry, know), filtered by the slot's names;
+// for what affords a verb, only what the server says affords it now. What one can do is what is with one
+// affords and what the operations can be done with: the verbs offered are those.
 
 import { esc, entLink, fmtDur, fmtNum } from "./present.js";
 import { actionLabel, defLabel } from './world.js';
@@ -16,6 +19,15 @@ import { rich } from './rich.js';
 const SOURCE_ORDER = ['base:here', 'base:carried', 'base:nearby'];
 const MAX_CANDS = 40;
 const PLACEHOLDER = 'What do you do? Type a verb, or choose one';
+
+/** Whether `req` is an instance of verb `v`: the same operation, one of its ways of doing it, the same fixed params. */
+export function matches(v, req) {
+  return (
+    v.action === req.action &&
+    (v.how ? v.how === req.how : !req.how) &&
+    Object.entries(v.fixed).every(([k, x]) => req.params && req.params[k] === x)
+  );
+}
 
 export class Composer {
   constructor(app, root) {
@@ -36,7 +48,7 @@ export class Composer {
         <input class="c-input" data-keep spellcheck="false" autocomplete="off"
           placeholder="${PLACEHOLDER}" />
         <div class="c-status"></div>
-        <button class="c-browse" type="button" title="Everything you can do">All actions</button>
+        <button class="c-browse" type="button" title="What you can do with what is here">What you can do</button>
         <button class="c-do" type="button" title="Do it (Enter)">Do <kbd>⏎</kbd></button>
       </div>
       <div class="c-cands" data-noflash></div>`;
@@ -104,10 +116,28 @@ export class Composer {
     const verbs = [];
     /** How each action reads on its own, apart from any def it is made a verb of. */
     this.actionVerbs = new Map();
-    for (const a of this.app.world.actions.values()) {
+    const actions = [...this.app.world.actions.values()];
+    // An operation done in the ways things afford is never a verb itself: its ways are.
+    const afforded = new Set(actions.filter((a) => a.of).map((a) => a.of));
+    for (const a of actions) {
       const form = a.form || null;
       const own = look(a.id, null);
       this.actionVerbs.set(a.id, { label: own?.label || actionLabel(a.id), icon: own?.icon || '' });
+      if (afforded.has(a.id)) continue;
+      if (a.of) {
+        verbs.push({
+          key: a.id,
+          label: own?.label || actionLabel(a.id),
+          icon: own?.icon || '',
+          action: a.of,
+          how: a.id,
+          here: !!a.here,
+          fixed: {},
+          form,
+          sexual: a.sexual,
+        });
+        continue;
+      }
       // A def param makes a verb of each def when the action is presented that way (a verb `with` a def, as
       // speech acts are); otherwise the def is a part of the request like any other.
       const defParam = form && form.params.find((p) => p.kind === 'def');
@@ -201,9 +231,8 @@ export class Composer {
   load(req, as = null) {
     const verb =
       as ||
-      this.verbs.find(
-        (v) => v.action === req.action && Object.entries(v.fixed).every(([k, x]) => req.params && req.params[k] === x),
-      ) || this.verbs.find((v) => v.action === req.action);
+      this.verbs.find((v) => matches(v, req)) ||
+      this.verbs.find((v) => v.action === req.action && (v.how ? v.how === req.how : !req.how));
     if (!verb) return;
     this.setVerb(verb);
     const slots = this.slots;
@@ -236,6 +265,7 @@ export class Composer {
   request() {
     if (!this.verb) return null;
     const req = { action: this.verb.action, targets: [], refs: [], params: { ...this.verb.fixed } };
+    if (this.verb.how) req.how = this.verb.how;
     this.slots.forEach((s, i) => {
       const vals = this.fills[i];
       if (s.kind === 'target') req.targets.push(...vals);
@@ -349,12 +379,30 @@ export class Composer {
 
   // ----- candidates -------------------------------------------------------------------------------
 
+  /**
+   * The verbs the player can do now: the ways what is with them affords (per the server), speech when there is
+   * someone to talk to, and every other operation whose required parts something they know of fits.
+   */
+  available() {
+    const hows = new Set((this.app.afforded || []).map((r) => r.how));
+    const world = this.app.world;
+    const someone = this.app.referents.some(
+      (r) => r.labels.includes('base:here') && r.id !== world.player && world.isPerson(world.get(r.id)),
+    );
+    return this.verbs.filter((v) => {
+      if (v.how) return hows.has(v.how);
+      if (v.action === 'base:speak') return someone;
+      return this.slotsOf(v).every((s, i) => (s.kind !== 'target' && s.kind !== 'refs') || s.optional || this.entityCands(s, '', [], v, i).length > 0);
+    });
+  }
+
   candidates() {
     const q = this.text.trim().toLowerCase();
     if (!this.verb) {
-      if (!q) return [...this.verbs].sort((a, b) => a.label.localeCompare(b.label)).map((v) => ({ kind: 'verb', verb: v }));
+      const verbs = this.available();
+      if (!q) return [...verbs].sort((a, b) => a.label.localeCompare(b.label)).map((v) => ({ kind: 'verb', verb: v }));
       const out = [];
-      for (const v of this.verbs) {
+      for (const v of verbs) {
         const s = score(q, v.label);
         if (s > -Infinity) out.push({ kind: 'verb', verb: v, score: s });
       }
@@ -364,7 +412,7 @@ export class Composer {
     const slot = this.slots[this.active];
     if (!slot) return this.openSlotCands(q);
     if (slot.kind === 'target' || slot.kind === 'refs') {
-      return this.entityCands(slot, q, this.fills[this.active]).map((c) => ({ ...c, kind: 'ent', id: c.value }));
+      return this.entityCands(slot, q, this.fills[this.active], this.verb, this.active).map((c) => ({ ...c, kind: 'ent', id: c.value }));
     }
     if (slot.kind === 'param' && slot.structured) {
       const world = this.app.world;
@@ -543,9 +591,10 @@ export class Composer {
   typedVerb() {
     const q = this.text.trim().toLowerCase();
     if (!q) return null;
-    const exact = this.verbs.filter((v) => v.label.toLowerCase() === q);
+    const verbs = this.available();
+    const exact = verbs.filter((v) => v.label.toLowerCase() === q);
     if (exact.length !== 1) return null;
-    if (this.verbs.some((v) => v.label.toLowerCase().startsWith(`${q} `))) return null;
+    if (verbs.some((v) => v.label.toLowerCase().startsWith(`${q} `))) return null;
     return exact[0];
   }
 
@@ -607,7 +656,7 @@ export class Composer {
     this.slots.forEach((s, i) => {
       const open = s.many || this.fills[i].length === 0;
       if ((s.kind === "target" || s.kind === "refs") && open && q) {
-        for (const c of this.entityCands(s, q, this.fills[i])) out.push({ ...c, kind: "ent", id: c.value, slot: i, note: `${s.role} · ${c.note}` });
+        for (const c of this.entityCands(s, q, this.fills[i], this.verb, i)) out.push({ ...c, kind: "ent", id: c.value, slot: i, note: `${s.role} · ${c.note}` });
       }
     });
     out.sort((a, b) => b.score - a.score);
@@ -617,14 +666,25 @@ export class Composer {
     return out.slice(0, MAX_CANDS * 2);
   }
 
-  /** Entities from the player's referents fitting `slot`, identical things grouped, best match first. */
-  entityCands(slot, q, exclude = []) {
+  /**
+   * Entities from the player's referents fitting `slot` (slot `at` of `verb`), identical things grouped, best
+   * match first. What affords a verb (its first target) is only what the server says affords it now.
+   */
+  entityCands(slot, q, exclude = [], verb = null, at = -1) {
     const world = this.app.world;
     const out = [];
     const groups = new Map();
-    for (const r of this.app.referents) {
+    const affording = verb && verb.how && !verb.here && at === 0 && slot.kind === 'target' ? this.app.affordedBy(verb.how) : null;
+    // Where one is affords things too (work, a class).
+    const place = this.app.place;
+    const pool =
+      !affording || place === undefined || this.app.referents.some((r) => r.id === place)
+        ? this.app.referents
+        : [...this.app.referents, { id: place, source: 'base:here', labels: ['base:here'] }];
+    for (const r of pool) {
       const ent = world.get(r.id);
       if (!ent || !this.fits(slot, ent) || exclude.includes(r.id)) continue;
+      if (affording && !affording.has(r.id)) continue;
       // Identical things in the same container are one candidate: which sandwich is not a choice.
       const key = world.isPerson(ent) ? r.id : `${world.name(ent)}|${world.container(ent)}|${Object.keys(ent.components).sort().join()}`;
       const g = groups.get(key);
@@ -648,7 +708,7 @@ export class Composer {
       out.push(c);
     }
     // A slot the actor may fill themselves (whom a dish is for) offers them too, first.
-    if (slot.actor && !exclude.includes(world.player)) {
+    if (slot.actor && !exclude.includes(world.player) && (!affording || affording.has(world.player))) {
       const s = Math.max(score(q, 'yourself'), score(q, 'me'), score(q, 'you'));
       if (s > -Infinity) out.push({ value: world.player, label: 'yourself', note: '', count: 1, score: s + 1 });
     }
@@ -791,7 +851,7 @@ export class Composer {
     if (browse) {
       morph(
         this.candsEl,
-        `<div class="c-head"><span>Everything you can do</span><span class="keys">type to search · <kbd>Esc</kbd> closes</span></div><div class="c-browser">${cands
+        `<div class="c-head"><span>What you can do</span><span class="keys">type to search · <kbd>Esc</kbd> closes</span></div><div class="c-browser">${cands
           .map((c, i) => verbButton(c, i, ''))
           .join('')}</div>`,
       );
@@ -888,7 +948,7 @@ export function refusalText(r) {
 export function requestPhrase(app, req) {
   const world = app.world;
   const verb = findVerb(app, req);
-  const label = verb ? verb.label : actionLabel(req.action);
+  const label = verb ? verb.label : actionLabel(req.how || req.action);
   const parts = [`<b class="verbw">${icon(verb?.icon || '')}${esc(label)}</b>`];
   const said = app.phrases.get(JSON.stringify(req));
   // A mod that words its own requests (cooking, eating) says the whole of it, verb included.
@@ -929,10 +989,8 @@ export function requestPhrase(app, req) {
 
 /** The verb a request is an instance of, as the composer names it. */
 export function verbLabel(app, req) {
-  const verb = app.composer.verbs.find(
-    (v) => v.action === req.action && Object.entries(v.fixed).every(([k, x]) => req.params && req.params[k] === x),
-  );
-  return verb ? verb.label : actionLabel(req.action);
+  const verb = app.composer.verbs.find((v) => matches(v, req));
+  return verb ? verb.label : actionLabel(req.how || req.action);
 }
 
 /** An action's form extended by the form on the def chosen for it (the slots a speech act adds). */
@@ -979,9 +1037,7 @@ export function paramParts(app, req) {
 }
 
 function findVerb(app, req) {
-  return app.composer.verbs.find(
-    (v) => v.action === req.action && Object.entries(v.fixed).every(([k, x]) => req.params && req.params[k] === x),
-  );
+  return app.composer.verbs.find((v) => matches(v, req));
 }
 
 /**
@@ -993,8 +1049,8 @@ export function offerVerb(app, o) {
   if (o.at && o.at.kind === 'refs' && action === 'base:speak') return { key: `${action}|refs`, label: 'talk about it', icon: 'mdi:chat' };
   const v = findVerb(app, o.request);
   if (v && !Object.keys(v.fixed).length) return { key: v.key, label: v.label, icon: v.icon };
-  const a = app.composer.actionVerbs.get(action);
-  return { key: action, ...(a || { label: action, icon: '' }) };
+  const a = app.composer.actionVerbs.get(o.request.how || action);
+  return { key: o.request.how || action, ...(a || { label: action, icon: '' }) };
 }
 
 /**

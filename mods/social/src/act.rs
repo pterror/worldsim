@@ -197,6 +197,43 @@ pub struct ActForce {
     pub key: Option<Key>,
     #[serde(default)]
     pub deceive: bool,
+    /// What the act must have to be said at all, any one of these: a question something asked, a joke
+    /// something to joke about, an acceptance something to accept. Empty when it stands on its own (a
+    /// greeting).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub needs: Vec<Content>,
+    /// What the speaker is told when it has none of them ("Ask what?").
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub missing: String,
+}
+
+/// A part of an act's content, for what an act needs ([`ActForce::needs`]).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Content {
+    /// Something it is about: any of the request's refs.
+    About,
+    Prop,
+    Quality,
+    Expr,
+    Item,
+    /// An earlier utterance it answers.
+    Re,
+    Deed,
+}
+
+impl Content {
+    fn present(self, a: &Act) -> bool {
+        match self {
+            Content::About => !a.refs.is_empty(),
+            Content::Prop => a.prop.is_some(),
+            Content::Quality => a.quality.is_some(),
+            Content::Expr => a.expr.is_some(),
+            Content::Item => a.item.is_some(),
+            Content::Re => a.re.is_some(),
+            Content::Deed => a.deed.is_some(),
+        }
+    }
 }
 
 /// When a proposition holds, relative to the moment it is said.
@@ -358,10 +395,20 @@ impl Prop {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Deed {
     pub action: String,
+    /// The way of doing it, for an operation things afford ([`worldsim_base::agency::ActionRequest::how`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub how: Option<String>,
     #[serde(default)]
     pub targets: Vec<u8>,
     #[serde(default)]
     pub params: Value,
+}
+
+impl Deed {
+    /// What it is, as requests are matched on ([`worldsim_base::agency::ActionRequest::kind`]).
+    pub fn kind(&self) -> &str {
+        self.how.as_deref().unwrap_or(&self.action)
+    }
 }
 
 /// The act's content and manner, as written in `params`.
@@ -564,7 +611,7 @@ pub fn parse(
         }
     }
     let key = p.key.or(af.key).unwrap_or_default();
-    Ok(Act {
+    let act = Act {
         def: def.to_string(),
         force: af.force,
         key,
@@ -585,7 +632,11 @@ pub fn parse(
         refs: refs.to_vec(),
         place: None,
         at: Time::default(),
-    })
+    };
+    if !af.needs.is_empty() && !af.needs.iter().any(|c| c.present(&act)) {
+        return Err(Refusal::new("social:needs_content", def).say(af.missing.clone()));
+    }
+    Ok(act)
 }
 
 pub fn from_uttered(sim: &Sim, u: &Uttered) -> Result<Act, Refusal> {
@@ -688,12 +739,13 @@ impl Compose {
         self.params.confide = true;
         self
     }
-    pub fn deed(mut self, action: &str, targets: &[Ent], params: Value) -> Self {
-        let targets = targets.iter().map(|t| self.idx(*t)).collect();
+    pub fn deed(mut self, req: &worldsim_base::agency::ActionRequest) -> Self {
+        let targets = req.targets.iter().map(|t| self.idx(*t)).collect();
         self.params.deed = Some(Deed {
-            action: action.to_string(),
+            action: req.action.clone(),
+            how: req.how.clone(),
             targets,
-            params,
+            params: req.params.clone(),
         });
         self
     }
@@ -705,6 +757,7 @@ impl Compose {
         }
         worldsim_base::agency::ActionRequest {
             action: "base:speak".into(),
+            how: None,
             targets: self.to.clone(),
             refs: self.refs.clone(),
             params,

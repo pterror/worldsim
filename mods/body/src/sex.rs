@@ -30,6 +30,7 @@ use serde::{Deserialize, Serialize};
 use worldsim_base::agency::{
     self, ActionCompleted, ActionDef, ActionFailed, ActionInterrupted, ActionRequest, Step,
 };
+use worldsim_base::builtin::USE;
 use worldsim_base::form::{Form, ParamKind};
 use worldsim_base::quantity::Level;
 use worldsim_base::{Refusal, calendar, decide, invariant, life, space};
@@ -198,7 +199,7 @@ fn acts_param(req: &ActionRequest) -> Vec<String> {
 /// Whether `partner` is engaged with `actor` for `act`.
 fn consents(sim: &Sim, partner: Ent, actor: Ent, act: &str) -> bool {
     agency::doing(sim, partner).is_some_and(|d| {
-        d.request.action == "body:engage"
+        d.request.kind() == "body:engage"
             && d.request.targets.first() == Some(&actor)
             && acts_param(&d.request)
                 .iter()
@@ -535,7 +536,7 @@ pub fn available(sim: &Sim, who: Ent) -> bool {
     if !c.conscious || c.malaise > 0.35 || c.pain > 0.35 || c.nausea > 0.3 {
         return false;
     }
-    agency::doing(sim, who).is_none_or(|d| d.request.action == "base:wait")
+    agency::doing(sim, who).is_none_or(|d| d.request.kind() == "base:wait")
 }
 
 /// How likely `other` is to welcome `asker`: their own desire and their interest in the asker, from about
@@ -614,6 +615,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:engage")
+            .of(USE)
+            .by(&["base:Person"])
+            .by_others()
             .form(Form::new().target("with", &["base:Person"]))
             .sexual()
             .validate(|sim, actor, req| {
@@ -654,6 +658,10 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:sex")
+            .of(USE)
+            .by(&["base:Person"])
+            .by_others()
+            .by_actor()
             .form(
                 Form::new()
                     .target("with", &["base:Person"])
@@ -705,9 +713,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             _ => {}
         }
     };
-    sim.subscribe::<ActionCompleted>(move |sim, s| finish(sim, s.actor, &s.request.action));
-    sim.subscribe::<ActionInterrupted>(move |sim, s| finish(sim, s.actor, &s.request.action));
-    sim.subscribe::<ActionFailed>(move |sim, s| finish(sim, s.actor, &s.request.action));
+    sim.subscribe::<ActionCompleted>(move |sim, s| finish(sim, s.actor, s.request.kind()));
+    sim.subscribe::<ActionInterrupted>(move |sim, s| finish(sim, s.actor, s.request.kind()));
+    sim.subscribe::<ActionFailed>(move |sim, s| finish(sim, s.actor, s.request.kind()));
 
     decide::add_proposer(sim, |sim, who, out| {
         if sexuality(sim, who).is_none() || session(sim, who).is_some() {
@@ -727,7 +735,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             && present.contains(&inv.from)
         {
             out.push(
-                ActionRequest::new("body:engage")
+                ActionRequest::using("body:engage")
                     .target(inv.from)
                     .param("acts", serde_json::json!(inv.acts)),
             );
@@ -747,7 +755,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         for &p in &partners {
             for (id, a) in acts.iter().filter(|(_, a)| !a.solo) {
                 for r in ["insertive", "receptive"] {
-                    let base = ActionRequest::new("body:sex")
+                    let base = ActionRequest::using("body:sex")
                         .target(p)
                         .param("act", id.as_str())
                         .param("role", r);
@@ -765,11 +773,11 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         }
         if present.is_empty() && drive(sim, who) >= 0.6 {
             for (id, _) in acts.iter().filter(|(_, a)| a.solo) {
-                out.push(ActionRequest::new("body:sex").param("act", id.as_str()));
+                out.push(ActionRequest::using("body:sex").param("act", id.as_str()));
             }
         }
     });
-    decide::add_appraiser(sim, |sim, who, req| match req.action.as_str() {
+    decide::add_appraiser(sim, |sim, who, req| match req.kind() {
         "body:engage" => {
             let with = req.targets.first().copied();
             let consented =

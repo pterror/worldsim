@@ -41,9 +41,6 @@ components."mind:Reaction" = { action = "body:pee", ignore = true }
 id = "reaction/poop"
 components."mind:Reaction" = { action = "body:poop", ignore = true }
 
-[[def]]
-id = "reaction/menstrual"
-components."mind:Reaction" = { action = "body:use_menstrual_product", ignore = true }
 
 [[def]]
 id = "reaction/medicine"

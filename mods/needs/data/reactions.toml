@@ -1,19 +1,14 @@
-# How people feel about the needs area's actions, for the mind. Eating tastes what is eaten. Sleeping
-# is not remembered as an action: the body tells the mind when someone falls asleep and wakes.
-
-[[def]]
-id = "reaction/eat"
-components."mind:Reaction" = { action = "needs:eat", taste = true, cues = ["mind:smell/food"] }
+# How people feel about the needs area's actions, for the mind. Sleeping is not remembered as an action:
+# the body tells the mind when someone falls asleep and wakes.
 
 [[def]]
 id = "reaction/sleep"
 components."mind:Reaction" = { action = "needs:sleep", ignore = true }
 
-# Associations the culture shares about eating and sleeping.
+# Associations the culture shares about sleeping.
 
 [[def]]
 id = "links/everyday"
 components."mind:Links".list = [
-  { a = "needs:eat", b = "mind:smell/food", w = 0.3 },
   { a = "needs:sleep", b = "mind:concept/night", w = 0.3 },
 ]

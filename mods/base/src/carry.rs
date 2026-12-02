@@ -312,6 +312,19 @@ pub fn has_on_them(sim: &Sim, actor: Ent, item: Ent) -> bool {
     space::is_within(sim, item, actor) && !claimed(sim, item)
 }
 
+/// Tag on kinds made to be put inside one's own body for its care, not for sex (a tampon).
+pub const BODY_CARE: &str = "base:BodyCare";
+
+/// Whether `actor` can reach `thing` to use it: on them, or where they are and not on someone else.
+pub fn within_reach(sim: &Sim, actor: Ent, thing: Ent) -> bool {
+    if space::is_within(sim, thing, actor) {
+        return true;
+    }
+    space::place_of(sim, thing).is_some()
+        && space::place_of(sim, thing) == space::place_of(sim, actor)
+        && carrier(sim, thing).is_none()
+}
+
 /// The person `item` is inside of, through containers, if any.
 pub fn carrier(sim: &Sim, item: Ent) -> Option<Ent> {
     if !sim.is_alive(item) {
@@ -744,7 +757,7 @@ fn involved_closure(sim: &Sim, actor: Ent, req: &ActionRequest) -> Vec<Ent> {
 }
 
 fn hands_constraint(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refusal> {
-    let need = hands_needed(sim, &req.action);
+    let need = hands_needed(sim, req.kind());
     if need <= 0.0 || !life::is_person(sim, actor) {
         return Ok(());
     }
@@ -762,7 +775,7 @@ fn hands_constraint(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Re
 
 /// Heavy loads slow walking, and an armful more.
 fn pace(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
-    if req.action != "base:go" || !life::is_person(sim, actor) {
+    if req.kind() != "base:go" || !life::is_person(sim, actor) {
         return 1.0;
     }
     let kg = load_mg(sim, actor) as f64 / 1e6;
@@ -928,8 +941,11 @@ pub const PICK_UP: &str = "base:pick_up";
 /// up anyway.
 const SET_DOWN_FOR: Duration = Duration::mins(10);
 
-/// What clears full hands for a request: into a bag one carries if it fits, else down where one is, the
-/// biggest thing in the way first.
+/// The param on setting something down to free one's hands: the kind of request it frees them for.
+const SET_DOWN_FOR_KIND: &str = "for";
+
+/// What clears full hands for a request, as a step it implies: into a bag one carries if it fits, else
+/// down where one is, the biggest thing in the way first.
 fn free_hands_for(
     sim: &Sim,
     actor: Ent,
@@ -942,7 +958,7 @@ fn free_hands_for(
         blocked.params.get("purpose").and_then(|p| p.as_str()),
         Some(TIDY | SET_DOWN | PICK_UP)
     );
-    if why.code != "base:hands_full" || blocked.action == "base:take" || freeing {
+    if why.code != "base:hands_full" || blocked.kind() == "base:take" || freeing {
         return None;
     }
     let except = involved_closure(sim, actor, blocked);
@@ -962,9 +978,10 @@ fn free_hands_for(
         })
         .filter(|r| agency::check(sim, actor, r).is_ok());
     Some(stow.unwrap_or_else(|| {
-        ActionRequest::new("base:drop")
+        ActionRequest::new("base:put")
             .target(item)
             .param("purpose", SET_DOWN)
+            .param(SET_DOWN_FOR_KIND, blocked.kind())
     }))
 }
 
@@ -998,21 +1015,31 @@ fn set_down_here(sim: &Sim, who: Ent) -> Vec<(Ent, bool)> {
         .collect()
 }
 
+/// What picking up again what one set down, once what it was set down for is done, is worth.
+const PICK_UP_VALUE: f64 = 1.0;
+
 /// Picking up what one set down comes right after what it was set down for; otherwise once nothing more
 /// pressing is. What one has just put down to free one's hands is not taken straight back up for anything
-/// else.
+/// else, and nobody walks off without what they set down and want back.
 fn appraise_pick_up(sim: &Sim, who: Ent, req: &ActionRequest) -> f64 {
+    if req.kind() == "base:go" {
+        return if set_down_here(sim, who).is_empty() {
+            0.0
+        } else {
+            -PICK_UP_VALUE
+        };
+    }
     let set_down = req
         .targets
         .first()
-        .filter(|_| req.action == "base:take")
+        .filter(|_| req.kind() == "base:take")
         .and_then(|e| e.view(&sim.world).try_cloned::<&SetDown>())
         .filter(|s| s.by == who);
     let Some(s) = set_down else {
         return 0.0;
     };
     if req.params.get("purpose").and_then(|p| p.as_str()) == Some(PICK_UP) {
-        return if s.done { 1.0 } else { 0.2 };
+        return if s.done { PICK_UP_VALUE } else { 0.2 };
     }
     if !s.done && sim.now() < s.at + SET_DOWN_FOR {
         return -0.5;
@@ -1101,25 +1128,35 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
 
     agency::add_constraint(sim, hands_constraint);
     agency::add_pace(sim, pace);
-    agency::add_sexual_classifier(sim, |sim, _, req| {
-        req.action == "base:put"
+    // Putting something into a sexual cavity is sexual, unless it is someone putting into their own body
+    // what is made to go there for its care (a tampon).
+    agency::add_sexual_classifier(sim, |sim, actor, req| {
+        let care = req.targets.first().is_some_and(|i| {
+            sim.is_alive(*i)
+                && sim
+                    .names
+                    .id(BODY_CARE)
+                    .is_some_and(|id| i.view(&sim.world).has(Entity::new(id)))
+        });
+        req.kind() == "base:put"
             && req
                 .targets
                 .get(1)
                 .and_then(|e| cavity_of(sim, *e))
-                .is_some_and(|(_, c)| c.sexual)
+                .is_some_and(|(owner, c)| c.sexual && !(care && owner == actor))
     });
     perceive::add_view(sim, view);
     perceive::add_access(sim, access);
     crate::refer::add_source(sim, held_by_others);
     crate::decide::add_proposer(sim, propose);
     crate::decide::add_appraiser(sim, appraise);
-    crate::decide::add_remedy(sim, free_hands_for);
+    agency::add_preparation(sim, free_hands_for);
     crate::decide::add_proposer(sim, propose_pick_up);
     crate::decide::add_appraiser(sim, appraise_pick_up);
     sim.subscribe::<agency::ActionCompleted>(|sim, s| {
         settle(sim, s.actor);
-        if s.request.action == "base:drop"
+        if s.request.kind() == "base:put"
+            && s.request.targets.len() == 1
             && s.request.params.get("purpose").and_then(|p| p.as_str()) == Some(SET_DOWN)
             && let Some(&item) = s.request.targets.first()
             && sim.is_alive(item)
@@ -1128,8 +1165,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             let for_action = s
                 .request
                 .params
-                .get(crate::decide::REMEDY_OF)
-                .and_then(|r| r.get("action"))
+                .get(SET_DOWN_FOR_KIND)
                 .and_then(|a| a.as_str())
                 .unwrap_or_default()
                 .to_string();
@@ -1144,7 +1180,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 if let Some(mut d) = e.view(&sim.world).try_cloned::<&SetDown>()
                     && d.by == s.actor
                     && !d.done
-                    && d.for_action == s.request.action
+                    && d.for_action == s.request.kind()
                 {
                     d.done = true;
                     e.view(&sim.world).set(d);
@@ -1158,7 +1194,6 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         }
     });
     sim.subscribe::<crate::Appeared>(|sim, a| settle(sim, a.who));
-    set_hands(sim, "base:put", 1.0);
 
     agency::define(
         sim,

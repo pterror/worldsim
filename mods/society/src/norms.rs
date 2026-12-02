@@ -268,7 +268,7 @@ pub fn classes(sim: &Sim, actor: Ent, req: &ActionRequest) -> Vec<String> {
     let mut out = Vec::new();
     if agency::is_sexual(sim, actor, req) {
         out.push(
-            if req.action == "base:speak" {
+            if req.kind() == "base:speak" {
                 "sexual_talk"
             } else {
                 "sexual"
@@ -277,22 +277,22 @@ pub fn classes(sim: &Sim, actor: Ent, req: &ActionRequest) -> Vec<String> {
         );
     }
     // Sleeping and eating are classed by what the body does, whichever area's action it is.
-    if agency::sleeps_through(sim, &req.action) {
+    if agency::sleeps_through(sim, req.kind()) {
         out.push("sleep".into());
     }
-    if worldsim_body::ingest::eats(sim, &req.action) {
+    if worldsim_body::ingest::eats(sim, req.kind()) {
         out.push("eat".into());
     }
     if let Some(map) = sim.world.try_cloned::<&ConductMap>() {
         out.extend(
             map.actions
                 .iter()
-                .filter(|a| a.action == req.action)
+                .filter(|a| a.action == req.kind())
                 .map(|a| a.class.clone()),
         );
     }
     let mine = crate::household::household_of(sim, actor);
-    let forbidden = if sim.res::<Norms>().consensual.contains(&req.action) {
+    let forbidden = if sim.res::<Norms>().consensual.iter().any(|c| c == req.kind()) {
         Vec::new()
     } else {
         property::req_targets_forbidden(sim, actor, req)
@@ -326,7 +326,7 @@ pub fn classes(sim: &Sim, actor: Ent, req: &ActionRequest) -> Vec<String> {
 
 /// Where an action would be judged: the destination for walking, else where the actor is.
 fn scene(sim: &Sim, actor: Ent, req: &ActionRequest) -> Option<Ent> {
-    if req.action == "base:go" {
+    if req.kind() == "base:go" {
         return req.targets.first().copied();
     }
     space::place_of(sim, actor)
@@ -444,7 +444,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         }
         let (j, cls) = judge(sim, s.actor, &s.request);
         if let Some(place) =
-            scene(sim, s.actor, &s.request).filter(|_| s.request.action != "base:go")
+            scene(sim, s.actor, &s.request).filter(|_| s.request.kind() != "base:go")
         {
             breach(sim, s.actor, place, j, cls, Some(s.request.clone()));
         }

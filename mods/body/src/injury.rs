@@ -20,7 +20,7 @@ use crate::{Condition, getter, people_in, reachable};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
-use worldsim_base::builtin::Moved;
+use worldsim_base::builtin::{Moved, USE};
 use worldsim_base::form::{Form, ParamKind, Slot};
 use worldsim_base::{Refusal, body, calendar, decide, life, space};
 use worldsim_engine::{Duration, Ent, EventId, EventKind, Sim, Time};
@@ -1010,9 +1010,11 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:tend")
+            .of(USE)
+            .by(&["base:Person"])
             .form(
                 Form::new()
-                    .object("patient", &["base:Person"])
+                    .slot(Slot::object("patient", &["base:Person"]).or_actor())
                     .slot(Slot::new("with", &["body:Supply"]).optional())
                     .param(
                         "how",
@@ -1048,6 +1050,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:strike")
+            .of(USE)
+            .by(&["base:Person"])
+            .by_others()
             .form(
                 Form::new()
                     .object("victim", &["base:Person"])
@@ -1113,14 +1118,14 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 .any(|w| !w.internal && bleed_rate(w, now) > 0.3)
             {
                 out.push(
-                    ActionRequest::new("body:tend")
+                    ActionRequest::using("body:tend")
                         .target(p)
                         .param("how", "pressure"),
                 );
             }
             for how in ["clean", "dress", "splint", "suture"] {
                 for s in &supplies {
-                    let req = ActionRequest::new("body:tend")
+                    let req = ActionRequest::using("body:tend")
                         .target(p)
                         .target(*s)
                         .param("how", how);
@@ -1133,7 +1138,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         }
     });
     decide::add_appraiser(sim, |sim, who, req| {
-        if req.action != "body:tend" {
+        if req.kind() != "body:tend" {
             return 0.0;
         }
         let Some(&patient) = req.targets.first() else {

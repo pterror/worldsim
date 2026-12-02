@@ -774,23 +774,23 @@ fn offers(sim: &Sim, actor: Ent, thing: Ent, out: &mut Vec<Offer>) {
             .unwrap_or_default();
         let primary = worldsim_base::interact::PRIMARY;
         out.push(Offer::new(
-            ActionRequest::new("body:pee").target(thing),
+            ActionRequest::using("body:pee").target(thing),
             primary + bladder,
         ));
         out.push(Offer::new(
-            ActionRequest::new("body:poop").target(thing),
+            ActionRequest::using("body:poop").target(thing),
             primary - 0.5 + bowel,
         ));
     }
     if v.has(basics::Washer::id()) {
         out.push(Offer::new(
-            ActionRequest::new("body:wash").target(thing),
+            ActionRequest::using("body:wash").target(thing),
             6.0,
         ));
     }
     if v.has(crate::pharma::Drug::id()) {
         out.push(Offer::new(
-            ActionRequest::new("body:consume").target(thing),
+            ActionRequest::consuming("body:consume").target(thing),
             6.0,
         ));
     }

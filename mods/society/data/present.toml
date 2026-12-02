@@ -14,7 +14,7 @@ components."base:Verb" = { action = "society:apply", label = "apply for a job", 
 
 [[def]]
 id = "verb/quit"
-components."base:Verb" = { action = "society:quit", label = "quit a job", icon = "mdi:exit-run" }
+components."base:Verb" = { action = "society:quit", label = "quit", icon = "mdi:exit-run" }
 
 [[def]]
 id = "verb/attend"
@@ -22,11 +22,7 @@ components."base:Verb" = { action = "society:attend", label = "attend class", ic
 
 [[def]]
 id = "verb/study"
-components."base:Verb" = { action = "society:study", label = "study", icon = "mdi:book-open-variant" }
-
-[[def]]
-id = "verb/put_away"
-components."base:Verb" = { action = "society:put_away", label = "put the shopping away", icon = "mdi:cupboard" }
+components."base:Verb" = { action = "society:study", label = "do homework", icon = "mdi:book-open-variant" }
 
 [[def]]
 id = "verb/rent_home"

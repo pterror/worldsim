@@ -366,6 +366,9 @@ impl Plan for RefinePlan {
                 class,
                 ..Default::default()
             });
+            if school::is_enrolled(sim, p) {
+                school::give_schoolbag(sim, p);
+            }
         }
         for &(a, b) in &self.partners {
             household::set_partners(sim, a, b);

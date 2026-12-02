@@ -5,8 +5,20 @@ id = "verb/browse"
 components."base:Verb" = { action = "social:browse", label = "scroll", icon = "mdi:cellphone" }
 
 [[def]]
-id = "verb/consume"
-components."base:Verb" = { action = "social:consume", label = "watch, read or listen", icon = "mdi:television" }
+id = "verb/read"
+components."base:Verb" = { action = "social:read", label = "read", icon = "mdi:book-open-page-variant" }
+
+[[def]]
+id = "verb/watch"
+components."base:Verb" = { action = "social:watch", label = "watch", icon = "mdi:television" }
+
+[[def]]
+id = "verb/listen"
+components."base:Verb" = { action = "social:listen", label = "put on a song", icon = "mdi:music" }
+
+[[def]]
+id = "verb/play"
+components."base:Verb" = { action = "social:play", label = "play", icon = "mdi:gamepad-variant" }
 
 [[def]]
 id = "verb/post"
@@ -172,3 +184,7 @@ components."base:Reason" = { code = "social:private", say = "That's private." }
 id = "reason/not_consumable"
 components."base:Reason" = { code = "social:not_consumable", say = "That isn't something to watch, read or listen to." }
 
+
+[[def]]
+id = "reason/needs_content"
+components."base:Reason" = { code = "social:needs_content", say = "Say what about?" }

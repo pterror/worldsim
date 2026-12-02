@@ -36,9 +36,6 @@ components."base:Verb" = { action = "body:brush_teeth", label = "brush teeth", i
 id = "verb/tattoo"
 components."base:Verb" = { action = "body:tattoo", label = "tattoo", icon = "mdi:fountain-pen-tip" }
 
-[[def]]
-id = "verb/use_menstrual_product"
-components."base:Verb" = { action = "body:use_menstrual_product", label = "use a pad or tampon", icon = "mdi:water" }
 
 [[def]]
 id = "verb/consume"
@@ -252,3 +249,15 @@ components."base:Reason" = { code = "body:no_room", say = "There's already a tat
 [[def]]
 id = "reason/in_someones_hair"
 components."base:Reason" = { code = "body:in_someones_hair", say = "That's in someone's hair." }
+
+[[def]]
+id = "reason/not_a_pad"
+components."base:Reason" = { code = "body:not_a_pad", say = "That isn't a pad." }
+
+[[def]]
+id = "reason/only_oneself"
+components."base:Reason" = { code = "body:only_oneself", say = "You can only do that for yourself." }
+
+[[def]]
+id = "reason/used"
+components."base:Reason" = { code = "body:used", say = "That's been used." }

@@ -528,7 +528,7 @@ fn pierce(sim: &mut Sim, actor: Ent, req: &ActionRequest) {
 /// Whether a request involving jewelry is sexual: anything at the genitals, a nipple piercing, or jewelry
 /// in someone else's nipples.
 pub fn sexual(sim: &Sim, actor: Ent, req: &ActionRequest) -> bool {
-    let (who, spot, piercing) = match req.action.as_str() {
+    let (who, spot, piercing) = match req.kind() {
         "clothing:pierce" => {
             let who = pierced_whom(sim, actor, req);
             (who, pierce_spot(sim, who, req), true)
@@ -585,6 +585,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("clothing:pierce")
+            .of(worldsim_base::builtin::USE)
+            .by(&["clothing:PiercingNeedle"])
             .form(
                 Form::new()
                     .object("needle", &["clothing:PiercingNeedle"])

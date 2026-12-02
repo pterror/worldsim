@@ -65,9 +65,18 @@ pub fn is_item(sim: &Sim, e: Ent) -> bool {
 }
 
 /// Creates an instance of a kind (a prefab def) inside `container`. It is an [`Item`] if the kind is.
+/// Makes a thing of `kind` in `container`, filled with what its kind stocks (a pack of pads holds its pads).
 pub fn spawn_item(sim: &Sim, kind: Ent, container: Ent) -> Ent {
     let e: Ent = sim.world.entity().is_a(kind.0).into();
     crate::space::put_in(sim, e, container);
+    if let Some(stock) = e.view(&sim.world).try_cloned::<&Stock>() {
+        e.view(&sim.world).remove(Stock::id());
+        for line in stock.items {
+            for _ in 0..line.count {
+                spawn_item(sim, line.kind, e);
+            }
+        }
+    }
     e
 }
 

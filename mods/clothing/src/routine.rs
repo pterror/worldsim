@@ -143,7 +143,12 @@ fn wanted_given(sim: &Sim, who: Ent, now_for: Option<Occasion>) -> Occasion {
     let Some(here) = space::place_of(sim, who) else {
         return Occasion::Day;
     };
-    let code = norms::dress_code(sim, here);
+    wanted_at(sim, who, here, now_for)
+}
+
+/// The occasion `who`, dressed for `now_for`, would dress for at `place` now.
+fn wanted_at(sim: &Sim, who: Ent, place: Ent, now_for: Option<Occasion>) -> Occasion {
+    let code = norms::dress_code(sim, place);
     if code.private {
         let f = sleepy(sim, who);
         let ill =
@@ -590,11 +595,15 @@ fn propose(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
                         .filter(|_| wrong || dirty.iter().any(|g| !outfit.contains(g)));
                     // Nothing here to dress in: go to where their clothes are.
                     let mismatched = now_for.map(kind_of) != Some(kind_of(want));
-                    // Only if what is kept there would make the change: on arrival it is proposed from the same
-                    // garments.
+                    // Only if the same change is wanted there and what is kept there would make it: on arrival
+                    // it is proposed from the same garments.
                     let fetch = || {
                         let closet = wardrobe::closet(sim, who)?;
                         let from = here?;
+                        let there = nearest_with(sim, who, from, |e| e == closet)?;
+                        if kind_of(wanted_at(sim, who, there, now_for)) != kind_of(want) {
+                            return None;
+                        }
                         let kept: Vec<Ent> = space::contents(sim, closet)
                             .into_iter()
                             .filter(|g| {
@@ -604,10 +613,9 @@ fn propose(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
                                     && worldsim_base::access::permitted(sim, who, *g)
                             })
                             .collect();
-                        let there = outfit_from(sim, who, want, kept);
-                        change_to(sim, who, &there, want)?;
-                        nearest_with(sim, who, from, |e| e == closet)
-                            .map(|p| ActionRequest::new("base:go").target(p))
+                        let outfit = outfit_from(sim, who, want, kept);
+                        change_to(sim, who, &outfit, want)?;
+                        Some(ActionRequest::new("base:go").target(there))
                     };
                     here_change
                         .or_else(|| if wrong && mismatched { fetch() } else { None })
@@ -866,8 +874,17 @@ fn laundry(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
             .iter()
             .copied()
             .find(|e| (*e).view(&sim.world).has(Rack::id()));
-        if let Some(d) = dryer.or(rack) {
-            push(out, ActionRequest::new("clothing:dry").target(d), washed);
+        if let Some(d) = dryer {
+            push(out, ActionRequest::using("clothing:dry").target(d), washed);
+            return;
+        }
+        if let Some(r) = rack {
+            out.push(
+                ActionRequest::new("base:put")
+                    .target(washed[0])
+                    .target(r)
+                    .param(PURPOSE, "clothing:laundry"),
+            );
             return;
         }
     }
@@ -889,11 +906,12 @@ fn laundry(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
         })
         .collect();
     if let Some(w) = closet.filter(|w| near.contains(w)) {
-        if !loose.is_empty() {
-            push(
-                out,
-                ActionRequest::new("clothing:put_away").target(w),
-                loose.clone(),
+        if let Some(g) = loose.first() {
+            out.push(
+                ActionRequest::new("base:put")
+                    .target(*g)
+                    .target(w)
+                    .param(PURPOSE, "clothing:laundry"),
             );
         }
     } else if let Some(w) = closet {
@@ -935,11 +953,12 @@ fn laundry(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
                 && in_machine(*g).is_none()
         })
         .collect();
-    if !strewn.is_empty() {
-        push(
-            out,
-            ActionRequest::new("clothing:put_away").target(h),
-            strewn,
+    if let Some(g) = strewn.first() {
+        out.push(
+            ActionRequest::new("base:put")
+                .target(*g)
+                .target(h)
+                .param(PURPOSE, "clothing:laundry"),
         );
     }
     let dirty: Vec<Ent> = space::contents(sim, h)
@@ -967,7 +986,7 @@ fn laundry(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
     match (due, washer) {
         (true, Some(m)) => push(
             out,
-            ActionRequest::new("clothing:wash")
+            ActionRequest::using("clothing:wash")
                 .target(m)
                 .param("temperature", "warm"),
             dirty,
@@ -1001,7 +1020,7 @@ fn laundry(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
                 }
             } else {
                 out.push(
-                    ActionRequest::new("base:drop")
+                    ActionRequest::new("base:put")
                         .target(h)
                         .param(PURPOSE, "clothing:laundry"),
                 );
@@ -1028,7 +1047,7 @@ fn appraise(sim: &Sim, who: Ent, req: &ActionRequest) -> f64 {
             // Going to where the clothes are is for being wrongly dressed, not for being seen here: being seen is
             // escaped by leaving, and counting it would send someone who must come back (to the toilet, the
             // kitchen) to and fro.
-            let cost = if req.action == "base:go" {
+            let cost = if req.kind() == "base:go" {
                 0.0
             } else {
                 norms::exposure_cost(sim, who).min(3.0)
@@ -1049,7 +1068,7 @@ fn appraise(sim: &Sim, who: Ent, req: &ActionRequest) -> f64 {
                 .map(|g| care::dirt(sim, g))
                 .fold(0.0, f64::max);
             // Once where the clothes are, changing beats walking off for something that drew them less.
-            let here = if req.action == "clothing:change" {
+            let here = if req.kind() == "clothing:change" {
                 0.3
             } else {
                 0.0
@@ -1074,11 +1093,11 @@ fn appraise(sim: &Sim, who: Ent, req: &ActionRequest) -> f64 {
         }
         // A laundry step that can be done here outscores walking for one, so that whoever has carried the
         // washing somewhere does what they came for before something else draws them away.
-        Some("clothing:laundry") => match req.action.as_str() {
+        Some("clothing:laundry") => match req.kind() {
             "base:go" | "base:take" => 0.2,
             _ => 0.6,
         },
-        _ => match req.action.as_str() {
+        _ => match req.kind() {
             // Bed in day clothes when nightwear is at hand is worse than changing first, once it is time to
             // change for bed: a nap is taken in what one has on.
             a if agency::sleeps_through(sim, a) => {
@@ -1118,5 +1137,37 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.singleton("clothing:NoLaundry", NoLaundry::default())?;
     decide::add_proposer(sim, propose);
     decide::add_appraiser(sim, appraise);
+    decide::add_proposer(sim, pads);
     Ok(())
+}
+
+/// During a period, a spent pad comes off and a fresh one goes on; how much that matters is the body's to
+/// judge (its purpose, [`repro::PERIOD`]).
+fn pads(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
+    use worldsim_body::repro;
+    if !repro::menstruating(sim, who) {
+        return;
+    }
+    for p in repro::spent(sim, who) {
+        if repro::is_pad(sim, p) {
+            out.push(
+                ActionRequest::new("clothing:take_off")
+                    .target(p)
+                    .param(PURPOSE, repro::PERIOD),
+            );
+        }
+    }
+    if !repro::needs_protection(sim, who) {
+        return;
+    }
+    let fresh = worldsim_body::items_near(sim, who, |e| {
+        repro::is_pad(sim, e) && repro::pad_worn_by(sim, e).is_none()
+    });
+    if let Some(p) = fresh.first() {
+        out.push(
+            ActionRequest::new("clothing:put_on")
+                .target(*p)
+                .param(PURPOSE, repro::PERIOD),
+        );
+    }
 }

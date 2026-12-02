@@ -101,7 +101,6 @@ impl Mod for FoodMod {
         for (action, hands) in [
             ("food:eat", 1.0),
             ("food:serve", 2.0),
-            ("food:discard", 1.0),
             ("food:cook", 2.0),
             ("food:improvise", 2.0),
             ("food:write_recipe", 1.0),
@@ -240,7 +239,7 @@ fn view(sim: &Sim, _observer: Ent, seen: Ent, p: &mut Percept) {
 fn offers(sim: &Sim, _actor: Ent, thing: Ent, out: &mut Vec<Offer>) {
     if state::is_food(sim, thing) {
         out.push(Offer::new(
-            ActionRequest::new("food:eat").target(thing),
+            ActionRequest::consuming("food:eat").target(thing),
             worldsim_base::interact::PRIMARY,
         ));
     }
@@ -288,7 +287,7 @@ fn named(sim: &Sim, actor: Ent, e: Ent, own: &str) -> Rich {
 fn phrase(sim: &Sim, actor: Ent, req: &ActionRequest) -> Option<Rich> {
     let refer = |e: Ent| named(sim, actor, e, "yourself");
     let people = |es: &[Ent]| Rich::list(es.iter().map(|e| named(sim, actor, *e, "you")));
-    match req.action.as_str() {
+    match req.kind() {
         "food:cook" => {
             let first = req.targets.first().or(req.refs.first()).copied()?;
             if let Some(b) = cook::batch(sim, first) {
@@ -322,10 +321,7 @@ fn phrase(sim: &Sim, actor: Ent, req: &ActionRequest) -> Option<Rich> {
             Rich::text("eat "),
             refer(*req.targets.first()?),
         ])),
-        "food:discard" => Some(Rich::seq([
-            Rich::text("throw away "),
-            refer(*req.targets.first()?),
-        ])),
+
         "food:serve" => {
             let (dish, to) = req.targets.split_first()?;
             Some(Rich::seq([

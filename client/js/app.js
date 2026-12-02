@@ -11,7 +11,7 @@
 import { Connection } from './net.js';
 import { World } from './world.js';
 import { morph } from './morph.js';
-import { Composer, parseNumber } from './compose.js';
+import { Composer, parseNumber, matches } from './compose.js';
 import { Inspector } from './inspector.js';
 import { topbar, youView, hereView, refusalNotice, factList } from './views.js';
 import { esc } from './present.js';
@@ -248,7 +248,13 @@ class App {
   /** Re-reads what the player perceives: their place, what is in it, what they carry, nearby places. */
   async refresh() {
     const w = this.world;
-    const [refs, me] = await Promise.all([this.req({ type: 'referents' }), this.req({ type: 'get', entities: [w.player] })]);
+    const [refs, me, afforded] = await Promise.all([
+      this.req({ type: 'referents' }),
+      this.req({ type: 'get', entities: [w.player] }),
+      this.req({ type: 'afforded' }),
+    ]);
+    /** The ways of doing things that what is with the player affords now, each with what affords it. */
+    this.afforded = afforded.requests;
     me.entities.forEach((e) => w.put(e));
     this.referents = refs.referents.map((r) => {
       w.put(r.entity);
@@ -415,10 +421,18 @@ class App {
     return this.takeOffer(first, id, x, y, r.offers);
   }
 
+  /** What affords the way of doing something `how` now: entity ids, the player for what they do themselves. */
+  affordedBy(how) {
+    const w = this.world;
+    return new Set(
+      (this.afforded || []).filter((r) => r.how === how).map((r) => (r.targets && r.targets.length ? r.targets[0] : w.player)),
+    );
+  }
+
   /** Does an offer at once when it is complete and possible; otherwise starts composing it. */
   async takeOffer(offer, id, x, y, offers = null) {
-    const verbs = this.composer.verbs.filter((v) => v.action === offer.request.action);
-    const verb = verbs.find((v) => Object.entries(v.fixed).every(([k, val]) => offer.request.params && offer.request.params[k] === val));
+    const verbs = this.composer.verbs.filter((v) => v.action === offer.request.action && (v.how ? v.how === offer.request.how : !offer.request.how));
+    const verb = verbs.find((v) => matches(v, offer.request));
     if (!verb && verbs.length > 1) {
       // The offer leaves open which of several verbs (talking to someone: which speech act).
       return this.chooseVerb(verbs, offer, id, x, y, offers);
@@ -448,9 +462,7 @@ class App {
    */
   async chooseVerb(verbs, offer, id, x, y, offers = null, reply = false) {
     const list = offers || (await this.req({ type: 'offers', entity: id })).offers;
-    const offered = verbs.filter((v) =>
-      list.some((o) => o.request.action === v.action && Object.entries(v.fixed).every(([k, val]) => o.request.params && o.request.params[k] === val)),
-    );
+    const offered = verbs.filter((v) => list.some((o) => matches(v, o.request)));
     this.menuOffer = { offer, id };
     this.openMenu(() => talkMenu(this, offered.length ? offered : verbs, list, id, reply), x, y);
   }

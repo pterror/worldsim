@@ -56,6 +56,7 @@ pub enum Request {
     Offers {
         entity: EntArg,
     },
+    Afforded,
     Icons {
         names: Vec<String>,
     },
@@ -314,7 +315,17 @@ impl Server {
                     .sim
                     .res::<agency::Actions>()
                     .defs()
-                    .map(|d| json!({"id": d.id, "sexual": d.sexual, "wakeable": d.wakeable, "form": d.form}))
+                    .map(|d| {
+                        let mut a = json!({"id": d.id, "sexual": d.sexual, "wakeable": d.wakeable, "form": d.form});
+                        if let Some(f) = &d.afforded {
+                            a["of"] = json!(f.op);
+                            a["by"] = json!(f.by);
+                            a["by_actor"] = json!(f.actor);
+                            a["by_others"] = json!(f.others);
+                            a["here"] = json!(f.here);
+                        }
+                        a
+                    })
                     .collect();
                 let mods: Vec<Value> = self
                     .mods
@@ -483,6 +494,14 @@ impl Server {
                 Ok(
                     json!({"type": "offers", "entity": thing.0, "offers": interact::offers(&self.sim, e, thing)}),
                 )
+            }
+            Request::Afforded => {
+                let e = self.controlled(conn)?;
+                Ok(json!({
+                    "type": "afforded",
+                    "actor": e.0,
+                    "requests": interact::afforded_around(&self.sim, e),
+                }))
             }
             Request::Phrase { requests } => {
                 let e = self.controlled(conn)?;

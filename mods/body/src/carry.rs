@@ -128,8 +128,8 @@ fn lodged(sim: &Sim, who: Ent) -> Vec<(Ent, Carried)> {
 
 /// Whether a request needs the mouth free: speaking, eating, taking something by mouth.
 fn by_mouth(sim: &Sim, req: &ActionRequest) -> bool {
-    matches!(req.action.as_str(), "base:speak" | "body:consume")
-        || crate::ingest::eats(sim, &req.action)
+    matches!(req.kind(), "base:speak" | "body:consume")
+        || crate::ingest::eats(sim, req.kind())
 }
 
 fn constraint(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refusal> {
@@ -144,7 +144,7 @@ fn constraint(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refusal>
             ));
         }
     }
-    if req.action != "base:put" {
+    if req.kind() != "base:put" {
         return Ok(());
     }
     let (Some(&item), Some(&into)) = (req.targets.first(), req.targets.get(1)) else {
@@ -194,7 +194,7 @@ pub(crate) fn contribute(sim: &Sim, who: Ent, c: &mut Condition) {
 }
 
 fn pace(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
-    if req.action != "base:go" || !life::is_person(sim, actor) {
+    if req.kind() != "base:go" || !life::is_person(sim, actor) {
         return 1.0;
     }
     let b: f64 = lodged(sim, actor)
@@ -299,8 +299,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::add_pace(sim, pace);
     sim.subscribe::<ActionCompleted>(|sim, s| {
         if !matches!(
-            s.request.action.as_str(),
-            "base:put" | "base:take" | "base:drop" | "base:hold"
+            s.request.kind(),
+            "base:put" | "base:take" | "base:hold"
         ) {
             return;
         }
@@ -325,7 +325,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         ("body:pee", 1.0),
         ("body:poop", 1.0),
         ("body:wash", 2.0),
-        ("body:use_menstrual_product", 2.0),
+
         ("body:shave", 2.0),
         ("body:cut_hair", 2.0),
         ("body:dye_hair", 2.0),

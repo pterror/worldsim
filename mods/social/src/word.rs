@@ -19,7 +19,7 @@ use worldsim_engine::{Ent, Sim};
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct Predicate {
     pub verb: String,
-    /// The action this predicate says happened (`needs:eat`), so that what people saw done and what
+    /// The action this predicate says happened (`base:go`), so that what people saw done and what
     /// they are told was done are the same statement in minds.
     #[serde(default)]
     pub action: Option<String>,
@@ -751,12 +751,12 @@ impl Realiser<'_> {
         let mut phrase = None;
         let sim = self.sim;
         sim.world.each_entity::<&ActionPhrase>(|_, ap| {
-            if ap.action == d.action && phrase.is_none() {
+            if ap.action == d.kind() && phrase.is_none() {
                 phrase = Some(ap.vp.clone());
             }
         });
         let mut vp = phrase.unwrap_or_else(|| {
-            d.action
+            d.kind()
                 .rsplit(':')
                 .next()
                 .unwrap_or("do it")
@@ -766,6 +766,14 @@ impl Realiser<'_> {
             let e = self.act.refs.get(*t as usize).copied().unwrap_or(Ent::NONE);
             let np = self.np(e, Case::Obj);
             vp = vp.replace(&format!("{{t{i}}}"), &np);
+        }
+        // A part the deed leaves out goes unsaid, with the word that joins it ("put the cup [in …]").
+        if let Some(at) = vp.find("{t") {
+            let head = vp[..at].trim_end();
+            vp = head
+                .rsplit_once(' ')
+                .map_or(head, |(rest, _)| rest)
+                .to_string();
         }
         Some(vp)
     }

@@ -40,6 +40,14 @@ fn name(sim: &Sim, e: Ent) -> String {
     life::display_name(sim, e)
 }
 
+/// Refused because `other`, worn by `who`, is over what is to go on or come off: says what is in the way.
+fn in_the_way(actor: Ent, who: Ent, other_name: String) -> Refusal {
+    let whose = if who == actor { "your" } else { "their" };
+    refuse("clothing:under_other", &other_name).say(format!(
+        "You'd have to take off {whose} {other_name} first."
+    ))
+}
+
 /// The wearer a request is about: a person among the targets after the first, or the actor.
 fn wearer(sim: &Sim, actor: Ent, req: &ActionRequest) -> Ent {
     req.targets
@@ -299,7 +307,7 @@ pub fn check_put_on(sim: &Sim, actor: Ent, who: Ent, g: Ent, mode: Mode) -> Resu
                 .is_some_and(|c| c.full)
                 && w.fastened == Fasten::Open;
             if ol > layer && !open && region(sim, other).overlaps(mine) {
-                return Err(refuse("clothing:under_other", name(sim, other)));
+                return Err(in_the_way(actor, who, name(sim, other)));
             }
             // One of a kind in the same place and layer: a second cap or a second pair of briefs does not go on.
             if ol == layer
@@ -354,11 +362,15 @@ pub fn put_on_now(
 pub fn check_take_off(sim: &Sim, actor: Ent, g: Ent) -> Result<(), Refusal> {
     let w = wear::worn_by(sim, g).ok_or_else(|| refuse("clothing:not_worn", name(sim, g)))?;
     present(sim, actor, w.by)?;
-    if wear::jewelry_worn(sim, w.by)
-        .iter()
-        .any(|(_, p)| p.through.contains(&g))
+    if let Some((j, _)) = wear::jewelry_worn(sim, w.by)
+        .into_iter()
+        .find(|(_, p)| p.through.contains(&g))
     {
-        return Err(refuse("clothing:pinned", name(sim, g)));
+        let whose = if w.by == actor { "your" } else { "their" };
+        return Err(refuse("clothing:pinned", name(sim, g)).say(format!(
+            "You'd have to take out {whose} {} first: it goes through it.",
+            name(sim, j)
+        )));
     }
     if w.mode != Mode::Normal {
         return Ok(());
@@ -390,7 +402,7 @@ pub fn check_take_off(sim: &Sim, actor: Ent, g: Ent) -> Result<(), Refusal> {
         if open || (role == Some(Role::Bra) && loose) {
             continue;
         }
-        return Err(refuse("clothing:under_other", name(sim, other)));
+        return Err(in_the_way(actor, w.by, name(sim, other)));
     }
     Ok(())
 }
@@ -436,6 +448,8 @@ enum Wearable {
     Garment,
     Jewelry,
     Hair,
+    /// A pad, worn in one's underwear.
+    Pad,
     Not,
 }
 
@@ -448,10 +462,34 @@ impl Wearable {
             Wearable::Jewelry
         } else if v.has(worldsim_body::looks::HairAccessory::id()) {
             Wearable::Hair
+        } else if worldsim_body::repro::is_pad(sim, e) {
+            Wearable::Pad
         } else {
             Wearable::Not
         }
     }
+}
+
+/// Whether `who` wears something `actor` could take off: a garment, jewelry, something in their hair or a
+/// pad.
+fn worn_by_whom(sim: &Sim, e: Ent) -> Option<Ent> {
+    wear::worn_by(sim, e)
+        .map(|w| w.by)
+        .or_else(|| jewelry::worn_jewelry(sim, e).map(|j| j.by))
+        .or_else(|| worldsim_body::styling::worn_in_hair(sim, e))
+        .or_else(|| worldsim_body::repro::pad_worn_by(sim, e))
+}
+
+/// A pad stays in underwear: `who` must be wearing knickers to put one on.
+fn check_pad(sim: &Sim, actor: Ent, who: Ent, pad: Ent) -> Result<(), Refusal> {
+    worldsim_body::repro::check_pad(sim, actor, who, pad)?;
+    let knickers = wear::worn(sim, who)
+        .into_iter()
+        .any(|g| wear::garment(sim, g).is_some_and(|k| k.role == Role::Underpants));
+    if !knickers {
+        return Err(refuse("clothing:no_underwear", name(sim, who)));
+    }
+    Ok(())
 }
 
 fn erotic(sim: &Sim, g: Ent) -> bool {
@@ -717,35 +755,50 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     // What someone wears stays on them until taken off.
     agency::add_constraint(sim, |sim, _, req| {
         if !matches!(
-            req.action.as_str(),
+            req.kind(),
             "base:take"
                 | "base:put"
-                | "base:drop"
                 | "clothing:wash"
                 | "clothing:dry"
-                | "clothing:put_away"
                 | "clothing:hand_wash"
                 | "clothing:mend"
         ) {
             return Ok(());
         }
         // What base:put moves is its first target; the second is where it goes (a worn garment's pocket).
-        let moved = if req.action == "base:put" {
+        let moved = if req.kind() == "base:put" {
             &req.targets[..req.targets.len().min(1)]
         } else {
             &req.targets[..]
         };
         for t in moved {
-            if wear::worn_by(sim, *t).is_some() || t.view(&sim.world).has(WornJewelry::id()) {
+            if worn_by_whom(sim, *t).is_some() {
                 return Err(refuse("clothing:being_worn", name(sim, *t)));
             }
         }
         Ok(())
     });
+    // Doing something with what one is wearing (putting it away, washing it) takes it off first, as part
+    // of doing it. Taking off what someone else wears is not implied.
+    agency::add_preparation(sim, |sim, actor, req, why| {
+        if !matches!(why.code.as_str(), "clothing:being_worn" | "base:not_held") {
+            return None;
+        }
+        let moved = if matches!(req.kind(), "base:put" | "base:take") {
+            &req.targets[..req.targets.len().min(1)]
+        } else {
+            &req.targets[..]
+        };
+        let worn = moved
+            .iter()
+            .copied()
+            .find(|t| worn_by_whom(sim, *t) == Some(actor))?;
+        Some(ActionRequest::new("clothing:take_off").target(worn))
+    });
 
     // Sexual: erotic garments, baring someone else's breasts, and jewelry at someone's genitals or in another
     // person's nipples.
-    agency::add_sexual_classifier(sim, |sim, actor, req| match req.action.as_str() {
+    agency::add_sexual_classifier(sim, |sim, actor, req| match req.kind() {
         "clothing:put_on" | "clothing:take_off" | "clothing:change" => {
             req.targets.iter().any(|g| erotic(sim, *g)) || jewelry::sexual(sim, actor, req)
         }
@@ -836,6 +889,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                         )
                     }
                     Wearable::Hair => worldsim_body::styling::check_in_hair(sim, actor, who, g),
+                    Wearable::Pad => check_pad(sim, actor, who, g),
                     Wearable::Not => Err(refuse("clothing:not_garment", name(sim, g))),
                 }
             })
@@ -875,6 +929,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                         }
                     }
                     Wearable::Hair => worldsim_body::styling::put_in_hair(sim, who, g),
+                    Wearable::Pad => worldsim_body::repro::wear_pad(sim, who, g),
                     Wearable::Not => {}
                 }
                 Step::Done
@@ -888,7 +943,12 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 Form::new()
                     .slot(Slot::object(
                         "what you're wearing",
-                        &["clothing:Worn", "clothing:WornJewelry", "body:InHair"],
+                        &[
+                            "clothing:Worn",
+                            "clothing:WornJewelry",
+                            "body:InHair",
+                            "body:Absorbing",
+                        ],
                     ))
                     .slot(
                         Slot::new(
@@ -907,6 +967,10 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                     jewelry::check_off(sim, actor, g)?;
                 } else if let Some(by) = worldsim_body::styling::worn_in_hair(sim, g) {
                     present(sim, actor, by)?;
+                } else if let Some(by) = worldsim_body::repro::pad_worn_by(sim, g) {
+                    if by != actor {
+                        return Err(refuse("body:only_oneself", name(sim, by)));
+                    }
                 } else {
                     check_take_off(sim, actor, g)?;
                 }
@@ -925,6 +989,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 if worldsim_body::styling::worn_in_hair(sim, g).is_some() {
                     return Duration::secs(10);
                 }
+                if worldsim_body::repro::pad_worn_by(sim, g).is_some() {
+                    return Duration::secs(40);
+                }
                 let who = wear::worn_by(sim, g).map(|w| w.by).unwrap_or(actor);
                 scaled(wear::dressing_time(sim, actor, who, g), 0.6)
             })
@@ -935,6 +1002,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                     jewelry::take_off(sim, actor, g, into);
                 } else if worldsim_body::styling::worn_in_hair(sim, g).is_some() {
                     worldsim_body::styling::take_from_hair(sim, g, into.unwrap_or(actor));
+                } else if worldsim_body::repro::pad_worn_by(sim, g).is_some() {
+                    worldsim_body::repro::remove_pad(sim, g);
                 } else {
                     take_off_now(sim, actor, g, into);
                 }

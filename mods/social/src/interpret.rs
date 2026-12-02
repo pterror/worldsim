@@ -86,7 +86,7 @@ fn lens(sim: &Sim, listener: Ent, speaker: Ent, addressed: bool, member: bool) -
     let p = mindlink::traits(sim, listener);
     let (mood, arousal) = mindlink::mood(sim, listener);
     let busy = agency::doing(sim, listener)
-        .is_some_and(|d| d.request.action != "base:wait" && d.request.action != "base:speak");
+        .is_some_and(|d| d.request.kind() != "base:wait" && d.request.kind() != "base:speak");
     let base = if addressed {
         1.0
     } else if member {

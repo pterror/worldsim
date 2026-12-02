@@ -11,6 +11,7 @@ use worldsim_base::agency::{
     self, ActionCompleted, ActionDef, ActionFailed, ActionInterrupted, ActionRequest,
     ActionStarted, Step,
 };
+use worldsim_base::builtin::USE;
 use worldsim_base::form::{Form, ParamKind, Slot};
 use worldsim_base::quantity::Level;
 use worldsim_base::{Refusal, calendar, decide, life, space};
@@ -169,7 +170,7 @@ fn exertion(sim: &Sim, who: Ent) -> f64 {
     if crate::sleep::asleep(sim, who) {
         return 0.05;
     }
-    match agency::doing(sim, who).map(|d| d.request.action) {
+    match agency::doing(sim, who).map(|d| d.request.kind().to_string()) {
         Some(a) if a == "base:go" => 1.0,
         Some(a) if a == "body:sex" || a == "body:engage" => 0.8,
         Some(a) if a == "body:labor" => 1.0,
@@ -518,6 +519,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:pee")
+            .of(USE)
+            .by(&["body:Toilet"])
+            .by_actor()
             .form(Form::new().slot(Slot::new("in", &["body:Toilet"]).optional()))
             .validate(toilet_ok)
             .duration(|sim, actor, _, _| {
@@ -534,6 +538,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:poop")
+            .of(USE)
+            .by(&["body:Toilet"])
+            .by_actor()
             .form(Form::new().slot(Slot::new("in", &["body:Toilet"]).optional()))
             .validate(toilet_ok)
             .duration(|_, _, _, _| Duration::mins(6))
@@ -545,6 +552,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:wash")
+            .of(USE)
+            .by(&["body:Washer"])
             .form(Form::new().target("at", &["body:Washer"]).param(
                 "what",
                 ParamKind::Choice {
@@ -615,9 +624,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 continue;
             }
             match toilets.first() {
-                Some(t) => out.push(ActionRequest::new(action).target(*t)),
+                Some(t) => out.push(ActionRequest::using(action).target(*t)),
                 None => {
-                    out.push(ActionRequest::new(action));
+                    out.push(ActionRequest::using(action));
                     if let Some(p) = nearest_with(sim, here, 6, |e| has::<Toilet>(sim, e)) {
                         out.push(
                             ActionRequest::new("base:go")
@@ -638,7 +647,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             && let Some(w) = washers.first()
         {
             out.push(
-                ActionRequest::new("body:wash")
+                ActionRequest::using("body:wash")
                     .target(*w)
                     .param("what", "hands"),
             );
@@ -650,7 +659,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                     .is_some_and(|x| x.body)
             }) {
                 Some(w) => out.push(
-                    ActionRequest::new("body:wash")
+                    ActionRequest::using("body:wash")
                         .target(*w)
                         .param("what", "body"),
                 ),
@@ -672,9 +681,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     });
     decide::add_appraiser(sim, |sim, who, req| {
         if !matches!(
-            req.action.as_str(),
+            req.kind(),
             "body:pee" | "body:poop" | "body:wash" | "base:go"
-        ) && !agency::sleeps_through(sim, &req.action)
+        ) && !agency::sleeps_through(sim, req.kind())
         {
             return 0.0;
         }
@@ -690,15 +699,19 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         // Past a strong urge, nothing else matters much.
         let desperate = |x: f64| 4.0 * ((x - STRONG) / (1.0 - STRONG)).max(0.0);
         // People use the toilet before they go off somewhere or to sleep, when there is one at hand.
+        // With an urge that has them thinking of the toilet, at one, nobody leaves before using it: going
+        // elsewhere costs what relieving oneself here is worth, and more.
         let first = || {
             let x = bl.max(bw);
-            if x > 0.25 && !items_near(sim, who, |e| has::<Toilet>(sim, e)).is_empty() {
-                -(x - 0.2) * 3.0
-            } else {
+            if x <= 0.25 || items_near(sim, who, |e| has::<Toilet>(sim, e)).is_empty() {
                 0.0
+            } else if x >= URGE * 0.8 {
+                -((x - 0.3) * 4.0 + desperate(x) + 1.0)
+            } else {
+                -(x - 0.2) * 3.0
             }
         };
-        match req.action.as_str() {
+        match req.kind() {
             "body:pee" => {
                 (bl - 0.3) * 4.0
                     + desperate(bl)
@@ -728,7 +741,14 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 }
             }
             "base:go" => match req.params.get("purpose").and_then(|p| p.as_str()) {
-                Some("body:toilet") => (bl.max(bw) - 0.35) * 3.6 + desperate(bl.max(bw)),
+                // A trip to the toilet is worth what one goes there to do: only an urge that proposes it.
+                Some("body:toilet") => {
+                    let x = [bl, bw]
+                        .into_iter()
+                        .filter(|x| *x >= URGE * 0.8)
+                        .fold(0.0, f64::max);
+                    (x - 0.35) * 3.6 + desperate(x)
+                }
                 Some("body:wash") => (b.dirt.at(now) - 0.45) * 1.5 + b.fastidious as f64 * 0.2,
                 _ => first(),
             },
