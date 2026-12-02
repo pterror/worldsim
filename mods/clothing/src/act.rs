@@ -15,8 +15,8 @@
 //! largest stretch; a fastening that will not close leaves it open. Whether one can go on under what is
 //! already worn over the same part, or come off from under it, is physical too, and the same either way:
 //! one way of getting it on or off (opened, pulled down, pulled up) must lead through openings every
-//! garment over it leaves, with room under all of them at once for what has to move there. What it then
-//! does on the body is the fit's business.
+//! garment over it leaves, with room under all of them at once for what has to move there; and it takes
+//! longer the more awkward that is. What it then does on the body is the fit's business.
 //!
 //! Erotic garments, and adjustments that bare someone else's breasts or genitals, are sexual: the
 //! registry's invariant check then covers the wearer.
@@ -60,9 +60,9 @@ fn in_the_way(sim: &Sim, actor: Ent, who: Ent, others: &[Ent]) -> Refusal {
         .say(format!("You'd have to take off {whose} {list} first."))
 }
 
-/// Refused because `who` already wears `other`, which does what the garment to go on would.
-fn already_wearing(sim: &Sim, actor: Ent, who: Ent, other: Ent) -> Refusal {
-    let n = crate::perceive::describe(sim, other);
+/// Refused because `who` already wears `g`, which was asked to go on them.
+fn already_wearing(sim: &Sim, actor: Ent, who: Ent, g: Ent) -> Refusal {
+    let n = crate::perceive::describe(sim, g);
     let say = if who == actor {
         format!("You're already wearing your {n}.")
     } else {
@@ -290,46 +290,57 @@ fn bulk(mm: f32) -> f32 {
     2.0 * std::f32::consts::PI * mm
 }
 
-/// Whether an arm can be drawn back out of the sleeves of `stack` (innermost first) into the body of the
-/// innermost sleeved one, from under which `inner` is to come. The bent arm goes back up the innermost
-/// sleeve, so that sleeve, and every sleeve round it over the sleeves inside, must pass it; and round the
-/// chest that layer and every one over it must stretch far enough to hold the arm beside the body, over
-/// the thickness of what is under each.
-fn arm_draws_in(fig: &Figure, inner: &Spec, stack: &[&Spec]) -> bool {
+/// How awkward it is to get `need` mm of body and fabric through a loop reaching `max` mm at full
+/// stretch: 1 with room to spare, nearly 2 when it only just passes; `None` when it does not pass.
+fn squeeze(need: f32, max: f32) -> Option<f32> {
+    (max >= need).then(|| 1.0 + (need / max.max(1.0)).clamp(0.0, 1.0).powi(2))
+}
+
+/// Whether both arms can be drawn back out of the sleeves of `stack` (innermost first) into the body of
+/// the innermost sleeved one, from under which `inner` is to come, and how awkward that is (the sum of
+/// every [`squeeze`] on the way). The bent arm goes back up the innermost sleeve, so that sleeve, and
+/// every sleeve round it over the sleeves inside, must pass it; and round the chest that layer and every
+/// one over it must stretch far enough to hold the arm beside the body, over the thickness of what is
+/// under each.
+fn arms_drawn_in(fig: &Figure, inner: &Spec, stack: &[&Spec]) -> Option<f32> {
     let Some(first) = stack.iter().position(|s| is_up(s) && s.sleeves.is_some()) else {
-        return true;
+        return Some(0.0);
     };
     let mut under_mm = inner.fabric.thickness_mm();
     let mut sleeves_mm = 0.0;
+    let mut one_arm = 0.0;
     for (i, s) in stack.iter().enumerate().filter(|(_, s)| is_up(s)) {
         if i >= first {
             if let Some(sl) = &s.sleeves {
-                if loop_max(s, sl.bicep, None) < fig.upper_arm * ARM_DRAWN_IN + bulk(sleeves_mm) {
-                    return false;
-                }
+                one_arm += squeeze(
+                    fig.upper_arm * ARM_DRAWN_IN + bulk(sleeves_mm),
+                    loop_max(s, sl.bicep, None),
+                )?;
                 sleeves_mm += s.fabric.thickness_mm();
             }
-            let Some(t) = &s.tube else { return false };
-            let room = t
+            let t = s.tube.as_ref()?;
+            one_arm += t
                 .rings
                 .iter()
                 .filter(|r| r.at >= Lv::Armpit && r.at <= Lv::Waist)
-                .any(|r| {
-                    loop_max(s, r.circ, r.band)
-                        >= fig.girth[r.at.i()] + fig.upper_arm + bulk(under_mm)
-                });
-            if !room {
-                return false;
-            }
+                .filter_map(|r| {
+                    squeeze(
+                        fig.girth[r.at.i()] + fig.upper_arm + bulk(under_mm),
+                        loop_max(s, r.circ, r.band),
+                    )
+                })
+                .min_by(f32::total_cmp)?;
         }
         under_mm += s.fabric.thickness_mm();
     }
-    true
+    Some(2.0 * one_arm)
 }
 
 /// Whether `inner` can come off from under `stack`, the garments worn over it and closed (innermost first),
-/// while they stay on; or go on under them, the same way in reverse. One way must get it through every one
-/// of them at once:
+/// while they stay on, or go on under them, the same way in reverse; and if it can, how awkward the least
+/// awkward way is (0 with nothing over it): one for each garment it is drawn out from under, and what
+/// drawing the arms back in takes ([`arms_drawn_in`]). One way must get it through every one of them at
+/// once:
 ///
 /// - Opened all the way (a bra's hooks, a shirt's buttons), it is a strip held only by what loops round
 ///   the arms and the neck; once those are free, it is drawn out at each one's hem or through its armhole.
@@ -340,10 +351,10 @@ fn arm_draws_in(fig: &Figure, inner: &Spec, stack: &[&Spec]) -> bool {
 ///
 /// Loops round an arm come free when nothing over them has sleeves (a strap slides down the arm and out of
 /// the armholes; a sleeve is outside them), or when the arm can be drawn back out of the sleeves over it
-/// and out of a strap ([`arm_draws_in`]). A sleeve inside a sleeve does not come free.
-fn slips_out_under(fig: &Figure, inner: &Spec, stack: &[&Spec]) -> bool {
+/// and out of a strap. A sleeve inside a sleeve does not come free.
+fn slips_out_under(fig: &Figure, inner: &Spec, stack: &[&Spec]) -> Option<f32> {
     if stack.is_empty() {
-        return true;
+        return Some(0.0);
     }
     // An open hem below: a garment round the trunk with no legs closing it under the crotch.
     let open_below = |s: &Spec| s.tube.is_some() && s.legs.is_none();
@@ -355,8 +366,14 @@ fn slips_out_under(fig: &Figure, inner: &Spec, stack: &[&Spec]) -> bool {
             .as_ref()
             .is_none_or(|s| matches!(s.straps, Straps::Thin | Straps::Wide));
     let sleeved = stack.iter().any(|s| is_up(s) && s.sleeves.is_some());
-    let arms_free =
-        !sleeved || (inner.sleeves.is_none() && (!straps || arm_draws_in(fig, inner, stack)));
+    let arms = if !sleeved || (inner.sleeves.is_none() && !straps) {
+        Some(0.0)
+    } else if inner.sleeves.is_none() {
+        arms_drawn_in(fig, inner, stack)
+    } else {
+        None
+    };
+    let arms_free = arms.is_some();
     let opens = inner.closure.as_ref().filter(|c| c.full);
     let neck_free = inner.g.hang != Hang::Neck || !any_up;
     let pass = passes(fig, inner);
@@ -372,14 +389,25 @@ fn slips_out_under(fig: &Figure, inner: &Spec, stack: &[&Spec]) -> bool {
     let pulled_up = !any_up
         && inner.legs.is_none()
         && (pass.as_ref().is_some_and(|p| p.over_head) || opens.is_some());
-    unwrapped || pulled_down || pulled_up
+    let layers = stack.len() as f32;
+    let with_arms = layers + arms.unwrap_or(0.0);
+    [
+        unwrapped.then_some(with_arms),
+        pulled_down.then_some(with_arms),
+        pulled_up.then_some(layers),
+    ]
+    .into_iter()
+    .flatten()
+    .min_by(f32::total_cmp)
 }
 
-/// What `who` wears over `g` that holds it in: garments in a higher layer over the same part of the body,
-/// worn as they are meant to be and not standing open; innermost first. `g` need not be worn yet.
+/// What `who` wears over `g` that holds it in: garments over the same part of the body, worn as they are
+/// meant to be and not standing open, that the fit stacks over it (a higher layer, or the same layer put
+/// on later); innermost first. `g` need not be worn yet: it would go on over everything of its layer.
 fn over(sim: &Sim, who: Ent, g: Ent) -> Vec<Ent> {
     let mine = region(sim, g);
     let layer = wear::garment(sim, g).map(|k| k.layer).unwrap_or(2);
+    let order = wear::worn_by(sim, g).map(|w| w.order).unwrap_or(u32::MAX);
     let mut out: Vec<(u8, u32, Ent)> = wear::worn(sim, who)
         .into_iter()
         .filter(|o| *o != g)
@@ -391,8 +419,11 @@ fn over(sim: &Sim, who: Ent, g: Ent) -> Vec<Ent> {
                 .try_cloned::<&Closure>()
                 .is_some_and(|c| c.full)
                 && w.fastened == Fasten::Open;
-            (w.mode == Mode::Normal && ol > layer && !open && region(sim, o).overlaps(mine))
-                .then_some((ol, w.order, o))
+            (w.mode == Mode::Normal
+                && (ol, w.order) > (layer, order)
+                && !open
+                && region(sim, o).overlaps(mine))
+            .then_some((ol, w.order, o))
         })
         .collect();
     out.sort_by_key(|(l, order, _)| (*l, *order));
@@ -426,7 +457,7 @@ fn through_layers(
             &outermost_first(stack, u32::MAX),
         ));
     };
-    if slips_out_under(fig, spec, &specs.iter().collect::<Vec<_>>()) {
+    if slips_out_under(fig, spec, &specs.iter().collect::<Vec<_>>()).is_some() {
         return Ok(());
     }
     if specs.len() > MOST_LAYERS_WEIGHED {
@@ -448,7 +479,7 @@ fn through_layers(
     let all = (1u32 << specs.len()) - 1;
     // With as many bits set, a larger mask has the outer garment of the first that differ.
     let off = (1..all)
-        .filter(|off| slips_out_under(fig, spec, &left(*off)))
+        .filter(|off| slips_out_under(fig, spec, &left(*off)).is_some())
         .min_by_key(|off| (off.count_ones(), std::cmp::Reverse(*off)))
         .unwrap_or(all);
     Err(in_the_way(sim, actor, who, &outermost_first(stack, off)))
@@ -524,25 +555,6 @@ pub fn check_put_on(sim: &Sim, actor: Ent, who: Ent, g: Ent, mode: Mode) -> Resu
         return Err(refuse("base:out_of_reach", name(sim, g)));
     }
     present(sim, actor, who)?;
-    if mode == Mode::Normal {
-        let mine = region(sim, g);
-        let layer = wear::garment(sim, g).map(|k| k.layer).unwrap_or(2);
-        for other in wear::worn(sim, who) {
-            let w = wear::worn_by(sim, other).unwrap_or_default();
-            if w.mode != Mode::Normal {
-                continue;
-            }
-            let ol = wear::garment(sim, other).map(|k| k.layer).unwrap_or(2);
-            // One of a kind in the same place and layer: a second cap or a second pair of briefs does not go on.
-            if ol == layer
-                && region(sim, other).overlaps(mine)
-                && wear::garment(sim, g).map(|k| k.role)
-                    == wear::garment(sim, other).map(|k| k.role)
-            {
-                return Err(already_wearing(sim, actor, who, other));
-            }
-        }
-    }
     let worn = fresh_worn(sim, who, g, mode, true, 0.0);
     let (fig, s, placed) =
         trial(sim, who, g, worn).ok_or_else(|| refuse("clothing:no_body", name(sim, who)))?;
@@ -1114,6 +1126,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                     .ok_or_else(|| refuse("base:bad_request", "expects [garment]"))?;
                 let who = wearer(sim, actor, req);
                 present(sim, actor, who)?;
+                if worn_by_whom(sim, g) == Some(who) {
+                    return Err(already_wearing(sim, actor, who, g));
+                }
                 match Wearable::of(sim, g) {
                     Wearable::Garment => check_put_on(sim, actor, who, g, mode_of(req)),
                     Wearable::Jewelry => jewelry::check_on(
@@ -1133,7 +1148,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 let g = req.targets[0];
                 match Wearable::of(sim, g) {
                     Wearable::Garment => {
-                        wear::dressing_time(sim, actor, wearer(sim, actor, req), g)
+                        garment_time(sim, actor, wearer(sim, actor, req), g, Some(mode_of(req)))
                     }
                     Wearable::Jewelry => {
                         let pierced = jewelry::jewelry(sim, g).is_some_and(|j| j.kind.pierces());
@@ -1229,7 +1244,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                     return Duration::secs(40);
                 }
                 let who = wear::worn_by(sim, g).map(|w| w.by).unwrap_or(actor);
-                scaled(wear::dressing_time(sim, actor, who, g), 0.6)
+                garment_time(sim, actor, who, g, None)
             })
             .effect(|sim, actor, req, _| {
                 let g = req.targets[0];
@@ -1289,12 +1304,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             })
             .duration(|sim, actor, req, _| {
                 next_change(sim, actor, req)
-                    .map(|(g, on)| {
-                        scaled(
-                            wear::dressing_time(sim, actor, actor, g),
-                            if on { 1.0 } else { 0.6 },
-                        )
-                    })
+                    .map(|(g, on)| garment_time(sim, actor, actor, g, on.then_some(Mode::Normal)))
                     .unwrap_or(Duration::secs(1))
             })
             .effect(|sim, actor, req, _| {
@@ -1432,6 +1442,52 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
 /// Puts a garment straight onto someone without an action, for setting up worlds and tests.
 pub fn dress(sim: &mut Sim, who: Ent, g: Ent) {
     put_on_now(sim, who, who, g, Mode::Normal, true, 0.0);
+}
+
+/// What each unit of awkwardness ([`slips_out_under`]) adds to a garment's time, as a share of the time it
+/// takes with nothing over it.
+const AWKWARD_SHARE: f32 = 0.5;
+
+/// How long `actor` takes to put `g` on `who` worn as `on`, or with `None` to take it off them: the
+/// garment's own dressing time, longer the more awkward it is to work through what is worn over it.
+fn garment_time(sim: &Sim, actor: Ent, who: Ent, g: Ent, on: Option<Mode>) -> Duration {
+    let own = scaled(
+        wear::dressing_time(sim, actor, who, g),
+        if on.is_some() { 1.0 } else { 0.6 },
+    );
+    scaled(
+        own,
+        (1.0 + AWKWARD_SHARE * awkwardness(sim, who, g, on)) as f64,
+    )
+}
+
+/// How awkward it is to get `g` on `who` worn as `on` (or off them, with `None`) under what they wear over
+/// it, as [`slips_out_under`] counts it; 0 when nothing is in the way or it is not worn normally.
+fn awkwardness(sim: &Sim, who: Ent, g: Ent, on: Option<Mode>) -> f32 {
+    let worn = match on {
+        Some(mode) => fresh_worn(sim, who, g, mode, true, 0.0),
+        None => match wear::worn_by(sim, g) {
+            Some(w) => w,
+            None => return 0.0,
+        },
+    };
+    if worn.mode != Mode::Normal {
+        return 0.0;
+    }
+    let Some(fig) = wear::figure(sim, who) else {
+        return 0.0;
+    };
+    let jewels = wear::jewelry_worn(sim, who);
+    let Some(spec) = wear::spec_with(sim, g, Some(worn), &fig, &jewels, on.is_some()) else {
+        return 0.0;
+    };
+    let stack: Option<Vec<Spec>> = over(sim, who, g)
+        .into_iter()
+        .map(|e| wear::spec_with(sim, e, None, &fig, &jewels, false))
+        .collect();
+    stack
+        .and_then(|s| slips_out_under(&fig, &spec, &s.iter().collect::<Vec<_>>()))
+        .unwrap_or(0.0)
 }
 
 fn scaled(d: Duration, k: f64) -> Duration {

@@ -130,8 +130,13 @@ other area; each area tells it what its people go through.
   its straps slid down the arms through the armholes or off an arm drawn back out of the sleeves, which every
   layer round the chest must hold over the layers under it, and drawn out from under the hems; knickers or
   tights pulled down from under a skirt), `act::slips_out_under`; what is in the way is the fewest garments
-  whose going would let it through. A step taking something off someone else, or a chain of errands, is
-  never implied.
+  whose going would let it through. What is over a garment is what the fit stacks over it: a higher layer,
+  or the same layer put on later (a second pair of knickers goes on over the first, which then cannot come
+  out from under it). Nothing else limits what is worn together. Getting a garment on or off under others
+  takes longer the more awkward the least awkward way is: each garment it passes, and each arm drawn back
+  out of a sleeve and held inside the layers round the chest, the more so the tighter that squeeze. Putting
+  on what one already wears is refused as such. A step taking something off someone else, or a chain of
+  errands, is never implied.
 - **Referring to things: base (`perceive`), from what each area knows the observer perceives.** How someone
   names a thing on its own is a `perceive::Naming` from namers (`add_namer`): base names things by their names
   and body parts by where they are, social names a person by the name the observer knows or as a stranger

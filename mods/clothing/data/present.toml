@@ -199,7 +199,7 @@ components."base:Verb" = { action = "clothing:mend", label = "mend", icon = "mdi
 
 [[def]]
 id = "reason/already_wearing"
-components."base:Reason" = { code = "clothing:already_wearing", say = "You're already wearing one of those." }
+components."base:Reason" = { code = "clothing:already_wearing", say = "You're already wearing that." }
 
 [[def]]
 id = "reason/being_worn"
