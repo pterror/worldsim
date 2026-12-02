@@ -718,8 +718,9 @@ Every thing reads and behaves the same way wherever it appears and whoever's it 
 else's jeans, a person, a place): its icon and its name in its colour, then what one takes in at a glance (its
 unlabelled glance facts) as a quiet line, and labelled glance facts ("wearing …") a line each. Everything the player
 can refer to is perceived, so nothing shows by a name they do not know. A colour is written legibly at a contrast of
-at least 7:1 (`js/color.js`): as it is where it reads on the dark surfaces, on a light ground for a dark colour,
-moved in lightness only as far as it must otherwise. A person's colour is that of what they wear over their torso
+at least 7:1 (`js/color.js`) and never on a light patch: as it is where it reads on the dark surfaces; otherwise
+either filled in as itself behind words in a light tint of it (black, navy, burgundy), or written lighter, whichever
+moves it less in lightness, and only as far as it must. A person's colour is that of what they wear over their torso
 (clothing), a place's its kind's (base data: homes, shops, streets, greens). Identical things side by side are one
 entry with a count; things whose percepts give a group are listed under the group's heading.
 
@@ -729,9 +730,10 @@ it); clicking does its primary interaction, or opens its closer look when it has
 button (an eye), a long press or a tap on a touch screen pins the closer look, which on a narrow or touch screen is a
 sheet from the bottom. Dragging a thing (with a mouse once it moves, on a touch screen after a long press) puts it
 where it is dropped: into a container, onto a person, onto oneself (taking it), into the place (putting it down);
-what a drop does is an offer the server makes for that pair, checked as it hovers (`js/drag.js`). A container is
-always shown as one, open or closed: its name, whether it stands open, its open or close button, and what the player
-sees in it, remembers from when they last looked (marked so), or that they do not know. A thing with a
+what a drop does is an offer the server makes for that pair, checked as it hovers (`js/drag.js`). A container
+shows its name, whether it stands open, and its open or close button; when the player sees in it or remembers it
+from when they last looked (marked so), it is a box holding what they know is in it, and otherwise it is as compact
+as any other thing, with nothing shown for its contents. A thing with a
 `base:Screen` has a button to use it, which shows the device as itself (`js/device.js`): a phone held in the hand
 with a keyboard on its screen, a laptop with its keyboard, a television; its apps are the ways it affords being used,
 their content what `screen` gives (a feed, the works it plays, each chosen by tapping it), and an app that needs

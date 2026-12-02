@@ -126,9 +126,9 @@ export function listing(app, ids, depth = 0) {
     }
   }
   const block = (list) => {
-    const boxes = list.filter((id) => asBox(app, id));
-    const rows = bunch(app, list.filter((id) => !asBox(app, id)));
-    return `${rows.length ? `<div class="rows">${rows.map((m) => thingRow(app, m)).join('')}</div>` : ''}${boxes
+    const boxes = list.filter((id) => asBox(app, id) && contentsKnown(app, id));
+    const rows = bunch(app, list.filter((id) => !boxes.includes(id)));
+    return `${rows.length ? `<div class="rows">${rows.map((m) => (asBox(app, m[0]) ? closedRow(app, m[0]) : thingRow(app, m))).join('')}</div>` : ''}${boxes
       .map((id) => containerBox(app, id, depth))
       .join('')}`;
   };
@@ -145,33 +145,64 @@ function lidState(p) {
   return f ? plain(f.value) : '';
 }
 
+/** Whether the player knows what is in a container: they see into it or remember it. */
+function contentsKnown(app, id) {
+  const a = app.percept(id)?.access;
+  return a === 'seen' || a === 'known';
+}
+
+/** What follows a container's name: whether it stands open, and its open or close button. */
+function lidParts(app, id, p) {
+  const lid = lidState(p);
+  const first = app.boxOffers.get(id);
+  const act = first ? offerVerb(app, first) : null;
+  return {
+    state: lid ? `<span class="lid-state">${icon(lid === 'open' ? 'mdi:door-open' : 'mdi:door-closed')}${esc(lid)}</span>` : '',
+    button: act ? `<button class="btn small" data-primary="${id}">${icon(act.icon)}<span class="vl">${esc(act.label)}</span></button>` : '',
+  };
+}
+
 /**
- * A container, open or closed, always as a box: its name, whether it stands open, what opening or closing
- * it does as a button, and what the player knows is in it: what they see into, what they remember from
- * when they last looked (marked so), or that they don't know.
+ * A container whose contents the player does not know, as compact as any other thing: a row with its name,
+ * whether it stands open and its open or close button, and nothing about what is in it.
+ */
+function closedRow(app, id) {
+  const p = app.percept(id);
+  if (!p) return '';
+  const { state, button } = lidParts(app, id, p);
+  const facts = p.facts.filter((f) => f.key !== 'base:closure');
+  return `<div class="row" data-key="b${id}" data-drop="${id}"><div class="row-line">${ref(app, id)}${glanceLine(facts)}${state}<span class="grow"></span>${screenButton(
+    app,
+    id,
+  )}${button}</div>${labelledLines(facts)}</div>`;
+}
+
+/**
+ * A container, open or closed. When the player knows what is in it, a box: its name, whether it stands open,
+ * what opening or closing it does as a button, and what they see in it or remember from when they last looked
+ * (marked so). Otherwise a row like any other thing's (`closedRow`).
  */
 export function containerBox(app, id, depth = 0) {
   const p = app.percept(id);
   if (!p) return '';
+  if (!contentsKnown(app, id)) return closedRow(app, id);
   const inside = knownInside(app, id);
   const seen = p.access === 'seen';
   const remembered = p.access === 'known';
   const folded = app.expanded.get(id) === false;
-  const lid = lidState(p);
-  const first = app.boxOffers.get(id);
-  const act = first ? offerVerb(app, first) : null;
-  const button = act ? `<button class="btn small" data-primary="${id}">${icon(act.icon)}<span class="vl">${esc(act.label)}</span></button>` : '';
+  const { state, button } = lidParts(app, id, p);
   const toggle = inside.length
     ? `<button class="fold" data-expand="${id}" aria-expanded="${!folded}" title="${folded ? 'Show what is in it' : 'Fold it away'}">${icon(
         folded ? 'mdi:chevron-right' : 'mdi:chevron-down',
       )}</button>`
     : '<span class="fold-gap"></span>';
-  const head = `<div class="box-head">${toggle}${ref(app, id)}${glanceLine(p.facts, (f) => f.key === 'base:closure')}${
-    lid ? `<span class="lid-state">${icon(lid === 'open' ? 'mdi:door-open' : 'mdi:door-closed')}${esc(lid)}</span>` : ''
-  }<span class="grow"></span>${screenButton(app, id)}${button}</div>`;
+  const head = `<div class="box-head">${toggle}${ref(app, id)}${glanceLine(p.facts, (f) => f.key === 'base:closure')}${state}<span class="grow"></span>${screenButton(
+    app,
+    id,
+  )}${button}</div>`;
   let body;
   if (!inside.length) {
-    body = `<div class="box-note">${seen ? 'Empty' : remembered ? 'Empty, when you last looked' : "You don't know what's in it"}</div>`;
+    body = `<div class="box-note">${seen ? 'Empty' : 'Empty, when you last looked'}</div>`;
   } else if (folded) {
     const names = bunch(app, inside)
       .map((m) => `${esc(plain(app.percept(m[0])?.name) || 'something')}${m.length > 1 ? ` ×${m.length}` : ''}`)
@@ -180,7 +211,7 @@ export function containerBox(app, id, depth = 0) {
   } else {
     body = `${remembered ? '<div class="box-note">As you last saw it</div>' : ''}<div class="box-body">${listing(app, inside, depth + 1)}</div>`;
   }
-  return `<section class="box ${seen ? 'seen' : remembered ? 'remembered' : 'unknown'}" data-key="b${id}" data-drop="${id}">${head}${body}</section>`;
+  return `<section class="box ${seen ? 'seen' : 'remembered'}" data-key="b${id}" data-drop="${id}">${head}${body}</section>`;
 }
 
 // ----- the top bar ----------------------------------------------------------------------------------------

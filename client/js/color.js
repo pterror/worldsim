@@ -1,16 +1,16 @@
 // Things in their own colour, legibly: a name is written in the colour of what it names, at a contrast of
 // at least 7:1 (WCAG AAA) against what it stands on. A colour that already reads on the dark surfaces is
-// used as it is; a dark one (black, navy, burgundy) is written on a light ground, as itself; a middling one
-// that reads on neither is moved in lightness, keeping its hue, only as far as it must.
+// used as it is. One that does not is either filled in, as itself, behind words in a light tint of it (black,
+// navy, burgundy), or written lighter on the dark surfaces, whichever moves it less in lightness: keeping its
+// hue, the fill is darkened or the words lightened only as far as they must be. Nothing stands on a light
+// patch.
 
 import { esc } from './present.js';
 
 const AAA = 7;
 /** The lightest surface a name stands on (raised cards); darker ones contrast more. */
 const SURFACE = [0x25, 0x2a, 0x31];
-/** The light ground dark colours are written on. */
-const GROUND = [0xf3, 0xf1, 0xec];
-const GROUND_CSS = '#f3f1ec';
+const WHITE = [0xff, 0xff, 0xff];
 
 const cache = new Map();
 
@@ -80,21 +80,37 @@ function shift(rgb, bg, toward) {
   return fromHsl([h, s, hi]);
 }
 
+/** HSL lightness of the tint words are written in on a fill of their colour: light, like the UI's text. */
+const TINT = 0.88;
+
+/** The words on a fill of `fill`: a light tint of its hue, at least AAA against it. */
+function tint(fill) {
+  const [h, s] = toHsl(fill);
+  const t = fromHsl([h, s, TINT]);
+  return contrast(t, fill) >= AAA ? t : shift(fill, fill, 1);
+}
+
 /**
- * How to write something in colour `hex`: `{ style, ground }`, where `style` is CSS for the element holding
- * the words (and its icon), and `ground` says it stands on a light ground of its own. Empty for no colour.
+ * How to write something in colour `hex`: `{ style, filled }`, where `style` is CSS for the element holding
+ * the words (and its icon), and `filled` says it is filled with the colour, its words in a light tint of it.
+ * Empty for no colour.
  */
 export function paint(hex) {
-  if (!hex) return { style: '', ground: false };
+  if (!hex) return { style: '', filled: false };
   if (cache.has(hex)) return cache.get(hex);
   const rgb = parse(hex);
   let out;
-  if (!rgb) out = { style: '', ground: false };
-  else if (contrast(rgb, SURFACE) >= AAA) out = { style: `color:${css(rgb)}`, ground: false };
-  else if (contrast(rgb, GROUND) >= AAA) out = { style: `color:${css(rgb)};background:${GROUND_CSS}`, ground: true };
-  else if (contrast(rgb, GROUND) >= contrast(rgb, SURFACE))
-    out = { style: `color:${css(shift(rgb, GROUND, 0))};background:${GROUND_CSS}`, ground: true };
-  else out = { style: `color:${css(shift(rgb, SURFACE, 1))}`, ground: false };
+  if (!rgb) out = { style: '', filled: false };
+  else if (contrast(rgb, SURFACE) >= AAA) out = { style: `color:${css(rgb)}`, filled: false };
+  else {
+    const fill = contrast(rgb, WHITE) >= AAA ? rgb : shift(rgb, WHITE, 0);
+    const lifted = shift(rgb, SURFACE, 1);
+    const moved = (c) => Math.abs(toHsl(c)[2] - toHsl(rgb)[2]);
+    out =
+      moved(fill) <= moved(lifted)
+        ? { style: `color:${css(tint(fill))};background:${css(fill)}`, filled: true }
+        : { style: `color:${css(lifted)}`, filled: false };
+  }
   cache.set(hex, out);
   return out;
 }
@@ -103,5 +119,5 @@ export function paint(hex) {
 export function paintAttrs(hex, cls = 'paint') {
   const p = paint(hex);
   if (!p.style) return ` class="${cls}"`;
-  return ` class="${cls}${p.ground ? ' grounded' : ''}" style="${esc(p.style)}"`;
+  return ` class="${cls}${p.filled ? ' colour-fill' : ''}" style="${esc(p.style)}"`;
 }

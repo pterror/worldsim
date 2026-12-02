@@ -35,7 +35,7 @@ function span(s) {
   if (s.em) cls.push('em');
   if (s.tag) cls.push('tag');
   if (s.glow) cls.push('glow');
-  if (painted?.ground) cls.push('grounded');
+  if (painted?.filled) cls.push('colour-fill');
   const style = [];
   if (s.tag && s.color) style.push(`--tag:${s.color}`);
   if (painted?.style) style.push(painted.style);
