@@ -10,7 +10,7 @@
 
 use crate::Refusal;
 use crate::agency::ActionRequest;
-use crate::rich::{Rich, Span};
+use crate::rich::{Color, Rich, Span};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::rc::Rc;
@@ -20,8 +20,8 @@ use worldsim_engine::{Ent, Sim};
 pub struct Look {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub icon: String,
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub color: String,
+    #[serde(default, skip_serializing_if = "Color::is_empty")]
+    pub color: Color,
     /// Tag defs, each with [`TagDef`].
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<Ent>,

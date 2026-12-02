@@ -8,8 +8,9 @@
 //! same structure (`prose = ["A ", { text = "dented", em = true }, " saucepan."]`), and entity
 //! references in data may be def ids.
 //!
-//! Icons are Iconify names (`"mdi:tshirt-crew"`). Colours are CSS colours (`"#c0392b"`, `"navy"`); a
-//! [`Tone`] says what something means (good, bad, warning) and leaves the colour to the client.
+//! Icons are Iconify names (`"mdi:tshirt-crew"`). A colour is a [`Color`]: one CSS colour (`"#c0392b"`,
+//! `"navy"`) or several in a pattern (salt-and-pepper hair, roots, stripes, a print); a [`Tone`] says what
+//! something means (good, bad, warning) and leaves the colour to the client.
 
 use serde::{Deserialize, Serialize};
 use worldsim_engine::Ent;
@@ -54,9 +55,9 @@ pub struct Span {
     /// An Iconify icon name, shown before the text.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub icon: String,
-    /// A CSS colour for the text and icon.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub color: String,
+    /// The colour of what the words name, for the text and icon.
+    #[serde(default, skip_serializing_if = "Color::is_empty")]
+    pub color: Color,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tone: Option<Tone>,
     #[serde(default, skip_serializing_if = "is_false")]
@@ -153,6 +154,114 @@ impl Rich {
     }
 }
 
+/// The colour of something as it is seen: one colour, or several in a pattern. Data writes one colour as a
+/// string (`"#c0392b"`) and a pattern as `{ pattern = "flecked", of = [{ color = "#3b2a20", share = 0.4 },
+/// …] }`.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(untagged)]
+pub enum Color {
+    /// A CSS colour; empty for none.
+    One(String),
+    Mixed(Mixed),
+}
+
+impl Default for Color {
+    fn default() -> Self {
+        Color::One(String::new())
+    }
+}
+
+/// Several colours in a pattern. What `of` lists, and in which order, is the pattern's (see [`Pattern`]).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Mixed {
+    pub pattern: Pattern,
+    pub of: Vec<Share>,
+}
+
+/// One colour of a [`Mixed`] and how much of the whole it is. Shares are in proportion to each other.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Share {
+    /// A CSS colour.
+    pub color: String,
+    pub share: f32,
+}
+
+/// How the colours of a [`Mixed`] lie together.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Pattern {
+    /// Fine strands or fibres of each, intermingled: salt-and-pepper or greying hair, a heather or marl knit.
+    Flecked,
+    /// Streaks of the others running through the first: highlights, lowlights.
+    Streaked,
+    /// Each fading into the next along its length, the first at the root or top: ombré.
+    Graded,
+    /// Each in turn along its length with a clear line between, the first at the root or top: roots grown
+    /// out of a dye, a dip-dye, colour blocks.
+    Banded,
+    /// Bands of each in turn, repeated: stripes.
+    Striped,
+    /// Crossing bands of each: gingham, tartan.
+    Checked,
+    /// Shapes of the others on a ground of the first: a floral print, polka dots.
+    Printed,
+}
+
+impl Color {
+    pub fn is_empty(&self) -> bool {
+        match self {
+            Color::One(c) => c.is_empty(),
+            Color::Mixed(m) => m.of.is_empty(),
+        }
+    }
+
+    /// `pattern` of `(colour, share)` pairs, leaving out those with no share; one colour when only one is
+    /// left.
+    pub fn mixed(pattern: Pattern, of: impl IntoIterator<Item = (String, f32)>) -> Color {
+        let of: Vec<Share> = of
+            .into_iter()
+            .filter(|(c, s)| !c.is_empty() && *s > 0.0)
+            .map(|(color, share)| Share { color, share })
+            .collect();
+        match of.as_slice() {
+            [] => Color::default(),
+            [one] => Color::One(one.color.clone()),
+            _ => Color::Mixed(Mixed { pattern, of }),
+        }
+    }
+
+    /// The colour most of it is: the whole of one colour, the largest share of a pattern.
+    pub fn main(&self) -> &str {
+        match self {
+            Color::One(c) => c,
+            Color::Mixed(m) => {
+                m.of.iter()
+                    .max_by(|a, b| a.share.total_cmp(&b.share))
+                    .map(|s| s.color.as_str())
+                    .unwrap_or("")
+            }
+        }
+    }
+}
+
+impl From<String> for Color {
+    fn from(s: String) -> Self {
+        Color::One(s)
+    }
+}
+
+impl From<&str> for Color {
+    fn from(s: &str) -> Self {
+        Color::One(s.to_string())
+    }
+}
+
+impl From<&String> for Color {
+    fn from(s: &String) -> Self {
+        Color::One(s.clone())
+    }
+}
+
 impl From<&str> for Rich {
     fn from(s: &str) -> Self {
         Rich::Text(s.to_string())
@@ -197,7 +306,7 @@ impl Span {
         self.icon = i.into();
         self
     }
-    pub fn color(mut self, c: impl Into<String>) -> Self {
+    pub fn color(mut self, c: impl Into<Color>) -> Self {
         self.color = c.into();
         self
     }

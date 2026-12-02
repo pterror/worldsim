@@ -6,7 +6,8 @@
 // and behaves the same way wherever it appears and whoever's it is: its icon and name in its colour, then
 // what one takes in at a glance as a quiet line. Pointing at it shows a closer look beside it; clicking it
 // does the obvious thing; dragging it puts it somewhere (`data-drop` marks where things can go). A
-// container is always shown as one, open or closed, with what the player knows is in it.
+// container the player sees into or knows the contents of, and that does not stand closed, is a box holding
+// what they know is in it; any other is as compact as any other thing.
 
 import { esc, fmtClock, fmtDate, fmtDur, partOfDay, ago } from './present.js';
 import { defLabel } from './world.js';
@@ -126,7 +127,7 @@ export function listing(app, ids, depth = 0) {
     }
   }
   const block = (list) => {
-    const boxes = list.filter((id) => asBox(app, id) && contentsKnown(app, id));
+    const boxes = list.filter((id) => asBox(app, id) && showsInside(app, id));
     const rows = bunch(app, list.filter((id) => !boxes.includes(id)));
     return `${rows.length ? `<div class="rows">${rows.map((m) => (asBox(app, m[0]) ? closedRow(app, m[0]) : thingRow(app, m))).join('')}</div>` : ''}${boxes
       .map((id) => containerBox(app, id, depth))
@@ -139,38 +140,44 @@ export function listing(app, ids, depth = 0) {
   return out;
 }
 
-/** Whether a container stands open, as the player sees it (its `base:closure` fact), if it opens at all. */
-function lidState(p) {
-  const f = p.facts.find((x) => x.key === 'base:closure');
-  return f ? plain(f.value) : '';
+/** Facts saying whether a container stands open or closed. */
+const LID = new Set(['base:open', 'base:closed']);
+
+/** Whether a container stands open or closed, as the player sees it: its fact, if it opens at all. */
+function lidFact(p) {
+  return p.facts.find((x) => LID.has(x.key));
 }
 
-/** Whether the player knows what is in a container: they see into it or remember it. */
-function contentsKnown(app, id) {
-  const a = app.percept(id)?.access;
-  return a === 'seen' || a === 'known';
+/**
+ * Whether a container shows what is in it: the player sees into it or knows what it holds, and it does not
+ * stand closed. What they remember of a closed one is on its closer look.
+ */
+function showsInside(app, id) {
+  const p = app.percept(id);
+  if (!p || (p.access !== 'seen' && p.access !== 'known')) return false;
+  return lidFact(p)?.key !== 'base:closed';
 }
 
 /** What follows a container's name: whether it stands open, and its open or close button. */
 function lidParts(app, id, p) {
-  const lid = lidState(p);
+  const lid = lidFact(p);
   const first = app.boxOffers.get(id);
   const act = first ? offerVerb(app, first) : null;
   return {
-    state: lid ? `<span class="lid-state">${icon(lid === 'open' ? 'mdi:door-open' : 'mdi:door-closed')}${esc(lid)}</span>` : '',
+    state: lid ? `<span class="lid-state">${rich(lid.value)}</span>` : '',
     button: act ? `<button class="btn small" data-primary="${id}">${icon(act.icon)}<span class="vl">${esc(act.label)}</span></button>` : '',
   };
 }
 
 /**
- * A container whose contents the player does not know, as compact as any other thing: a row with its name,
- * whether it stands open and its open or close button, and nothing about what is in it.
+ * A container that does not show what is in it, as compact as any other thing: a row with its name, whether
+ * it stands open and its open or close button, and nothing about what is in it.
  */
 function closedRow(app, id) {
   const p = app.percept(id);
   if (!p) return '';
   const { state, button } = lidParts(app, id, p);
-  const facts = p.facts.filter((f) => f.key !== 'base:closure');
+  const facts = p.facts.filter((f) => !LID.has(f.key));
   return `<div class="row" data-key="b${id}" data-drop="${id}"><div class="row-line">${ref(app, id)}${glanceLine(facts)}${state}<span class="grow"></span>${screenButton(
     app,
     id,
@@ -178,14 +185,14 @@ function closedRow(app, id) {
 }
 
 /**
- * A container, open or closed. When the player knows what is in it, a box: its name, whether it stands open,
- * what opening or closing it does as a button, and what they see in it or remember from when they last looked
- * (marked so). Otherwise a row like any other thing's (`closedRow`).
+ * A container. When it shows what is in it (`showsInside`), a box: its name, whether it stands open, what
+ * opening or closing it does as a button, and what the player sees in it or remembers from when they last
+ * looked (marked so). Otherwise a row like any other thing's (`closedRow`).
  */
 export function containerBox(app, id, depth = 0) {
   const p = app.percept(id);
   if (!p) return '';
-  if (!contentsKnown(app, id)) return closedRow(app, id);
+  if (!showsInside(app, id)) return closedRow(app, id);
   const inside = knownInside(app, id);
   const seen = p.access === 'seen';
   const remembered = p.access === 'known';
@@ -196,7 +203,7 @@ export function containerBox(app, id, depth = 0) {
         folded ? 'mdi:chevron-right' : 'mdi:chevron-down',
       )}</button>`
     : '<span class="fold-gap"></span>';
-  const head = `<div class="box-head">${toggle}${ref(app, id)}${glanceLine(p.facts, (f) => f.key === 'base:closure')}${state}<span class="grow"></span>${screenButton(
+  const head = `<div class="box-head">${toggle}${ref(app, id)}${glanceLine(p.facts, (f) => LID.has(f.key))}${state}<span class="grow"></span>${screenButton(
     app,
     id,
   )}${button}</div>`;

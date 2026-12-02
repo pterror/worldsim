@@ -270,7 +270,7 @@ pub fn check_on(
         if f.gsm > 350.0 || f.opacity == Opacity::Dense {
             return Err(refuse("clothing:too_thick", name(sim, g)));
         }
-        thickness += (f.gsm / 150.0).max(0.5);
+        thickness += f.thickness_mm();
     }
     if thickness > kind.reach_mm / 2.0 {
         return Err(refuse(

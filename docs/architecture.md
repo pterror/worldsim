@@ -123,12 +123,15 @@ other area; each area tells it what its people go through.
   room suited to what is to be done (`base:not_suited`); clothing takes off what is worn to put it away or
   wash it, and takes out jewelry put through a garment's fabric before taking that garment off (one's own
   only). A step that cannot be done refuses the request with its own reason, which
-  says what is in the way ("You'd have to take off your dress first"). What is in the way is physical: a
-  garment worn under another comes off without it when the way it comes off (opened, pulled down, pulled up)
-  leads out through an opening the other leaves (a bra unhooked, its straps slid down the arms through the
-  armholes or out of a loose sleeve, and drawn out from under the hem; knickers or tights pulled down from
-  under a skirt), `act::slips_out_under`. A step taking something off someone else, or a chain of errands,
-  is never implied.
+  says what is in the way ("You'd have to take off your dress first"). What is in the way is physical, and
+  the same for putting on as for taking off: a garment comes off from under what is worn over it, or goes on
+  under it, when one way of getting it off or on (opened, pulled down, pulled up) leads through openings every
+  garment over it leaves, with room under all of them at once for what has to move there (a bra unhooked,
+  its straps slid down the arms through the armholes or off an arm drawn back out of the sleeves, which every
+  layer round the chest must hold over the layers under it, and drawn out from under the hems; knickers or
+  tights pulled down from under a skirt), `act::slips_out_under`; what is in the way is the fewest garments
+  whose going would let it through. A step taking something off someone else, or a chain of errands, is
+  never implied.
 - **Referring to things: base (`perceive`), from what each area knows the observer perceives.** How someone
   names a thing on its own is a `perceive::Naming` from namers (`add_namer`): base names things by their names
   and body parts by where they are, social names a person by the name the observer knows or as a stranger
@@ -349,7 +352,7 @@ Areas meet through these, not through each other.
 | `form` | `Form`: the shape of an action's requests (target slots, refs slots in order, params), for clients composing them; a slot's `role` is the word joining it to the verb ("to", "for"; empty for what the verb acts on) and `hint` what fits; `implicit` params are inferred by the action (`ActionDef::infer`) and never asked; `base:Form` on a def extends the form of an action that takes that def; `Choices` sources for `pick` params; a slot marked `actor` may be filled by the actor themselves (cooking for oneself), whom referents leave out |
 | `refer` | Referents: what an agent can name in a request (here, carried, nearby, inside containers as far as they know what is in them; mods add what it knows) |
 | `perceive` | The knowledge layer: `Percept`s, what an agent perceives and knows of something (how they name it, its look, prose, facts at a glance or in detail, where on a body it sits, what it is among its neighbours (`group`), how much of what is inside it they know and what they know is inside it, `inside`), from views and access sources registered by the mods that own the state; naming and referring (`Naming`, `add_namer`, `Feature`, `add_features`, `name`, `refer`, `refer_words`, `perceive_all`, `surroundings`); sight (`in_sight`, `add_sight`); what someone in sight is doing (`base:doing`) |
-| `rich` | Rich text as data: strings, sequences and spans carrying references, icons, colours, tones, emphasis, glow, tooltips, felt magnitudes and the look of tags. No markup to parse |
+| `rich` | Rich text as data: strings, sequences and spans carrying references, icons, colours, tones, emphasis, glow, tooltips, felt magnitudes and the look of tags. No markup to parse. `Color`, the colour of anything (a percept, a span, a `Look`): one CSS colour, or several with their shares in a `Pattern` (flecked: salt-and-pepper, heather; streaked: highlights; graded: ombré; banded: roots, dip-dye; striped; checked; printed) |
 | `present` | Presentation data: `Look` (icon, colour, tags, prose) on kinds and things, `TagDef`s, `Verb`s (how an action or speech act reads, its icon, and how doing it is said, `phrase`; `verb_of`, `verb_phrase`, `progressive`), `Reason`s (what a refusal code means to the person refused), and phrasers that word requests |
 | `interact` | Offers: what an actor might do with a thing (what it affords, and the operations its mods say it is for), weighted, the obvious thing first (its primary interaction); `afforded_around`: everything what is with the actor affords now |
 | `population` | `Population` (coarse people by body plan and birth year) and the `base:population` transition; refines near external agents |
@@ -490,7 +493,10 @@ Areas meet through these, not through each other.
   `accent`), `strong`, `em`, `glow`, `tag`, `tip` (tooltip) and `gauge` (a felt magnitude 0..1). Data writes the
   same structure (`prose = ["A ", { text = "dented", em = true }, " pot."]`). Kinds get a look in data:
   `components."base:Look" = { icon = "mdi:pot", color = "#…", tags = ["food:tag/cookware"], prose = [...] }` (kinds
-  inherit it); tags are defs with `base:TagDef { label, icon, color }`; mods with many kinds present them by a
+  inherit it). A colour (`base::rich::Color`, in a span, a look or a percept) is one CSS colour or a pattern of
+  several, `{ pattern = "flecked", of = [{ color = "#…", share = 0.6 }, …] }`: the body gives greying hair
+  flecked with grey and dyed hair banded with its roots as the observer notices them, clothing heather grey as
+  flecked. Tags are defs with `base:TagDef { label, icon, color }`; mods with many kinds present them by a
   property instead (`clothing:Presentation` by garment role, jewelry kind and colour name; `food:Presentation` by
   category). Verbs are presented with `base:Verb { action, with?, label, icon, phrase? }` defs (`with` names a
   speech act or other def the verb fixes; `phrase` is how doing it is said, "get some sleep", "watch something
@@ -724,7 +730,9 @@ unlabelled glance facts) as a quiet line, and labelled glance facts ("wearing �
 can refer to is perceived, so nothing shows by a name they do not know. A colour is written legibly at a contrast of
 at least 7:1 (`js/color.js`) and never on a light patch: as it is where it reads on the dark surfaces; otherwise
 either filled in as itself behind words in a light tint of it (black, navy, burgundy), or written lighter, whichever
-moves it less in lightness, and only as far as it must. A person's colour is that of what they wear over their torso
+moves it less in lightness, and only as far as it must. A pattern of colours is drawn as itself (specks, streaks,
+a gradient or bands along the words, root or top first, stripes, checks, a print), in the words or in their fill,
+each of its colours made legible and all of them the same way. A person's colour is that of what they wear over their torso
 (clothing), a place's its kind's (base data: homes, shops, streets, greens). Identical things side by side are one
 entry with a count; things whose percepts give a group are listed under the group's heading.
 
@@ -732,12 +740,13 @@ Things are acted on where they are. Pointing at a thing shows its closer look be
 glance facts, every way of acting on it as alike buttons, description and details, what the player knows is inside
 it); clicking does its primary interaction, or opens its closer look when it has none; right-clicking, the look
 button (an eye), a long press or a tap on a touch screen pins the closer look, which on a narrow or touch screen is a
-sheet from the bottom. Dragging a thing (with a mouse once it moves, on a touch screen after a long press) puts it
+sheet from the bottom; the look button closes a closer look it has pinned. Dragging a thing (with a mouse once it moves, on a touch screen after a long press) puts it
 where it is dropped: into a container, onto a person, onto oneself (taking it), into the place (putting it down);
 what a drop does is an offer the server makes for that pair, checked as it hovers (`js/drag.js`). A container
-shows its name, whether it stands open, and its open or close button; when the player sees in it or remembers it
-from when they last looked (marked so), it is a box holding what they know is in it, and otherwise it is as compact
-as any other thing, with nothing shown for its contents. A thing with a
+shows its name, whether it stands open (the `base:open` or `base:closed` fact), and its open or close button; when
+it does not stand closed and the player sees in it or remembers it from when they last looked (marked so), it is a
+box holding what they know is in it, and otherwise it is as compact as any other thing, with nothing shown for its
+contents: what they remember of a closed one is on its closer look. A thing with a
 `base:Screen` has a button to use it, which shows the device as itself (`js/device.js`): a phone held in the hand
 with a keyboard on its screen, a laptop with its keyboard, a television; its apps are the ways it affords being used,
 their content what `screen` gives (a feed, the works it plays, each chosen by tapping it), and an app that needs

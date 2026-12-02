@@ -694,7 +694,9 @@ class App {
     }
     if ((el = on('[data-card]'))) {
       ev.preventDefault();
-      return this.cards.show(Number(el.getAttribute('data-card')), el, true);
+      const id = Number(el.getAttribute('data-card'));
+      if (this.cards.c?.pinned && this.cards.id === id) return this.cards.close();
+      return this.cards.show(id, el, true);
     }
     if ((el = on('[data-isel]'))) return this.inspector.select(Number(el.getAttribute('data-isel')));
     if ((el = on('[data-itab]'))) {

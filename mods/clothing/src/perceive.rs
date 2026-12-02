@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use worldsim_base::agency::ActionRequest;
 use worldsim_base::interact::{self, Offer, PRIMARY};
 use worldsim_base::perceive::{self, OnBody, Percept};
-use worldsim_base::rich::{Rich, Span, Tone};
+use worldsim_base::rich::{Color, Rich, Span, Tone};
 use worldsim_base::{life, present, refer, space};
 use worldsim_body::appear::{self, Cover};
 use worldsim_engine::{Ent, Sim};
@@ -275,7 +275,8 @@ pub struct JewelryLook {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct ColorLook {
     pub name: String,
-    pub css: String,
+    /// One CSS colour, or several in a pattern (heather grey's flecks).
+    pub css: Color,
 }
 
 fn presentation(sim: &Sim) -> Option<Presentation> {
@@ -504,7 +505,7 @@ fn place_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
 /// What `observer` perceives of `seen`'s clothes; for themselves, also how warm they feel.
 /// The colour someone reads as from across a room: that of the outermost garment over their torso, else of
 /// any outermost garment.
-fn person_color(sim: &Sim, who: Ent) -> Option<String> {
+fn person_color(sim: &Sim, who: Ent) -> Option<Color> {
     let app = wear::appearance(sim, who)?;
     let pres = presentation(sim)?;
     let over_torso = |g: &Ent| {

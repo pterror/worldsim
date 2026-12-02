@@ -137,6 +137,10 @@ impl Fabric {
             Stretch::High | Stretch::Extreme => 0.4,
         }
     }
+    /// How thick it is, mm, estimated from its weight: about 1 mm per 150 g/m², and never under 0.5 mm.
+    pub fn thickness_mm(&self) -> f32 {
+        (self.gsm / 150.0).max(0.5)
+    }
 }
 
 /// What a garment hangs from.

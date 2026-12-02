@@ -9,6 +9,7 @@
 import { icon, onIconsLoaded } from './icons.js';
 import { rich } from './rich.js';
 import { esc } from './present.js';
+import { mainColor } from './color.js';
 
 const STEPS = [
   { key: 'person', label: 'Person', icon: 'mdi:account' },
@@ -740,7 +741,7 @@ class Creator {
     const shown = esc(this.draft.name || name);
     return `${this.error ? `<p class="cr-error">${icon('mdi:alert')}${esc(this.error)}</p>` : ''}<div class="cr-meet">
       <section class="cr-who">
-        <h2>${p.icon ? icon(p.icon, p.color) : ''}${shown}</h2>
+        <h2>${p.icon ? icon(p.icon, mainColor(p.color)) : ''}${shown}</h2>
         ${facts(glance)}
         ${(p.prose || []).map((x) => `<p class="prose">${rich(x)}</p>`).join('')}
         ${facts(details)}

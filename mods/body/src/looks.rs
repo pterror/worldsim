@@ -17,7 +17,7 @@ use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use worldsim_base::perceive::{OnBody, Percept, Weight};
 use worldsim_base::quantity::Level;
-use worldsim_base::rich::{Rich, Span, Tone};
+use worldsim_base::rich::{Color, Pattern, Rich, Span, Tone};
 use worldsim_base::rng::Rng;
 use worldsim_base::{calendar, life};
 use worldsim_engine::{Ent, Sim, Time};
@@ -980,9 +980,10 @@ pub fn dyed_lengths(sim: &Sim, who: Ent, h: &HairLook) -> Option<(f32, f32)> {
 
 // ----- how it reads ----------------------------------------------------------------------------------------
 
-/// `words` with the first `color_word` in it in that color (`hex`), or all of it if it does not name it.
-fn colored(words: &str, color_word: &str, hex: &str) -> Rich {
-    let paint = |t: &str| -> Rich { Span::new().text(t.to_string()).color(hex.to_string()).into() };
+/// `words` with the first `color_word` in it in `color`, or all of it if it does not name it.
+fn colored(words: &str, color_word: &str, color: impl Into<Color>) -> Rich {
+    let color = color.into();
+    let paint = |t: &str| -> Rich { Span::new().text(t.to_string()).color(color.clone()).into() };
     match words.find(color_word).filter(|_| !color_word.is_empty()) {
         Some(i) => Rich::seq([
             Rich::text(&words[..i]),
@@ -1037,18 +1038,54 @@ fn loss_words(h: &HairLook, stage: f32) -> Option<&'static str> {
     }
 }
 
-/// The color the hair reads as, and its swatch color: dye (faded as it has) or natural with grey.
-/// Hair color as it reads: words, a swatch color, and a dye washed out to a tint over the hair beneath.
-struct Color {
+/// What grey hair looks like, and white.
+const GREY_HAIR: &str = "#b9b7b3";
+const WHITE_HAIR: &str = "#e4e2dc";
+
+/// Hair color as it reads: words, its color (dye, faded as it has, with the roots grown out under it, or
+/// natural flecked with grey), and a dye washed out to a tint over the hair beneath.
+struct HairColor {
     words: String,
-    hex: String,
+    color: Color,
     tint: Option<String>,
 }
 
-fn color_now(sim: &Sim, who: Ent, h: &HairLook, age: f32) -> Color {
+/// Natural hair with a `grey` fraction of grey strands, as its color.
+fn natural_color(natural: &HairShade, grey: f32) -> Color {
+    match grey {
+        g if g >= 0.97 => Color::from(WHITE_HAIR),
+        g if g >= 0.15 => Color::mixed(
+            Pattern::Flecked,
+            [(natural.color.clone(), 1.0 - g), (GREY_HAIR.to_string(), g)],
+        ),
+        _ => Color::from(&natural.color),
+    }
+}
+
+/// Roots grown out under a dye as one names them, and their color: grey once most of what grows is.
+fn roots_shade(natural: &HairShade, grey: f32) -> (String, String) {
+    if grey > 0.45 {
+        ("grey".into(), GREY_HAIR.into())
+    } else {
+        (natural.label.clone(), natural.color.clone())
+    }
+}
+
+/// `roots_seen`: whether the roots grown out under a dye are noticed, so that they are in its color.
+fn color_now(sim: &Sim, who: Ent, h: &HairLook, age: f32, roots_seen: bool) -> HairColor {
     let natural = get::<HairShade>(sim, h.natural).unwrap_or_default();
     let grey = grey_fraction(age, h.grey_onset, h.grey_rate);
-    if let (Some(d), Some(_)) = (h.dye, dyed_lengths(sim, who, h)) {
+    if let (Some(d), Some((roots, dyed))) = (h.dye, dyed_lengths(sim, who, h)) {
+        let banded = |dye: &str| {
+            let roots = if roots_seen { roots } else { 0.0 };
+            Color::mixed(
+                Pattern::Banded,
+                [
+                    (roots_shade(&natural, grey).1, roots),
+                    (dye.to_string(), dyed),
+                ],
+            )
+        };
         let sh = get::<HairShade>(sim, d.shade).unwrap_or_default();
         let strength = dye_strength(h);
         // A fashion shade over hair darker than it barely shows: a tint.
@@ -1074,18 +1111,18 @@ fn color_now(sim: &Sim, who: Ent, h: &HairLook, age: f32) -> Color {
             } else {
                 natural.label.clone()
             };
-            return Color {
+            return HairColor {
                 words: beneath,
-                hex: sh.color,
+                color: banded(&sh.color),
                 tint: Some(format!("a washed-out {label} tint")),
             };
         }
         if s < 0.55 {
             label = format!("faded {label}");
         }
-        return Color {
+        return HairColor {
             words: label,
-            hex: sh.color,
+            color: banded(&sh.color),
             tint: None,
         };
     }
@@ -1094,14 +1131,9 @@ fn color_now(sim: &Sim, who: Ent, h: &HairLook, age: f32) -> Color {
         g if g >= 0.15 => format!("greying {}", natural.label),
         _ => natural.label.clone(),
     };
-    let color = if grey >= 0.75 {
-        "#b9b7b3".to_string()
-    } else {
-        natural.color.clone()
-    };
-    Color {
+    HairColor {
         words: label,
-        hex: color,
+        color: natural_color(&natural, grey),
         tint: None,
     }
 }
@@ -1118,9 +1150,9 @@ pub fn hair_phrase(sim: &Sim, who: Ent, l: &Looks) -> String {
     if h.loss == LossPattern::Crown && stage >= 6.5 {
         return "a bald head with hair at the sides".into();
     }
-    let Color {
+    let HairColor {
         words: color, tint, ..
-    } = color_now(sim, who, h, age);
+    } = color_now(sim, who, h, age, false);
     let mut s = String::new();
     let cut = h
         .cut
@@ -1366,21 +1398,19 @@ pub fn view(
     // Hair: what shows of it with a hat or hood on is the hair below it.
     if shows("head", Some("scalp"), 0.4) || basics::hair_length(sim, seen, "scalp") > 150.0 {
         let words = hair_phrase(sim, seen, &l);
-        let Color {
-            words: color, hex, ..
-        } = color_now(sim, seen, &l.hair, age);
-        let mut value = vec![colored(&words, &color, &hex)];
-        if let Some((roots, _)) = dyed_lengths(sim, seen, &l.hair)
-            && roots >= 6.0
-            && (near || self_view || roots >= 20.0)
-        {
+        let roots = dyed_lengths(sim, seen, &l.hair)
+            .map(|(roots, _)| roots)
+            .filter(|roots| *roots >= 6.0 && (near || self_view || *roots >= 20.0));
+        let HairColor {
+            words: color,
+            color: shade,
+            ..
+        } = color_now(sim, seen, &l.hair, age, roots.is_some());
+        let mut value = vec![colored(&words, &color, shade)];
+        if let Some(roots) = roots {
             let natural = get::<HairShade>(sim, l.hair.natural).unwrap_or_default();
             let grey = grey_fraction(age, l.hair.grey_onset, l.hair.grey_rate);
-            let root_color = if grey > 0.45 {
-                "grey".to_string()
-            } else {
-                natural.label.clone()
-            };
+            let (root_color, _) = roots_shade(&natural, grey);
             let cm = (roots / 10.0).round().max(1.0);
             value.push(Rich::text(", with "));
             value.push(

@@ -13,7 +13,7 @@
 //! absence is not a fact.
 
 use crate::present;
-use crate::rich::{Rich, Span, Tone};
+use crate::rich::{Color, Rich, Span, Tone};
 use crate::{life, matter, space};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -90,8 +90,8 @@ pub struct Percept {
     pub name: Rich,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub icon: String,
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub color: String,
+    #[serde(default, skip_serializing_if = "Color::is_empty")]
+    pub color: Color,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<Rich>,
     /// Paragraphs describing it.
@@ -341,10 +341,10 @@ fn thing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     {
         p.glance("base:wear", "", Span::new().text(words).tone(tone));
     }
-    // Shut is how cupboards and fridges are left; one notices one standing open.
+    // Shut is how cupboards and fridges are left; one notices one standing open. The key says which it is.
     if let Some(c) = crate::closure::closure(sim, seen) {
         p.fact(
-            "base:closure",
+            if c.open { "base:open" } else { "base:closed" },
             "",
             Span::new()
                 .text(if c.open { "open" } else { "closed" })
@@ -558,7 +558,7 @@ fn doing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
 
 /// The colour of the nearest kind of `place` that gives one: what kind of place it is (a home, a shop, a
 /// street, a green), for a place that gives no colour of its own.
-fn kind_color(sim: &Sim, place: Ent) -> Option<String> {
+fn kind_color(sim: &Sim, place: Ent) -> Option<Color> {
     let mut kind = space::kind_of(sim, place);
     for _ in 0..8 {
         let k = kind?;

@@ -4,6 +4,10 @@
 // navy, burgundy), or written lighter on the dark surfaces, whichever moves it less in lightness: keeping its
 // hue, the fill is darkened or the words lightened only as far as they must be. Nothing stands on a light
 // patch.
+//
+// A colour is one CSS colour or several in a pattern (`base::rich::Color`): `{ pattern, of: [{ color, share
+// }] }`. A pattern is drawn as itself, in the words or in their fill, each of its colours made legible the
+// same way and all of them the same way (all written, or all filled).
 
 import { esc } from './present.js';
 
@@ -90,34 +94,127 @@ function tint(fill) {
   return contrast(t, fill) >= AAA ? t : shift(fill, fill, 1);
 }
 
+/** The colour most of `color` is: itself, or the largest share of a pattern. */
+export function mainColor(color) {
+  if (!color || typeof color === 'string') return color || '';
+  const of = color.of || [];
+  return of.reduce((a, b) => (b.share > a.share ? b : a), of[0] || { color: '' }).color;
+}
+
+/** The colours of `color` with their shares (summing to 1), parsed; empty when none parse. */
+function parts(color) {
+  const list = typeof color === 'string' ? [{ color, share: 1 }] : color.of || [];
+  const parsed = list.map((p) => ({ rgb: parse(p.color), share: Math.max(0, p.share || 0) })).filter((p) => p.rgb && p.share > 0);
+  const total = parsed.reduce((s, p) => s + p.share, 0);
+  return parsed.map((p) => ({ ...p, share: p.share / total }));
+}
+
 /**
- * How to write something in colour `hex`: `{ style, filled }`, where `style` is CSS for the element holding
- * the words (and its icon), and `filled` says it is filled with the colour, its words in a light tint of it.
- * Empty for no colour.
+ * CSS painting `pattern` in `cols` (CSS colours in the pattern's order, with shares): a background of
+ * gradients. Lengthwise patterns run along the words, root or top first.
  */
-export function paint(hex) {
-  if (!hex) return { style: '', filled: false };
-  if (cache.has(hex)) return cache.get(hex);
-  const rgb = parse(hex);
-  let out;
-  if (!rgb) out = { style: '', filled: false };
-  else if (contrast(rgb, SURFACE) >= AAA) out = { style: `color:${css(rgb)}`, filled: false };
-  else {
-    const fill = contrast(rgb, WHITE) >= AAA ? rgb : shift(rgb, WHITE, 0);
-    const lifted = shift(rgb, SURFACE, 1);
-    const moved = (c) => Math.abs(toHsl(c)[2] - toHsl(rgb)[2]);
-    out =
-      moved(fill) <= moved(lifted)
-        ? { style: `color:${css(tint(fill))};background:${css(fill)}`, filled: true }
-        : { style: `color:${css(lifted)}`, filled: false };
+function patternCss(pattern, cols) {
+  const ground = cols[0].css;
+  const rest = cols.slice(1);
+  const cumulative = (fn) => {
+    let at = 0;
+    return cols.map((c) => {
+      const from = at;
+      at += c.share * 100;
+      return fn(c, from, at);
+    });
+  };
+  switch (pattern) {
+    case 'graded':
+      return `linear-gradient(90deg, ${cumulative((c, a, b) => `${c.css} ${((a + b) / 2).toFixed(1)}%`).join(', ')})`;
+    case 'banded':
+      return `linear-gradient(90deg, ${cumulative((c, a, b) => `${c.css} ${a.toFixed(1)}% ${b.toFixed(1)}%`).join(', ')})`;
+    case 'striped': {
+      const period = 3 * cols.length;
+      return `repeating-linear-gradient(180deg, ${cumulative((c, a, b) => `${c.css} ${((a * period) / 100).toFixed(2)}px ${((b * period) / 100).toFixed(2)}px`).join(', ')})`;
+    }
+    case 'checked':
+      return `${rest
+        .flatMap((c) => [0, 90].map((deg) => `repeating-linear-gradient(${deg}deg, ${c.css} 0 3px, transparent 3px 6px)`))
+        .join(', ')}, ${ground}`;
+    case 'streaked':
+      return `${rest
+        .map((c, i) => {
+          const w = Math.max(0.6, c.share * 4).toFixed(2);
+          return `repeating-linear-gradient(${96 + i * 7}deg, transparent 0 ${(3 + i).toFixed(0)}px, ${c.css} ${(3 + i).toFixed(0)}px calc(${3 + i}px + ${w}px))`;
+        })
+        .join(', ')}, ${ground}`;
+    case 'printed':
+      return `${rest
+        .map((c, i) => `radial-gradient(circle at ${2 + i * 3}px ${3 + i * 2}px, ${c.css} 1.6px, transparent 2px) 0 0 / 7px 7px`)
+        .join(', ')}, ${ground}`;
+    default: {
+      // Flecked: specks of each over the largest share, each speck's area in proportion to its share.
+      const sorted = [...cols].sort((a, b) => b.share - a.share);
+      const specks = sorted.slice(1).map((c, i) => {
+        const r = Math.max(0.5, Math.sqrt((c.share * 9) / Math.PI)).toFixed(2);
+        return `radial-gradient(circle at ${1 + i}px ${2 - i}px, ${c.css} ${r}px, transparent calc(${r}px + 0.3px)) 0 0 / 3px 3px`;
+      });
+      return `${specks.join(', ')}, ${sorted[0].css}`;
+    }
   }
-  cache.set(hex, out);
+}
+
+/**
+ * How to write something in colour `color` (a CSS colour or a pattern): `{ style, filled }`, where `style`
+ * is CSS for the element holding the words (and its icon), and `filled` says it is filled with the colour,
+ * its words in a light tint of it. Empty for no colour.
+ */
+export function paint(color) {
+  if (!color) return { style: '', filled: false };
+  const key = typeof color === 'string' ? color : JSON.stringify(color);
+  if (cache.has(key)) return cache.get(key);
+  const ps = parts(color);
+  let out;
+  if (!ps.length) out = { style: '', filled: false };
+  else if (ps.length === 1 || typeof color === 'string') out = paintOne(ps[0].rgb);
+  else out = paintPattern(color.pattern, ps);
+  cache.set(key, out);
   return out;
 }
 
-/** Attributes for an element written in colour `hex`: a class and a style. */
-export function paintAttrs(hex, cls = 'paint') {
-  const p = paint(hex);
+function paintOne(rgb) {
+  if (contrast(rgb, SURFACE) >= AAA) return { style: `color:${css(rgb)}`, filled: false };
+  const fill = contrast(rgb, WHITE) >= AAA ? rgb : shift(rgb, WHITE, 0);
+  const lifted = shift(rgb, SURFACE, 1);
+  const moved = (c) => Math.abs(toHsl(c)[2] - toHsl(rgb)[2]);
+  return moved(fill) <= moved(lifted)
+    ? { style: `color:${css(tint(fill))};background:${css(fill)}`, filled: true }
+    : { style: `color:${css(lifted)}`, filled: false };
+}
+
+/**
+ * A pattern: written in its colours where they all read on the dark surfaces (lightened as far as they
+ * must be), or filled with them behind words in a light tint of the main one, whichever moves its colours
+ * less in lightness.
+ */
+function paintPattern(pattern, ps) {
+  const moved = (from, to) => Math.abs(toHsl(to)[2] - toHsl(from)[2]);
+  const lifted = ps.map((p) => (contrast(p.rgb, SURFACE) >= AAA ? p.rgb : shift(p.rgb, SURFACE, 1)));
+  const fills = ps.map((p) => (contrast(p.rgb, WHITE) >= AAA ? p.rgb : shift(p.rgb, WHITE, 0)));
+  const liftMoved = Math.max(...ps.map((p, i) => moved(p.rgb, lifted[i])));
+  const fillMoved = Math.max(...ps.map((p, i) => moved(p.rgb, fills[i])));
+  const main = ps.reduce((a, b, i) => (b.share > ps[a].share ? i : a), 0);
+  const cols = (list) => ps.map((p, i) => ({ css: css(list[i]), share: p.share }));
+  if (liftMoved < fillMoved) {
+    return {
+      style: `color:${css(lifted[main])};background:${patternCss(pattern, cols(lifted))};-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent`,
+      filled: false,
+    };
+  }
+  const t = tint(fills[main]);
+  const words = fills.every((f) => contrast(t, f) >= AAA) ? t : WHITE;
+  return { style: `color:${css(words)};background:${patternCss(pattern, cols(fills))}`, filled: true };
+}
+
+/** Attributes for an element written in colour `color`: a class and a style. */
+export function paintAttrs(color, cls = 'paint') {
+  const p = paint(color);
   if (!p.style) return ` class="${cls}"`;
   return ` class="${cls}${p.filled ? ' colour-fill' : ''}" style="${esc(p.style)}"`;
 }

@@ -4,7 +4,7 @@
 
 import { esc } from './present.js';
 import { icon } from './icons.js';
-import { paint } from './color.js';
+import { paint, mainColor } from './color.js';
 
 /** Rich text as HTML. */
 export function rich(r) {
@@ -37,7 +37,7 @@ function span(s) {
   if (s.glow) cls.push('glow');
   if (painted?.filled) cls.push('colour-fill');
   const style = [];
-  if (s.tag && s.color) style.push(`--tag:${s.color}`);
+  if (s.tag && s.color) style.push(`--tag:${mainColor(s.color)}`);
   if (painted?.style) style.push(painted.style);
   if (s.glow) style.push(`--glow:${s.glow}`);
   const st = style.length ? ` style="${esc(style.join(';'))}"` : '';
