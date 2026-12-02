@@ -85,7 +85,7 @@ prefab = true
 is_a = "palette/underwear"
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/cotton_stretch_knit"]]
-components."base:Name" = { text = "briefs" }
+components."base:Name" = { text = "briefs", plural = true }
 components."base:Mass" = { mg = 30000 }
 components."clothing:Garment" = { hang = "waist", layer = 1, role = "underpants", fits = "base:body/human_female", clo = 0.03, dress_s = 12.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "high_hip", drop = 0.0, back_drop = 0.0, side_drop = 10.0, top_circ = 700.0, top_band = "high", rings = [{ at = "hip", circ = 860.0 }], hem = "crotch", hem_circ = 860.0 }
@@ -96,7 +96,7 @@ id = "garment/bikini_briefs"
 prefab = true
 is_a = "garment/briefs"
 relations = [["base:MadeOf", "fabric/microfiber"]]
-components."base:Name" = { text = "bikini briefs" }
+components."base:Name" = { text = "bikini briefs", plural = true }
 components."clothing:Tube" = { top = "high_hip", drop = 40.0, back_drop = 20.0, side_drop = 30.0, top_circ = 760.0, top_band = "high", rings = [{ at = "hip", circ = 860.0 }], hem = "crotch", hem_circ = 860.0 }
 components."clothing:Legs" = { inseam = 0.0, thigh = 480.0, hem = 480.0, hem_band = "high", cut = 110.0 }
 
@@ -112,21 +112,21 @@ components."clothing:Openings".cuts = [{ faces = ["back_left", "back_right"], fr
 id = "garment/boyshorts"
 prefab = true
 is_a = "garment/briefs"
-components."base:Name" = { text = "boyshorts" }
+components."base:Name" = { text = "boyshorts", plural = true }
 components."clothing:Legs" = { inseam = 50.0, thigh = 500.0, hem = 500.0, hem_band = "moderate", cut = 0.0 }
 
 [[def]]
 id = "garment/high_waist_briefs"
 prefab = true
 is_a = "garment/briefs"
-components."base:Name" = { text = "high-waisted briefs" }
+components."base:Name" = { text = "high-waisted briefs", plural = true }
 components."clothing:Tube" = { top = "belly", drop = 0.0, back_drop = 0.0, top_circ = 660.0, top_band = "high", rings = [{ at = "hip", circ = 860.0 }], hem = "crotch", hem_circ = 860.0 }
 
 [[def]]
 id = "garment/maternity_briefs"
 prefab = true
 is_a = "garment/briefs"
-components."base:Name" = { text = "under-bump briefs" }
+components."base:Name" = { text = "under-bump briefs", plural = true }
 components."clothing:Garment" = { hang = "waist", layer = 1, role = "underpants", fits = "base:body/human_female", clo = 0.03, dress_s = 12.0, put_on = "step_in", maternity = true }
 components."clothing:Tube" = { top = "high_hip", drop = 30.0, back_drop = 0.0, top_circ = 780.0, top_band = "high", rings = [{ at = "hip", circ = 900.0 }], hem = "crotch", hem_circ = 900.0 }
 
@@ -136,7 +136,7 @@ prefab = true
 is_a = "palette/underwear"
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/cotton_stretch_knit"]]
-components."base:Name" = { text = "briefs" }
+components."base:Name" = { text = "briefs", plural = true }
 components."base:Mass" = { mg = 50000 }
 components."clothing:Garment" = { hang = "waist", layer = 1, role = "underpants", fits = "base:body/human_male", clo = 0.03, dress_s = 12.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "high_hip", drop = 10.0, back_drop = 0.0, top_circ = 780.0, top_band = "high", rings = [{ at = "hip", circ = 880.0 }], hem = "crotch", hem_circ = 880.0 }
@@ -146,7 +146,7 @@ components."clothing:Legs" = { inseam = 0.0, thigh = 500.0, hem = 500.0, hem_ban
 id = "garment/boxer_briefs"
 prefab = true
 is_a = "garment/briefs_mens"
-components."base:Name" = { text = "boxer briefs" }
+components."base:Name" = { text = "boxer briefs", plural = true }
 components."base:Mass" = { mg = 70000 }
 components."clothing:Legs" = { inseam = 120.0, thigh = 500.0, hem = 470.0, hem_band = "high" }
 
@@ -155,8 +155,45 @@ id = "garment/boxers"
 prefab = true
 is_a = "garment/briefs_mens"
 relations = [["base:MadeOf", "fabric/poplin"]]
-components."base:Name" = { text = "boxer shorts" }
+components."base:Name" = { text = "boxer shorts", plural = true }
 components."base:Mass" = { mg = 70000 }
 components."clothing:Tube" = { top = "high_hip", drop = 0.0, back_drop = 0.0, top_circ = 760.0, top_band = "high", rings = [{ at = "hip", circ = 1100.0 }], hem = "crotch", hem_circ = 1100.0 }
 components."clothing:Legs" = { inseam = 120.0, thigh = 700.0, hem = 700.0 }
 components."clothing:Closure" = { kind = "buttons", chain = "front", from = "hip", to = "crotch" }
+
+# Bras and underwear that change the shape one sees (`clothing:Shapes`): padding and push-up add to the bust
+# and lift it, a minimiser spreads it so it looks smaller, shapewear pulls the waist in.
+
+[[def]]
+id = "garment/bra_push_up"
+prefab = true
+is_a = "garment/bra_plunge"
+components."base:Name" = { text = "push-up bra" }
+components."clothing:Cups" = { ml = 390.0, rigid = true, wire = true, top = 30.0 }
+components."clothing:Shapes" = { bust_cups = 1.0, lift = 0.8 }
+
+[[def]]
+id = "garment/bra_padded"
+prefab = true
+is_a = "garment/bra_tshirt"
+components."base:Name" = { text = "padded bra" }
+components."clothing:Cups" = { ml = 410.0, rigid = true, wire = true, top = 45.0 }
+components."clothing:Shapes" = { bust_cups = 1.0, lift = 0.25 }
+
+[[def]]
+id = "garment/bra_minimiser"
+prefab = true
+is_a = "garment/bra_tshirt"
+relations = [["base:MadeOf", "fabric/cotton_stretch_knit"]]
+components."base:Name" = { text = "minimiser bra" }
+components."clothing:Cups" = { ml = 520.0, wire = true, top = 60.0 }
+components."clothing:Shapes" = { bust_cups = -1.0 }
+
+[[def]]
+id = "garment/shaping_briefs"
+prefab = true
+is_a = "garment/high_waist_briefs"
+relations = [["base:MadeOf", "fabric/spandex"]]
+components."base:Name" = { text = "shaping briefs", plural = true }
+components."clothing:Tube" = { top = "waist", drop = 0.0, back_drop = 0.0, top_circ = 620.0, top_band = "high", rings = [{ at = "hip", circ = 820.0 }], hem = "crotch", hem_circ = 820.0 }
+components."clothing:Shapes" = { waist_mm = 40.0 }

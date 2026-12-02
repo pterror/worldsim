@@ -721,7 +721,6 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     });
     for (action, hands) in [
         ("society:buy", 1.0),
-
         ("society:force_entry", 2.0),
         ("society:work", 1.0),
         ("society:study", 1.0),

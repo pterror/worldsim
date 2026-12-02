@@ -727,28 +727,23 @@ class Creator {
     if (!this.draft) return `<p class="cr-error">${icon('mdi:alert')}${esc(this.error || 'Nobody yet.')}</p>${actions(null)}`;
     const p = this.draft.percept;
     const past = this.draft.past;
-    const glance = (p.facts || []).filter((f) => f.weight !== 'detail' && f.key !== 'mind:past');
-    const details = (p.facts || []).filter((f) => f.weight === 'detail' && f.key !== 'mind:past');
+    const glance = (p.facts || []).filter((f) => f.weight !== 'detail');
+    const details = (p.facts || []).filter((f) => f.weight === 'detail');
     const facts = (list) =>
       list.length ? `<div class="cr-facts">${list.map((f) => `<span class="fact">${f.label ? `<span class="fl">${rich(f.label)}</span> ` : ''}${rich(f.value)}</span>`).join('')}</div>` : '';
     const name = [this.c.given, this.c.family].filter(Boolean).join(' ');
-    const chapters = (past?.chapters || [])
-      .filter((ch) => ch.events.length)
-      .map(
-        (ch) => `<li><h4>${esc(ch.label)} <small>${ch.ages[0]}–${ch.ages[1]}</small></h4><ul>${ch.events.map((e) => `<li>${rich(e)}</li>`).join('')}</ul></li>`,
-      )
-      .join('');
+    const story = (past?.story || []).map((x) => `<p class="prose">${rich(x)}</p>`).join('');
     const shown = esc(this.draft.name || name);
     return `${this.error ? `<p class="cr-error">${icon('mdi:alert')}${esc(this.error)}</p>` : ''}<div class="cr-meet">
       <section class="cr-who">
         <h2>${p.icon ? icon(p.icon, mainColor(p.color)) : ''}${shown}</h2>
         ${facts(glance)}
-        ${(p.prose || []).map((x) => `<p class="prose">${rich(x)}</p>`).join('')}
+        ${(p.prose || []).map((x) => `<p class="prose">${rich(x.text)}</p>`).join('')}
         ${facts(details)}
       </section>
       <section class="cr-past">
         <h3>Their past</h3>
-        ${chapters ? `<ol class="cr-chapters">${chapters}</ol>` : '<p class="dim">Too young to remember much yet.</p>'}
+        ${story || '<p class="dim">Too young to remember much yet.</p>'}
         ${past?.people?.length ? `<p class="cr-people"><span class="dim">People from their past here:</span> ${past.people.map(rich).join(', ')}</p>` : ''}
       </section>
     </div>${actions(this.draftName())}`;

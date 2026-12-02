@@ -4,7 +4,8 @@
 # `retold` how many times a year it is retold or thought back on; `trauma` the chance it left a trauma;
 # `group` keeps alternatives to one per life; `likes` are features it makes liked or disliked. `told` is how
 # the person recounts it, in the second person: words, and the people in it by role (`as` what they are to
-# them, then their name unless `name = false`).
+# them, then their name unless `name = false`). A recurring experience is told as going on from when it began
+# ("From the age of eight, …") unless `told_from = false`, which tells it by when it began.
 #
 # Nothing here is sexual: generated pasts hold no sexual content, and anything involving a role is about
 # someone who exists only in the past, whose age cannot be checked.
@@ -29,7 +30,7 @@ components."mind:Episode" = { what = "mind:life/learned_to_ride_a_bike", ages = 
 
 [[def]]
 id = "episode/pet"
-components."mind:Episode" = { what = "mind:life/grew_up_with_a_dog", ages = [3.0, 15.0], chance = 0.4, with = ["mind:role/pet"], setting = "home", cues = ["mind:thing/dog"], feel = { emotion = "affection", intensity = 0.6 }, recurring = 300, retold = 0.5, told = ["You grew up with ", { role = "mind:role/pet", as = "a dog called" }, "."] }
+components."mind:Episode" = { what = "mind:life/grew_up_with_a_dog", ages = [3.0, 15.0], chance = 0.4, with = ["mind:role/pet"], setting = "home", cues = ["mind:thing/dog"], feel = { emotion = "affection", intensity = 0.6 }, recurring = 300, retold = 0.5, told_from = false, told = ["You got ", { role = "mind:role/pet", as = "a dog called" }, "."] }
 
 [[def]]
 id = "episode/pet_died"
@@ -59,7 +60,7 @@ components."mind:Episode" = { what = "mind:life/parents_divorced", ages = [4.0, 
 
 [[def]]
 id = "episode/family_holidays"
-components."mind:Episode" = { what = "mind:life/family_holidays", ages = [5.0, 15.0], chance = 0.6, with = ["mind:role/mother", "mind:role/sibling"], setting = "seaside", cues = ["mind:smell/sunscreen", "mind:concept/sea", "mind:concept/summer"], feel = { emotion = "joy", intensity = 0.5 }, recurring = 8, retold = 0.6, likes = [["mind:activity/outdoors", 0.3]], told = ["Summer holidays by the sea with ", { role = "mind:role/mother", as = "your mum" }, " and ", { role = "mind:role/sibling", as = "your sibling" }, "."] }
+components."mind:Episode" = { what = "mind:life/family_holidays", ages = [5.0, 15.0], chance = 0.6, with = ["mind:role/mother", "mind:role/sibling"], setting = "seaside", cues = ["mind:smell/sunscreen", "mind:concept/sea", "mind:concept/summer"], feel = { emotion = "joy", intensity = 0.5 }, recurring = 8, retold = 0.6, likes = [["mind:activity/outdoors", 0.3]], told = ["You spent summer holidays by the sea with ", { role = "mind:role/mother", as = "your mum" }, " and ", { role = "mind:role/sibling", as = "your sibling" }, "."] }
 
 [[def]]
 id = "episode/sibling_fights"
@@ -119,7 +120,7 @@ components."mind:Episode" = { what = "mind:life/first_job", ages = [16.0, 26.0],
 
 [[def]]
 id = "episode/first_relationship"
-components."mind:Episode" = { what = "mind:life/first_relationship", ages = [18.0, 26.0], chance = 0.8, with = ["mind:role/first_partner"], setting = "town_hangout", cues = ["mind:concept/music", "mind:concept/summer"], feel = { emotion = "affection", intensity = 0.65 }, recurring = 150, retold = 0.2, told = ["You got together with ", { role = "mind:role/first_partner", as = "your first love," }, "."] }
+components."mind:Episode" = { what = "mind:life/first_relationship", ages = [18.0, 26.0], chance = 0.8, with = ["mind:role/first_partner"], setting = "town_hangout", cues = ["mind:concept/music", "mind:concept/summer"], feel = { emotion = "affection", intensity = 0.65 }, recurring = 150, retold = 0.2, told_from = false, told = ["You got together with ", { role = "mind:role/first_partner", as = "your first love," }, "."] }
 
 [[def]]
 id = "episode/breakup"
@@ -131,7 +132,7 @@ components."mind:Episode" = { what = "mind:life/travelled_abroad", ages = [18.0,
 
 [[def]]
 id = "episode/holiday_dinners"
-components."mind:Episode" = { what = "mind:life/holiday_dinners_with_family", ages = [18.0, 70.0], chance = 0.7, with = ["mind:role/mother", "mind:role/sibling"], setting = "parents_home", cues = ["mind:smell/roast", "mind:concept/winter"], feel = { emotion = "affection", intensity = 0.45 }, recurring = 40, likes = [["mind:taste/home_cooking", 0.3]], told = ["Holiday dinners with ", { role = "mind:role/mother", as = "your mum" }, " and ", { role = "mind:role/sibling", as = "your sibling" }, ", year after year."] }
+components."mind:Episode" = { what = "mind:life/holiday_dinners_with_family", ages = [18.0, 70.0], chance = 0.7, with = ["mind:role/mother", "mind:role/sibling"], setting = "parents_home", cues = ["mind:smell/roast", "mind:concept/winter"], feel = { emotion = "affection", intensity = 0.45 }, recurring = 40, likes = [["mind:taste/home_cooking", 0.3]], told = ["You had holiday dinners with ", { role = "mind:role/mother", as = "your mum" }, " and ", { role = "mind:role/sibling", as = "your sibling" }, ", year after year."] }
 
 [[def]]
 id = "episode/lost_job"

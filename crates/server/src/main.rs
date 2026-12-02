@@ -168,7 +168,9 @@ fn run(roots: &[PathBuf], opts: &RunOpts) -> anyhow::Result<()> {
     let tally: Rc<RefCell<BTreeMap<String, u64>>> = Default::default();
     let t = tally.clone();
     sim.subscribe::<agency::ActionCompleted>(move |_, s| {
-        *t.borrow_mut().entry(s.request.kind().to_string()).or_default() += 1
+        *t.borrow_mut()
+            .entry(s.request.kind().to_string())
+            .or_default() += 1
     });
     let t = tally.clone();
     sim.subscribe::<Uttered>(move |_, u| *t.borrow_mut().entry(u.act.clone()).or_default() += 1);
@@ -202,7 +204,11 @@ fn run(roots: &[PathBuf], opts: &RunOpts) -> anyhow::Result<()> {
         let mut out = worldsim_engine::Advanced::default();
         let end = sim.now() + Duration::days(1);
         // While logging, run a minute at a time so each logged signal carries the minute it happened in.
-        let slice = if log.is_some() { Duration::mins(1) } else { Duration::days(1) };
+        let slice = if log.is_some() {
+            Duration::mins(1)
+        } else {
+            Duration::days(1)
+        };
         while sim.now() < end {
             let to = (sim.now() + slice).min(end);
             out.events += sim.advance(Until::Time(to)).events;
@@ -246,9 +252,18 @@ fn run(roots: &[PathBuf], opts: &RunOpts) -> anyhow::Result<()> {
     println!("completed actions and utterances: {:?}", tally.borrow());
     let violations = sim.single::<worldsim_base::invariant::Violations>().count();
     println!("minor/adult invariant violations removed: {violations}");
-    let mut loops: Vec<(u64, Ent)> = doubled_back.borrow().iter().map(|(p, (_, n))| (*n, *p)).filter(|(n, _)| *n > 0).collect();
+    let mut loops: Vec<(u64, Ent)> = doubled_back
+        .borrow()
+        .iter()
+        .map(|(p, (_, n))| (*n, *p))
+        .filter(|(n, _)| *n > 0)
+        .collect();
     loops.sort_by(|a, b| b.cmp(a));
-    let worst: Vec<String> = loops.iter().take(5).map(|(n, p)| format!("{} {n}", life::display_name(&sim, *p))).collect();
+    let worst: Vec<String> = loops
+        .iter()
+        .take(5)
+        .map(|(n, p)| format!("{} {n}", life::display_name(&sim, *p)))
+        .collect();
     println!(
         "walked straight back within 10 min: {} times ({})",
         loops.iter().map(|(n, _)| n).sum::<u64>(),
@@ -291,8 +306,25 @@ fn write_log(sim: &mut worldsim_engine::Sim, w: &mut impl std::io::Write) -> any
     use serde_json::Value;
     /// Signal fields holding numbers that are not entities (times, durations, utterance and event ids).
     const NOT_ENTITIES: &[&str] = &[
-        "at", "after", "id", "re", "reply_to", "utterance", "conversation", "trace", "dream", "event",
-        "alarm", "step", "started", "step_ends", "step_started", "minutes", "count", "cents", "expr",
+        "at",
+        "after",
+        "id",
+        "re",
+        "reply_to",
+        "utterance",
+        "conversation",
+        "trace",
+        "dream",
+        "event",
+        "alarm",
+        "step",
+        "started",
+        "step_ends",
+        "step_started",
+        "minutes",
+        "count",
+        "cents",
+        "expr",
     ];
     fn name_entities(sim: &worldsim_engine::Sim, v: &mut Value) {
         match v {

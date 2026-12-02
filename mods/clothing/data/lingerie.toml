@@ -25,7 +25,7 @@ prefab = true
 is_a = "garment/bikini_briefs"
 components."clothing:Palette".colors = [{ name = "black" }, { name = "red" }, { name = "white", light = true }, { name = "blush", light = true }, { name = "burgundy" }]
 relations = [["base:MadeOf", "fabric/lace"]]
-components."base:Name" = { text = "crotchless briefs" }
+components."base:Name" = { text = "crotchless briefs", plural = true }
 components."clothing:Garment" = { hang = "waist", layer = 1, role = "underpants", fits = "base:body/human_female", clo = 0.01, dress_s = 12.0, put_on = "step_in", erotic = true }
 components."clothing:Openings".cuts = [{ faces = ["front_left", "front_right", "back_left", "back_right"], from = "hip", from_off = 20.0, to = "crotch", to_off = 10.0 }]
 components."clothing:For" = { occasions = ["intimate"] }
@@ -60,6 +60,6 @@ prefab = true
 is_a = "garment/briefs_mens"
 components."clothing:Palette".colors = [{ name = "black" }, { name = "red" }, { name = "white", light = true }, { name = "blush", light = true }, { name = "burgundy" }]
 relations = [["base:MadeOf", "fabric/mesh"]]
-components."base:Name" = { text = "mesh briefs" }
+components."base:Name" = { text = "mesh briefs", plural = true }
 components."clothing:Garment" = { hang = "waist", layer = 1, role = "underpants", fits = "base:body/human_male", clo = 0.01, dress_s = 12.0, put_on = "step_in", erotic = true }
 components."clothing:For" = { occasions = ["intimate"] }

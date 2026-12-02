@@ -14,7 +14,7 @@
 
 use crate::present;
 use crate::rich::{Color, Rich, Span, Tone};
-use crate::{life, matter, space};
+use crate::{life, matter, prose, space};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -83,6 +83,15 @@ pub struct Group {
     pub order: i32,
 }
 
+/// A paragraph of description: what one takes in at a glance ([`Weight::Glance`], the first impression,
+/// shown wherever the thing is) or sees only on looking closer ([`Weight::Detail`]).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Para {
+    pub text: Rich,
+    #[serde(default)]
+    pub weight: Weight,
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct Percept {
     pub id: Ent,
@@ -94,9 +103,9 @@ pub struct Percept {
     pub color: Color,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<Rich>,
-    /// Paragraphs describing it.
+    /// Paragraphs describing it, in order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub prose: Vec<Rich>,
+    pub prose: Vec<Para>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub facts: Vec<Fact>,
     #[serde(default)]
@@ -149,11 +158,18 @@ impl Percept {
             on_body: Some(at),
         });
     }
-    /// Adds a paragraph of description.
+    /// Adds a paragraph of what one takes in at a glance.
     pub fn say(&mut self, para: impl Into<Rich>) {
-        let p = para.into();
-        if !p.is_empty() {
-            self.prose.push(p);
+        self.say_as(para, Weight::Glance);
+    }
+    /// Adds a paragraph of what one sees on looking closer.
+    pub fn say_closer(&mut self, para: impl Into<Rich>) {
+        self.say_as(para, Weight::Detail);
+    }
+    pub fn say_as(&mut self, para: impl Into<Rich>, weight: Weight) {
+        let text = para.into();
+        if !text.is_empty() {
+            self.prose.push(Para { text, weight });
         }
     }
     pub fn tag(&mut self, t: Rich) {
@@ -203,6 +219,8 @@ pub fn perceive(sim: &Sim, observer: Ent, seen: Ent) -> Percept {
     for v in views {
         v(sim, observer, seen, &mut p);
     }
+    // The first impression reads first, whichever view gave it; each kind keeps the views' order.
+    p.prose.sort_by_key(|para| para.weight != Weight::Glance);
     p
 }
 
@@ -260,7 +278,6 @@ fn base_access(sim: &Sim, observer: Ent, container: Ent) -> Option<Access> {
     None
 }
 
-
 // ----- sight ---------------------------------------------------------------------------------------------
 
 /// Whether `observer` can see `seen` now, if this source has a say: `Some(false)` to block it (eyes shut,
@@ -286,8 +303,7 @@ pub fn in_sight(sim: &Sim, observer: Ent, seen: Ent) -> bool {
             None => {}
         }
     }
-    opened
-        || space::place_of(sim, observer).is_some_and(|p| space::place_of(sim, seen) == Some(p))
+    opened || space::place_of(sim, observer).is_some_and(|p| space::place_of(sim, seen) == Some(p))
 }
 
 /// Mass as a person would put it: rounded the way one estimates by hand.
@@ -314,13 +330,25 @@ fn wear_words(level: f32) -> Option<(&'static str, Tone)> {
 /// A thing's make, amount, wear, specifications and where it came from, as far as one can tell by looking.
 fn thing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     let v = seen.view(&sim.world);
+    let plural = life::plural_name(sim, seen);
+    let (it, its_is) = if plural {
+        ("they", "they're")
+    } else {
+        ("it", "it's")
+    };
+    let mut closer: Vec<Rich> = Vec::new();
     if let Some(m) = v.try_cloned::<&matter::Make>() {
         let make = if m.model.is_empty() {
             m.brand
         } else {
             format!("{} {}", m.brand, m.model)
         };
-        p.detail("base:make", "make", make);
+        let make = if plural {
+            make
+        } else {
+            prose::with_article(&make)
+        };
+        closer.push(prose::sentence([Rich::text(format!("{its_is} {make}"))]));
     }
     let mg = matter::mass_mg(sim, seen);
     match matter::measure(sim, seen) {
@@ -333,7 +361,11 @@ fn thing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
             }
             p.glance("base:amount", "", span);
         }
-        _ if mg > 0 => p.detail("base:weight", "weight", weight_words(mg)),
+        _ if mg > 0 => closer.push(prose::sentence([Rich::text(format!(
+            "{it} {} {}",
+            prose::agree("weigh", plural),
+            weight_words(mg)
+        ))])),
         _ => {}
     }
     if let Some(w) = v.try_cloned::<&matter::Wear>()
@@ -354,24 +386,31 @@ fn thing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
                     "mdi:door-closed"
                 })
                 .tone(Tone::Dim),
-            if c.open { Weight::Glance } else { Weight::Detail },
+            if c.open {
+                Weight::Glance
+            } else {
+                Weight::Detail
+            },
         );
     }
+    if let Some(o) = v.try_cloned::<&matter::Origin>() {
+        closer.extend(origin_words(sim, observer, seen, &o));
+    }
+    p.say_closer(prose::paragraph(closer));
+    // What a buyer reads on the label or the box, line by line.
     if let Some(s) = v.try_cloned::<&matter::Specs>() {
         for l in s.lines {
             p.detail("base:spec", &l.label, l.value);
         }
     }
-    if let Some(o) = v.try_cloned::<&matter::Origin>() {
-        origin_view(sim, observer, &o, p);
-    }
 }
 
-/// Where a thing came from, as the observer would put it: "left over from Sunday, Maria's cooking".
-fn origin_view(sim: &Sim, observer: Ent, o: &matter::Origin, p: &mut Percept) {
+/// Where a thing came from, as the observer would put it: "Left over from Sunday, Maria's cooking." and
+/// what went into it.
+fn origin_words(sim: &Sim, observer: Ent, seen: Ent, o: &matter::Origin) -> Vec<Rich> {
     let mut parts: Vec<Rich> = Vec::new();
     let mut head = o.how.clone();
-    if sim.is_alive(o.of) && !p.id.view(&sim.world).has((flecs::IsA::ID, o.of.0)) {
+    if sim.is_alive(o.of) && !seen.view(&sim.world).has((flecs::IsA::ID, o.of.0)) {
         head = format!("{head} {}", life::display_name(sim, o.of));
     }
     parts.push(Rich::text(format!(
@@ -392,7 +431,7 @@ fn origin_view(sim: &Sim, observer: Ent, o: &matter::Origin, p: &mut Percept) {
             reference(sim, observer, o.at),
         ]));
     }
-    p.detail("base:origin", "", Rich::join(parts, " "));
+    let mut out = vec![prose::sentence([Rich::join(parts, " ")])];
     let from: Vec<Rich> = o
         .from
         .iter()
@@ -400,8 +439,12 @@ fn origin_view(sim: &Sim, observer: Ent, o: &matter::Origin, p: &mut Percept) {
         .map(|k| Rich::text(life::display_name(sim, *k)))
         .collect();
     if !from.is_empty() {
-        p.detail("base:made_of", "made with", Rich::list(from));
+        out.push(prose::sentence([
+            Rich::text("made with "),
+            Rich::list(from),
+        ]));
     }
+    out
 }
 
 /// Whether a name already refers on its own, taking no article ("Millbrook Park", "the High Street").
@@ -562,7 +605,10 @@ fn kind_color(sim: &Sim, place: Ent) -> Option<Color> {
     let mut kind = space::kind_of(sim, place);
     for _ in 0..8 {
         let k = kind?;
-        if let Some(c) = present::look(sim, k).map(|l| l.color).filter(|c| !c.is_empty()) {
+        if let Some(c) = present::look(sim, k)
+            .map(|l| l.color)
+            .filter(|c| !c.is_empty())
+        {
             return Some(c);
         }
         kind = space::kind_of(sim, k);
@@ -590,7 +636,6 @@ fn base_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
         thing_view(sim, observer, seen, p);
     }
 }
-
 
 // ----- naming and referring ------------------------------------------------------------------------------
 
@@ -705,7 +750,8 @@ pub fn describe_among(
         .filter(|o| **o != seen)
         .map(|o| features(sim, observer, *o))
         .collect();
-    let shares = |fs: &[Feature], f: &Feature| fs.iter().any(|g| g.key == f.key && g.value == f.value);
+    let shares =
+        |fs: &[Feature], f: &Feature| fs.iter().any(|g| g.key == f.key && g.value == f.value);
     let mut chosen: Vec<&Feature> = Vec::new();
     for f in &mine {
         if left.is_empty() {
@@ -790,7 +836,6 @@ pub fn perceive_all(sim: &Sim, observer: Ent, seen: &[Ent]) -> Vec<Percept> {
         })
         .collect()
 }
-
 
 /// `seen` as a reference: its name, look and tags as one rich value naming it.
 pub fn reference(sim: &Sim, observer: Ent, seen: Ent) -> Rich {

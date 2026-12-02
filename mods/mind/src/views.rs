@@ -4,6 +4,7 @@
 
 use crate::state::{find_node, minds};
 use worldsim_base::perceive::{self, Percept};
+use worldsim_base::prose;
 use worldsim_base::rich::{Rich, Span, Tone};
 use worldsim_base::space::Place;
 use worldsim_base::{life, refer};
@@ -41,18 +42,30 @@ fn known(sim: &Sim, actor: Ent, out: &mut Vec<(Ent, String)>) {
     }
 }
 
-fn feeling_word(v: f32, person: bool) -> Option<&'static str> {
-    Some(match (v, person) {
-        (v, true) if v > 0.5 => "you are fond of them",
-        (v, true) if v > 0.15 => "you like them",
-        (v, true) if v < -0.5 => "you can't stand them",
-        (v, true) if v < -0.15 => "you dislike them",
-        (v, false) if v > 0.5 => "you love it",
-        (v, false) if v > 0.15 => "you like it",
-        (v, false) if v < -0.5 => "you hate it",
-        (v, false) if v < -0.15 => "you dislike it",
+/// How one feels about someone, at a glance.
+fn feeling_word(v: f32) -> Option<&'static str> {
+    Some(match v {
+        v if v > 0.5 => "you are fond of them",
+        v if v > 0.15 => "you like them",
+        v if v < -0.5 => "you can't stand them",
+        v if v < -0.15 => "you dislike them",
         _ => return None,
     })
+}
+
+/// How one feels about a thing, as a sentence naming it: "You're fond of your black sandals."
+fn thing_feeling(sim: &Sim, observer: Ent, seen: Ent, v: f32) -> Option<Rich> {
+    let how = match v {
+        v if v > 0.5 => "you love ",
+        v if v > 0.15 => "you're fond of ",
+        v if v < -0.5 => "you hate ",
+        v if v < -0.15 => "you don't like ",
+        _ => return None,
+    };
+    Some(prose::sentence([
+        Rich::text(how),
+        Rich::text(perceive::refer_words(sim, observer, seen)),
+    ]))
 }
 
 /// How a feeling shows on someone's face, when it is strong enough to show.
@@ -80,7 +93,6 @@ fn looks(sim: &Sim, seen: Ent) -> Option<&'static str> {
 fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     if seen == observer {
         own_mood(sim, seen, p);
-        own_past(sim, seen, p);
         return;
     }
     if !minds(sim).people.contains_key(&observer) {
@@ -93,8 +105,13 @@ fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     {
         p.glance("mind:looks", "looks", l);
     }
-    if let Some(w) = feeling_word(crate::liking(sim, observer, seen), person) {
-        p.glance("mind:feeling", "", Span::new().text(w).em());
+    let liking = crate::liking(sim, observer, seen);
+    if person {
+        if let Some(w) = feeling_word(liking) {
+            p.glance("mind:feeling", "", Span::new().text(w).em());
+        }
+    } else if let Some(s) = thing_feeling(sim, observer, seen, liking) {
+        p.say_closer(s);
     }
     if person && let Some(n) = find_node(sim, seen) {
         let s = crate::salience(sim, observer, n);
@@ -114,27 +131,6 @@ fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
 pub(crate) fn register(sim: &mut Sim) {
     refer::add_source(sim, known);
     perceive::add_view(sim, view);
-}
-
-/// One's own past, chapter by chapter, as one would recount it.
-fn own_past(sim: &Sim, who: Ent, p: &mut Percept) {
-    let Some(r) = crate::past::recount(sim, who) else {
-        return;
-    };
-    let mut parts: Vec<Rich> = Vec::new();
-    for ch in r.chapters.iter().filter(|c| !c.events.is_empty()) {
-        parts.push(
-            Span::new()
-                .text(format!("{} ({}–{}). ", ch.label, ch.ages[0], ch.ages[1]))
-                .strong()
-                .into(),
-        );
-        parts.push(Rich::join(ch.events.iter().cloned(), " "));
-        parts.push(Rich::text(" "));
-    }
-    if !parts.is_empty() {
-        p.detail("mind:past", "your past", Rich::seq(parts));
-    }
 }
 
 /// How someone feels in themselves, when it is strong enough to notice.

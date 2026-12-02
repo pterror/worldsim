@@ -153,30 +153,50 @@ fn validate_wait(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refus
     if req.params.get("until").is_some() {
         match wait_until(req) {
             Some(t) if t > sim.now() => {}
-            Some(_) => return Err(Refusal::new("base:time_passed", "until is not later than now")),
-            None => return Err(Refusal::new("base:bad_request", "until must be a time in ms")),
+            Some(_) => {
+                return Err(Refusal::new(
+                    "base:time_passed",
+                    "until is not later than now",
+                ));
+            }
+            None => {
+                return Err(Refusal::new(
+                    "base:bad_request",
+                    "until must be a time in ms",
+                ));
+            }
         }
     }
     if req.params.get("until_they").is_some() && WaitEvent::of(req).is_none() {
-        return Err(Refusal::new("base:bad_request", "until_they is not a wait event"));
+        return Err(Refusal::new(
+            "base:bad_request",
+            "until_they is not a wait event",
+        ));
     }
     let who = match req.targets.as_slice() {
         [] => None,
         [w] if life::is_person(sim, *w) && *w != actor => Some(*w),
-        _ => return Err(Refusal::new("base:bad_request", "waits for one other person")),
+        _ => {
+            return Err(Refusal::new(
+                "base:bad_request",
+                "waits for one other person",
+            ));
+        }
     };
     let here = place_of(sim, actor);
     let is_here = |w: Ent| here.is_some() && place_of(sim, w) == here;
     match (WaitEvent::of(req), who) {
-        (Some(WaitEvent::Arrive), Some(w)) if is_here(w) => {
-            Err(Refusal::new("base:already_here", life::display_name(sim, w)))
-        }
+        (Some(WaitEvent::Arrive), Some(w)) if is_here(w) => Err(Refusal::new(
+            "base:already_here",
+            life::display_name(sim, w),
+        )),
         (Some(WaitEvent::Leave), Some(w)) if !is_here(w) => {
             Err(Refusal::new("base:not_present", life::display_name(sim, w)))
         }
-        (Some(WaitEvent::Done), None) => {
-            Err(Refusal::new("base:bad_request", "waiting for someone to be done names them"))
-        }
+        (Some(WaitEvent::Done), None) => Err(Refusal::new(
+            "base:bad_request",
+            "waiting for someone to be done names them",
+        )),
         (Some(WaitEvent::Done), Some(w)) if !crate::agency::is_busy(sim, w) => {
             Err(Refusal::new("base:not_busy", life::display_name(sim, w)))
         }
@@ -257,7 +277,11 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                     && let Some(&who) = req.targets.first()
                 {
                     let here = place_of(sim, actor).is_some_and(|p| place_of(sim, who) == Some(p));
-                    let e = if here { WaitEvent::Done } else { WaitEvent::Arrive };
+                    let e = if here {
+                        WaitEvent::Done
+                    } else {
+                        WaitEvent::Arrive
+                    };
                     req.params = with_param(&req.params, "until_they", e.word().into());
                 }
             })
@@ -416,9 +440,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         sim,
         ActionDef::new("base:put")
             .form(
-                Form::new().object("item", &["base:Item"]).slot(
-                    Slot::new("into", &["base:Container", "base:Cavity"]).optional(),
-                ),
+                Form::new()
+                    .object("item", &["base:Item"])
+                    .slot(Slot::new("into", &["base:Container", "base:Cavity"]).optional()),
             )
             // Whose body a cavity is in is involved, so the minor/adult invariant reaches them.
             .infer(|sim, _, req| {

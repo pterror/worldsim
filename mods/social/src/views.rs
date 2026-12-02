@@ -255,10 +255,6 @@ fn told(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
                 .tone(Tone::Dim),
         );
     } else {
-        p.detail(
-            "social:intent",
-            "",
-            format!("said {} would {vp}", pr.subj),
-        );
+        p.detail("social:intent", "", format!("said {} would {vp}", pr.subj));
     }
 }

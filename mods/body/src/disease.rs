@@ -1989,10 +1989,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         }
     });
     sim.subscribe::<ActionCompleted>(|sim, s| {
-        if matches!(
-            s.request.kind(),
-            "base:take" | "base:put"
-        ) && let Some(&item) = s.request.targets.first()
+        if matches!(s.request.kind(), "base:take" | "base:put")
+            && let Some(&item) = s.request.targets.first()
             && sim.is_alive(item)
         {
             handle(sim, s.actor, item);

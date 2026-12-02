@@ -6,7 +6,7 @@ id = "jewelry/stud_earrings"
 prefab = true
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/metal"]]
-components."base:Name" = { text = "stud earrings" }
+components."base:Name" = { text = "stud earrings", plural = true }
 components."base:Mass" = { mg = 2000 }
 components."clothing:Jewelry" = { kind = "stud", reach_mm = 2.0, features = ["ears"] }
 
@@ -15,7 +15,7 @@ id = "jewelry/hoop_earrings"
 prefab = true
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/metal"]]
-components."base:Name" = { text = "hoop earrings" }
+components."base:Name" = { text = "hoop earrings", plural = true }
 components."base:Mass" = { mg = 4000 }
 components."clothing:Jewelry" = { kind = "ring", reach_mm = 4.0, features = ["ears"] }
 
@@ -172,7 +172,7 @@ components."base:Look" = { icon = "mdi:link-variant", color = "#c0c0c0", tags = 
 id = "item/piercing_needle"
 prefab = true
 tags = ["base:Item", "clothing:PiercingNeedle"]
-components."base:Name" = { text = "sterile piercing needles" }
+components."base:Name" = { text = "sterile piercing needles", plural = true }
 components."base:Mass" = { mg = 20000 }
 components."base:Volume" = { ul = 50000 }
 components."base:Look" = { icon = "mdi:needle" }

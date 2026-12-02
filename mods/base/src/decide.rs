@@ -48,7 +48,6 @@ pub fn add_proposer(sim: &mut Sim, f: impl Fn(&Sim, Ent, &mut Vec<ActionRequest>
         .push((label, Rc::new(f)));
 }
 
-
 /// Adds a term to every candidate's score. Return 0 for requests the appraiser has no view on.
 pub fn add_appraiser(sim: &mut Sim, f: impl Fn(&Sim, Ent, &ActionRequest) -> f64 + 'static) {
     let label = hook_label(sim, "appraise", &sim.res::<Decision>().appraisers);

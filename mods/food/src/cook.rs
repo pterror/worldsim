@@ -611,7 +611,13 @@ fn spawn_food(sim: &mut Sim, p: Produce) -> Ent {
         v.add(Item::id());
     }
     if let Some(text) = label {
-        set_owned(v, Name { text });
+        set_owned(
+            v,
+            Name {
+                text,
+                plural: false,
+            },
+        );
     }
     set_owned(v, made);
     let now = sim.now();
@@ -838,6 +844,7 @@ fn finish(sim: &mut Sim, actor: Ent, bent: Ent) -> Option<Ent> {
             e.view(&sim.world),
             Name {
                 text: life::display_name(sim, r.product),
+                plural: false,
             },
         );
         e
@@ -1045,6 +1052,7 @@ fn new_batch(sim: &mut Sim, actor: Ent, req: &ActionRequest, j: &Job) -> Ent {
     });
     v.set(Name {
         text: format!("{} in progress", life::display_name(sim, j.recipe)),
+        plural: false,
     });
     let mut for_whom: Vec<Ent> = req.refs.iter().skip(1).copied().collect();
     if for_whom.is_empty() {
@@ -1488,6 +1496,7 @@ pub fn register_custom(
     let product = r.product;
     e.view(&sim.world).set(Name {
         text: label.to_string(),
+        plural: false,
     });
     e.view(&sim.world).set(r);
     sim.name_def(&format!("food:custom/{}", e.0), e).ok()?;

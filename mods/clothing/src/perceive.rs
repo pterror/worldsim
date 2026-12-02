@@ -1,5 +1,7 @@
-//! What someone perceives of clothes: of another person's from where they are, of their own, and of a
-//! garment or piece of jewelry itself; and what clothes leave in view of the body.
+//! What someone perceives of clothes, written as a description: of another person's from where they are
+//! (what they wear, what shows, how it sits, and up close what shows through it, stains and jewelry), of
+//! their own (how it sits and feels), and of a garment or piece of jewelry itself; what clothes leave in view
+//! of the body, and how they change the shape one sees ([`Shaping`]).
 //!
 //! The view (`base::perceive`) is first person: an observer in the same place sees from the vantage
 //! [`wear::vantage`] gives them (direction and distance), so what shows, what is glimpsed through a gap and
@@ -8,6 +10,8 @@
 //! A garment's percept says where on its wearer it sits ([`OnBody`]), so clients can lay out what someone
 //! wears by the body rather than by slots.
 
+use crate::figure::Lv;
+use crate::fit::{Edge, Flag, Placed};
 use crate::kind::*;
 use crate::look::{self, Distance, SeenSpot, Via};
 use crate::{care, wardrobe, warmth, wear};
@@ -16,9 +20,10 @@ use serde::{Deserialize, Serialize};
 use worldsim_base::agency::ActionRequest;
 use worldsim_base::interact::{self, Offer, PRIMARY};
 use worldsim_base::perceive::{self, OnBody, Percept};
+use worldsim_base::prose::{self, Who};
 use worldsim_base::rich::{Color, Rich, Span, Tone};
 use worldsim_base::{life, present, refer, space};
-use worldsim_body::appear::{self, Cover};
+use worldsim_body::appear::{self, Cover, Shaping};
 use worldsim_engine::{Ent, Sim};
 
 fn spot_words(s: &str) -> String {
@@ -73,9 +78,10 @@ fn cover(sim: &Sim, observer: Ent, seen: Ent) -> Option<Cover> {
 }
 
 /// Areas of a body as people speak of them, by the spots that make them up.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 enum Area {
     Chest,
+    Cleavage,
     Breasts,
     Midriff,
     Back,
@@ -88,9 +94,29 @@ enum Area {
     Feet,
 }
 
+impl Area {
+    fn words(self) -> (&'static str, bool) {
+        match self {
+            Area::Chest => ("chest", false),
+            Area::Cleavage => ("cleavage", false),
+            Area::Breasts => ("breasts", true),
+            Area::Midriff => ("midriff", false),
+            Area::Back => ("back", false),
+            Area::Shoulders => ("shoulders", true),
+            Area::Arms => ("arms", true),
+            Area::Thighs => ("thighs", true),
+            Area::LowerLegs => ("lower legs", true),
+            Area::Bottom => ("bottom", false),
+            Area::Groin => ("crotch", false),
+            Area::Feet => ("feet", true),
+        }
+    }
+}
+
 fn area_of(spot: &str) -> Option<Area> {
     Some(match spot {
-        "chest" | "cleavage" => Area::Chest,
+        "chest" => Area::Chest,
+        "cleavage" => Area::Cleavage,
         s if s.starts_with("upper_pole")
             || s.starts_with("areola")
             || s.starts_with("lower_pole")
@@ -112,107 +138,329 @@ fn area_of(spot: &str) -> Option<Area> {
     })
 }
 
-/// What shows `via` this way, at least `at_least` of a spot, in plain words: whole stretches of the body
-/// rather than landmarks. A child's chest is a chest; a body without developed breasts has none to show.
-fn summary(
-    spots: &[SeenSpot],
-    via: Via,
-    at_least: f32,
-    child: bool,
-    breasts: bool,
-    naked: bool,
-) -> Vec<String> {
-    let mut areas: Vec<Area> = spots
+/// The areas showing `via` this way, at least `at_least` of a spot. A child's chest is a chest, and a body
+/// without developed breasts has no breasts or cleavage to show.
+fn areas(spots: &[SeenSpot], via: Via, at_least: f32, breasts: bool) -> Vec<Area> {
+    let mut out: Vec<Area> = spots
         .iter()
         .filter(|s| s.via == via && s.amount >= at_least)
         .filter_map(|s| area_of(&s.spot))
-        .map(|a| {
-            if a == Area::Breasts && !breasts {
-                Area::Chest
-            } else {
-                a
-            }
+        .map(|a| match a {
+            Area::Breasts | Area::Cleavage if !breasts => Area::Chest,
+            a => a,
         })
         .collect();
-    areas.sort_by_key(|a| *a as u8);
-    areas.dedup();
-    let has = |a: Area| areas.contains(&a);
-    if naked && via == Via::Bare {
-        return Vec::new();
-    }
-    // Whole phrases, then single areas (which get "bare" when bare).
-    let mut out: Vec<String> = Vec::new();
-    let mut parts: Vec<&str> = Vec::new();
-    let upper = has(Area::Chest) && has(Area::Midriff) && has(Area::Back);
-    let lower = has(Area::Groin) && has(Area::Bottom);
-    if upper && via == Via::Bare {
-        out.push(
-            if breasts && has(Area::Breasts) {
-                "topless"
-            } else {
-                "bare from the waist up"
-            }
-            .into(),
-        );
-    } else {
-        for (a, w) in [
-            (Area::Chest, "chest"),
-            (Area::Midriff, "midriff"),
-            (Area::Back, "back"),
-        ] {
-            if has(a) {
-                parts.push(w);
-            }
-        }
-        if has(Area::Breasts) {
-            parts.push("breasts");
-        }
-    }
-    if lower && via == Via::Bare {
-        out.push("naked from the waist down".into());
-    } else if !child {
-        if has(Area::Bottom) {
-            parts.push("bottom");
-        }
-        if has(Area::Groin) {
-            parts.push("groin");
-        }
-    } else if has(Area::Bottom) || has(Area::Groin) {
-        out.push("partly undressed below".into());
-    }
-    if has(Area::Shoulders) && !upper {
-        parts.push("shoulders");
-    }
-    if has(Area::Arms) {
-        parts.push("arms");
-    }
-    match (has(Area::Thighs), has(Area::LowerLegs)) {
-        (true, true) => parts.push("legs"),
-        (true, false) => parts.push("thighs"),
-        (false, true) => parts.push("lower legs"),
-        _ => {}
-    }
-    if has(Area::Feet) {
-        parts.push("feet");
-    }
-    let bare = if via == Via::Bare { "bare " } else { "" };
-    out.extend(parts.into_iter().map(|p| format!("{bare}{p}")));
+    out.sort();
+    out.dedup();
     out
 }
-fn mishap(f: &crate::fit::Flag) -> Option<&'static str> {
-    use crate::fit::Flag::*;
-    Some(match f {
-        Slipped => "slipped",
-        Fallen => "fallen down",
-        RidesUp => "riding up",
-        Spill => "spilling out",
-        Burst(_) => "split",
-        Gaping => "gaping",
-        OffShoulder(_) => "off the shoulder",
-        UnderBelly => "under the belly",
-        CantClose => "won't close",
-        _ => return None,
-    })
+
+/// `areas` in words after someone's possessive: "her midriff and thighs", and whether that takes "are".
+fn area_list(w: &Who, areas: &[Area]) -> (String, bool) {
+    let breasts = areas.contains(&Area::Breasts);
+    let areas: Vec<Area> = areas
+        .iter()
+        .copied()
+        .filter(|a| !(breasts && *a == Area::Cleavage))
+        .collect();
+    let words: Vec<&str> = areas.iter().map(|a| a.words().0).collect();
+    let plural = areas.len() > 1 || areas.first().is_some_and(|a| a.words().1);
+    let list = match words.as_slice() {
+        [] => String::new(),
+        [a] => a.to_string(),
+        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+    };
+    (format!("{} {list}", w.poss), plural)
+}
+
+/// What shows bare that anyone would notice, as sentences: "She's topless.", "Her midriff and thighs are
+/// bare." Arms, lower legs and an open neck are what clothes leave bare every day, and go unsaid.
+fn bare_sentences(
+    sim: &Sim,
+    seen: Ent,
+    w: &Who,
+    spots: &[SeenSpot],
+    child: bool,
+    breasts: bool,
+) -> Vec<Rich> {
+    let a = areas(spots, Via::Bare, 0.3, breasts);
+    let has = |x: Area| a.contains(&x);
+    let mut out = Vec::new();
+    let upper = (has(Area::Chest) || has(Area::Breasts)) && has(Area::Midriff) && has(Area::Back);
+    let lower = has(Area::Groin) && has(Area::Bottom);
+    let mut said: Vec<Area> = vec![Area::Chest, Area::Arms, Area::LowerLegs, Area::Feet];
+    if upper {
+        let how = if breasts && has(Area::Breasts) {
+            "topless"
+        } else {
+            "bare from the waist up"
+        };
+        out.push(prose::sentence([Rich::text(format!(
+            "{} {how}",
+            w.is_short()
+        ))]));
+        said.extend([
+            Area::Breasts,
+            Area::Cleavage,
+            Area::Midriff,
+            Area::Back,
+            Area::Shoulders,
+        ]);
+    }
+    if lower {
+        let how = if child {
+            "partly undressed"
+        } else {
+            "naked from the waist down"
+        };
+        out.push(prose::sentence([Rich::text(format!(
+            "{} {how}",
+            w.is_short()
+        ))]));
+        said.extend([Area::Groin, Area::Bottom, Area::Thighs]);
+    } else if child && (has(Area::Groin) || has(Area::Bottom)) {
+        out.push(prose::sentence([Rich::text(format!(
+            "{} partly undressed",
+            w.is_short()
+        ))]));
+        said.extend([Area::Groin, Area::Bottom]);
+    }
+    if has(Area::Cleavage) && !said.contains(&Area::Cleavage) && !has(Area::Breasts) {
+        out.push(prose::sentence([Rich::text(format!(
+            "{} showing some cleavage",
+            w.is_short()
+        ))]));
+    }
+    said.push(Area::Cleavage);
+    let rest: Vec<Area> = a.iter().copied().filter(|x| !said.contains(x)).collect();
+    if !rest.is_empty() {
+        let (list, plural) = area_list(w, &rest);
+        out.push(prose::sentence([Rich::text(format!(
+            "{list} {} bare",
+            if plural { "are" } else { "is" }
+        ))]));
+    }
+    let shod = wear::worn(sim, seen)
+        .iter()
+        .any(|g| wear::garment(sim, *g).is_some_and(|k| k.role == Role::Footwear));
+    if has(Area::Feet) && !shod {
+        out.push(prose::sentence([Rich::text(format!(
+            "{} barefoot",
+            w.is_short()
+        ))]));
+    }
+    out
+}
+
+/// A level of the body as one names it.
+fn level_words(lv: Lv) -> &'static str {
+    match lv {
+        Lv::Neck => "neck",
+        Lv::Collar => "collarbones",
+        Lv::Armpit => "armpits",
+        Lv::BreastTop | Lv::Bust => "bust",
+        Lv::Underbust => "ribs",
+        Lv::Waist => "waist",
+        Lv::Belly => "belly",
+        Lv::HighHip | Lv::Hip => "hips",
+        Lv::Crotch => "crotch",
+        Lv::Thigh | Lv::MidThigh => "thighs",
+        Lv::Knee => "knees",
+        Lv::Calf => "calves",
+        Lv::Ankle | Lv::Floor => "ankles",
+    }
+}
+
+/// A garment as the subject and the object of sentences about how it sits: "her jeans" (or "it" in its
+/// own description), with whether it takes plural verbs.
+pub struct Named {
+    pub subj: Rich,
+    pub obj: Rich,
+    pub plural: bool,
+}
+
+impl Named {
+    /// A garment named by `observer`, with its wearer's possessive: "her [jeans]".
+    fn worn(sim: &Sim, observer: Ent, g: Ent, w: &Who) -> Named {
+        let r = Rich::seq([
+            Rich::text(format!("{} ", w.poss)),
+            perceive::reference(sim, observer, g),
+        ]);
+        Named {
+            subj: r.clone(),
+            obj: r,
+            plural: life::plural_name(sim, g),
+        }
+    }
+    /// A garment in its own description: "it", "they".
+    fn itself(sim: &Sim, g: Ent) -> Named {
+        let plural = life::plural_name(sim, g);
+        Named {
+            subj: Rich::text(if plural { "they" } else { "it" }),
+            obj: Rich::text(if plural { "them" } else { "it" }),
+            plural,
+        }
+    }
+}
+
+/// How a worn garment sits on `w`, in sentences, as someone sees it: slid down, riding up, off a shoulder,
+/// pulling open, split, spilled out of. `own` adds what only the wearer feels (digging in, an underwire,
+/// tight in the crotch, how uncomfortable it is).
+fn fit_sentences(g: &Garment, pl: &Placed, n: &Named, w: &Who, own: bool) -> Vec<Rich> {
+    let v = |verb: &str| prose::agree(verb, n.plural);
+    let poss = &w.poss;
+    let mut does: Vec<String> = Vec::new();
+    let mut spill: Option<&str> = None;
+    let mut hood = false;
+    for f in &pl.flags {
+        match f {
+            Flag::Fallen => {
+                does.push(if g.hang == Hang::Waist {
+                    format!("{} fallen down round {poss} ankles", v("have"))
+                } else {
+                    format!("{} fallen down", v("have"))
+                });
+            }
+            Flag::Slipped => {
+                does.push(match g.hang {
+                    Hang::Waist => format!("{} slid down {poss} hips", v("have")),
+                    Hang::Chest => format!("{} slipped down {poss} chest", v("have")),
+                    Hang::Leg => format!("{} slipped down {poss} legs", v("have")),
+                    Hang::Shoulders | Hang::Neck => {
+                        format!("{} slipped down {poss} arms", v("have"))
+                    }
+                    _ => format!("{} slipped down", v("have")),
+                });
+            }
+            Flag::LowBack => does.push(format!("{} slipped down at the back", v("have"))),
+            Flag::RidesUp => does.push(if matches!(g.role, Role::Dress | Role::Bottom) {
+                format!("{} riding up {poss} thighs", v("keep"))
+            } else {
+                format!("{} riding up", v("keep"))
+            }),
+            Flag::OffShoulder(side) => does.push(format!(
+                "{} off {poss} {} shoulder",
+                v("sit"),
+                if *side == crate::figure::Side::Left {
+                    "left"
+                } else {
+                    "right"
+                }
+            )),
+            Flag::UnderBreasts => {
+                does.push(format!("{} pulled down under {poss} breasts", v("be")))
+            }
+            Flag::UnderBelly => does.push(format!(
+                "{} under {poss} belly, too small to close over it",
+                v("sit")
+            )),
+            Flag::CantClose => does.push(format!(
+                "{} too tight to fasten, and {} open",
+                v("be"),
+                v("hang")
+            )),
+            Flag::Gaping => does.push(format!("{} pulling open between the buttons", v("be"))),
+            Flag::Straining => does.push(format!("{} straining at the seams", v("be"))),
+            Flag::Burst(lv) => does.push(format!(
+                "{} split at the {}",
+                v("have"),
+                level_words(*lv).trim_end_matches('s')
+            )),
+            Flag::Stuck(lv) => {
+                does.push(format!("won't come down past {poss} {}", level_words(*lv)))
+            }
+            Flag::Tied => does.push(format!("{} tied round {poss} waist", v("be"))),
+            Flag::Draped => does.push(format!("{} draped over {poss} shoulders", v("be"))),
+            Flag::EmptyCups => does.push(format!("{} too big in the cups", v("be"))),
+            Flag::CupsTooSmall if !pl.has(Flag::Spill) => {
+                does.push(format!("{} too small in the cups", v("be")))
+            }
+            Flag::Spill => {
+                let edge = pl.spill_edge.iter().flatten().next().copied();
+                let how = match edge {
+                    Some(Edge::Hem) => "out from under",
+                    _ => "out over the top of",
+                };
+                spill = Some(how);
+            }
+            Flag::HoodUp if !own => hood = true,
+            Flag::DigsIn(lv) if own => {
+                let there = pl
+                    .flags
+                    .iter()
+                    .any(|f| matches!(f, Flag::Stuck(s) if level_words(*s) == level_words(*lv)));
+                does.push(if there {
+                    format!("{} in there", v("dig"))
+                } else {
+                    format!("{} into {poss} {}", v("dig"), level_words(*lv))
+                })
+            }
+            Flag::WirePress if own => does.push(format!(
+                "{} underwires pressing into {poss} breasts",
+                v("have")
+            )),
+            Flag::CrotchTight if own => does.push(format!("{} tight in the crotch", v("be"))),
+            _ => {}
+        }
+    }
+    let mut out = Vec::new();
+    if !does.is_empty() {
+        out.push(prose::sentence([
+            n.subj.clone(),
+            Rich::text(" "),
+            Rich::list(does.into_iter().map(Rich::text)),
+        ]));
+    }
+    if let Some(how) = spill {
+        let obj = if out.is_empty() {
+            n.obj.clone()
+        } else {
+            Rich::text(if n.plural { "them" } else { "it" })
+        };
+        out.push(prose::sentence([
+            Rich::text(format!("{} spilling {how} ", w.is_short())),
+            obj,
+        ]));
+    }
+    if hood {
+        out.push(prose::sentence([Rich::text(format!(
+            "{} the hood up",
+            w.has()
+        ))]));
+    }
+    if own && pl.discomfort > 0.4 {
+        let how = if pl.discomfort > 0.75 {
+            "unbearable"
+        } else {
+            "uncomfortable"
+        };
+        if out.is_empty() {
+            out.push(prose::sentence([
+                n.subj.clone(),
+                Rich::text(format!(" {} {how}", v("be"))),
+            ]));
+        } else {
+            let it = if n.plural { "they're" } else { "it's" };
+            out.push(prose::sentence([Rich::text(format!("{it} {how}"))]));
+        }
+    }
+    out
+}
+
+/// What `seen` wears does to their shape, as anyone sees it.
+fn shaping(sim: &Sim, _observer: Ent, seen: Ent) -> Option<Shaping> {
+    let mut out: Option<Shaping> = None;
+    for g in wear::worn(sim, seen) {
+        let Some(s) = g.view(&sim.world).try_cloned::<&Shapes>() else {
+            continue;
+        };
+        let o = out.get_or_insert_with(Shaping::default);
+        o.bust_cups += s.bust_cups;
+        o.lift = o.lift.max(s.lift);
+        o.waist_mm += s.waist_mm;
+        o.by.push(g);
+    }
+    out
 }
 
 /// How garments of a role, jewelry of a kind and colours by name are presented. On one def in data
@@ -349,7 +597,7 @@ fn anchor(g: &Garment) -> &'static str {
 }
 
 /// A garment or a piece of jewelry, as anyone who can see it perceives it: colour, icon, tags, where it
-/// sits on whoever wears it, and its state.
+/// sits on whoever wears it, how it sits there, and its state.
 fn thing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     let garment = wear::garment(sim, seen);
     let jewelry = seen.view(&sim.world).try_cloned::<&Jewelry>();
@@ -386,27 +634,15 @@ fn thing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
             });
             if let Some(fit) = wear::fit_of(sim, w)
                 && let Some(placed) = fit.placed.iter().find(|x| x.garment == seen)
+                && (w == observer || appear::in_view(sim, observer, w))
             {
-                let what: Vec<&str> = placed.flags.iter().filter_map(mishap).collect();
-                if !what.is_empty() && (w == observer || appear::in_view(sim, observer, w)) {
+                let who = Who::of(sim, observer, w);
+                let said = fit_sentences(g, placed, &Named::itself(sim, seen), &who, w == observer);
+                if !said.is_empty() {
                     p.glance(
-                        "clothing:mishap",
+                        "clothing:fit",
                         "",
-                        Span::new().text(what.join(", ")).tone(Tone::Warn),
-                    );
-                }
-                if w == observer && placed.discomfort > 0.4 {
-                    p.glance(
-                        "clothing:discomfort",
-                        "",
-                        Span::new()
-                            .text(if placed.discomfort > 0.75 {
-                                "unbearable"
-                            } else {
-                                "uncomfortable"
-                            })
-                            .tone(Tone::Warn)
-                            .gauge(placed.discomfort),
+                        Span::new().of(prose::paragraph(said)).tone(Tone::Warn),
                     );
                 }
             }
@@ -425,7 +661,7 @@ fn thing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
                 feature: inp.at.feature.clone(),
                 layer: 0,
             });
-            p.glance("clothing:in", "", jewelry_place(j.kind, &inp.at));
+            p.glance("clothing:in", "", jewelry_place(j.kind, &inp.at, "the"));
             if j.kind == JewelryKind::Band
                 && let Some(g) = crate::jewelry::girth_at(sim, inp.by, &inp.at)
                 && g * 1.08 > crate::jewelry::size_mm(sim, seen, j) * 1.03
@@ -443,30 +679,31 @@ fn thing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     if c.wet.at(now) > 0.3 {
         state.push("wet");
     }
-    if !c.damage.is_empty() {
-        if c.damage.iter().any(|d| d.kind != DamageKind::Stain) {
-            state.push("torn");
-        }
-        if c.damage.iter().any(|d| d.kind == DamageKind::Stain) {
-            state.push("stained");
-        }
+    if c.damage.iter().any(|d| d.kind != DamageKind::Stain) {
+        state.push("torn");
+    }
+    if c.damage.iter().any(|d| d.kind == DamageKind::Stain) {
+        state.push("stained");
     }
     if !state.is_empty() {
         p.glance(
             "clothing:state",
             "",
-            Span::new().text(state.join(", ")).tone(Tone::Warn),
+            Span::new()
+                .of(Rich::list(state.into_iter().map(Rich::text)))
+                .tone(Tone::Warn),
         );
     }
     if let Some(m) = seen
         .view(&sim.world)
         .target(worldsim_base::matter::MadeOf::id(), 0)
     {
-        p.detail(
-            "clothing:fabric",
-            "made of",
-            life::display_name(sim, Ent::from(m)),
-        );
+        let plural = life::plural_name(sim, seen);
+        p.say_closer(prose::sentence([Rich::text(format!(
+            "{} made of {}",
+            if plural { "they're" } else { "it's" },
+            life::display_name(sim, Ent::from(m))
+        ))]));
     }
 }
 
@@ -486,7 +723,6 @@ fn place_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
         c if c < 30.0 => "warm",
         _ => "hot",
     };
-    p.detail("clothing:air", "the air", air);
     let code = crate::norms::dress_code(sim, seen);
     let what = match code.occasion {
         Occasion::Day => "everyday clothes",
@@ -497,12 +733,14 @@ fn place_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
         Occasion::Sport => "sportswear",
         Occasion::Formal => "formal dress",
         Occasion::Lounge => "whatever is comfortable",
-        Occasion::Intimate => "as little as one likes",
+        Occasion::Intimate => "as little as they like",
     };
-    p.detail("clothing:dress", "people wear", what);
+    p.say_closer(prose::paragraph([
+        prose::sentence([Rich::text(format!("the air is {air}"))]),
+        prose::sentence([Rich::text(format!("people here wear {what}"))]),
+    ]));
 }
 
-/// What `observer` perceives of `seen`'s clothes; for themselves, also how warm they feel.
 /// The colour someone reads as from across a room: that of the outermost garment over their torso, else of
 /// any outermost garment.
 fn person_color(sim: &Sim, who: Ent) -> Option<Color> {
@@ -511,11 +749,34 @@ fn person_color(sim: &Sim, who: Ent) -> Option<Color> {
     let over_torso = |g: &Ent| {
         wear::garment(sim, *g).is_some_and(|k| matches!(k.hang, Hang::Shoulders | Hang::Chest))
     };
-    let g = app.outer.iter().find(|g| over_torso(g)).or(app.outer.first())?;
+    let g = app
+        .outer
+        .iter()
+        .find(|g| over_torso(g))
+        .or(app.outer.first())?;
     let l = g.view(&sim.world).try_cloned::<&Look>()?;
-    pres.colors.iter().find(|c| c.name == l.color).map(|c| c.css.clone())
+    pres.colors
+        .iter()
+        .find(|c| c.name == l.color)
+        .map(|c| c.css.clone())
 }
 
+/// Garments as one lists what someone has on: "a red coat, a black dress and black sandals".
+fn outfit_list(sim: &Sim, observer: Ent, gs: &[Ent]) -> Rich {
+    Rich::list(gs.iter().map(|g| {
+        let r = perceive::reference(sim, observer, *g);
+        if life::plural_name(sim, *g) {
+            r
+        } else {
+            let name = perceive::name(sim, observer, *g).text.plain();
+            Rich::seq([Rich::text(format!("{} ", prose::article(&name))), r])
+        }
+    }))
+}
+
+/// What `observer` perceives of `seen`'s clothes, in words: for themselves, how warm they feel and how
+/// their clothes sit; for anyone else, what they have on, what shows, how it sits and, up close, what
+/// shows through it, stains and jewelry.
 pub fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     if !life::is_person(sim, seen) {
         thing_view(sim, observer, seen, p);
@@ -529,55 +790,23 @@ pub fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
         p.color = c;
     }
     let worn = wear::worn(sim, seen);
+    let w = Who::of(sim, observer, seen);
     if observer == seen {
-        if let Some(w) = warmth::warmth(sim, seen) {
-            let (text, tone) = match w {
-                w if w <= -2.0 => ("freezing", Tone::Bad),
-                w if w <= -1.0 => ("cold", Tone::Warn),
-                w if w <= -0.5 => ("a little chilly", Tone::Dim),
-                w if w >= 2.0 => ("sweltering", Tone::Bad),
-                w if w >= 1.0 => ("hot", Tone::Warn),
-                w if w >= 0.5 => ("a little warm", Tone::Dim),
-                _ => ("", Tone::Dim),
-            };
-            if !text.is_empty() {
-                p.glance(
-                    "clothing:warmth",
-                    "",
-                    Span::new()
-                        .icon(if w < 0.0 {
-                            "mdi:snowflake"
-                        } else {
-                            "mdi:white-balance-sunny"
-                        })
-                        .text(text)
-                        .tone(tone)
-                        .gauge((w.abs() / 3.0) as f32),
-                );
-            }
-        }
-        if worn.is_empty() {
-            p.glance("clothing:dressed", "", "naked");
-        }
+        own_view(sim, seen, &worn, &w, p);
         return;
     }
+    let naked = || {
+        prose::sentence([Span::new()
+            .text(format!("{} naked", w.is_short()))
+            .tone(Tone::Accent)
+            .into()])
+    };
     let Some(app) = wear::appearance(sim, seen) else {
         if worn.is_empty() {
-            p.glance("clothing:dressed", "", "naked");
+            p.say(naked());
         }
         return;
     };
-    if !worn.is_empty() {
-        p.glance(
-            "clothing:wearing",
-            "wearing",
-            Rich::list(
-                app.outer
-                    .iter()
-                    .map(|g| perceive::reference(sim, observer, *g)),
-            ),
-        );
-    }
     let Some((spots, underwear, distance)) = sighting(sim, observer, seen) else {
         return;
     };
@@ -587,78 +816,125 @@ pub fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
         && worn
             .iter()
             .all(|g| wear::garment(sim, *g).is_some_and(|k| look::is_underwear(k.role)));
+    let dressed: Vec<Ent> = app
+        .outer
+        .iter()
+        .copied()
+        .filter(|g| wear::garment(sim, *g).is_none_or(|k| !look::is_underwear(k.role)))
+        .collect();
+    let only_underwear = only_underwear || dressed.is_empty();
+    let mut first: Vec<Rich> = Vec::new();
     if worn.is_empty() {
-        p.glance(
-            "clothing:dressed",
-            "",
-            Span::new().text("naked").tone(Tone::Accent),
-        );
+        first.push(naked());
     } else if only_underwear {
-        p.glance(
-            "clothing:dressed",
-            "",
-            Span::new().text("in underwear only").tone(Tone::Accent),
-        );
+        first.push(prose::sentence([
+            Span::new()
+                .text(format!("{} in just {} underwear: ", w.is_short(), w.poss))
+                .tone(Tone::Accent)
+                .into(),
+            outfit_list(sim, observer, &app.outer),
+        ]));
+    } else {
+        first.push(prose::sentence([
+            Rich::text(format!("{} wearing ", w.is_short())),
+            outfit_list(sim, observer, &dressed),
+        ]));
     }
-    let bare = summary(&spots, Via::Bare, 0.3, child, breasts, worn.is_empty());
-    if !bare.is_empty() {
-        p.glance("clothing:showing", "showing", bare.join(", "));
+    if !worn.is_empty() {
+        first.extend(bare_sentences(sim, seen, &w, &spots, child, breasts));
     }
-    // Finer sightings are for someone close, and never itemised on a child.
-    if distance <= Distance::Near && !child {
-        for (via, key, label, at_least) in [
-            (Via::Sheer, "clothing:sheer", "through sheer fabric", 0.2),
-            (Via::Outline, "clothing:outlined", "outlined", 0.3),
-            (Via::Gap, "clothing:glimpsed", "glimpsed", 0.05),
-        ] {
-            let seen_here = summary(&spots, via, at_least, child, breasts, false);
-            if !seen_here.is_empty() {
-                p.detail(key, label, seen_here.join(", "));
-            }
-        }
-    }
+    // Underwear outermost where it shows (a bra above a tank top) is showing, not what they are wearing.
+    let underwear: Vec<Ent> = app
+        .outer
+        .iter()
+        .filter(|g| !dressed.contains(g))
+        .chain(underwear.iter().filter(|g| !app.outer.contains(g)))
+        .copied()
+        .collect();
     if !only_underwear && !underwear.is_empty() {
-        p.glance(
-            "clothing:underwear_showing",
-            "underwear showing",
+        let plural = underwear.len() > 1 || underwear.iter().any(|g| life::plural_name(sim, *g));
+        first.push(prose::sentence([
+            Rich::text(format!("{} ", w.poss)),
             Rich::list(
                 underwear
                     .iter()
                     .map(|g| perceive::reference(sim, observer, *g)),
             ),
-        );
+            Rich::text(format!(" {} showing", if plural { "are" } else { "is" })),
+        ]));
     }
+    // One piece of underwear just said to be showing is "it" in what follows about how it sits.
+    let just_named = (!only_underwear && underwear.len() == 1).then(|| underwear[0]);
     if let Some(fit) = wear::fit_of(sim, seen) {
-        for pl in &fit.placed {
-            if !app.outer.contains(&pl.garment) && !underwear.contains(&pl.garment) {
+        let mut placed: Vec<&Placed> = fit
+            .placed
+            .iter()
+            .filter(|pl| app.outer.contains(&pl.garment) || underwear.contains(&pl.garment))
+            .collect();
+        placed.sort_by_key(|pl| Some(pl.garment) != just_named);
+        for pl in placed {
+            let Some(g) = wear::garment(sim, pl.garment) else {
                 continue;
-            }
-            let what: Vec<&str> = pl.flags.iter().filter_map(mishap).collect();
-            if !what.is_empty() {
-                p.glance(
-                    "clothing:out_of_place",
-                    "",
-                    Rich::seq([
-                        perceive::reference(sim, observer, pl.garment),
-                        Rich::text(" "),
-                        Span::new().text(what.join(", ")).tone(Tone::Warn).into(),
-                    ]),
-                );
-            }
+            };
+            let n = if Some(pl.garment) == just_named {
+                Named::itself(sim, pl.garment)
+            } else {
+                Named::worn(sim, observer, pl.garment, &w)
+            };
+            first.extend(fit_sentences(&g, pl, &n, &w, false));
         }
     }
     let mut state = Vec::new();
-    if app.dirt > 0.5 {
-        state.push("dirty");
-    }
     if app.wet > 0.3 {
         state.push("wet");
+    }
+    if app.dirt > 0.5 {
+        state.push("dirty");
     }
     if app.damaged {
         state.push("torn");
     }
     if !state.is_empty() {
-        p.glance("clothing:state", "clothes", state.join(", "));
+        first.push(prose::sentence([Rich::text(format!(
+            "{} clothes are {}",
+            w.poss,
+            match state.as_slice() {
+                [a] => a.to_string(),
+                [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+                [] => String::new(),
+            }
+        ))]));
+    }
+    p.say(prose::paragraph(first));
+
+    // Finer sightings are for someone close, and never itemised on a child.
+    let mut closer: Vec<Rich> = Vec::new();
+    if distance <= Distance::Near && !child {
+        let (sheer, outlined, glimpsed) = (
+            areas(&spots, Via::Sheer, 0.2, breasts),
+            areas(&spots, Via::Outline, 0.3, breasts),
+            areas(&spots, Via::Gap, 0.05, breasts),
+        );
+        if !sheer.is_empty() {
+            let (list, plural) = area_list(&w, &sheer);
+            closer.push(prose::sentence([Rich::text(format!(
+                "{list} {} through sheer fabric",
+                if plural { "show" } else { "shows" }
+            ))]));
+        }
+        if !outlined.is_empty() {
+            let (list, _) = area_list(&w, &outlined);
+            closer.push(prose::sentence([Rich::text(format!(
+                "the outline of {list} shows through {} clothes",
+                w.poss
+            ))]));
+        }
+        if !glimpsed.is_empty() {
+            let (list, _) = area_list(&w, &glimpsed);
+            closer.push(prose::sentence([Rich::text(format!(
+                "you catch a glimpse of {list}"
+            ))]));
+        }
     }
     if distance <= Distance::Room {
         let mut stains: Vec<String> = app
@@ -677,10 +953,14 @@ pub fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
         stains.sort();
         stains.dedup();
         if !stains.is_empty() {
-            p.detail("clothing:stains", "stained with", stains.join(", "));
+            closer.push(prose::sentence([
+                Rich::text(format!("{} clothes are stained with ", w.poss)),
+                Rich::list(stains.into_iter().map(Rich::text)),
+            ]));
         }
     }
     let bare = cover(sim, observer, seen);
+    let mut jewels: Vec<Rich> = Vec::new();
     for (j, pi) in wear::jewelry_worn(sim, seen) {
         let kind = jewelry_kind(sim, j);
         let shown = if kind.pierces() {
@@ -693,21 +973,65 @@ pub fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
                 .is_none_or(|c| c.visible(&pi.at.part, Some(&pi.at.feature)) > 0.3)
         };
         if shown && distance <= Distance::Near {
-            p.on_body(
-                "clothing:jewelry",
+            jewels.push(Rich::seq([
+                outfit_list(sim, observer, &[j]),
+                Rich::text(format!(" {}", jewelry_place(kind, &pi.at, &w.poss))),
+            ]));
+        }
+    }
+    if !jewels.is_empty() {
+        closer.push(prose::sentence([
+            Rich::text(format!("{} ", w.does("wear"))),
+            Rich::list(jewels),
+        ]));
+    }
+    p.say_closer(prose::paragraph(closer));
+}
+
+/// One's own clothes: how warm one is, being naked, and how what one wears sits and feels.
+fn own_view(sim: &Sim, who: Ent, worn: &[Ent], w: &Who, p: &mut Percept) {
+    if let Some(warm) = warmth::warmth(sim, who) {
+        let (text, tone) = match warm {
+            x if x <= -2.0 => ("freezing", Tone::Bad),
+            x if x <= -1.0 => ("cold", Tone::Warn),
+            x if x <= -0.5 => ("a little chilly", Tone::Dim),
+            x if x >= 2.0 => ("sweltering", Tone::Bad),
+            x if x >= 1.0 => ("hot", Tone::Warn),
+            x if x >= 0.5 => ("a little warm", Tone::Dim),
+            _ => ("", Tone::Dim),
+        };
+        if !text.is_empty() {
+            p.glance(
+                "clothing:warmth",
                 "",
-                Rich::seq([
-                    perceive::reference(sim, observer, j),
-                    Rich::text(format!(" {}", jewelry_place(kind, &pi.at))),
-                ]),
-                OnBody {
-                    part: pi.at.part.clone(),
-                    feature: pi.at.feature.clone(),
-                    layer: 0,
-                },
+                Span::new()
+                    .icon(if warm < 0.0 {
+                        "mdi:snowflake"
+                    } else {
+                        "mdi:white-balance-sunny"
+                    })
+                    .text(text)
+                    .tone(tone)
+                    .gauge((warm.abs() / 3.0) as f32),
             );
         }
     }
+    if worn.is_empty() {
+        p.glance("clothing:dressed", "", "naked");
+        return;
+    }
+    let Some(fit) = wear::fit_of(sim, who) else {
+        return;
+    };
+    let mut said = Vec::new();
+    for pl in &fit.placed {
+        let Some(g) = wear::garment(sim, pl.garment) else {
+            continue;
+        };
+        let n = Named::worn(sim, who, pl.garment, w);
+        said.extend(fit_sentences(&g, pl, &n, w, true));
+    }
+    p.say(prose::paragraph(said));
 }
 
 /// What a click on clothes does: put on what one is not wearing, take off what one is.
@@ -760,6 +1084,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     perceive::add_view(sim, view);
     interact::add_offers(sim, offers);
     worldsim_body::appear::add_cover(sim, cover);
+    worldsim_body::appear::add_shaping(sim, shaping);
     // What the actor has on, and what shows of what the people with them have on, so that it reads as worn
     // rather than held. What others wear under their clothes is not the actor's to name.
     refer::add_source(sim, |sim, actor, out| {
@@ -802,8 +1127,9 @@ fn jewelry_kind(sim: &Sim, j: Ent) -> JewelryKind {
         .unwrap_or_default()
 }
 
-/// Where a piece of jewelry is, as one would say it: "in the left ear", "on the left ring finger".
-fn jewelry_place(kind: JewelryKind, at: &Spot) -> String {
+/// Where a piece of jewelry is, as one would say it, with `poss` for whose body: "in the left ear", "on
+/// her left ring finger".
+fn jewelry_place(kind: JewelryKind, at: &Spot, poss: &str) -> String {
     let side = if at.part.starts_with("left") {
         "left "
     } else if at.part.starts_with("right") {
@@ -813,15 +1139,15 @@ fn jewelry_place(kind: JewelryKind, at: &Spot) -> String {
     };
     let feature = at.feature.replace('_', " ");
     match kind {
-        JewelryKind::Band => format!("on the {side}{feature}"),
+        JewelryKind::Band => format!("on {poss} {side}{feature}"),
         JewelryKind::Chain | JewelryKind::Bangle => match at.feature.as_str() {
-            "throat" | "nape" => "round the neck".to_string(),
-            _ => format!("round the {side}{feature}"),
+            "throat" | "nape" => format!("round {poss} neck"),
+            _ => format!("round {poss} {side}{feature}"),
         },
         _ => match (at.part.as_str(), at.feature.as_str()) {
-            ("head", "ears") => "in the ears".to_string(),
-            (_, "nipple") => format!("in the {side}nipple"),
-            _ => format!("in the {}", feature),
+            ("head", "ears") => format!("in {poss} ears"),
+            (_, "nipple") => format!("in {poss} {side}nipple"),
+            _ => format!("in {poss} {feature}"),
         },
     }
 }

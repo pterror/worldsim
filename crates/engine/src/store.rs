@@ -496,10 +496,7 @@ impl Names {
         }
         // Relations that don't fragment tables are not in the entity's type.
         for info in self.infos.iter().filter(|i| i.kind == Kind::Relation) {
-            if !world
-                .entity_from_id(info.id)
-                .has(flecs::DontFragment::ID)
-            {
+            if !world.entity_from_id(info.id).has(flecs::DontFragment::ID) {
                 continue;
             }
             let mut i = 0;

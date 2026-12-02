@@ -21,7 +21,7 @@ prefab = true
 is_a = "palette/bright"
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/flannel"]]
-components."base:Name" = { text = "pyjama bottoms" }
+components."base:Name" = { text = "pyjama bottoms", plural = true }
 components."base:Mass" = { mg = 220000 }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "sleepwear", fits = "base:body/human_female", clo = 0.2, dress_s = 25.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "waist", drop = 30.0, back_drop = 20.0, top_circ = 700.0, top_band = "high", rings = [{ at = "hip", circ = 1150.0 }], hem = "crotch", hem_circ = 1150.0 }
@@ -49,7 +49,7 @@ id = "garment/sleep_shorts"
 prefab = true
 is_a = "garment/pyjama_bottoms"
 relations = [["base:MadeOf", "fabric/modal"]]
-components."base:Name" = { text = "sleep shorts" }
+components."base:Name" = { text = "sleep shorts", plural = true }
 components."base:Mass" = { mg = 80000 }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "sleepwear", fits = "base:body/human_female", clo = 0.06, dress_s = 15.0, put_on = "step_in" }
 components."clothing:Legs" = { inseam = 70.0, thigh = 700.0, hem = 700.0 }

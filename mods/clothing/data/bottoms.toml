@@ -7,7 +7,7 @@ prefab = true
 is_a = "palette/denim"
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/denim"]]
-components."base:Name" = { text = "straight jeans" }
+components."base:Name" = { text = "straight jeans", plural = true }
 components."base:Mass" = { mg = 650000 }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_female", clo = 0.24, dress_s = 35.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "high_hip", drop = -30.0, back_drop = -40.0, side_drop = -30.0, top_circ = 860.0, rings = [{ at = "hip", circ = 1030.0 }], hem = "crotch", hem_circ = 1020.0 }
@@ -19,7 +19,7 @@ id = "garment/jeans_skinny"
 prefab = true
 is_a = "garment/jeans"
 relations = [["base:MadeOf", "fabric/stretch_denim"]]
-components."base:Name" = { text = "skinny jeans" }
+components."base:Name" = { text = "skinny jeans", plural = true }
 components."clothing:Tube" = { top = "high_hip", drop = -30.0, back_drop = -40.0, side_drop = -30.0, top_circ = 840.0, rings = [{ at = "hip", circ = 990.0 }], hem = "crotch", hem_circ = 980.0 }
 components."clothing:Legs" = { inseam = 760.0, thigh = 540.0, hem = 290.0 }
 
@@ -28,7 +28,7 @@ id = "garment/jeans_high_waist"
 prefab = true
 is_a = "garment/jeans"
 relations = [["base:MadeOf", "fabric/stretch_denim"]]
-components."base:Name" = { text = "high-waisted jeans" }
+components."base:Name" = { text = "high-waisted jeans", plural = true }
 components."clothing:Tube" = { top = "waist", drop = 0.0, back_drop = -10.0, top_circ = 730.0, rings = [{ at = "belly", circ = 800.0 }, { at = "hip", circ = 1000.0 }], hem = "crotch", hem_circ = 990.0 }
 components."clothing:Closure" = { kind = "buttons", chain = "front", from = "waist", to = "hip" }
 
@@ -37,7 +37,7 @@ id = "garment/jeans_low_rise"
 prefab = true
 is_a = "garment/jeans"
 relations = [["base:MadeOf", "fabric/stretch_denim"]]
-components."base:Name" = { text = "low-rise jeans" }
+components."base:Name" = { text = "low-rise jeans", plural = true }
 components."clothing:Tube" = { top = "high_hip", drop = 25.0, back_drop = 10.0, side_drop = 20.0, top_circ = 900.0, rings = [{ at = "hip", circ = 1000.0 }], hem = "crotch", hem_circ = 990.0 }
 components."clothing:Legs" = { inseam = 780.0, thigh = 560.0, hem = 400.0 }
 
@@ -54,7 +54,7 @@ components."clothing:Tube" = { top = "belly", drop = 0.0, back_drop = 0.0, top_c
 id = "garment/jeans_mens"
 prefab = true
 is_a = "garment/jeans"
-components."base:Name" = { text = "jeans" }
+components."base:Name" = { text = "jeans", plural = true }
 components."base:Mass" = { mg = 750000 }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_male", clo = 0.24, dress_s = 35.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "high_hip", drop = -40.0, back_drop = -50.0, side_drop = -40.0, top_circ = 900.0, rings = [{ at = "hip", circ = 1040.0 }], hem = "crotch", hem_circ = 1030.0 }
@@ -66,7 +66,7 @@ prefab = true
 is_a = "palette/neutral"
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/twill"]]
-components."base:Name" = { text = "chinos" }
+components."base:Name" = { text = "chinos", plural = true }
 components."base:Mass" = { mg = 500000 }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_male", clo = 0.24, dress_s = 35.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "waist", drop = 30.0, back_drop = 20.0, top_circ = 880.0, rings = [{ at = "hip", circ = 1060.0 }], hem = "crotch", hem_circ = 1050.0 }
@@ -78,7 +78,7 @@ id = "garment/suit_trousers"
 prefab = true
 is_a = "garment/chinos"
 relations = [["base:MadeOf", "fabric/wool_suiting"]]
-components."base:Name" = { text = "suit trousers" }
+components."base:Name" = { text = "suit trousers", plural = true }
 components."clothing:For" = { occasions = ["work", "formal"] }
 
 [[def]]
@@ -87,7 +87,7 @@ prefab = true
 is_a = "palette/neutral"
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/wool_suiting"]]
-components."base:Name" = { text = "tailored trousers" }
+components."base:Name" = { text = "tailored trousers", plural = true }
 components."base:Mass" = { mg = 450000 }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_female", clo = 0.24, dress_s = 35.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "waist", drop = 20.0, back_drop = 10.0, top_circ = 750.0, rings = [{ at = "hip", circ = 1040.0 }], hem = "crotch", hem_circ = 1040.0 }
@@ -101,7 +101,7 @@ prefab = true
 is_a = "palette/basics"
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/spandex"]]
-components."base:Name" = { text = "leggings" }
+components."base:Name" = { text = "leggings", plural = true }
 components."base:Mass" = { mg = 220000 }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_female", clo = 0.15, dress_s = 35.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "waist", drop = 10.0, back_drop = 0.0, top_circ = 640.0, top_band = "high", rings = [{ at = "hip", circ = 860.0 }], hem = "crotch", hem_circ = 850.0 }
@@ -111,7 +111,7 @@ components."clothing:Legs" = { inseam = 720.0, thigh = 440.0, hem = 200.0 }
 id = "garment/leggings_maternity"
 prefab = true
 is_a = "garment/leggings"
-components."base:Name" = { text = "maternity leggings" }
+components."base:Name" = { text = "maternity leggings", plural = true }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_female", clo = 0.15, dress_s = 35.0, put_on = "step_in", maternity = true }
 components."clothing:Tube" = { top = "belly", drop = 0.0, back_drop = 0.0, top_circ = 720.0, top_band = "extreme", rings = [{ at = "hip", circ = 880.0 }], hem = "crotch", hem_circ = 860.0 }
 
@@ -121,7 +121,7 @@ prefab = true
 is_a = "palette/basics"
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/sweatshirt"]]
-components."base:Name" = { text = "joggers" }
+components."base:Name" = { text = "joggers", plural = true }
 components."base:Mass" = { mg = 450000 }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_female", clo = 0.28, dress_s = 30.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "waist", drop = 20.0, back_drop = 10.0, top_circ = 680.0, top_band = "high", rings = [{ at = "hip", circ = 1120.0 }], hem = "crotch", hem_circ = 1110.0 }
@@ -131,7 +131,7 @@ components."clothing:Legs" = { inseam = 740.0, thigh = 680.0, hem = 240.0, hem_b
 id = "garment/sweatpants_mens"
 prefab = true
 is_a = "garment/sweatpants"
-components."base:Name" = { text = "tracksuit bottoms" }
+components."base:Name" = { text = "tracksuit bottoms", plural = true }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_male", clo = 0.28, dress_s = 30.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "waist", drop = 30.0, back_drop = 20.0, top_circ = 780.0, top_band = "high", rings = [{ at = "hip", circ = 1120.0 }], hem = "crotch", hem_circ = 1110.0 }
 components."clothing:Legs" = { inseam = 800.0, thigh = 700.0, hem = 260.0, hem_band = "high" }
@@ -142,7 +142,7 @@ prefab = true
 is_a = "palette/denim"
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/denim"]]
-components."base:Name" = { text = "denim shorts" }
+components."base:Name" = { text = "denim shorts", plural = true }
 components."base:Mass" = { mg = 300000 }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_female", clo = 0.08, dress_s = 30.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "high_hip", drop = -20.0, back_drop = -30.0, top_circ = 860.0, rings = [{ at = "hip", circ = 1030.0 }], hem = "crotch", hem_circ = 1030.0 }
@@ -155,7 +155,7 @@ prefab = true
 is_a = "palette/neutral"
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/twill"]]
-components."base:Name" = { text = "shorts" }
+components."base:Name" = { text = "shorts", plural = true }
 components."base:Mass" = { mg = 300000 }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_male", clo = 0.08, dress_s = 30.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "waist", drop = 40.0, back_drop = 30.0, top_circ = 880.0, rings = [{ at = "hip", circ = 1080.0 }], hem = "crotch", hem_circ = 1080.0 }
@@ -168,7 +168,7 @@ prefab = true
 is_a = "palette/basics"
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/spandex"]]
-components."base:Name" = { text = "cycling shorts" }
+components."base:Name" = { text = "cycling shorts", plural = true }
 components."base:Mass" = { mg = 120000 }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_female", clo = 0.06, dress_s = 30.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "waist", drop = 10.0, back_drop = 0.0, top_circ = 640.0, top_band = "high", rings = [{ at = "hip", circ = 860.0 }], hem = "crotch", hem_circ = 850.0 }

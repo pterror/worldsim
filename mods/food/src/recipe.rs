@@ -466,7 +466,13 @@ pub fn index(sim: &mut Sim) -> anyhow::Result<()> {
                 .try_cloned::<&Name>()
                 .map(|n| n.text)
                 .unwrap_or_else(|| name.clone());
-            set_owned(v, Name { text: label });
+            set_owned(
+                v,
+                Name {
+                    text: label,
+                    plural: false,
+                },
+            );
             let dish_id = match name.split_once("recipe/") {
                 Some((ns, rest)) => format!("{ns}dish/{rest}"),
                 None => format!("{name}/dish"),

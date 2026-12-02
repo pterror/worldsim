@@ -4,7 +4,7 @@
 [[def]]
 id = "outfit/f_casual"
 prefab = true
-components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_female"], min_age = 16, max_age = 120, celsius = [8, 28], weight = 3, slots = [["garment/briefs", "garment/bikini_briefs", "garment/thong", "garment/boyshorts", "garment/high_waist_briefs"], ["garment/bra_tshirt", "garment/bra_balconette", "garment/bra_plunge", "garment/bralette", "garment/bra_cotton_soft"], ["garment/tee", "garment/tee_fitted", "garment/tank_top", "garment/long_sleeve_tee", "garment/blouse", "garment/tee_boatneck", "garment/wrap_top", "garment/off_shoulder_top", "garment/chiffon_blouse"], ["garment/jeans", "garment/jeans_skinny", "garment/jeans_high_waist", "garment/jeans_low_rise", "garment/leggings", "garment/skirt_aline", "garment/trousers_womens", "garment/skirt_pencil"], ["garment/socks_ankle"], ["garment/sneakers", "garment/boots", "garment/sandals"]], optional = [[1, 0.12], [4, 0.4]] }
+components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_female"], min_age = 16, max_age = 120, celsius = [8, 28], weight = 3, slots = [["garment/briefs", "garment/bikini_briefs", "garment/thong", "garment/boyshorts", "garment/high_waist_briefs"], ["garment/bra_tshirt", "garment/bra_balconette", "garment/bra_plunge", "garment/bralette", "garment/bra_cotton_soft", "garment/bra_push_up", "garment/bra_padded", "garment/bra_minimiser"], ["garment/tee", "garment/tee_fitted", "garment/tank_top", "garment/long_sleeve_tee", "garment/blouse", "garment/tee_boatneck", "garment/wrap_top", "garment/off_shoulder_top", "garment/chiffon_blouse"], ["garment/jeans", "garment/jeans_skinny", "garment/jeans_high_waist", "garment/jeans_low_rise", "garment/leggings", "garment/skirt_aline", "garment/trousers_womens", "garment/skirt_pencil"], ["garment/socks_ankle"], ["garment/sneakers", "garment/boots", "garment/sandals"]], optional = [[1, 0.12], [4, 0.4]] }
 
 [[def]]
 id = "outfit/f_summer"
@@ -39,7 +39,7 @@ components."clothing:Outfit" = { occasion = "day", plans = ["base:body/human_fem
 [[def]]
 id = "outfit/f_work"
 prefab = true
-components."clothing:Outfit" = { occasion = "work", plans = ["base:body/human_female"], min_age = 18, max_age = 70, celsius = [5, 35], weight = 2, slots = [["garment/briefs", "garment/bikini_briefs", "garment/thong", "garment/boyshorts", "garment/high_waist_briefs"], ["garment/bra_tshirt", "garment/bra_balconette", "garment/bra_plunge", "garment/bralette", "garment/bra_cotton_soft"], ["garment/blouse", "garment/blouse_silk", "garment/turtleneck", "garment/tee_fitted"], ["garment/trousers_womens", "garment/skirt_pencil"], ["garment/tights_sheer"], ["garment/heels", "garment/boots"], ["garment/blazer_womens", "garment/cardigan"]], optional = [[4, 0.5], [6, 0.5]] }
+components."clothing:Outfit" = { occasion = "work", plans = ["base:body/human_female"], min_age = 18, max_age = 70, celsius = [5, 35], weight = 2, slots = [["garment/briefs", "garment/bikini_briefs", "garment/thong", "garment/boyshorts", "garment/high_waist_briefs", "garment/shaping_briefs"], ["garment/bra_tshirt", "garment/bra_balconette", "garment/bra_plunge", "garment/bralette", "garment/bra_cotton_soft", "garment/bra_push_up", "garment/bra_padded", "garment/bra_minimiser"], ["garment/blouse", "garment/blouse_silk", "garment/turtleneck", "garment/tee_fitted"], ["garment/trousers_womens", "garment/skirt_pencil"], ["garment/tights_sheer"], ["garment/heels", "garment/boots"], ["garment/blazer_womens", "garment/cardigan"]], optional = [[4, 0.5], [6, 0.5]] }
 
 [[def]]
 id = "outfit/f_pyjamas"
@@ -74,7 +74,7 @@ components."clothing:Outfit" = { occasion = "swim", plans = ["base:body/human_fe
 [[def]]
 id = "outfit/f_formal"
 prefab = true
-components."clothing:Outfit" = { occasion = "formal", plans = ["base:body/human_female"], min_age = 16, max_age = 120, celsius = [-40, 50], weight = 1, slots = [["garment/thong", "garment/briefs"], ["garment/bra_strapless", "garment/bra_plunge"], ["garment/evening_dress", "garment/bodycon_dress", "garment/slip_dress", "garment/tube_dress"], ["garment/heels"], ["garment/stockings", "garment/tights_sheer"]], optional = [[1, 0.3], [4, 0.5]] }
+components."clothing:Outfit" = { occasion = "formal", plans = ["base:body/human_female"], min_age = 16, max_age = 120, celsius = [-40, 50], weight = 1, slots = [["garment/thong", "garment/briefs", "garment/shaping_briefs"], ["garment/bra_strapless", "garment/bra_plunge", "garment/bra_push_up"], ["garment/evening_dress", "garment/bodycon_dress", "garment/slip_dress", "garment/tube_dress"], ["garment/heels"], ["garment/stockings", "garment/tights_sheer"]], optional = [[1, 0.3], [4, 0.5]] }
 
 [[def]]
 id = "outfit/f_lingerie"

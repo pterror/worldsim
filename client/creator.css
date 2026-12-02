@@ -151,12 +151,7 @@ dl.cr-sum dd { margin: 0; color: var(--text); }
 .cr-who .prose { max-width: none; font-size: 14px; line-height: 1.55; }
 .cr-facts { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 10px; }
 .cr-past h3 { margin-bottom: 6px; }
-ol.cr-chapters { list-style: none; margin: 8px 0 0; padding: 0; }
-ol.cr-chapters > li { margin-bottom: 12px; }
-ol.cr-chapters h4 { margin: 0 0 4px; font-size: 13px; color: var(--you); font-weight: 600; }
-ol.cr-chapters h4 small { color: var(--dim); font-weight: 400; margin-left: 4px; }
-ol.cr-chapters ul { margin: 0; padding-left: 16px; }
-ol.cr-chapters ul li { margin: 2px 0; line-height: 1.45; }
+.cr-past .prose { font-size: 14px; line-height: 1.55; margin: 0 0 10px; }
 .cr-people { margin-top: 10px; }
 
 @media (max-width: 900px) {

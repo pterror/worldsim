@@ -24,6 +24,9 @@ pub struct Born {
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct Name {
     pub text: String,
+    /// The name is a plural noun ("jeans", "sandals") and takes plural verbs.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub plural: bool,
 }
 
 /// A person's names, for display and for speech. Never used as identity.
@@ -82,6 +85,13 @@ pub fn display_name(sim: &Sim, e: Ent) -> String {
         .name_of(e)
         .map(str::to_string)
         .unwrap_or_else(|| format!("#{}", e.0))
+}
+
+/// Whether what `e` is called takes plural verbs ("the jeans have", "the dress has").
+pub fn plural_name(sim: &Sim, e: Ent) -> bool {
+    e.view(&sim.world)
+        .try_cloned::<&Name>()
+        .is_some_and(|n| n.plural)
 }
 
 /// How someone is referred to: pronouns, and what people call someone like them young and grown up. On

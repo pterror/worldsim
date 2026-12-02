@@ -86,7 +86,11 @@ pub fn consumed_work(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(Ent,
     };
     let w = culture::work(sim, work_ent)
         .ok_or_else(|| Refusal::new("social:not_a_work", format!("#{}", work_ent.0)))?;
-    if req.how.as_deref().is_some_and(|h| !media_of(h).contains(&w.medium)) {
+    if req
+        .how
+        .as_deref()
+        .is_some_and(|h| !media_of(h).contains(&w.medium))
+    {
         return Err(Refusal::new("social:wrong_medium", w.title.clone()));
     }
     if !carrier.view(&sim.world).has(CopyOf::id()) {
@@ -479,13 +483,18 @@ fn screen(sim: &Sim, viewer: Ent, d: Ent, out: &mut Vec<worldsim_base::screen::S
                     at: Some(w.made),
                     note: None,
                     request: None,
-                    seen: w.creators.first() == Some(&viewer) || seen.get(e).is_some_and(|p| p.done),
+                    seen: w.creators.first() == Some(&viewer)
+                        || seen.get(e).is_some_and(|p| p.done),
                 })
                 .collect(),
         });
     }
     for (how, media) in TAKING_IN {
-        let plays: Vec<Medium> = media.iter().copied().filter(|m| dev.media.contains(m)).collect();
+        let plays: Vec<Medium> = media
+            .iter()
+            .copied()
+            .filter(|m| dev.media.contains(m))
+            .collect();
         if plays.is_empty() {
             continue;
         }
@@ -537,9 +546,7 @@ fn screen(sim: &Sim, viewer: Ent, d: Ent, out: &mut Vec<worldsim_base::screen::S
                         by: None,
                         at: None,
                         note: note.map(Rich::text),
-                        request: Some(
-                            ActionRequest::using(how).target(d).about(e),
-                        ),
+                        request: Some(ActionRequest::using(how).target(d).about(e)),
                         seen: p.is_some_and(|p| p.done),
                     }
                 })

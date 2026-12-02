@@ -157,6 +157,7 @@ impl Plan for RefinePlan {
                     v,
                     Name {
                         text: r.name.clone(),
+                        plural: false,
                     },
                 );
             }

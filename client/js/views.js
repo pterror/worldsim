@@ -48,6 +48,12 @@ export function labelledLines(facts) {
     .join('');
 }
 
+/** A thing's first impression: its glance paragraphs, as one paragraph. */
+export function impression(p) {
+  const paras = (p?.prose || []).filter((x) => x.weight !== 'detail');
+  return paras.length ? paras.map((x) => rich(x.text)).join(' ') : '';
+}
+
 /** Facts as a list of label and value. */
 export function factList(facts) {
   if (!facts.length) return '';
@@ -348,7 +354,7 @@ export function hereView(app) {
   const crumbs = within.length ? `<nav class="crumbs">${within.map((id) => ref(app, id, 'crumb')).join('<span class="sep">›</span>')}</nav>` : '';
   out.push(
     `<header class="place-head">${crumbs}<h1>${ref(app, placeId, 'place')}${p ? glanceLine(p.facts) : ''}${lookButton(placeId)}</h1>${
-      p && p.prose.length ? `<p class="prose">${rich(p.prose[0])}</p>` : ''
+      impression(p) ? `<p class="prose">${impression(p)}</p>` : ''
     }${waysOut(app)}</header>`,
   );
 
@@ -406,7 +412,7 @@ function personCard(app, id) {
   const saidHtml = said ? `<div class="said ${toMe.length ? 'to-you' : ''}">${utteranceView(app, said, said.at, true)}</div>` : '';
   return `<article class="person ${toMe.length ? 'addressed' : ''}" data-key="p${id}" data-drop="${id}">
     <header>${ref(app, id, 'who')}<span class="grow"></span>${lookButton(id)}</header>
-    ${pc && pc.prose.length ? `<p class="plook">${rich(pc.prose[0])}</p>` : ''}
+    ${impression(pc) ? `<p class="plook">${impression(pc)}</p>` : ''}
     <div class="psub">${glanceLine(facts)}${arrived}</div>
     ${labelledLines(facts)}
     ${saidHtml}

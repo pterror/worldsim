@@ -755,8 +755,8 @@ fn media_options(sim: &Sim, me: Ent, out: &mut Vec<ActionRequest>) {
     for c in carriers {
         let v = c.view(&sim.world);
         if let Some(copy) = v.try_cloned::<&CopyOf>() {
-            if let Some(how) = culture::work(sim, copy.work)
-                .and_then(|w| crate::media::taking_in(w.medium))
+            if let Some(how) =
+                culture::work(sim, copy.work).and_then(|w| crate::media::taking_in(w.medium))
             {
                 out.push(
                     ActionRequest::using(how)
@@ -865,7 +865,12 @@ pub fn register(sim: &mut Sim) {
             .unwrap_or_default();
         for (c, purpose) in inits {
             let req = c.request();
-            if said.contains(&convo::Saying::new(me, &req.targets, &req.refs, &req.params)) {
+            if said.contains(&convo::Saying::new(
+                me,
+                &req.targets,
+                &req.refs,
+                &req.params,
+            )) {
                 continue;
             }
             out.push(tagged(req, purpose, None));

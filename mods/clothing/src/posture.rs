@@ -107,7 +107,6 @@ pub(crate) fn register(sim: &mut Sim) {
         ("base:go", Standing, Walking),
         ("base:take", Bending, Active),
         ("base:put", Bending, Active),
-
         ("base:speak", Standing, Still),
         ("clothing:put_on", ArmsRaised, Active),
         ("clothing:take_off", ArmsRaised, Active),

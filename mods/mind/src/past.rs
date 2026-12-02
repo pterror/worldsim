@@ -31,6 +31,7 @@ use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::rc::Rc;
+use worldsim_base::prose;
 use worldsim_base::rich::{Rich, Span, Tone};
 use worldsim_base::rng::Rng;
 use worldsim_base::{Problem, calendar, life, space};
@@ -1075,35 +1076,13 @@ pub fn drop_chapters(sim: &mut Sim, chapters: &[Ent]) {
 
 // ----- the past in words ---------------------------------------------------------------------------------
 
-/// What each of [`BANDS`] is called.
-pub const BAND_WORDS: [&str; 8] = [
-    "Early childhood",
-    "Childhood",
-    "Adolescence",
-    "Young adulthood",
-    "Adulthood",
-    "Middle age",
-    "Later adulthood",
-    "Old age",
-];
-
 /// A person's generated past as they would recount it.
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Recounted {
-    /// Where they live as their past ends.
-    pub home: Option<Rich>,
-    pub chapters: Vec<RecountedChapter>,
+    /// Their life as a story, in paragraphs, from their earliest memories to where they live now.
+    pub story: Vec<Rich>,
     /// The people of the world they share a past with, each with what they are to them where known.
     pub people: Vec<Rich>,
-}
-
-#[derive(Serialize, Clone, Debug, PartialEq)]
-pub struct RecountedChapter {
-    pub label: String,
-    /// Ages in whole years the chapter spans (to their age now, for the current one).
-    pub ages: [u32; 2],
-    /// Its events in order, each a sentence with when it happened and where.
-    pub events: Vec<Rich>,
 }
 
 /// Who a role is in `who`'s past: the world entity a shared past names, or the name invented for it.
@@ -1148,10 +1127,142 @@ fn told(sim: &Sim, who: Ent, parts: &[ToldPart]) -> Rich {
     }))
 }
 
-/// `who`'s generated past, chapter by chapter, as they would recount it; none if they have no mind or
-/// no past. Episodes whose data does not say how they are told are left out.
+/// `r` without the full stop it ends with.
+fn unstopped(r: Rich) -> Rich {
+    fn go(r: &mut Rich) -> bool {
+        match r {
+            Rich::Text(s) => {
+                let t = s.trim_end();
+                if t.is_empty() {
+                    return false;
+                }
+                *s = t.trim_end_matches('.').to_string();
+                true
+            }
+            Rich::Seq(v) => v.iter_mut().rev().any(go),
+            Rich::Span(s) if s.ent.is_some() => true,
+            Rich::Span(s) => {
+                s.of.iter_mut().rev().any(go) || {
+                    let t = s.text.trim_end().trim_end_matches('.').to_string();
+                    let found = !s.text.is_empty();
+                    s.text = t;
+                    found
+                }
+            }
+        }
+    }
+    let mut r = r;
+    go(&mut r);
+    r
+}
+
+/// A number of years as one says it: "five", "twenty-three".
+fn number_words(n: u32) -> String {
+    const ONES: [&str; 20] = [
+        "zero",
+        "one",
+        "two",
+        "three",
+        "four",
+        "five",
+        "six",
+        "seven",
+        "eight",
+        "nine",
+        "ten",
+        "eleven",
+        "twelve",
+        "thirteen",
+        "fourteen",
+        "fifteen",
+        "sixteen",
+        "seventeen",
+        "eighteen",
+        "nineteen",
+    ];
+    const TENS: [&str; 10] = [
+        "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
+    ];
+    match n {
+        n if n < 20 => ONES[n as usize].into(),
+        n if n < 100 && n % 10 == 0 => TENS[(n / 10) as usize].into(),
+        n if n < 100 => format!("{}-{}", TENS[(n / 10) as usize], ONES[(n % 10) as usize]),
+        n => n.to_string(),
+    }
+}
+
+/// When something happened, said after what came before it: "When you were six,", "A year later,", "That
+/// same year,"; a recurring experience from when it began ("From the age of five,"). `prev` is the way the
+/// last one was said, which the next one does not repeat; returns the words and the way they were said.
+fn when_words(
+    key: u64,
+    i: usize,
+    age: u32,
+    before: Option<u32>,
+    recurring: bool,
+    prev: Option<(u8, usize)>,
+) -> (String, (u8, usize)) {
+    let n = number_words(age);
+    let (kind, options): (u8, Vec<String>) = if recurring {
+        (
+            0,
+            vec![
+                format!("From the age of {n},"),
+                format!("From when you were {n},"),
+                format!("Starting when you were {n},"),
+            ],
+        )
+    } else if age < 4 && before.is_none() {
+        (1, vec!["When you were very small,".into()])
+    } else {
+        match before {
+            Some(b) if b == age => (2, vec!["That same year,".into(), "The same year,".into()]),
+            Some(b) if b + 1 == age => (
+                3,
+                vec![
+                    "A year later,".into(),
+                    "The next year,".into(),
+                    "The year after,".into(),
+                ],
+            ),
+            _ => (
+                4,
+                vec![
+                    format!("When you were {n},"),
+                    format!("At {n},"),
+                    format!("The year you turned {n},"),
+                ],
+            ),
+        }
+    };
+    let mut at = *prose::pick(&[key, i as u64, age as u64], &[0usize, 1, 2]) % options.len();
+    if prev == Some((kind, at)) && options.len() > 1 {
+        at = (at + 1) % options.len();
+    }
+    (options[at].clone(), (kind, at))
+}
+
+/// How a hard event stays with someone, in a sentence.
+fn still_hurts(key: u64, i: usize) -> Rich {
+    let s = prose::pick(
+        &[key, i as u64, 0x7A],
+        &[
+            "It still haunts you.",
+            "You've never quite got over it.",
+            "It left its mark on you.",
+        ],
+    );
+    Span::new().text(*s).tone(Tone::Bad).into()
+}
+
+/// A paragraph ends after this many sentences, or after a few once its years span a while.
+const PARAGRAPH_MAX: usize = 5;
+const PARAGRAPH_YEARS: u32 = 4;
+
+/// `who`'s generated past as they would recount it, as a story told in order; none if they have no mind
+/// or no past. Episodes whose data does not say how they are told are left out.
 pub fn recount(sim: &Sim, who: Ent) -> Option<Recounted> {
-    let (plan, until) = plan_of(sim, who)?;
+    let (plan, _until) = plan_of(sim, who)?;
     let born = person_born(sim, who)?;
     let m = minds(sim);
     let key = m.people.get(&who)?.key;
@@ -1159,70 +1270,77 @@ pub fn recount(sim: &Sim, who: Ent) -> Option<Recounted> {
     let home = who_home(sim, who);
     let last = plan.chapters.len().saturating_sub(1);
     let years = |t: Time| age_at(born, t).max(0.0) as u32;
-    let mut chapters = Vec::new();
-    for (i, &(start, end)) in plan.chapters.iter().enumerate() {
-        let mut events = Vec::new();
-        for e in plan.in_chapter(i as u8) {
-            let ep = &c.episodes[e.template].1;
-            if ep.told.is_empty() {
-                continue;
-            }
-            let when = if ep.recurring > 0 && years(e.until) > years(e.at) {
-                format!("ages {}–{}", years(e.at), years(e.until))
-            } else {
-                format!("age {}", years(e.at))
-            };
-            let mut line = vec![
-                Span::new().text(when).tone(Tone::Dim).into(),
-                Rich::text(" "),
-            ];
-            let words = told(sim, who, &ep.told);
-            let valence = ep.feel.map_or(0.0, |f| {
-                if f.valence == 0.0 {
-                    f.emotion.valence()
-                } else {
-                    f.valence
-                }
-            });
-            let salient = e.intensity as f32 >= crate::perceive::SALIENT_INTENSITY * 255.0;
-            let mut s = Span::new().of(words);
-            if salient {
-                s = s.strong();
-            }
-            if valence > 0.0 && salient {
-                s = s.tone(Tone::Good);
-            } else if valence < 0.0 && salient {
-                s = s.tone(Tone::Warn);
-            }
-            line.push(s.into());
-            if let Some(p) = setting_place(sim, key, home, i as u8, &ep.setting, i == last) {
-                line.push(Rich::text(" "));
-                line.push(
-                    Span::new()
-                        .icon("mdi:map-marker")
-                        .text(life::display_name(sim, p))
-                        .ent(p)
-                        .tone(Tone::Dim)
-                        .into(),
-                );
-            }
-            if e.trauma {
-                line.push(Rich::text(" "));
-                line.push(Span::new().text("left its mark").tone(Tone::Bad).into());
-            }
-            events.push(Rich::seq(line));
+    let mut story: Vec<Rich> = Vec::new();
+    let mut para: Vec<Rich> = Vec::new();
+    let mut para_from = 0u32;
+    let mut before: Option<u32> = None;
+    let mut said: Option<(u8, usize)> = None;
+    for (i, e) in plan.events.iter().enumerate() {
+        let ep = &c.episodes[e.template].1;
+        if ep.told.is_empty() {
+            continue;
         }
-        chapters.push(RecountedChapter {
-            label: BAND_WORDS[i].to_string(),
-            ages: [years(start), years(end.min(until))],
-            events,
+        let age = years(e.at);
+        if !para.is_empty()
+            && (para.len() >= PARAGRAPH_MAX
+                || (para.len() >= 3 && age >= para_from + PARAGRAPH_YEARS))
+        {
+            story.push(prose::paragraph(std::mem::take(&mut para)));
+        }
+        if para.is_empty() {
+            para_from = age;
+        }
+        let recurring = ep.recurring > 0 && ep.told_from && years(e.until) > age;
+        let mut words = prose::uncap(told(sim, who, &ep.told));
+        let valence = ep.feel.map_or(0.0, |f| {
+            if f.valence == 0.0 {
+                f.emotion.valence()
+            } else {
+                f.valence
+            }
         });
+        let salient = e.intensity as f32 >= crate::perceive::SALIENT_INTENSITY * 255.0;
+        let chapter = e.chapter as usize;
+        let place = setting_place(sim, key, home, e.chapter, &ep.setting, chapter == last)
+            .filter(|p| Some(*p) != home);
+        if let Some(p) = place {
+            words = Rich::seq([
+                unstopped(words),
+                Rich::text(", at "),
+                Rich::ent(p, life::display_name(sim, p)),
+            ]);
+        }
+        if salient && valence > 0.0 {
+            words = Span::new().of(words).tone(Tone::Good).into();
+        } else if salient && valence < 0.0 {
+            words = Span::new().of(words).tone(Tone::Warn).into();
+        }
+        let (when, way) = when_words(key, i, age, before, recurring, said);
+        said = Some(way);
+        para.push(prose::sentence([Rich::text(format!("{when} ")), words]));
+        if e.trauma {
+            para.push(still_hurts(key, i));
+        }
+        before = Some(age);
+    }
+    if let Some(h) = home.map(|h| space::unit_of(sim, h)) {
+        para.push(prose::sentence([
+            Rich::text("these days you live at "),
+            Rich::ent(h, life::display_name(sim, h)),
+        ]));
+    }
+    if !para.is_empty() {
+        story.push(prose::paragraph(para));
     }
     let mind = m.people.get(&who)?;
     let mut people = Vec::new();
     let mut seen = Vec::new();
     for &(role, n) in &mind.cast.0 {
-        let Some(e) = m.lex.ent_of(n).filter(|e| sim.is_alive(*e) && *e != who) else {
+        let Some(e) = m
+            .lex
+            .ent_of(n)
+            .filter(|e| sim.is_alive(*e) && *e != who && !seen.contains(e))
+        else {
             continue;
         };
         seen.push(e);
@@ -1246,11 +1364,7 @@ pub fn recount(sim: &Sim, who: Ent) -> Option<Recounted> {
             people.push(Rich::ent(e, life::display_name(sim, e)));
         }
     }
-    Some(Recounted {
-        home: home.map(|h| Rich::ent(h, life::display_name(sim, h))),
-        chapters,
-        people,
-    })
+    Some(Recounted { story, people })
 }
 
 pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {

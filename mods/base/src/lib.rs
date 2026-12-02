@@ -11,7 +11,8 @@
 //!   other mods define);
 //! - [`population`]: people at coarse resolution and the transition to individuals;
 //! - [`invariant`]: the minor/adult invariant;
-//! - [`quantity`]: shared representations of quantities; [`calendar`]: dates; [`rng`]: determinism.
+//! - [`quantity`]: shared representations of quantities; [`calendar`]: dates; [`rng`]: determinism;
+//! - [`prose`]: writing descriptions from parts.
 
 pub mod access;
 pub mod agency;
@@ -29,6 +30,7 @@ pub mod matter;
 pub mod perceive;
 pub mod population;
 pub mod present;
+pub mod prose;
 pub mod quantity;
 pub mod refer;
 pub mod rich;

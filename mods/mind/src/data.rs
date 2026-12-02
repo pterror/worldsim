@@ -65,6 +65,11 @@ pub struct Episode {
     /// recounted past ([`crate::past::recount`]).
     #[serde(default)]
     pub told: Vec<ToldPart>,
+    /// For a recurring experience, whether it is told as going on from when it began ("From the age of
+    /// eight, you spent summer holidays by the sea") rather than as what happened when it began ("When
+    /// you were twenty-five, you got together with Sam").
+    #[serde(default = "yes")]
+    pub told_from: bool,
 }
 
 /// Part of how an episode is recounted.

@@ -109,6 +109,7 @@ impl Mod for ClothingMod {
         sim.component::<Shoulders>("clothing:Shoulders")?;
         sim.component::<Sleeves>("clothing:Sleeves")?;
         sim.component::<Cups>("clothing:Cups")?;
+        sim.component::<Shapes>("clothing:Shapes")?;
         sim.component::<Closure>("clothing:Closure")?;
         sim.component::<Openings>("clothing:Openings")?;
         sim.component::<Covers>("clothing:Covers")?;
@@ -151,6 +152,7 @@ impl Mod for ClothingMod {
         inherit::<Shoulders>(sim);
         inherit::<Sleeves>(sim);
         inherit::<Cups>(sim);
+        inherit::<Shapes>(sim);
         inherit::<Closure>(sim);
         inherit::<Openings>(sim);
         inherit::<Covers>(sim);

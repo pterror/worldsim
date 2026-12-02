@@ -120,7 +120,15 @@ impl Saying {
     pub fn new(speaker: Ent, to: &[Ent], refs: &[Ent], params: &Value) -> Self {
         let mut params = params.clone();
         if let Value::Object(m) = &mut params {
-            for k in ["purpose", "reply_to", "re", "re_marked", "key", "cue", "intensity"] {
+            for k in [
+                "purpose",
+                "reply_to",
+                "re",
+                "re_marked",
+                "key",
+                "cue",
+                "intensity",
+            ] {
                 m.remove(k);
             }
         }

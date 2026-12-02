@@ -128,8 +128,7 @@ fn lodged(sim: &Sim, who: Ent) -> Vec<(Ent, Carried)> {
 
 /// Whether a request needs the mouth free: speaking, eating, taking something by mouth.
 fn by_mouth(sim: &Sim, req: &ActionRequest) -> bool {
-    matches!(req.kind(), "base:speak" | "body:consume")
-        || crate::ingest::eats(sim, req.kind())
+    matches!(req.kind(), "base:speak" | "body:consume") || crate::ingest::eats(sim, req.kind())
 }
 
 fn constraint(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refusal> {
@@ -298,10 +297,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::add_constraint(sim, constraint);
     agency::add_pace(sim, pace);
     sim.subscribe::<ActionCompleted>(|sim, s| {
-        if !matches!(
-            s.request.kind(),
-            "base:put" | "base:take" | "base:hold"
-        ) {
+        if !matches!(s.request.kind(), "base:put" | "base:take" | "base:hold") {
             return;
         }
         let mut owners = vec![s.actor];
@@ -325,7 +321,6 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         ("body:pee", 1.0),
         ("body:poop", 1.0),
         ("body:wash", 2.0),
-
         ("body:shave", 2.0),
         ("body:cut_hair", 2.0),
         ("body:dye_hair", 2.0),

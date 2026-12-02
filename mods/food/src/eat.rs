@@ -474,7 +474,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         if s.request.kind() != "base:put" {
             return;
         }
-        let (Some(&food), Some(&into)) = (s.request.targets.first(), s.request.targets.get(1)) else {
+        let (Some(&food), Some(&into)) = (s.request.targets.first(), s.request.targets.get(1))
+        else {
             return;
         };
         let bin = sim

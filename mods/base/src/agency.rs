@@ -467,10 +467,9 @@ pub fn affords(sim: &Sim, actor: Ent, thing: Ent, def: &ActionDef) -> bool {
         return false;
     }
     let v = thing.view(&sim.world);
-    let named = a
-        .by
-        .iter()
-        .any(|n| sim.names.id(n).is_some_and(|id| v.has(Entity::new(id))));
+    let named =
+        a.by.iter()
+            .any(|n| sim.names.id(n).is_some_and(|id| v.has(Entity::new(id))));
     named && a.when.as_ref().is_none_or(|w| w(sim, actor, thing))
 }
 
@@ -679,7 +678,11 @@ fn check_afforded(
     };
     let Some(thing) = affording(sim, actor, def, req) else {
         return Err(Refusal::new(
-            if a.here { "base:nowhere" } else { "base:bad_request" },
+            if a.here {
+                "base:nowhere"
+            } else {
+                "base:bad_request"
+            },
             format!("{} needs what affords it", def.id),
         ));
     };
@@ -688,7 +691,11 @@ fn check_afforded(
     }
     if !affords(sim, actor, thing, def) {
         return Err(Refusal::new(
-            if a.here { "base:not_here" } else { "base:not_afforded" },
+            if a.here {
+                "base:not_here"
+            } else {
+                "base:not_afforded"
+            },
             format!("{} by {}", def.id, crate::life::display_name(sim, thing)),
         ));
     }
@@ -823,8 +830,9 @@ fn schedule_step(
     } else {
         pace(sim, actor, &request)
     };
-    let d = Duration::from_secs_f64((def.duration)(sim, actor, &request, step).as_secs_f64() * factor)
-        .max(MIN_STEP);
+    let d =
+        Duration::from_secs_f64((def.duration)(sim, actor, &request, step).as_secs_f64() * factor)
+            .max(MIN_STEP);
     let kind = sim.res::<Actions>().step_kind.expect("base registered");
     let now = sim.now();
     let event = sim.schedule_in(d, kind, actor, step as u64);

@@ -496,9 +496,7 @@ const CALLED: f32 = 0.35;
 fn learn_names(sim: &mut Sim, act: &Act, readings: &[Reading], named: &[Ent], place: Ent) {
     for r in readings.iter().filter(|r| !r.missed) {
         for &e in named {
-            if e == r.listener
-                || !life::is_person(sim, e)
-                || space::place_of(sim, e) != Some(place)
+            if e == r.listener || !life::is_person(sim, e) || space::place_of(sim, e) != Some(place)
             {
                 continue;
             }

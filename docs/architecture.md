@@ -342,7 +342,7 @@ Areas meet through these, not through each other.
 
 | Module | Provides |
 | --- | --- |
-| `life` | `Person`, `Born` (age is derived, never stored), `PersonName`, `Name` (display only), `Pronouns` (with what someone of a body plan is called young and grown: `noun`), `ADULT_AGE_YEARS`; signal `Birth { child, mother, father }`, emitted by whoever creates a newborn |
+| `life` | `Person`, `Born` (age is derived, never stored), `PersonName`, `Name` (display only; `plural` for a name that takes plural verbs, "jeans"), `Pronouns` (with what someone of a body plan is called young and grown: `noun`), `ADULT_AGE_YEARS`; signal `Birth { child, mother, father }`, emitted by whoever creates a newborn |
 | `body` | Data-defined `BodyPlan`s: trees of parts of a `PartKind`, each with named features (landmarks such as `areola`, `inframammary_fold`, `waist`). Parts are entities that inherit from their kind |
 | `space` | `Place`, the exclusive `(In, container)` relation (places nest: a town holds streets and buildings, a building its rooms, or flats holding rooms; things are in places, containers or people), `Exits` with walking distances between the places people stand in, routing (`route`, and `distances` to many targets from one search; a place holding places is reached at the first place within it, `arrives`); `ways_between`, the walks between a set of places as someone who knows only those would draw them (the graph contracted to them, a place not in the set standing for the innermost one holding it); `contents` (an index kept by observers in the singleton `base:Contents`, in the order things went in; cheap to call); room kinds (`kind_of`, `is_kind`: a room `is_a` a kind such as `base:room/kitchen`), `rooms`, `entrances`, `unit_of` (the house or flat a room keeps things for); `Belongs { rooms }` on kinds and `settle`/`room_for` (`choose_room` among several) to put what is loose in a building in the room it belongs in, with `add_placement` rules choosing among rooms of a kind (society: someone's things in their room). `In` does not fragment flecs tables (one table per container cost megabytes), so it is not in an entity's type: read it with `container`, not by iterating the type |
 | `matter` | `Item`, `Material`, `(MadeOf, material)`, `Mass` (mg), `Volume` (µl), `Container`, and `Stock` to fill containers from data (a thing made of a stocked kind comes filled: a pack of pads holds its pads); vocabulary where no area models more: `base:Writable` (a notebook, a phone), `base:Bin`, `base:BodyCare` (made to go inside one's own body for its care, not sex: a tampon); `Measure` on kinds (by count, mass, volume or share of a pack; `amount_words`, `pack_words`): the amount is always the mass, said in the units people use; `Make { brand, model }`, `Wear { level }` (0 new to 1 worn out), `Specs` (what a buyer reads, for what no area models) and `Origin { how, by, at, when, of, from }` (where a thing came from: made, left over, bought; what went into it) |
@@ -356,7 +356,8 @@ Areas meet through these, not through each other.
 | `builtin` | The general operations: `base:wait` (for minutes, `until` a time, or for someone (`for`, or anyone) to arrive, leave or be done, `until_they`; a wait for something to happen ends when it does, `agency::finish_step`, and lasts at most `WAIT_FOR_EVENT_MAX` without a time), `base:go`, `base:take`, `base:put` (down where one is, or into a container or a body cavity; what is not in hand is taken first), `base:use` and `base:consume` (`USE`, `CONSUME`: done only in the ways things afford), `base:speak` (the carrier of an utterance; the acts are defined by the mod that reads speech, with `base:SpeechAct`); signals `Moved`, `Uttered` |
 | `form` | `Form`: the shape of an action's requests (target slots, refs slots in order, params), for clients composing them; a slot's `role` is the word joining it to the verb ("to", "for"; empty for what the verb acts on) and `hint` what fits; `implicit` params are inferred by the action (`ActionDef::infer`) and never asked; `base:Form` on a def extends the form of an action that takes that def; `Choices` sources for `pick` params; a slot marked `actor` may be filled by the actor themselves (cooking for oneself), whom referents leave out |
 | `refer` | Referents: what an agent can name in a request (here, carried, nearby, inside containers as far as they know what is in them; mods add what it knows) |
-| `perceive` | The knowledge layer: `Percept`s, what an agent perceives and knows of something (how they name it, its look, prose, facts at a glance or in detail, where on a body it sits, what it is among its neighbours (`group`), how much of what is inside it they know and what they know is inside it, `inside`), from views and access sources registered by the mods that own the state; naming and referring (`Naming`, `add_namer`, `Feature`, `add_features`, `name`, `refer`, `refer_words`, `perceive_all`, `surroundings`); sight (`in_sight`, `add_sight`); what someone in sight is doing (`base:doing`) |
+| `perceive` | The knowledge layer: `Percept`s, what an agent perceives and knows of something (how they name it, its look, its description in paragraphs at a glance or closer, facts at a glance or in detail, where on a body it sits, what it is among its neighbours (`group`), how much of what is inside it they know and what they know is inside it, `inside`), from views and access sources registered by the mods that own the state; naming and referring (`Naming`, `add_namer`, `Feature`, `add_features`, `name`, `refer`, `refer_words`, `perceive_all`, `surroundings`); sight (`in_sight`, `add_sight`); what someone in sight is doing (`base:doing`) |
+| `prose` | Writing descriptions from parts: `sentence`, `paragraph`, `cap`, `uncap`, `article`, `with_article`, `agree`, `Who` (someone as the subject of sentences to an observer: "you are", "she has"), and `pick` (a way of saying something, the same each time for the same key) |
 | `rich` | Rich text as data: strings, sequences and spans carrying references, icons, colours, tones, emphasis, glow, tooltips, felt magnitudes and the look of tags. No markup to parse. `Color`, the colour of anything (a percept, a span, a `Look`): one CSS colour, or several with their shares in a `Pattern` (flecked: salt-and-pepper, heather; streaked: highlights; graded: ombré; banded: roots, dip-dye; striped; checked; printed) |
 | `present` | Presentation data: `Look` (icon, colour, tags, prose) on kinds and things, `TagDef`s, `Verb`s (how an action or speech act reads, its icon, and how doing it is said, `phrase`; `verb_of`, `verb_phrase`, `progressive`), `Reason`s (what a refusal code means to the person refused), and phrasers that word requests |
 | `interact` | Offers: what an actor might do with a thing (what it affords, and the operations its mods say it is for), weighted, the obvious thing first (its primary interaction); `afforded_around`: everything what is with the actor affords now |
@@ -466,25 +467,33 @@ Areas meet through these, not through each other.
 - **Perception and knowledge.** What a person perceives and knows of anything is a `perceive::Percept`, built by
   views: `perceive::add_view(sim, |sim, observer, seen, p| …)`. Its `name` is how the observer names it on its
   own, from namers ([referring to things](#who-owns-what)); `perceive_all` names each among what is around the
-  observer. A view sets or adds to `p.icon`, `p.color`, `p.tags`, `p.say(paragraph)` (prose), facts (`p.glance(key, label, value)` for what one
-  takes in at once, `p.detail(…)` for what one sees on looking closer, `p.on_body(…, OnBody)` for a mark or
-  sensation in one place on the body; `p.on_body_as` gives it a weight) and `p.on_body` (where a worn thing sits:
-  part, feature, layer), and `p.group` (what the thing is among its neighbours, for listing things the way people
-  sort them: clothing puts garments and jewelry in the groups of `clothing:Presentation`, outerwear first and
-  underwear last). Facts have a namespaced `key` (`"needs:hunger"`) that anything matches on; labels and values
-  are rich text for people. A glance fact is what one notices without looking: a cupboard standing open, food
-  gone off, how one feels; how one looks is a glance for others and a detail for oneself. A view says nothing
-  when there is nothing to say. Who perceives themselves gets how they feel: needs (hungry,
-  tired), body (needing to pee, pain, arousal for adults, a prose description from what is actually there),
-  clothing (warm or cold, what is uncomfortable), mind (mood, and their generated past as they would recount it,
-  `mind:past`, from `worldsim_mind::recount`). For others: body (age as it looks, build, hair,
-  wounds, signs), clothing (what is worn and what shows from the observer's vantage, as far as
-  `body::appear::add_cover` sources leave each part in view), base (what they are doing, as far as it is in
+  observer. A view sets or adds to `p.icon`, `p.color`, `p.tags`, its description (`p.say(paragraph)` for what
+  one takes in at a glance, the first impression; `p.say_closer(paragraph)` for what one sees on looking
+  closer; glance paragraphs come first, each kind in the order the views gave them), facts (`p.glance(key,
+  label, value)` for what one takes in at once, `p.detail(…)` for what one sees on looking closer,
+  `p.on_body(…, OnBody)` for a mark or sensation in one place on the body; `p.on_body_as` gives it a weight) and
+  `p.on_body` (where a worn thing sits: part, feature, layer), and `p.group` (what the thing is among its
+  neighbours, for listing things the way people sort them: clothing puts garments and jewelry in the groups of
+  `clothing:Presentation`, outerwear first and underwear last). How something looks is written as a
+  description, said once, in words people use, with references and colours live in the rich text
+  (`base::prose` helps: sentences, articles, "you are"/"she is", and `pick`, a choice among ways of saying a
+  thing that is the same for the same thing on every look); facts are states and what one knows, not a list of
+  what the description already says. Facts have a namespaced `key` (`"needs:hunger"`) that anything matches on;
+  labels and values are rich text for people. A glance fact is what one notices without looking: a cupboard
+  standing open, food gone off, how one feels. A view says nothing when there is nothing to say. Who perceives
+  themselves gets how they feel: needs (hungry, tired), body (needing to pee, pain, arousal for adults; their
+  looks as a description from what is actually there), clothing (warm or cold; how what they wear sits and
+  feels, in the description), mind (mood). For others: body (a description: how old they look, height, build,
+  hair, skin and figure at a glance; eyes, freckles, teeth, marks and grooming closer; and as facts wounds and
+  signs), clothing (a description of what they wear, what shows and how it sits from the observer's vantage, as
+  far as `body::appear::add_cover` sources leave each part in view; up close, what shows through it, stains and
+  jewelry), base (what they are doing, as far as it is in
   sight; what they carry), mind (feelings, and how they visibly feel), social (bond, how well one knows them, a
   name one is not sure of, what they said they would do, whom they are talking with). Views of another person
   say nothing unless the observer can see them (`perceive::in_sight`), apart from what the observer knows
-  (a bond, how well they know them). For things: base (look, weight as an estimate, the places a place is
-  part of), clothing (colour, role icon and tag, state, fabric), food (amount, condition, temperature, category
+  (a bond, how well they know them). For things: base (look; closer, its make, weight as an estimate and where
+  it came from; the places a place is part of), clothing (colour, role icon and tag, state, how it sits on whoever
+  wears it; closer, its fabric), mind (closer, how one feels about it: "You're fond of your black sandals."), food (amount, condition, temperature, category
   icon and tag), society (a price, whose a place is, whether a shop is open, a job by its title and where it is). **Access:** `perceive::add_access(sim,
   |sim, observer, container| -> Option<Access>)` says how much of what is inside something an observer knows
   (`Hidden`, `Known`, `Seen`; the most any source grants wins). Base: the place one is in and oneself are seen;
@@ -616,8 +625,8 @@ Areas meet through these, not through each other.
   `body:HairCut`, `body:HairStyle`, `body:Birthmark`, `body:Motif`). Hair length stays in `basics` (where a
   region whose terminal length is under 3 mm is naturally smooth); colour, greying, loss, cut, style and dye
   are closed-form in age and time (dye fades by hair washes and grows out from the roots). Looks are perceived
-  as `on_body` facts (`body:hair`, `body:eyes`, `body:tattoo`, `body:birthmark`, `body:mouth`,
-  `body:body_hair/<region>`…) and in the opening of the body's prose. Hair accessories are items with
+  in the body's description of a person (`looks::view` gives what of them is in view as words: hair, eyes, skin,
+  freckles, moles, marks, teeth, roots, dandruff). Hair accessories are items with
   `body:HairAccessory`, worn in the hair as `body:InHair`. Jewelry is worn at a spot (part and feature) as
   `clothing:WornJewelry`: through a piercing (`clothing:Piercings`, which heal and close), round a finger, the
   neck, a wrist or an ankle (fit from `body:Measurements`). Putting any of these on or taking it off is
@@ -642,7 +651,10 @@ Areas meet through these, not through each other.
   are what the area that dresses people reads to change a pad. `Condition` carries
   `intoxication`, `euphoria` and `stimulation` for other areas. `basics::add_odor_source` adds to how a
   person smells (clothing: worn clothes by their dirt); `appear::add_cover` says what of a body an observer
-  can see past what covers it. `measure::sample_sized` draws a frame at a given height and build;
+  can see past what covers it. `appear::add_shaping` says how what someone wears changes the shape others
+  see (clothing: `clothing:Shapes` on a garment kind, cup sizes added or taken from the bust, lift, the waist
+  pulled in: a padded, push-up or minimiser bra, shaping briefs); the description of a person's figure reads it,
+  and the wearer is told what their clothes do to it. `measure::sample_sized` draws a frame at a given height and build;
   `measure::height_fraction` is how much of their adult height someone has at an age. Being asleep
   (`sleep`), eating (`ingest`) and sex as a physical thing (`sex`: invitations, consent, engaging) are the
   body's, with interfaces described under [who owns what](#who-owns-what). The body tells the mind of
@@ -700,7 +712,7 @@ pushes it caused.
 | `{"type":"control","entity":e}` | `controlling`. The agent becomes externally driven and is watched. Released on `release` or disconnect, when the simulation takes it back |
 | `{"type":"options"}` | `options`: proposed requests for the controlled agent (suggestions only) |
 | `{"type":"referents"}` | `referents`: `[{"source", "labels", "entity"}]`, what the controlled agent can refer to, in `get` form; `source` is the first of `labels`, every source's label for it (base: where it is; other mods: what it is to the agent, such as `clothing:worn`) |
-| `{"type":"perceive","entities":[…]}` | `perceived`: a `Percept` for each: `{"id","name","icon"?,"color"?,"tags"?,"prose"?,"facts"?:[{"key","label"?,"value","weight","on_body"?}],"access","inside"?,"on_body"?,"group"?:{"key","label","icon"?,"order"}}`, what the controlled agent perceives and knows of it, in rich text (empty fields are left out); `name` is how they would refer to it among everything around them (`perceive::perceive_all`) |
+| `{"type":"perceive","entities":[…]}` | `perceived`: a `Percept` for each: `{"id","name","icon"?,"color"?,"tags"?,"prose"?:[{"text","weight"}],"facts"?:[{"key","label"?,"value","weight","on_body"?}],"access","inside"?,"on_body"?,"group"?:{"key","label","icon"?,"order"}}`, what the controlled agent perceives and knows of it, in rich text (empty fields are left out); `name` is how they would refer to it among everything around them (`perceive::perceive_all`) |
 | `{"type":"offers","entity":e}` | `offers`: `[{"request","at"?,"weight","ok","primary"}]`, what the controlled agent might do with it, the obvious thing first |
 | `{"type":"map"}` | `map`: `here`, `walk_m_s`, `places` (`[{"id","in"}]`, the places the controlled agent can refer to and those they are within, short of the outermost; `in` is the place holding it when that is listed) and `ways` (`[{"a","b","m"}]`, walking metres between them, `space::ways_between`) |
 | `{"type":"screen","entity":e}` | `screen`: `form` (the device's `base:Screen` form, or null) and `sections` (`[{"key","label","icon"?,"how"?,"entries":[{"text","by"?,"at"?,"note"?,"request"?,"seen"?}]}]`), what the device shows the controlled agent (`screen::show`) |
@@ -716,7 +728,7 @@ pushes it caused.
 | `{"type":"creator"}` | `creator`: everything the character creator offers, as data with labels (colours, icons): `plans` (body plans people have: `id`, `def`, `label`, default `pronouns` index, `anatomy`, adult `height` mean/sd/min/max in mm, `growth` `[[age, fraction of adult height]]`, `given_names`), `pronouns` (`label`, `set`), `age` (`min`, `max`, `adult`), `build` (body mass index range and `words`), `hair_lengths` (`mm`, `label`), `textures`, `skin`, `hair`, `eyes`, `cuts`, `styles`, `freckles`, `birthmarks` and `motifs` (with `sites`), `traits` (personality: `key`, `label`, `low`, `high`, `about`, `min`, `max`), `family_names`, `households` (to join: `name`, `home`, `members` with ages) and `vacancies` (to rent: `label`, `rent`, `rent_cents`, `deposit_cents`) |
 | `{"type":"create","spec":{…}}` | `created`: `entity`, `name`, `percept` (how they perceive themselves) and `past` (as `past`). Makes a person the way the world makes anyone: each area checks and sets what the spec chooses before they appear, through its own creation interface (`body::chosen::check` and `choose`, `base:Pronouns`, `worldsim_mind::choose_personality`, `household::settle_newcomer`), and every mod invents the rest. Spec fields, all optional: `seed` (varies what is left to chance), `plan`, `pronouns` (an offered set), `age`, `given`, `family`, `height_mm` (now), `bmi`, `hair_mm`, `skin`, `hair` (natural shade), `eyes` (one or two), `texture`, `cut`, `style`, `dye` (`{"shade": e or null}`), `freckling`, `birthmarks` and `tattoos` (`[{"def","part","feature"}]`, replacing what would be drawn; tattoos for adults only), `personality` (`{trait: score}`), `home` (`{"kind":"none"}`, `{"kind":"household","household":e}` to join one and move into its home, `{"kind":"dwelling","dwelling":e}` to rent a vacant home as a new household, arriving with the deposit and two months' rent from outside). The person is this connection's draft until it `control`s them; drafts are discarded when it disconnects |
 | `{"type":"discard","entity":e}` | `discarded`: removes a draft of this connection with everything they had and undoes a tenancy taken for them |
-| `{"type":"past","entity":e?}` | `past`: `past` is `{home, chapters: [{label, ages, events}], people}` (rich text), the generated past of the controlled agent or of a draft of this connection, as they would recount it (`worldsim_mind::recount`); `null` before their mind is set up |
+| `{"type":"past","entity":e?}` | `past`: `past` is `{story, people}` (rich text: the story in paragraphs, told in order from their earliest memories to where they live now; the people of the world in it), the generated past of the controlled agent or of a draft of this connection, as they would recount it (`worldsim_mind::recount`); `null` before their mind is set up |
 
 Pushes: `signals` (`{"time","signals":[{"signal": name, "data": …}]}`, every observable signal since the last
 push, to every connection) and `changes` (`{"time","entities":[…],"gone":[ids]}`, watched entities whose state
@@ -731,7 +743,9 @@ and which slots they fit, and appear only in the inspector. Everything updates i
 
 Every thing reads and behaves the same way wherever it appears and whoever's it is (one's own coat, someone
 else's jeans, a person, a place): its icon and its name in its colour, then what one takes in at a glance (its
-unlabelled glance facts) as a quiet line, and labelled glance facts ("wearing …") a line each. Everything the player
+unlabelled glance facts) as a quiet line, and labelled glance facts ("talking with …") a line each. A person or a
+place also shows its first impression (its glance paragraphs); the whole description, first impression then what one
+sees on looking closer, is on its closer look. Everything the player
 can refer to is perceived, so nothing shows by a name they do not know. A colour is written legibly at a contrast of
 at least 7:1 (`js/color.js`) and never on a light patch: as it is where it reads on the dark surfaces; otherwise
 either filled in as itself behind words in a light tint of it (black, navy, burgundy), or written lighter, whichever
@@ -743,7 +757,7 @@ entry with a count; things whose percepts give a group are listed under the grou
 
 Things are acted on where they are. Pointing at a thing shows its closer look beside it after a moment (name, tags,
 glance facts, every way of acting on it as alike buttons, description and details, what the player knows is inside
-it); clicking does its primary interaction, or opens its closer look when it has none; right-clicking, the look
+it; for oneself, how one looks and one's past as a story); clicking does its primary interaction, or opens its closer look when it has none; right-clicking, the look
 button (an eye), a long press or a tap on a touch screen pins the closer look, which on a narrow or touch screen is a
 sheet from the bottom; the look button closes a closer look it has pinned. Dragging a thing (with a mouse once it moves, on a touch screen after a long press) puts it
 where it is dropped: into a container, onto a person, onto oneself (taking it), into the place (putting it down);
@@ -768,7 +782,7 @@ The screen has one structure:
   the outermost of each first, with what is in the pockets under each. Dropping a thing here takes it.
 - **Here** (middle): the places this one is within, its name and glance facts, its description, and the ways out
   (with the walk when it is a minute or more) beside Somewhere else…, which opens the map. Then what was said to the
-  player by someone no longer here; the people here as cards (what they are doing and said, Answer when it was to
+  player by someone no longer here; the people here as cards (their first impression, what they are doing and said, Answer when it was to
   the player, Talk); what is around, containers as containers; and who left just now. Dropping a thing here puts it
   down.
 - **Map** (`js/map.js`): the places the player knows (`map`) laid out so that distances on the page follow

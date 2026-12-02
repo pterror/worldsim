@@ -484,7 +484,8 @@ pub fn route(sim: &Sim, from: Ent, to: Ent) -> Option<Vec<(Ent, f32)>> {
 pub fn ways_between(sim: &Sim, shown: &[Ent]) -> Vec<(Ent, Ent, f32)> {
     let shown_set: HashSet<Ent> = shown.iter().copied().collect();
     let mut standing: Vec<Ent> = Vec::new();
-    sim.world.each_entity::<&Exits>(|e, _| standing.push(Ent::from(e)));
+    sim.world
+        .each_entity::<&Exits>(|e, _| standing.push(Ent::from(e)));
     let stands_for = |p: Ent| -> Option<Ent> {
         let mut cur = Some(p);
         for _ in 0..16 {
@@ -506,7 +507,8 @@ pub fn ways_between(sim: &Sim, shown: &[Ent]) -> Vec<(Ent, Ent, f32)> {
     let mut best: BTreeMap<(Ent, Ent), f32> = BTreeMap::new();
     for (&from, starts) in &sources {
         let mut dist: HashMap<Ent, f32> = starts.iter().map(|&s| (s, 0.0)).collect();
-        let mut heap: BinaryHeap<Reverse<(u64, Ent)>> = starts.iter().map(|&s| Reverse((0, s))).collect();
+        let mut heap: BinaryHeap<Reverse<(u64, Ent)>> =
+            starts.iter().map(|&s| Reverse((0, s))).collect();
         while let Some(Reverse((d_mm, at))) = heap.pop() {
             let d = d_mm as f32 / 1000.0;
             if d > dist.get(&at).copied().unwrap_or(f32::INFINITY) {

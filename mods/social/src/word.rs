@@ -10,8 +10,8 @@
 
 use crate::act::{Act, Force, Frame, Key, Prop, Tense, Term, Wh};
 use serde::{Deserialize, Serialize};
-use worldsim_base::{life, perceive};
 use worldsim_base::rng::Rng;
+use worldsim_base::{life, perceive};
 use worldsim_engine::flecs_ecs::prelude::*;
 use worldsim_engine::{Ent, Sim};
 

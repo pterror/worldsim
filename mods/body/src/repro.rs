@@ -121,7 +121,10 @@ pub fn check_pad(sim: &Sim, actor: Ent, who: Ent, item: Ent) -> Result<(), Refus
         ));
     }
     if who != actor {
-        return Err(Refusal::new("body:only_oneself", life::display_name(sim, who)));
+        return Err(Refusal::new(
+            "body:only_oneself",
+            life::display_name(sim, who),
+        ));
     }
     if absorbing(sim, item).is_some() {
         return Err(Refusal::new("body:used", life::display_name(sim, item)));

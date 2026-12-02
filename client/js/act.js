@@ -62,9 +62,9 @@ export function cardView(app, c) {
   const buttons = [...(app.hasScreen(id) ? [`<button class="btn act" data-screen="${id}">${icon('mdi:gesture-tap')}<span class="vl">${esc(app.screenLabel(id))}</span></button>`] : []), ...(c.offers ? actions(app, c.offers) : [])];
   if (buttons.length) out.push(`<div class="acts">${buttons.join('')}</div>`);
   else if (!c.offers) out.push('<div class="acts loading" aria-hidden="true"></div>');
-  const prose = p.prose.map((x) => `<p>${rich(x)}</p>`).join('');
+  const prose = p.prose.map((x) => `<p>${rich(x.text)}</p>`).join('');
   const past = me && c.past;
-  const details = p.facts.filter((x) => x.weight === 'detail' && !(past && x.key === 'mind:past'));
+  const details = p.facts.filter((x) => x.weight === 'detail');
   if (prose || details.length)
     out.push(`<section class="card-sec"><h3>${me ? 'How you look' : 'Up close'}</h3>${prose ? `<div class="prose">${prose}</div>` : ''}${factList(details)}</section>`);
   // What is in a place or on a person is shown where they are; a card shows what is in a container.
@@ -75,17 +75,11 @@ export function cardView(app, c) {
   return out.join('');
 }
 
-/** One's past as one would tell it: the people in it, then chapter by chapter. */
+/** One's past as one would tell it: the story, then the people in it who are in the world now. */
 function pastView(past) {
-  const chapters = past.chapters
-    .filter((c) => c.events.length)
-    .map(
-      (c) =>
-        `<li><h4>${esc(c.label)} <small>${c.ages[0]}–${c.ages[1]}</small></h4><ul>${c.events.map((e) => `<li>${rich(e)}</li>`).join('')}</ul></li>`,
-    )
-    .join('');
+  const story = past.story.map((x) => `<p>${rich(x)}</p>`).join('');
   const people = past.people.length ? `<h4>People in your life</h4><ul class="people-in">${past.people.map((x) => `<li>${rich(x)}</li>`).join('')}</ul>` : '';
-  return `<section class="card-sec past"><h3>Your past</h3>${people}<ol class="chapters">${chapters}</ol></section>`;
+  return story || people ? `<section class="card-sec past"><h3>Your past</h3><div class="prose story">${story}</div>${people}</section>` : '';
 }
 
 /** Choosing what to say to someone: the speech verbs their offers name, the most fitting first. */

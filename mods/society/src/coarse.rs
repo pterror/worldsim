@@ -689,8 +689,7 @@ pub fn home_food(sim: &Sim, scope: Ent) -> Vec<Ent> {
         if life::is_person(sim, e) || e.view(&sim.world).has(space::Place::id()) {
             continue;
         }
-        if business::kcal(sim, e).is_some()
-            && property::owner_of(sim, e).is_none_or(|o| o == scope)
+        if business::kcal(sim, e).is_some() && property::owner_of(sim, e).is_none_or(|o| o == scope)
         {
             out.push(e);
         }

@@ -386,13 +386,7 @@ fn felt(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
             v if v >= 0.35 => (words[0], Tone::Dim),
             _ => return None,
         };
-        Some(
-            Span::new()
-                .icon(icon)
-                .text(text)
-                .tone(tone)
-                .gauge(v as f32),
-        )
+        Some(Span::new().icon(icon).text(text).tone(tone).gauge(v as f32))
     };
     if let Some(s) = say(
         n.hunger.at(now),

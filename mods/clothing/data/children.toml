@@ -54,7 +54,7 @@ id = "garment/kids_shorts"
 prefab = true
 is_a = "garment/sweatpants"
 components."clothing:Palette".colors = [{ name = "red" }, { name = "yellow", light = true }, { name = "blue" }, { name = "green" }, { name = "pink", light = true }, { name = "purple" }, { name = "orange" }]
-components."base:Name" = { text = "shorts" }
+components."base:Name" = { text = "shorts", plural = true }
 components."base:Mass" = { mg = 150000 }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_female", clo = 0.06, dress_s = 25.0, put_on = "step_in" }
 components."clothing:Legs" = { inseam = 180.0, thigh = 700.0, hem = 640.0 }
@@ -83,7 +83,7 @@ prefab = true
 is_a = "garment/sweatpants"
 components."clothing:Palette".colors = [{ name = "red" }, { name = "yellow", light = true }, { name = "blue" }, { name = "green" }, { name = "pink", light = true }, { name = "purple" }, { name = "orange" }]
 relations = [["base:MadeOf", "fabric/cotton_jersey"]]
-components."base:Name" = { text = "pyjama bottoms" }
+components."base:Name" = { text = "pyjama bottoms", plural = true }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "sleepwear", fits = "base:body/human_female", clo = 0.15, dress_s = 25.0, put_on = "step_in" }
 components."clothing:For" = { occasions = ["sleep"] }
 
@@ -126,7 +126,7 @@ id = "garment/school_trousers"
 prefab = true
 is_a = "garment/chinos"
 components."clothing:Palette".colors = [{ name = "navy" }, { name = "grey" }, { name = "bottle green" }, { name = "maroon" }]
-components."base:Name" = { text = "school trousers" }
+components."base:Name" = { text = "school trousers", plural = true }
 components."clothing:For" = { occasions = ["school"] }
 
 [[def]]

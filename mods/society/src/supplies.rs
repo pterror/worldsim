@@ -132,7 +132,8 @@ pub(crate) fn ready(sim: &mut Sim) {
             if !sold.contains(&k) || business::kcal(sim, k).is_some() {
                 continue;
             }
-            let store = space::container(sim, e).filter(|c| !c.view(&sim.world).has(space::Place::id()));
+            let store =
+                space::container(sim, e).filter(|c| !c.view(&sim.world).has(space::Place::id()));
             match lines.iter_mut().find(|l| l.kind == k) {
                 Some(l) => l.target += 1,
                 None => lines.push(SupplyLine {

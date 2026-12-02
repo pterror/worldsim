@@ -45,7 +45,10 @@ fn schoolbag(sim: &Sim, who: Ent) -> Option<Ent> {
             .try_cloned::<&Schoolwork>()
             .is_some_and(|w| w.pupil == who)
     };
-    if let Some(b) = worldsim_base::carry::at_hand(sim, who).into_iter().find(theirs) {
+    if let Some(b) = worldsim_base::carry::at_hand(sim, who)
+        .into_iter()
+        .find(theirs)
+    {
         return Some(b);
     }
     let home = household::home_of(sim, who)?;
@@ -76,11 +79,13 @@ pub(crate) fn give_schoolbag(sim: &mut Sim, who: Ent) {
     let Some(kind) = sim.def(SCHOOLBAG) else {
         return;
     };
-    let has = worldsim_base::carry::at_hand(sim, who).into_iter().any(|e| {
-        e.view(&sim.world)
-            .try_cloned::<&Schoolwork>()
-            .is_some_and(|s| s.pupil == who)
-    });
+    let has = worldsim_base::carry::at_hand(sim, who)
+        .into_iter()
+        .any(|e| {
+            e.view(&sim.world)
+                .try_cloned::<&Schoolwork>()
+                .is_some_and(|s| s.pupil == who)
+        });
     if !has {
         let bag = worldsim_base::matter::spawn_item(sim, kind, who);
         bag.view(&sim.world).set(Schoolwork { pupil: who });

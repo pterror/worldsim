@@ -35,7 +35,7 @@ prefab = true
 is_a = "palette/bright"
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/spandex"]]
-components."base:Name" = { text = "bikini bottoms" }
+components."base:Name" = { text = "bikini bottoms", plural = true }
 components."base:Mass" = { mg = 30000 }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_female", clo = 0.01, dress_s = 15.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "high_hip", drop = 40.0, back_drop = 20.0, side_drop = 30.0, top_circ = 760.0, top_band = "high", rings = [{ at = "hip", circ = 860.0 }], hem = "crotch", hem_circ = 860.0 }
@@ -48,7 +48,7 @@ prefab = true
 is_a = "palette/bright"
 tags = ["base:Item"]
 relations = [["base:MadeOf", "fabric/microfiber"]]
-components."base:Name" = { text = "swim shorts" }
+components."base:Name" = { text = "swim shorts", plural = true }
 components."base:Mass" = { mg = 150000 }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_male", clo = 0.04, dress_s = 15.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "high_hip", drop = 0.0, back_drop = 0.0, top_circ = 820.0, top_band = "high", rings = [{ at = "hip", circ = 1100.0 }], hem = "crotch", hem_circ = 1100.0 }
@@ -74,7 +74,7 @@ id = "garment/gym_shorts"
 prefab = true
 is_a = "garment/shorts_mens"
 relations = [["base:MadeOf", "fabric/microfiber"]]
-components."base:Name" = { text = "gym shorts" }
+components."base:Name" = { text = "gym shorts", plural = true }
 components."clothing:Tube" = { top = "waist", drop = 40.0, back_drop = 30.0, top_circ = 780.0, top_band = "high", rings = [{ at = "hip", circ = 1100.0 }], hem = "crotch", hem_circ = 1100.0 }
 components."clothing:For" = { occasions = ["sport", "day", "lounge"] }
 
@@ -82,7 +82,7 @@ components."clothing:For" = { occasions = ["sport", "day", "lounge"] }
 id = "garment/running_shorts"
 prefab = true
 is_a = "garment/gym_shorts"
-components."base:Name" = { text = "running shorts" }
+components."base:Name" = { text = "running shorts", plural = true }
 components."clothing:Garment" = { hang = "waist", layer = 2, role = "bottom", fits = "base:body/human_female", clo = 0.04, dress_s = 20.0, put_on = "step_in" }
 components."clothing:Tube" = { top = "waist", drop = 20.0, back_drop = 10.0, top_circ = 680.0, top_band = "high", rings = [{ at = "hip", circ = 1080.0 }], hem = "crotch", hem_circ = 1080.0 }
 components."clothing:Legs" = { inseam = 50.0, thigh = 680.0, hem = 680.0, cut = 60.0 }
@@ -99,5 +99,5 @@ components."clothing:For" = { occasions = ["sport"] }
 id = "garment/sports_leggings"
 prefab = true
 is_a = "garment/leggings"
-components."base:Name" = { text = "sports leggings" }
+components."base:Name" = { text = "sports leggings", plural = true }
 components."clothing:For" = { occasions = ["sport", "day", "lounge"] }

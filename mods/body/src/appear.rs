@@ -1,8 +1,10 @@
-//! What someone can see, hear and smell of a body from where they are: build and age, hair, wounds,
-//! dressings and scars, pallor, signs of illness, pain, intoxication and pregnancy, and how they smell.
+//! What someone can see, hear and smell of a body from where they are, written as a description: how old
+//! they look, height, build and figure, hair, face, marks and grooming; and as facts, wounds and dressings,
+//! pallor, signs of illness, pain, intoxication and pregnancy, and how they smell.
 //!
 //! This is a perception view (`base::perceive`): first person, for an observer in the same place. What
 //! covers the body is not the body's to know, so whatever covers it (clothes) installs a [`Cover`] source;
+//! what shapes it as seen (a padded bra, shapewear) installs a [`Shaping`] source;
 //! a mark on a part shows only as far as the sources leave that part in view of this observer. Signs that
 //! show through clothes (a limp, a pregnant belly past its first months, being drunk) need no view of the
 //! skin. Someone always perceives their own body.
@@ -13,6 +15,7 @@ use std::rc::Rc;
 use worldsim_base::agency::ActionRequest;
 use worldsim_base::interact::Offer;
 use worldsim_base::perceive::{self, OnBody, Percept};
+use worldsim_base::prose::{self, Who};
 use worldsim_base::rich::{Rich, Span, Tone};
 use worldsim_base::{agency, body as bbody, life};
 use worldsim_engine::{Ent, Sim};
@@ -112,6 +115,48 @@ fn spot(part: &str, feature: Option<&str>) -> OnBody {
     }
 }
 
+/// How what someone wears changes the shape others see, and they see in a mirror: a padded or push-up bra,
+/// a minimiser, shapewear. What it does is summed over everything that does it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Shaping {
+    /// Cup sizes the bust looks bigger (positive) or smaller (negative) than it is.
+    pub bust_cups: f32,
+    /// How far the breasts are lifted and pushed together, 0 to 1.
+    pub lift: f32,
+    /// How much smaller round the waist looks, mm.
+    pub waist_mm: f32,
+    /// What does it.
+    pub by: Vec<Ent>,
+}
+
+/// Says how what `seen` wears shapes them as `observer` sees them; `None` when the source has nothing to
+/// say.
+pub type ShapingSource = Rc<dyn Fn(&Sim, Ent, Ent) -> Option<Shaping>>;
+
+#[derive(Default)]
+pub struct ShapingSources(Vec<ShapingSource>);
+
+pub fn add_shaping(sim: &mut Sim, f: impl Fn(&Sim, Ent, Ent) -> Option<Shaping> + 'static) {
+    sim.res_mut::<ShapingSources>().0.push(Rc::new(f));
+}
+
+/// Everything shaping `seen` as `observer` sees them, summed.
+pub fn shaping(sim: &Sim, observer: Ent, seen: Ent) -> Shaping {
+    let mut out = Shaping::default();
+    for s in sim.res::<ShapingSources>().0.clone() {
+        if let Some(x) = s(sim, observer, seen) {
+            out.bust_cups += x.bust_cups;
+            out.lift = out.lift.max(x.lift);
+            out.waist_mm += x.waist_mm;
+            out.by.extend(x.by);
+        }
+    }
+    out
+}
+
+/// Bust over underbust per cup size, mm: what bra sizing reads.
+const CUP_MM: f32 = 25.0;
+
 fn decade_word(decade: i64) -> String {
     match decade {
         20 => "twenties".into(),
@@ -151,37 +196,168 @@ fn apparent_age(age: f64) -> String {
     }
 }
 
-/// Height as one would estimate it, and build, for someone grown enough for build to mean anything.
-fn stature(sim: &Sim, who: Ent) -> Option<(String, Option<&'static str>)> {
-    let m = measure::measurements(sim, who)?;
-    let age = crate::age(sim, who).unwrap_or(30.0);
-    let h = m.height_mm as f64 / 1000.0;
-    let height = format!("about {:.2} m", (h * 20.0).round() / 20.0);
-    let build = (age >= 16.0 && h > 0.5).then(|| {
-        let bmi = m.mass_g as f64 / 1000.0 / (h * h);
-        match bmi {
-            x if x < 17.5 => "very thin",
-            x if x < 19.5 => "slim",
-            x if x < 25.0 => "of average build",
-            x if x < 30.0 => "heavy-set",
-            x if x < 35.0 => "large",
-            _ => "very large",
-        }
-    });
-    Some((height, build))
-}
-
-fn beard_words(mm: f32) -> &'static str {
-    match mm {
-        x if x < 1.0 => "clean-shaven",
-        x if x < 4.0 => "stubble",
-        x if x < 20.0 => "a short beard",
-        _ => "a full beard",
+/// How tall someone looks for their age and body, in a word, when it stands out.
+fn height_word(sim: &Sim, who: Ent, m: &measure::Measurements, age: f64) -> Option<&'static str> {
+    if age < 2.0 {
+        return None;
+    }
+    let role = crate::role(sim, who);
+    let (mean, sd) = measure::adult_height(role);
+    let f = measure::height_fraction(role, age);
+    let z = (m.height_mm as f64 - mean * f) / (sd * f);
+    match z {
+        z if z < -1.8 => Some("very short"),
+        z if z < -0.9 => Some("short"),
+        z if z > 1.8 => Some("very tall"),
+        z if z > 0.9 => Some("tall"),
+        _ => None,
     }
 }
 
-/// What one sees of a face's hair: a beard or its absence, for those who grow one.
-fn beard(sim: &Sim, who: Ent, cover: &Cover, self_view: bool, p: &mut Percept) -> Option<String> {
+/// Body mass index from measurements.
+fn bmi(m: &measure::Measurements) -> f64 {
+    let h = m.height_mm as f64 / 1000.0;
+    if h < 0.3 {
+        return 22.0;
+    }
+    m.mass_g as f64 / 1000.0 / (h * h)
+}
+
+/// Build in a word, for someone grown enough for it to mean anything, when it is not average.
+fn build_word(m: &measure::Measurements, age: f64) -> Option<&'static str> {
+    if age < 16.0 {
+        return None;
+    }
+    match bmi(m) {
+        x if x < 17.5 => Some("very thin"),
+        x if x < 20.5 => Some("slim"),
+        x if x < 27.5 => None,
+        x if x < 32.0 => Some("heavy-set"),
+        x if x < 37.0 => Some("large"),
+        _ => Some("very large"),
+    }
+}
+
+/// The shape of a grown body as one sees it, shaped by what is worn: the bust, the waist, the hips, the
+/// shoulders, a belly. Each a phrase ("a full bust", "wide hips"); `curvy` when the whole reads so.
+struct Shape {
+    curvy: bool,
+    parts: Vec<&'static str>,
+}
+
+fn shape(sim: &Sim, who: Ent, m: &measure::Measurements, shaping: &Shaping) -> Shape {
+    let mut parts = Vec::new();
+    let seminal = crate::role(sim, who) == Some(crate::Reproductive::Seminal);
+    let h = m.height_mm.max(1) as f32;
+    let pregnant = m.belly_projection_mm > 25;
+    let shoulders = m.shoulder_mm as f32 / h / if seminal { 0.2316 } else { 0.2256 };
+    let mut narrow_waist = false;
+    let mut full = false;
+    if !seminal {
+        let d = (m.chest_mm as f32 - m.underbust_mm as f32).max(0.0) + CUP_MM * shaping.bust_cups;
+        let bust = match d {
+            d if d < 80.0 => Some("a small bust"),
+            d if d < 150.0 => None,
+            d if d < 210.0 => Some("a full bust"),
+            d if d < 270.0 => Some("a large bust"),
+            _ => Some("a very large bust"),
+        };
+        full = d >= 150.0;
+        parts.extend(bust);
+        if !pregnant {
+            let waist = (m.waist_mm as f32 - shaping.waist_mm).max(1.0);
+            let r = waist / m.hips_mm.max(1) as f32;
+            if r < 0.70 {
+                narrow_waist = true;
+                parts.push("a narrow waist");
+            } else if r > 0.86 {
+                parts.push("not much of a waist");
+            }
+        }
+        let hips = m.hips_mm as f32 / m.underbust_mm.max(1) as f32;
+        if hips > 1.38 {
+            parts.push("wide hips");
+        } else if hips < 1.12 {
+            parts.push("narrow hips");
+        }
+    }
+    if shoulders > 1.06 {
+        parts.push("broad shoulders");
+    } else if shoulders < 0.94 && seminal {
+        parts.push("narrow shoulders");
+    }
+    if !pregnant {
+        let b = bmi(m);
+        if seminal && b > 29.0 {
+            parts.push(prose::pick(&[who.0, 0xBE11], &["a paunch", "a belly"]));
+        } else if !seminal && b > 31.0 {
+            parts.push("a round belly");
+        }
+    }
+    let curvy = !seminal && narrow_waist && (full || parts.contains(&"wide hips"));
+    Shape { curvy, parts }
+}
+
+/// What the wearer knows their clothes do to their shape: "Your push-up bra lifts your bust into a deep
+/// cleavage and makes it look a size bigger."
+fn shaping_sentence(sim: &Sim, who: Ent, s: &Shaping) -> Option<Rich> {
+    if s.by.is_empty() {
+        return None;
+    }
+    let mut does: Vec<String> = Vec::new();
+    if s.lift >= 0.4 {
+        does.push("lifts your bust into a deep cleavage".into());
+    }
+    let cups = s.bust_cups.round() as i32;
+    if cups != 0 {
+        let size = match cups.abs() {
+            1 => "a size".to_string(),
+            2 => "two sizes".to_string(),
+            n => format!("{n} sizes"),
+        };
+        let it = if does.is_empty() { "your bust" } else { "it" };
+        let way = if cups > 0 { "bigger" } else { "smaller" };
+        does.push(format!("makes {it} look {size} {way}"));
+    }
+    if s.waist_mm >= 15.0 {
+        does.push("pulls your waist in".into());
+    }
+    if does.is_empty() {
+        return None;
+    }
+    let plural = s.by.len() > 1 || s.by.iter().any(|g| life::plural_name(sim, *g));
+    let by: Vec<Rich> =
+        s.by.iter()
+            .map(|g| Rich::seq([Rich::text("your "), perceive::reference(sim, who, *g)]))
+            .collect();
+    let does: Vec<String> = does
+        .into_iter()
+        .map(|d| match d.split_once(' ') {
+            Some((verb, rest)) if !plural => format!("{verb} {rest}"),
+            Some((verb, rest)) => format!("{} {rest}", verb.trim_end_matches('s')),
+            None => d,
+        })
+        .collect();
+    let does: Vec<Rich> = does.into_iter().map(Rich::text).collect();
+    Some(prose::sentence([
+        Rich::list(by),
+        Rich::text(" "),
+        Rich::list(does),
+    ]))
+}
+
+/// Beard words, for a face that grows one.
+fn beard_words(mm: f32) -> Option<&'static str> {
+    match mm {
+        x if x < 1.0 => None,
+        x if x < 4.0 => Some("stubble"),
+        x if x < 20.0 => Some("a short beard"),
+        _ => Some("a full beard"),
+    }
+}
+
+/// What one sees of a face's hair, for those who grow one: stubble only up close.
+fn beard(sim: &Sim, who: Ent, cover: &Cover, self_view: bool) -> Option<&'static str> {
     if !basics::grows_hair(sim, who, "face")
         || !(self_view || cover.visible("head", Some("face")) > 0.3)
     {
@@ -191,143 +367,391 @@ fn beard(sim: &Sim, who: Ent, cover: &Cover, self_view: bool, p: &mut Percept) -
     if !(cover.near || self_view || face >= 4.0) {
         return None;
     }
-    let words = beard_words(face);
-    p.on_body_as(
-        "body:beard",
-        "",
-        words,
-        spot("head", Some("face")),
-        looks_weight(self_view),
-    );
-    Some(words.to_string())
+    beard_words(face)
 }
 
-/// Body hair where it is in view, on the body where it grows: "smooth", "stubbly", "hairy". Someone who
-/// grows next to none there knows it of themselves; to others it is just smooth.
-fn body_hair(sim: &Sim, who: Ent, cover: &Cover, self_view: bool, p: &mut Percept) {
+/// Body hair where it is in view and grows, a clause for each way it is kept: "her legs and armpits are
+/// stubbly".
+fn body_hair(sim: &Sim, who: Ent, cover: &Cover, self_view: bool, w: &Who) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut groups: Vec<(&str, Vec<(&str, bool)>)> = Vec::new();
     if !(cover.near || self_view) || crate::age(sim, who).unwrap_or(0.0) < 13.0 {
-        return;
+        return out;
     }
-    for (region, name, part, feature) in [
-        ("legs", "legs", "left_lower_leg", "shin"),
-        ("armpits", "armpits", "left_upper_arm", "armpit"),
-        ("chest", "chest", "torso", "chest"),
-        ("pubic", "pubic hair", "pelvis", "groin"),
+    for (region, name, plural, part, feature) in [
+        ("legs", "legs", true, "left_lower_leg", "shin"),
+        ("armpits", "armpits", true, "left_upper_arm", "armpit"),
+        ("chest", "chest", false, "torso", "chest"),
+        ("pubic", "pubic hair", false, "pelvis", "groin"),
     ] {
         if basics::hair(sim, who, region).is_none()
+            || !basics::grows_hair(sim, who, region)
             || !(self_view || cover.visible(part, Some(feature)) > 0.4)
         {
             continue;
         }
         let len = basics::hair_length(sim, who, region);
-        let v = if !basics::grows_hair(sim, who, region) {
-            if region == "pubic" {
-                continue;
-            }
-            if self_view {
-                format!("{name}: naturally smooth")
-            } else {
-                format!("{name}: smooth")
-            }
-        } else {
-            let state = match len {
-                x if x < 0.5 => "shaved smooth",
-                x if x < 3.0 => "stubbly",
-                x if x < 12.0 => {
-                    if region == "pubic" {
-                        "trimmed"
-                    } else {
-                        "lightly hairy"
-                    }
-                }
-                _ => {
-                    if region == "pubic" {
-                        "natural"
-                    } else {
-                        "hairy"
-                    }
-                }
-            };
-            format!("{name}: {state}")
+        let pubic = region == "pubic";
+        let state = match len {
+            x if x < 0.5 => "shaved smooth",
+            x if x < 3.0 => "stubbly",
+            x if x < 12.0 && pubic => "trimmed",
+            x if x < 12.0 => "lightly hairy",
+            _ if pubic => "left natural",
+            _ => "hairy",
         };
-        p.on_body_as(
-            &format!("body:body_hair/{region}"),
-            "",
-            v,
-            spot(part, Some(feature)),
-            looks_weight(self_view),
-        );
+        match groups.iter_mut().find(|(s, _)| *s == state) {
+            Some((_, names)) => names.push((name, plural)),
+            None => groups.push((state, vec![(name, plural)])),
+        }
+    }
+    for (state, names) in groups {
+        let plural = names.len() > 1 || names[0].1;
+        let words: Vec<&str> = names.iter().map(|(n, _)| *n).collect();
+        let list = match words.as_slice() {
+            [a] => a.to_string(),
+            [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+            [] => continue,
+        };
+        out.push(format!(
+            "{} {list} {} {state}",
+            w.poss,
+            if plural { "are" } else { "is" }
+        ));
+    }
+    out
+}
+
+/// What scalp hair looks like when nothing more is known of it.
+fn scalp_words(mm: f32) -> &'static str {
+    match mm {
+        x if x < 2.0 => "a shaved head",
+        x if x < 15.0 => "cropped hair",
+        x if x < 70.0 => "short hair",
+        x if x < 150.0 => "chin-length hair",
+        x if x < 300.0 => "shoulder-length hair",
+        x if x < 550.0 => "long hair",
+        _ => "very long hair",
     }
 }
 
-/// The opening description of a person: who they look like at a glance, from what is in view.
-/// `hair` are the phrases for what shows of hair, eyes and skin.
-fn describe(sim: &Sim, who: Ent, self_view: bool, hair: &[String]) -> Rich {
-    let pr = life::pronouns(sim, who);
+/// The first impression: who they look like at a glance (age, height, build and hair), then what they
+/// have: a beard, skin, and their figure as what they wear shapes it.
+fn impression(sim: &Sim, observer: Ent, who: Ent, w: &Who, look: &Look) -> Rich {
     let age = crate::age(sim, who).unwrap_or(30.0);
-    let stature = stature(sim, who);
-    let mut s = String::new();
-    if self_view {
-        s.push_str(&match life::age_years(sim, who) {
-            Some(y) => format!("You are {y}"),
-            None => "You are".into(),
-        });
-        if let Some((height, build)) = &stature {
-            s.push_str(&format!(", {height} tall"));
-            if let Some(b) = build {
-                s.push_str(&format!(" and {b}"));
-            }
-        }
-        if !hair.is_empty() {
-            s.push_str(&format!(", with {}", list(hair)));
-        }
-        s.push('.');
-        return Rich::text(s);
-    }
-    let noun = life::noun(sim, who);
-    let article = if noun.starts_with(['a', 'e', 'i', 'o', 'u']) {
-        "An"
-    } else {
-        "A"
+    let m = measure::measurements(sim, who);
+    let height = m.as_ref().and_then(|m| height_word(sim, who, m, age));
+    let build = m.as_ref().and_then(|m| build_word(m, age));
+    let with = match &look.hair {
+        Some(h) => Rich::seq([Rich::text(", with "), h.clone()]),
+        None => Rich::default(),
     };
-    s.push_str(&format!("{article} {noun}"));
-    let years = apparent_age(age);
-    if !years.is_empty() {
-        if years.starts_with("about") {
-            s.push_str(&format!(" of {years}"));
-        } else {
-            s.push_str(&format!(" in {} {years}", pr.poss));
+    let mut sentences = Vec::new();
+    if w.you {
+        let mut s = vec![Rich::text("you're ")];
+        if let Some(y) = life::age_years(sim, who) {
+            s.push(Rich::text(format!("{y}, ")));
         }
-    }
-    if let Some((height, build)) = &stature
-        && age >= 2.0
-    {
-        s.push_str(&format!(", {height} tall"));
+        if let Some(m) = &m {
+            s.push(Rich::text(format!(
+                "{:.2} m tall",
+                m.height_mm as f64 / 1000.0
+            )));
+        }
         if let Some(b) = build {
-            s.push_str(&format!(" and {b}"));
+            s.push(Rich::text(format!(" and {b}")));
+        }
+        s.push(with);
+        sentences.push(prose::sentence(s));
+    } else {
+        let noun = life::noun(sim, who);
+        let years = apparent_age(age);
+        let years = if years.is_empty() {
+            String::new()
+        } else if years.starts_with("about") {
+            format!(" of {years}")
+        } else {
+            format!(" in {} {years}", w.poss)
+        };
+        let looks: Vec<&str> = [height, build].into_iter().flatten().collect();
+        let lead = if looks.is_empty() {
+            prose::with_article(&format!("{noun}{years}"))
+        } else if *prose::pick(&[who.0, observer.0, 0x1A], &[true, true, false]) {
+            let adj = looks.join(", ");
+            format!("{} {adj} {noun}{years}", prose::article(&adj))
+        } else {
+            format!(
+                "{}, {}",
+                prose::with_article(&format!("{noun}{years}")),
+                looks.join(" and ")
+            )
+        };
+        sentences.push(prose::sentence([Rich::text(lead), with]));
+    }
+    let mut has: Vec<Rich> = Vec::new();
+    match look.seen.hair_loss {
+        Some(crate::looks::Loss::Hairline(l)) => has.push(Rich::text(l)),
+        Some(l) => sentences.push(prose::sentence([Rich::text(loss_clause(w, l))])),
+        None => {}
+    }
+    has.extend(look.beard.map(Rich::text));
+    has.extend(look.skin.clone());
+    let mut curves: Vec<Rich> = Vec::new();
+    if let Some(m) = &m
+        && life::is_adult(sim, who)
+    {
+        let apparent = if w.you {
+            Shaping::default()
+        } else {
+            shaping(sim, observer, who)
+        };
+        let s = shape(sim, who, m, &apparent);
+        let mut parts: Vec<Rich> = s.parts.iter().map(|p| Rich::text(*p)).collect();
+        if !w.you && apparent.lift >= 0.4 && look.chest_bare {
+            parts.push(Rich::text("a deep cleavage on show"));
+        }
+        if s.curvy {
+            has.push(Rich::text("a curvy figure"));
+            curves = parts;
+        } else {
+            has.extend(parts);
         }
     }
+    if !has.is_empty() {
+        let mut s = vec![Rich::text(format!("{} ", w.has())), Rich::list(has)];
+        if !curves.is_empty() {
+            s.push(Rich::text(", with "));
+            s.push(Rich::list(curves));
+        }
+        sentences.push(prose::sentence(s));
+    }
+    if w.you && life::is_adult(sim, who) {
+        sentences.extend(shaping_sentence(sim, who, &shaping(sim, observer, who)));
+    }
+    prose::paragraph(sentences)
+}
+
+/// What a look at the face shows: eyes, freckles, moles, teeth.
+fn face(w: &Who, look: &Look) -> Rich {
+    let mut sentences = Vec::new();
+    let mut has: Vec<Rich> = Vec::new();
+    if let Some(e) = &look.seen.eyes {
+        has.push(e.clone());
+    }
+    if let Some(f) = look.seen.freckles {
+        has.push(Rich::text(f));
+    }
+    if let Some(m) = look.seen.moles {
+        has.push(Rich::text(m));
+    }
+    if !has.is_empty() {
+        sentences.push(prose::sentence([
+            Rich::text(format!("{} ", w.has())),
+            Rich::list(has),
+        ]));
+    }
+    if !look.seen.teeth.is_empty() {
+        let what: Vec<Rich> = look.seen.teeth.iter().map(|t| Rich::text(*t)).collect();
+        sentences.push(prose::sentence([
+            Rich::text(format!(
+                "when {} {} you notice ",
+                w.subj,
+                prose::agree("smile", w.plural)
+            )),
+            Rich::list(what),
+        ]));
+    }
+    if !look.seen.mouth_felt.is_empty() {
+        sentences.push(prose::sentence([Rich::text(
+            look.seen.mouth_felt.join(", and "),
+        )]));
+    }
+    prose::paragraph(sentences)
+}
+
+/// Marks on the body and how it is kept: tattoos, birthmarks, scars, roots grown out, dandruff, body hair.
+fn marks_and_grooming(sim: &Sim, who: Ent, w: &Who, look: &Look, cover: &Cover) -> Rich {
+    let mut sentences = Vec::new();
+    let marks: Vec<Rich> = look
+        .seen
+        .marks
+        .iter()
+        .chain(look.scars.iter())
+        .map(|(m, site)| Rich::seq([m.clone(), Rich::text(format!(" on {} {site}", w.poss))]))
+        .collect();
+    if !marks.is_empty() {
+        sentences.push(prose::sentence([
+            Rich::text(format!("{} ", w.has())),
+            Rich::list(marks),
+        ]));
+    }
+    if let Some(r) = &look.seen.roots {
+        sentences.push(prose::sentence([
+            Rich::text(format!("{} roots are growing out: ", w.poss)),
+            r.clone(),
+        ]));
+    }
+    if look.seen.hair_patches {
+        sentences.push(prose::sentence([Span::new()
+            .text(format!("there are round bald patches in {} hair", w.poss))
+            .tone(Tone::Warn)
+            .into()]));
+    }
+    if look.seen.dandruff {
+        sentences.push(prose::sentence([Rich::text(if w.you {
+            "your scalp is itchy and flaking".to_string()
+        } else {
+            format!("there are flakes of dandruff in {} hair", w.poss)
+        })]));
+    }
+    let hair = body_hair(sim, who, cover, w.you, w);
     if !hair.is_empty() {
-        s.push_str(&format!(", with {}", list(hair)));
+        sentences.push(prose::sentence([Rich::list(
+            hair.into_iter().map(Rich::text),
+        )]));
     }
-    s.push('.');
-    Rich::text(s)
+    prose::paragraph(sentences)
 }
 
-/// Others take in how someone looks at a glance; one's own looks are known, not noticed.
-fn looks_weight(self_view: bool) -> perceive::Weight {
-    if self_view {
-        perceive::Weight::Detail
+/// What is to be said of someone's looks, gathered once.
+struct Look {
+    seen: crate::looks::Seen,
+    hair: Option<Rich>,
+    beard: Option<&'static str>,
+    skin: Option<Rich>,
+    scars: Vec<(Rich, String)>,
+    chest_bare: bool,
+}
+
+fn scars(sim: &Sim, who: Ent, cover: &Cover, self_view: bool) -> Vec<(Rich, String)> {
+    let now = sim.now();
+    let mut out = Vec::new();
+    let Some(sc) = injury::scars(sim, who) else {
+        return out;
+    };
+    for s in &sc.list {
+        let shown = self_view || cover.visible(&s.part_key, s.feature.as_deref()) > 0.3;
+        if !(shown && (cover.near || self_view || s.length_mm >= 40.0)) {
+            continue;
+        }
+        // Scars are pink and raised for months, then fade pale and flat.
+        let days = crate::days(now - s.at);
+        let size = match s.length_mm {
+            x if x < 15.0 => "small ",
+            x if x > 60.0 => "long ",
+            _ => "",
+        };
+        let age = if days < 180.0 {
+            "pink, raised "
+        } else if days > 730.0 {
+            "pale "
+        } else {
+            ""
+        };
+        out.push((
+            Rich::text(prose::with_article(&format!("{age}{size}scar"))),
+            crate::looks::site_words(&s.part_key, s.feature.as_deref().unwrap_or("")),
+        ));
+    }
+    out
+}
+
+/// Hair loss as a clause about someone: "her hair is thinning on top", "he's balding".
+fn loss_clause(w: &Who, loss: crate::looks::Loss) -> String {
+    use crate::looks::Loss;
+    match loss {
+        Loss::Hairline(l) => format!("{} {l}", w.has()),
+        Loss::Thinning(l) => format!("{} hair is {l}", w.poss),
+        Loss::Bald(l) => format!("{} {l}", w.is_short()),
+    }
+}
+
+/// What `observer` perceives of `seen`'s body; for themselves, also how it feels.
+pub fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
+    if !life::is_person(sim, seen)
+        || !sim.is_alive(seen)
+        || !seen.view(&sim.world).has(bbody::Body::id())
+    {
+        return;
+    }
+    if !in_view(sim, observer, seen) {
+        return;
+    }
+    let self_view = observer == seen;
+    let cover = if self_view {
+        Cover {
+            parts: Vec::new(),
+            near: true,
+        }
     } else {
-        perceive::Weight::Glance
+        cover(sim, observer, seen)
+    };
+    let c = crate::condition(sim, seen).unwrap_or_default();
+    let w = Who::of(sim, observer, seen);
+    let visible = |part: &str, feature: Option<&str>| cover.visible(part, feature);
+    let seen_looks = crate::looks::view(sim, seen, self_view, cover.near, &visible);
+    let hair = seen_looks.hair.clone().or_else(|| {
+        (self_view || cover.visible("head", Some("scalp")) > 0.4)
+            .then(|| Rich::text(scalp_words(basics::hair_length(sim, seen, "scalp"))))
+    });
+    let look = Look {
+        hair,
+        beard: beard(sim, seen, &cover, self_view),
+        skin: seen_looks.skin.clone(),
+        scars: scars(sim, seen, &cover, self_view),
+        chest_bare: cover.visible("torso", Some("chest")) > 0.3,
+        seen: seen_looks,
+    };
+    p.say(impression(sim, observer, seen, &w, &look));
+    p.say_closer(face(&w, &look));
+    p.say_closer(marks_and_grooming(sim, seen, &w, &look, &cover));
+    if look.seen.bad_breath {
+        p.glance("body:breath", "", "bad breath");
     }
+    if self_view {
+        felt(sim, seen, p);
+    }
+    wounds(sim, seen, &cover, self_view, p);
+    condition(sim, seen, &c, &cover, self_view, p);
 }
 
-fn list(items: &[String]) -> String {
-    match items {
-        [] => String::new(),
-        [a] => a.clone(),
-        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+/// People are told apart by how they look: their hair, and how old they look.
+fn features(sim: &Sim, observer: Ent, seen: Ent, out: &mut Vec<perceive::Feature>) {
+    if seen == observer
+        || !life::is_person(sim, seen)
+        || !seen.view(&sim.world).has(bbody::Body::id())
+        || !in_view(sim, observer, seen)
+    {
+        return;
+    }
+    let cover = cover(sim, observer, seen);
+    let visible = |part: &str, feature: Option<&str>| cover.visible(part, feature);
+    let look = crate::looks::view(sim, seen, false, cover.near, &visible);
+    if let Some(hair) = look.hair_words {
+        out.push(perceive::Feature {
+            key: "body:hair".into(),
+            value: hair.clone(),
+            words: format!("with {hair}"),
+            attach: perceive::Attach::Post,
+            rank: 20,
+        });
+    }
+    let age = crate::age(sim, seen).unwrap_or(30.0);
+    let band = match age {
+        a if a < 18.0 => None,
+        a if a < 30.0 => Some("young"),
+        a if a < 50.0 => None,
+        a if a < 70.0 => Some("older"),
+        _ => Some("elderly"),
+    };
+    if let Some(b) = band {
+        out.push(perceive::Feature {
+            key: "body:age".into(),
+            value: b.into(),
+            words: b.into(),
+            attach: perceive::Attach::Pre,
+            rank: 30,
+        });
     }
 }
 
@@ -404,36 +828,6 @@ fn wounds(sim: &Sim, who: Ent, cover: &Cover, self_view: bool, p: &mut Percept) 
                 Span::new().text(value).tone(tone),
                 spot(&w.part_key, w.feature.as_deref()),
             );
-        }
-    }
-    if let Some(sc) = injury::scars(sim, who) {
-        for s in &sc.list {
-            let shown = self_view || cover.visible(&s.part_key, s.feature.as_deref()) > 0.3;
-            if shown && (cover.near || self_view || s.length_mm >= 40.0) {
-                // Scars are pink and raised for months, then fade pale and flat.
-                let days = crate::days(now - s.at);
-                let size = match s.length_mm {
-                    x if x < 15.0 => "small ",
-                    x if x > 60.0 => "long ",
-                    _ => "",
-                };
-                let age = if days < 180.0 {
-                    "pink, raised "
-                } else if days > 730.0 {
-                    "pale "
-                } else {
-                    ""
-                };
-                p.on_body(
-                    "body:scar",
-                    "",
-                    format!(
-                        "a {age}{size}scar on the {}",
-                        crate::looks::site_words(&s.part_key, s.feature.as_deref().unwrap_or(""))
-                    ),
-                    spot(&s.part_key, s.feature.as_deref()),
-                );
-            }
         }
     }
 }
@@ -665,141 +1059,6 @@ fn felt(sim: &Sim, who: Ent, p: &mut Percept) {
     }
 }
 
-/// What `observer` perceives of `seen`'s body; for themselves, also how it feels.
-pub fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
-    if !life::is_person(sim, seen)
-        || !sim.is_alive(seen)
-        || !seen.view(&sim.world).has(bbody::Body::id())
-    {
-        return;
-    }
-    if !in_view(sim, observer, seen) {
-        return;
-    }
-    let self_view = observer == seen;
-    let cover = if self_view {
-        Cover {
-            parts: Vec::new(),
-            near: true,
-        }
-    } else {
-        cover(sim, observer, seen)
-    };
-    let c = crate::condition(sim, seen).unwrap_or_default();
-    if !self_view {
-        let years = apparent_age(crate::age(sim, seen).unwrap_or(30.0));
-        p.detail(
-            "body:age",
-            "",
-            if years.is_empty() {
-                life::noun(sim, seen)
-            } else {
-                years
-            },
-        );
-    }
-    let visible = |part: &str, feature: Option<&str>| cover.visible(part, feature);
-    let mut opening = crate::looks::view(sim, seen, self_view, cover.near, &visible, p);
-    if opening.is_empty() && (self_view || cover.visible("head", Some("scalp")) > 0.4) {
-        opening.push(scalp_words(basics::hair_length(sim, seen, "scalp")).to_string());
-    }
-    if let Some(b) = beard(sim, seen, &cover, self_view, p) {
-        opening.insert(opening.len().min(1), b);
-    }
-    p.say(describe(sim, seen, self_view, &opening));
-    body_hair(sim, seen, &cover, self_view, p);
-    if self_view {
-        felt(sim, seen, p);
-    }
-    wounds(sim, seen, &cover, self_view, p);
-    condition(sim, seen, &c, &cover, self_view, p);
-    p.say(distinguishing(sim, seen, self_view, p));
-}
-
-/// People are told apart by how they look: their hair, and how old they look.
-fn features(sim: &Sim, observer: Ent, seen: Ent, out: &mut Vec<perceive::Feature>) {
-    if seen == observer
-        || !life::is_person(sim, seen)
-        || !seen.view(&sim.world).has(bbody::Body::id())
-        || !in_view(sim, observer, seen)
-    {
-        return;
-    }
-    let cover = cover(sim, observer, seen);
-    let visible = |part: &str, feature: Option<&str>| cover.visible(part, feature);
-    let mut scratch = Percept::default();
-    let opening = crate::looks::view(sim, seen, false, cover.near, &visible, &mut scratch);
-    if scratch.has("body:hair")
-        && let Some(hair) = opening.first()
-    {
-        out.push(perceive::Feature {
-            key: "body:hair".into(),
-            value: hair.clone(),
-            words: format!("with {hair}"),
-            attach: perceive::Attach::Post,
-            rank: 20,
-        });
-    }
-    let age = crate::age(sim, seen).unwrap_or(30.0);
-    let band = match age {
-        a if a < 18.0 => None,
-        a if a < 30.0 => Some("young"),
-        a if a < 50.0 => None,
-        a if a < 70.0 => Some("older"),
-        _ => Some("elderly"),
-    };
-    if let Some(b) = band {
-        out.push(perceive::Feature {
-            key: "body:age".into(),
-            value: b.into(),
-            words: b.into(),
-            attach: perceive::Attach::Pre,
-            rank: 30,
-        });
-    }
-}
-
-/// What marks the body, in a sentence: tattoos, birthmarks, scars, a beauty mark.
-fn distinguishing(sim: &Sim, who: Ent, self_view: bool, p: &Percept) -> Rich {
-    let marks: Vec<String> = p
-        .facts
-        .iter()
-        .filter(|f| {
-            matches!(
-                f.key.as_str(),
-                "body:tattoo" | "body:birthmark" | "body:mole" | "body:scar" | "body:hair_patches"
-            )
-        })
-        .map(|f| f.value.plain())
-        .collect();
-    if marks.is_empty() {
-        return Rich::text("");
-    }
-    let subject = if self_view {
-        "You have".to_string()
-    } else {
-        let pr = life::pronouns(sim, who);
-        let mut s = pr.subj.clone();
-        if let Some(c) = s.get_mut(0..1) {
-            c.make_ascii_uppercase();
-        }
-        format!("{s} {}", if pr.plural { "have" } else { "has" })
-    };
-    Rich::text(format!("{subject} {}.", list(&marks)))
-}
-
-fn scalp_words(mm: f32) -> &'static str {
-    match mm {
-        x if x < 2.0 => "a shaved head",
-        x if x < 15.0 => "cropped hair",
-        x if x < 70.0 => "short hair",
-        x if x < 150.0 => "chin-length hair",
-        x if x < 300.0 => "shoulder-length hair",
-        x if x < 550.0 => "long hair",
-        _ => "very long hair",
-    }
-}
-
 /// What a toilet, a basin or a medicine is for. The more urgent need at a toilet comes first.
 fn offers(sim: &Sim, actor: Ent, thing: Ent, out: &mut Vec<Offer>) {
     let v = thing.view(&sim.world);
@@ -839,6 +1098,7 @@ fn offers(sim: &Sim, actor: Ent, thing: Ent, out: &mut Vec<Offer>) {
 
 pub(crate) fn register(sim: &mut Sim) {
     sim.insert_res(CoverSources::default());
+    sim.insert_res(ShapingSources::default());
     perceive::add_features(sim, features);
     perceive::add_sight(sim, |sim, observer, seen| {
         (observer != seen && !can_perceive(sim, observer)).then_some(false)

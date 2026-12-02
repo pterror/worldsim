@@ -292,7 +292,12 @@ pub fn classes(sim: &Sim, actor: Ent, req: &ActionRequest) -> Vec<String> {
         );
     }
     let mine = crate::household::household_of(sim, actor);
-    let forbidden = if sim.res::<Norms>().consensual.iter().any(|c| c == req.kind()) {
+    let forbidden = if sim
+        .res::<Norms>()
+        .consensual
+        .iter()
+        .any(|c| c == req.kind())
+    {
         Vec::new()
     } else {
         property::req_targets_forbidden(sim, actor, req)

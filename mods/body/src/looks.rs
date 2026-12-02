@@ -15,7 +15,8 @@
 use crate::{basics, getter};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
-use worldsim_base::perceive::{OnBody, Percept, Weight};
+use worldsim_base::perceive::{OnBody, Percept};
+use worldsim_base::prose::with_article;
 use worldsim_base::quantity::Level;
 use worldsim_base::rich::{Color, Pattern, Rich, Span, Tone};
 use worldsim_base::rng::Rng;
@@ -1018,22 +1019,32 @@ fn grey_words(g: f32) -> Option<&'static str> {
     }
 }
 
-fn loss_words(h: &HairLook, stage: f32) -> Option<&'static str> {
+/// Hair loss as one would say it: of the hairline ("a receding hairline"), of hair thinning ("thinning on
+/// top"), or of the person ("balding").
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Loss {
+    Hairline(&'static str),
+    Thinning(&'static str),
+    Bald(&'static str),
+}
+
+/// Loss past what [`hair_phrase`] already says (a bald head with hair at the sides).
+fn loss_words(h: &HairLook, stage: f32) -> Option<Loss> {
     match h.loss {
         LossPattern::Crown => match stage {
             x if x < 1.5 => None,
-            x if x < 2.5 => Some("a slightly receding hairline"),
-            x if x < 3.5 => Some("a receding hairline"),
-            x if x < 4.5 => Some("thinning on top"),
-            x if x < 5.5 => Some("balding"),
-            x if x < 6.5 => Some("bald on top"),
-            _ => Some("bald but for the sides and back"),
+            x if x < 2.5 => Some(Loss::Hairline("a slightly receding hairline")),
+            x if x < 3.5 => Some(Loss::Hairline("a receding hairline")),
+            x if x < 4.5 => Some(Loss::Thinning("thinning on top")),
+            x if x < 5.5 => Some(Loss::Bald("balding")),
+            x if x < 6.5 => Some(Loss::Bald("bald on top")),
+            _ => None,
         },
         LossPattern::Diffuse => match stage {
             x if x < 0.8 => None,
-            x if x < 1.8 => Some("slightly thinning on top"),
-            x if x < 2.6 => Some("thinning on top"),
-            _ => Some("very thin on top"),
+            x if x < 1.8 => Some(Loss::Thinning("slightly thinning on top")),
+            x if x < 2.6 => Some(Loss::Thinning("thinning on top")),
+            _ => Some(Loss::Thinning("very thin on top")),
         },
     }
 }
@@ -1163,13 +1174,15 @@ pub fn hair_phrase(sim: &Sim, who: Ent, l: &Looks) -> String {
         length_words(len),
         h.texture.word()
     ));
-    if let Some(t) = tint {
-        s.push_str(&format!(" with {t}"));
-    }
-    match &cut {
-        Some(c) if len <= c.max_mm => s.push_str(&format!(", a {}", c.label)),
-        Some(c) if len <= c.max_mm * 1.8 => s.push_str(&format!(", a grown-out {}", c.label)),
-        _ => {}
+    let cut = match &cut {
+        Some(c) if len <= c.max_mm => Some(c.label.clone()),
+        Some(c) if len <= c.max_mm * 1.8 => Some(format!("grown-out {}", c.label)),
+        _ => None,
+    };
+    if let Some(c) = &cut {
+        // "in a pixie cut", "cut in a bob": a cut named as a cut is not said to be cut again.
+        let verb = if c.ends_with(" cut") { "" } else { " cut" };
+        s.push_str(&format!("{verb} in {}", with_article(c)));
     }
     if let Some(st) = h.style
         && let Some(style) = get::<HairStyle>(sim, st.style)
@@ -1178,10 +1191,21 @@ pub fn hair_phrase(sim: &Sim, who: Ent, l: &Looks) -> String {
     {
         let hours = (sim.now().0 - st.at.0) as f32 / 3_600_000.0;
         let messy = st.slept || (style.lasts_h > 0.0 && hours > style.lasts_h);
-        s.push_str(&format!(", {}", style.label));
+        s.push_str(&format!(
+            " {}{}",
+            if cut.is_some() { "and " } else { "" },
+            style.label
+        ));
         if messy {
-            s.push_str(", coming loose");
+            s.push_str(if style.label.starts_with("in ") {
+                " that's coming loose"
+            } else {
+                ", coming loose"
+            });
         }
+    }
+    if let Some(t) = tint {
+        s.push_str(&format!(", with {t}"));
     }
     s
 }
@@ -1267,11 +1291,11 @@ pub fn site_words(part: &str, feature: &str) -> String {
     }
 }
 
-/// A mark as it reads now, or `None` once faded away.
-fn mark_words(sim: &Sim, who: Ent, m: &Mark) -> Option<(String, String, Tone)> {
+/// A mark as it reads now, with its article ("a small rose tattoo", "a faint strawberry mark"), or `None`
+/// once faded away.
+fn mark_words(sim: &Sim, who: Ent, m: &Mark) -> Option<Rich> {
     let now = sim.now();
     let age = age_at(sim, who, now);
-    let where_ = site_words(&m.part, &m.feature);
     match m.kind {
         MarkKind::Tattoo => {
             let motif = m.def.and_then(|d| get::<Motif>(sim, d)).unwrap_or_default();
@@ -1283,30 +1307,30 @@ fn mark_words(sim: &Sim, who: Ent, m: &Mark) -> Option<(String, String, Tone)> {
                 x if x < 140.0 => "",
                 _ => "large ",
             };
-            let mut words = format!("{size}{} tattoo", motif.label);
-            if m.colorful {
-                words = format!("{size}colorful {} tattoo", motif.label);
-            }
-            if m.skill < 0.45 {
-                words = format!("wobbly homemade {words}");
-            }
-            if m.done < 1.0 {
-                words = format!("unfinished {words}, only partly inked");
-            }
-            let (state, tone) = if days < 3.0 {
-                ("fresh and raw, ", Tone::Warn)
-            } else if days < 28.0 {
-                ("healing, ", Tone::Dim)
-            } else if years > (if m.colorful { 12.0 } else { 20.0 }) {
-                ("faded ", Tone::Dim)
+            let colorful = if m.colorful { "colorful " } else { "" };
+            let homemade = if m.skill < 0.45 {
+                "wobbly homemade "
             } else {
-                ("", Tone::Accent)
+                ""
             };
-            Some((
-                with_article(&format!("{state}{words} on the {where_}")),
-                motif.icon,
-                tone,
-            ))
+            let (state, tone) = if days < 3.0 {
+                ("fresh ", Some(Tone::Warn))
+            } else if days < 28.0 {
+                ("healing ", None)
+            } else if years > (if m.colorful { 12.0 } else { 20.0 }) {
+                ("faded ", None)
+            } else {
+                ("", None)
+            };
+            let mut words = format!("{size}{state}{homemade}{colorful}{} tattoo", motif.label);
+            if m.done < 1.0 {
+                words = format!("unfinished {words}, only partly inked,");
+            }
+            let words = with_article(&words);
+            Some(match tone {
+                Some(t) => Span::new().text(words).tone(t).into(),
+                None => Rich::text(words),
+            })
         }
         MarkKind::Birthmark => {
             let kind = m
@@ -1331,249 +1355,178 @@ fn mark_words(sim: &Sim, who: Ent, m: &Mark) -> Option<(String, String, Tone)> {
                 _ => 1.0,
             };
             let size = m.size_mm * grown;
+            let sized = kind.label.contains("small") || kind.label.contains("large");
             let adj = match (size, faded) {
                 (_, f) if f < 0.4 => "faint ",
-                (s, _) if s < 15.0 => "small ",
-                (s, _) if s > 50.0 => "large ",
+                (s, _) if s < 15.0 && !sized => "small ",
+                (s, _) if s > 50.0 && !sized => "large ",
                 _ => "",
             };
-            Some((
-                with_article(&format!("{adj}{} on the {where_}", kind.label)),
-                "mdi:circle-medium".into(),
-                Tone::Dim,
-            ))
+            let lead = with_article(&format!("{adj}{}", kind.label));
+            Some(colored(&lead, &kind.label, &kind.color))
         }
         MarkKind::Mole => {
             if m.at > now {
                 return None;
             }
-            let what = if m.part == "head" && m.feature == "face" {
+            Some(Rich::text(if m.part == "head" && m.feature == "face" {
                 "a beauty mark"
             } else {
                 "a mole"
-            };
-            Some((
-                format!("{what} on the {where_}"),
-                "mdi:circle-small".into(),
-                Tone::Dim,
-            ))
+            }))
         }
     }
 }
 
-fn spot(part: &str, feature: &str) -> OnBody {
-    OnBody {
-        part: part.to_string(),
-        feature: feature.to_string(),
-        layer: 0,
-    }
+/// What an observer sees of someone's looks: each as words to write into a description, or nothing when
+/// it is not in view.
+#[derive(Clone, Debug, Default)]
+pub struct Seen {
+    /// The hair on their head, its colour in its colour: "shoulder-length wavy auburn hair in a ponytail".
+    pub hair: Option<Rich>,
+    /// The same words, plain, for telling people apart.
+    pub hair_words: Option<String>,
+    pub hair_loss: Option<Loss>,
+    /// Dye grown out from the roots: "2 cm of brown".
+    pub roots: Option<Rich>,
+    pub hair_patches: bool,
+    pub dandruff: bool,
+    pub eyes: Option<Rich>,
+    /// "fair skin", the tone in its colour.
+    pub skin: Option<Rich>,
+    pub freckles: Option<&'static str>,
+    pub moles: Option<&'static str>,
+    /// Tattoos, birthmarks and beauty marks in view, each with where it is (`site_words`).
+    pub marks: Vec<(Rich, String)>,
+    /// What one notices of someone else's teeth when they talk or smile.
+    pub teeth: Vec<&'static str>,
+    /// What one feels of one's own mouth.
+    pub mouth_felt: Vec<&'static str>,
+    pub bad_breath: bool,
 }
 
 /// How the observer sees `seen`'s look, past what covers them (`visible(part, feature)` is how much is in
-/// view, `near` whether close enough for small things). Adds facts where they are on the body, and returns
-/// the phrases the description opens with (hair, eyes, skin).
+/// view, `near` whether close enough for small things).
 pub fn view(
     sim: &Sim,
     seen: Ent,
     self_view: bool,
     near: bool,
     visible: &dyn Fn(&str, Option<&str>) -> f32,
-    p: &mut Percept,
-) -> Vec<String> {
+) -> Seen {
+    let mut out = Seen::default();
     let Some(l) = looks(sim, seen) else {
-        return Vec::new();
+        return out;
     };
     let now = sim.now();
     let age = age_at(sim, seen, now);
-    let mut opening = Vec::new();
     let shows =
         |part: &str, feature: Option<&str>, need: f32| self_view || visible(part, feature) > need;
-    // Others take in how someone looks at a glance; one's own looks are known, not noticed.
-    let looks_weight = if self_view {
-        Weight::Detail
-    } else {
-        Weight::Glance
-    };
+    let close = near || self_view;
 
     // Hair: what shows of it with a hat or hood on is the hair below it.
     if shows("head", Some("scalp"), 0.4) || basics::hair_length(sim, seen, "scalp") > 150.0 {
         let words = hair_phrase(sim, seen, &l);
         let roots = dyed_lengths(sim, seen, &l.hair)
             .map(|(roots, _)| roots)
-            .filter(|roots| *roots >= 6.0 && (near || self_view || *roots >= 20.0));
+            .filter(|roots| *roots >= 6.0 && (close || *roots >= 20.0));
         let HairColor {
             words: color,
             color: shade,
             ..
         } = color_now(sim, seen, &l.hair, age, roots.is_some());
-        let mut value = vec![colored(&words, &color, shade)];
+        out.hair = Some(colored(&words, &color, shade));
+        out.hair_words = Some(words);
         if let Some(roots) = roots {
             let natural = get::<HairShade>(sim, l.hair.natural).unwrap_or_default();
             let grey = grey_fraction(age, l.hair.grey_onset, l.hair.grey_rate);
-            let (root_color, _) = roots_shade(&natural, grey);
+            let (root_word, root_color) = roots_shade(&natural, grey);
             let cm = (roots / 10.0).round().max(1.0);
-            value.push(Rich::text(", with "));
-            value.push(
-                Span::new()
-                    .text(format!("{cm:.0} cm of {root_color} roots"))
-                    .tone(Tone::Dim)
-                    .into(),
-            );
+            out.roots = Some(Rich::seq([
+                Rich::text(format!("{cm:.0} cm of ")),
+                colored(&root_word, &root_word, root_color),
+            ]));
         }
-        let stage = loss_stage(&l.hair, age);
-        if let Some(w) = loss_words(&l.hair, stage) {
-            value.push(Rich::text(format!("; {w}")));
-        }
-        p.on_body_as(
-            "body:hair",
-            "",
-            Rich::seq(value),
-            spot("head", "scalp"),
-            looks_weight,
-        );
-        opening.push(words);
+        out.hair_loss = loss_words(&l.hair, loss_stage(&l.hair, age));
     }
-    if l.hair
+    out.hair_patches = l
+        .hair
         .patches
         .iter()
         .any(|e| now >= e.from && now < e.until)
-        && shows("head", Some("scalp"), 0.4)
-    {
-        p.on_body(
-            "body:hair_patches",
-            "",
-            Span::new()
-                .text("round bald patches in the hair")
-                .tone(Tone::Warn),
-            spot("head", "scalp"),
-        );
-    }
+        && shows("head", Some("scalp"), 0.4);
     let hours_unwashed = (now.0 - l.scalp.washed_at.0) as f32 / 3_600_000.0;
     let flakes = l.scalp.flaking * (hours_unwashed / 72.0).clamp(0.0, 1.5);
-    if flakes > 0.25 && (near || self_view) && shows("head", Some("scalp"), 0.4) {
-        p.on_body(
-            "body:dandruff",
-            "",
-            if self_view {
-                "your scalp is itchy and flaking"
-            } else {
-                "dandruff"
-            },
-            spot("head", "scalp"),
-        );
-    }
+    out.dandruff = flakes > 0.25 && close && shows("head", Some("scalp"), 0.4);
 
     let face = shows("head", Some("face"), 0.3);
-    if face && (near || self_view) {
-        let (rich, words) = eyes_rich(sim, seen, &l);
-        p.on_body_as("body:eyes", "", rich, spot("head", "eyes"), looks_weight);
-        opening.push(words);
+    if face && close {
+        out.eyes = Some(eyes_rich(sim, seen, &l).0);
     }
     let tone = get::<SkinTone>(sim, l.skin).unwrap_or_default();
-    let freckles = freckle_words(sim, seen, &l).filter(|_| face && (near || self_view));
-    let skin_words = match freckles {
-        Some(f) => format!("{} skin with {f}", tone.label),
-        None => format!("{} skin", tone.label),
-    };
-    p.detail(
-        "body:skin",
-        "skin",
-        colored(&skin_words, &tone.label, &tone.color),
-    );
-    opening.push(skin_words);
-    if let Some(f) = freckles {
-        p.on_body_as("body:freckles", "", f, spot("head", "face"), looks_weight);
-    }
-    if age >= 6.0 && (near || self_view) {
+    let skin_words = format!("{} skin", tone.label);
+    out.skin = Some(colored(&skin_words, &tone.label, &tone.color));
+    out.freckles = freckle_words(sim, seen, &l).filter(|_| face && close);
+    if age >= 6.0 && close {
         let n = l.moles * (age / 30.0).clamp(0.0, 1.0) * if age > 65.0 { 0.8 } else { 1.0 };
-        let words = match n {
+        out.moles = match n {
             x if x < 1.0 => None,
             x if x < 4.0 => Some("a few moles"),
             x if x < 10.0 => Some("a scattering of moles"),
-            _ => Some("many moles"),
+            _ => Some("lots of moles"),
         };
-        if let Some(w) = words {
-            p.detail("body:moles", "", w);
-        }
     }
 
     for m in &l.marks {
         let small = m.size_mm < 25.0;
-        if !shows(&m.part, Some(&m.feature), 0.3) || (small && !near && !self_view) {
+        if !shows(&m.part, Some(&m.feature), 0.3) || (small && !close) {
             continue;
         }
-        let Some((words, icon, tone)) = mark_words(sim, seen, m) else {
-            continue;
-        };
-        let key = match m.kind {
-            MarkKind::Tattoo => "body:tattoo",
-            MarkKind::Birthmark => "body:birthmark",
-            MarkKind::Mole => "body:mole",
-        };
-        let mut s = Span::new().text(words).tone(tone);
-        if !icon.is_empty() {
-            s = s.icon(icon);
+        if let Some(words) = mark_words(sim, seen, m) {
+            out.marks.push((words, site_words(&m.part, &m.feature)));
         }
-        p.on_body_as(key, "", s, spot(&m.part, &m.feature), looks_weight);
     }
 
     // Teeth and gums show when someone talks or smiles; their own they feel.
     let gums = gums_now(&l.mouth, now);
     if self_view {
-        let mut said = Vec::new();
         if gums > 0.55 {
-            said.push("your gums are sore and bleed when you brush");
+            out.mouth_felt
+                .push("your gums are sore and bleed when you brush");
         } else if gums > 0.3 {
-            said.push("your gums bleed a little when you brush");
+            out.mouth_felt
+                .push("your gums bleed a little when you brush");
         }
         if l.mouth.decayed > 0 {
-            said.push(if l.mouth.decayed > 1 {
-                "a few of your teeth have holes"
+            out.mouth_felt.push(if l.mouth.decayed > 1 {
+                "a few of your teeth have holes in them"
             } else {
                 "one of your teeth has a hole in it"
             });
         }
         if l.mouth.plaque.at(now) > 0.6 {
-            said.push("your teeth feel furry");
-        }
-        if !said.is_empty() {
-            p.on_body(
-                "body:mouth",
-                "",
-                Span::new().text(said.join("; ")).tone(if gums > 0.55 {
-                    Tone::Warn
-                } else {
-                    Tone::Dim
-                }),
-                spot("head", "mouth"),
-            );
+            out.mouth_felt.push("your teeth feel furry");
         }
     } else if near && face && age >= 3.0 {
-        let mut said = Vec::new();
         if l.mouth.missing > 0 {
-            said.push(if l.mouth.missing > 2 {
+            out.teeth.push(if l.mouth.missing > 2 {
                 "several missing teeth"
             } else {
                 "a missing tooth"
             });
         }
         if l.mouth.stain + l.mouth.tartar * 0.5 > 0.55 {
-            said.push("stained teeth");
+            out.teeth.push("stained teeth");
         }
         if gums > 0.6 {
-            said.push("red, puffy gums");
+            out.teeth.push("red, puffy gums");
         }
         if l.mouth.decayed > 2 {
-            said.push("decaying teeth");
+            out.teeth.push("decaying teeth");
         }
-        if !said.is_empty() {
-            p.on_body("body:mouth", "", said.join(", "), spot("head", "mouth"));
-        }
-        if l.mouth.plaque.at(now) > 0.7 || gums > 0.65 {
-            p.glance("body:breath", "", "bad breath");
-        }
+        out.bad_breath = l.mouth.plaque.at(now) > 0.7 || gums > 0.65;
     }
-    opening
+    out
 }
 
 /// What a hair accessory or the like is to the person whose hair it is in: where it sits.
@@ -1643,7 +1596,10 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         named.extend(catalog::<Motif>(sim).into_iter().map(|(e, v)| (e, v.label)));
         for (e, label) in named {
             if !e.view(&sim.world).has(life::Name::id()) {
-                e.view(&sim.world).set(life::Name { text: label });
+                e.view(&sim.world).set(life::Name {
+                    text: label,
+                    plural: false,
+                });
             }
         }
         Ok(())
@@ -1677,14 +1633,4 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         }
     });
     Ok(())
-}
-
-/// "a" or "an" before a phrase, by how it starts.
-fn with_article(phrase: &str) -> String {
-    let article = if phrase.starts_with(['a', 'e', 'i', 'o', 'u']) {
-        "an"
-    } else {
-        "a"
-    };
-    format!("{article} {phrase}")
 }

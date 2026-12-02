@@ -10,6 +10,7 @@
 //!   garment on a different body (a pregnant one) lands at different landmarks;
 //! - [`Legs`], [`Sleeves`], [`Shoulders`], [`Cups`], [`Closure`], [`Openings`], [`LegTube`], [`Covers`],
 //!   [`Hood`] for the rest;
+//! - [`Shapes`]: what it does to the figure one sees (padding, push-up, shapewear);
 //! - its fabric is the material it is `base:MadeOf`, carrying [`Fabric`].
 //!
 //! An instance carries its size relative to the kind ([`Sized`]), its colour ([`Look`]), its condition
@@ -343,6 +344,21 @@ pub struct Sleeves {
     pub cuff: f32,
     #[serde(default)]
     pub cuff_band: Option<Stretch>,
+}
+
+/// How a garment changes the shape it is worn over as anyone sees it, the wearer in a mirror included: padding
+/// or a push-up bra adds to the bust, a minimiser takes from it, shapewear pulls the waist in.
+#[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+pub struct Shapes {
+    /// Cup sizes the bust looks bigger (negative: smaller).
+    #[serde(default)]
+    pub bust_cups: f32,
+    /// How far it lifts the breasts and pushes them together, 0 to 1.
+    #[serde(default)]
+    pub lift: f32,
+    /// How much smaller round the waist it makes one look, mm.
+    #[serde(default)]
+    pub waist_mm: f32,
 }
 
 /// Cups over the breasts.
