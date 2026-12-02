@@ -160,21 +160,25 @@ fn own_mood(sim: &Sim, who: Ent, p: &mut Percept) {
     if w.feeling_level >= 0.35
         && let Some(f) = w.feeling.as_deref()
     {
-        let (text, tone) = match f {
-            "joy" => ("happy", Tone::Good),
-            "sadness" => ("sad", Tone::Warn),
-            "anger" => ("angry", Tone::Bad),
-            "fear" => ("frightened", Tone::Bad),
-            "disgust" => ("disgusted", Tone::Warn),
-            "shame" => ("embarrassed", Tone::Warn),
-            "affection" => ("warm towards someone", Tone::Good),
-            _ => ("", Tone::Dim),
+        let (text, icon, tone) = match f {
+            "joy" => ("happy", "mdi:emoticon-happy", Tone::Good),
+            "sadness" => ("sad", "mdi:emoticon-sad", Tone::Warn),
+            "anger" => ("angry", "mdi:emoticon-angry", Tone::Bad),
+            "fear" => ("frightened", "mdi:emoticon-frown", Tone::Bad),
+            "disgust" => ("disgusted", "mdi:emoticon-sick", Tone::Warn),
+            "shame" => ("embarrassed", "mdi:emoticon-confused", Tone::Warn),
+            "affection" => ("warm towards someone", "mdi:heart-outline", Tone::Good),
+            _ => ("", "", Tone::Dim),
         };
         if !text.is_empty() {
             p.glance(
                 "mind:feeling",
                 "",
-                Span::new().text(text).tone(tone).gauge(w.feeling_level),
+                Span::new()
+                    .icon(icon)
+                    .text(text)
+                    .tone(tone)
+                    .gauge(w.feeling_level),
             );
             return;
         }
@@ -183,9 +187,19 @@ fn own_mood(sim: &Sim, who: Ent, p: &mut Percept) {
         m if m > 0.45 => p.glance(
             "mind:mood",
             "",
-            Span::new().text("in good spirits").tone(Tone::Good),
+            Span::new()
+                .icon("mdi:emoticon-happy-outline")
+                .text("in good spirits")
+                .tone(Tone::Good),
         ),
-        m if m < -0.45 => p.glance("mind:mood", "", Span::new().text("low").tone(Tone::Warn)),
+        m if m < -0.45 => p.glance(
+            "mind:mood",
+            "",
+            Span::new()
+                .icon("mdi:emoticon-sad-outline")
+                .text("low")
+                .tone(Tone::Warn),
+        ),
         _ => {}
     }
 }

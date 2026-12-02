@@ -44,22 +44,37 @@ components."base:TagDef" = { label = "jewelry", icon = "mdi:diamond-stone", colo
 [[def]]
 id = "presentation"
 [def.components."clothing:Presentation"]
+# What people sort clothes into when they get dressed or put them away, in the order they would name an
+# outfit: what shows first, underwear last.
+groups = [
+  { key = "outer", label = "Outerwear", icon = "tabler:jacket" },
+  { key = "dress", label = "Dresses", icon = "ph:dress-fill" },
+  { key = "top", label = "Tops", icon = "mdi:tshirt-crew" },
+  { key = "bottom", label = "Bottoms", icon = "ph:pants-fill" },
+  { key = "legwear", label = "Socks & tights", icon = "ph:sock-fill" },
+  { key = "footwear", label = "Shoes", icon = "mdi:shoe-sneaker" },
+  { key = "accessory", label = "Hats, gloves & scarves", icon = "mdi:glove" },
+  { key = "nightwear", label = "Nightwear", icon = "game-icons:robe" },
+  { key = "underwear", label = "Underwear", icon = "mdi:underwear-outline" },
+  { key = "jewelry", label = "Jewelry", icon = "mdi:diamond-stone" },
+]
+jewelry_group = "jewelry"
 roles = [
-  { role = "bra", icon = "mdi:lingerie", tag = "tag/underwear" },
-  { role = "underpants", icon = "mdi:underwear-outline", tag = "tag/underwear" },
-  { role = "undershirt", icon = "game-icons:tank-top", tag = "tag/underwear" },
-  { role = "top", icon = "mdi:tshirt-crew", tag = "tag/top" },
-  { role = "bottom", icon = "ph:pants-fill", tag = "tag/bottom" },
-  { role = "dress", icon = "ph:dress-fill", tag = "tag/dress" },
-  { role = "body", icon = "game-icons:sleeveless-top", tag = "tag/top" },
-  { role = "outer", icon = "tabler:jacket", tag = "tag/outerwear" },
-  { role = "sleepwear", icon = "game-icons:robe", tag = "tag/nightwear" },
-  { role = "legwear", icon = "ph:sock-fill", tag = "tag/legwear" },
-  { role = "footwear", icon = "mdi:shoe-sneaker", tag = "tag/footwear" },
-  { role = "headwear", icon = "ph:baseball-cap-fill", tag = "tag/accessory" },
-  { role = "handwear", icon = "mdi:glove", tag = "tag/accessory" },
-  { role = "neckwear", icon = "mdi:tie", tag = "tag/accessory" },
-  { role = "nappy", icon = "tabler:diaper", tag = "tag/underwear" },
+  { role = "bra", icon = "mdi:lingerie", tag = "tag/underwear", group = "underwear" },
+  { role = "underpants", icon = "mdi:underwear-outline", tag = "tag/underwear", group = "underwear" },
+  { role = "undershirt", icon = "game-icons:tank-top", tag = "tag/underwear", group = "underwear" },
+  { role = "top", icon = "mdi:tshirt-crew", tag = "tag/top", group = "top" },
+  { role = "bottom", icon = "ph:pants-fill", tag = "tag/bottom", group = "bottom" },
+  { role = "dress", icon = "ph:dress-fill", tag = "tag/dress", group = "dress" },
+  { role = "body", icon = "game-icons:sleeveless-top", tag = "tag/top", group = "top" },
+  { role = "outer", icon = "tabler:jacket", tag = "tag/outerwear", group = "outer" },
+  { role = "sleepwear", icon = "game-icons:robe", tag = "tag/nightwear", group = "nightwear" },
+  { role = "legwear", icon = "ph:sock-fill", tag = "tag/legwear", group = "legwear" },
+  { role = "footwear", icon = "mdi:shoe-sneaker", tag = "tag/footwear", group = "footwear" },
+  { role = "headwear", icon = "ph:baseball-cap-fill", tag = "tag/accessory", group = "accessory" },
+  { role = "handwear", icon = "mdi:glove", tag = "tag/accessory", group = "accessory" },
+  { role = "neckwear", icon = "mdi:tie", tag = "tag/accessory", group = "accessory" },
+  { role = "nappy", icon = "tabler:diaper", tag = "tag/underwear", group = "underwear" },
 ]
 jewelry = [
   { kind = "stud", icon = "game-icons:pearl-earring" },

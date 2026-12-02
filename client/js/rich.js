@@ -22,9 +22,12 @@ export function plain(r) {
 }
 
 function span(s) {
-  const inner = `${s.gauge !== undefined && s.gauge !== null ? meter(s.gauge, s.tone) : ''}${s.icon ? icon(s.icon) : ''}${
-    s.text ? esc(s.text) : ''
-  }${(s.of || []).map(rich).join('')}`;
+  // A colour with an icon is the thing's colour (a garment, a hair shade): the icon wears it, and the words
+  // stay readable.
+  const iconColor = s.icon && !s.tag ? s.color || '' : '';
+  const inner = `${s.icon ? icon(s.icon, iconColor) : ''}${s.text ? esc(s.text) : ''}${(s.of || []).map(rich).join('')}${
+    s.gauge !== undefined && s.gauge !== null ? meter(s.gauge, s.tone) : ''
+  }`;
   const cls = ['rt'];
   if (s.tone) cls.push(`tone-${s.tone}`);
   if (s.strong) cls.push('strong');
@@ -32,7 +35,7 @@ function span(s) {
   if (s.tag) cls.push('tag');
   if (s.glow) cls.push('glow');
   const style = [];
-  if (s.color) style.push(s.tag ? `--tag:${s.color}` : `color:${s.color}`);
+  if (s.color && !iconColor) style.push(s.tag ? `--tag:${s.color}` : `color:${s.color}`);
   if (s.glow) style.push(`--glow:${s.glow}`);
   const st = style.length ? ` style="${esc(style.join(';'))}"` : '';
   const tip = s.tip ? ` data-tip="${esc(rich(s.tip))}"` : '';

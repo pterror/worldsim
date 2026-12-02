@@ -37,6 +37,26 @@ fn whose(sim: &Sim, observer: Ent, owner: Ent) -> Option<Rich> {
 
 fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     let v = seen.view(&sim.world);
+    if let Some(job) = v.try_cloned::<&jobs::Position>() {
+        p.name = Rich::text(job.title);
+        p.icon = "mdi:briefcase".into();
+        if sim.is_alive(job.workplace) {
+            p.glance(
+                "society:workplace",
+                "",
+                Rich::seq([
+                    Rich::text("at "),
+                    Rich::ent(job.workplace, life::display_name(sim, job.workplace)),
+                ]),
+            );
+        }
+        p.detail(
+            "society:wage",
+            "pay",
+            format!("{} an hour", price_words(job.wage_cents_per_hour)),
+        );
+        return;
+    }
     if v.has(space::Place::id()) {
         if let Some(d) = property::dwelling_of(sim, seen) {
             if household::home_of(sim, observer) == Some(d) {

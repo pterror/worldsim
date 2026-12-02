@@ -194,7 +194,13 @@ fn beard(sim: &Sim, who: Ent, cover: &Cover, self_view: bool, p: &mut Percept) -
         return None;
     }
     let words = beard_words(face);
-    p.on_body("body:beard", "", words, spot("head", Some("face")));
+    p.on_body_as(
+        "body:beard",
+        "",
+        words,
+        spot("head", Some("face")),
+        looks_weight(self_view),
+    );
     Some(words.to_string())
 }
 
@@ -246,11 +252,12 @@ fn body_hair(sim: &Sim, who: Ent, cover: &Cover, self_view: bool, p: &mut Percep
             };
             format!("{name}: {state}")
         };
-        p.on_body(
+        p.on_body_as(
             &format!("body:body_hair/{region}"),
             "",
             v,
             spot(part, Some(feature)),
+            looks_weight(self_view),
         );
     }
 }
@@ -307,6 +314,15 @@ fn describe(sim: &Sim, who: Ent, self_view: bool, hair: &[String]) -> Rich {
     }
     s.push('.');
     Rich::text(s)
+}
+
+/// Others take in how someone looks at a glance; one's own looks are known, not noticed.
+fn looks_weight(self_view: bool) -> perceive::Weight {
+    if self_view {
+        perceive::Weight::Detail
+    } else {
+        perceive::Weight::Glance
+    }
 }
 
 fn list(items: &[String]) -> String {
@@ -453,34 +469,31 @@ fn condition(sim: &Sim, who: Ent, c: &Condition, cover: &Cover, self_view: bool,
         if c.in_labor {
             p.glance("body:state", "", bad("in labor"));
         }
+        let pain = Span::new().icon("mdi:lightning-bolt").gauge(c.pain);
         if c.pain > 0.75 {
             p.glance(
                 "body:pain",
                 "",
-                Span::new()
-                    .text(if self_view {
-                        "in agony"
-                    } else {
-                        "doubled over in pain"
-                    })
-                    .tone(Tone::Bad)
-                    .gauge(c.pain),
+                pain.text(if self_view {
+                    "in agony"
+                } else {
+                    "doubled over in pain"
+                })
+                .tone(Tone::Bad),
             );
         } else if c.pain > 0.45 {
             p.glance(
                 "body:pain",
                 "",
-                Span::new()
-                    .text(if self_view {
-                        "in pain"
-                    } else {
-                        "wincing in pain"
-                    })
-                    .tone(Tone::Warn)
-                    .gauge(c.pain),
+                pain.text(if self_view {
+                    "in pain"
+                } else {
+                    "wincing in pain"
+                })
+                .tone(Tone::Warn),
             );
         } else if self_view && c.pain > 0.15 {
-            p.glance("body:pain", "", Span::new().text("aching").gauge(c.pain));
+            p.glance("body:pain", "", pain.text("aching"));
         }
         if c.mobility < 0.12 {
             p.glance("body:moving", "", bad("cannot walk"));
@@ -629,14 +642,11 @@ fn felt(sim: &Sim, who: Ent, p: &mut Percept) {
                 "you badly need to poop",
             ),
         ] {
+            let need = Span::new().icon("mdi:toilet").gauge(frac);
             if frac >= 0.75 {
-                p.glance(
-                    key,
-                    "",
-                    Span::new().text(strong).tone(Tone::Bad).gauge(frac),
-                );
+                p.glance(key, "", need.text(strong).tone(Tone::Bad));
             } else if frac >= 0.45 {
-                p.glance(key, "", Span::new().text(mild).tone(Tone::Warn).gauge(frac));
+                p.glance(key, "", need.text(mild).tone(Tone::Warn));
             }
         }
     }
@@ -649,6 +659,7 @@ fn felt(sim: &Sim, who: Ent, p: &mut Percept) {
                 "body:arousal",
                 "",
                 Span::new()
+                    .icon("mdi:heart")
                     .text(if a >= 0.7 { "very aroused" } else { "aroused" })
                     .gauge(a),
             );

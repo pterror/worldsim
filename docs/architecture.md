@@ -223,7 +223,7 @@ Areas meet through these, not through each other.
 | `builtin` | `base:wait`, `base:go`, `base:take`, `base:drop`, `base:put`, `base:speak` (the carrier of an utterance; the acts are defined by the mod that reads speech, with `base:SpeechAct`); signals `Moved`, `Uttered` |
 | `form` | `Form`: the shape of an action's requests (target slots, refs slots in order, params), for clients composing them; a slot's `role` is the word joining it to the verb ("to", "for"; empty for what the verb acts on) and `hint` what fits; `implicit` params are inferred by the action (`ActionDef::infer`) and never asked; `base:Form` on a def extends the form of an action that takes that def; `Choices` sources for `pick` params; a slot marked `actor` may be filled by the actor themselves (cooking for oneself), whom referents leave out |
 | `refer` | Referents: what an agent can name in a request (here, carried, nearby, inside containers as far as they know what is in them; mods add what it knows) |
-| `perceive` | The knowledge layer: `Percept`s, what an agent perceives and knows of something (how they name it, its look, prose, facts at a glance or in detail, where on a body it sits, how much of what is inside it they know and what they know is inside it, `inside`), from views and access sources registered by the mods that own the state |
+| `perceive` | The knowledge layer: `Percept`s, what an agent perceives and knows of something (how they name it, its look, prose, facts at a glance or in detail, where on a body it sits, what it is among its neighbours (`group`), how much of what is inside it they know and what they know is inside it, `inside`), from views and access sources registered by the mods that own the state |
 | `rich` | Rich text as data: strings, sequences and spans carrying references, icons, colours, tones, emphasis, glow, tooltips, felt magnitudes and the look of tags. No markup to parse |
 | `present` | Presentation data: `Look` (icon, colour, tags, prose) on kinds and things, `TagDef`s, `Verb`s (how an action or speech act reads, and its icon), `Reason`s (what a refusal code means to the person refused), and phrasers that word requests |
 | `interact` | Offers: what an actor might do with a thing, weighted, the obvious thing first (its primary interaction) |
@@ -314,9 +314,13 @@ Areas meet through these, not through each other.
   names it: social names a person by the name the observer knows them by, or as a stranger looks, "a woman"),
   `p.icon`, `p.color`, `p.tags`, `p.say(paragraph)` (prose), facts (`p.glance(key, label, value)` for what one
   takes in at once, `p.detail(…)` for what one sees on looking closer, `p.on_body(…, OnBody)` for a mark or
-  sensation in one place on the body) and `p.on_body` (where a worn thing sits: part, feature, layer). Facts have
-  a namespaced `key` (`"needs:hunger"`) that anything matches on; labels and values are rich text for people. A
-  view says nothing when there is nothing to say. Who perceives themselves gets how they feel: needs (hungry,
+  sensation in one place on the body; `p.on_body_as` gives it a weight) and `p.on_body` (where a worn thing sits:
+  part, feature, layer), and `p.group` (what the thing is among its neighbours, for listing things the way people
+  sort them: clothing puts garments and jewelry in the groups of `clothing:Presentation`, outerwear first and
+  underwear last). Facts have a namespaced `key` (`"needs:hunger"`) that anything matches on; labels and values
+  are rich text for people. A glance fact is what one notices without looking: a cupboard standing open, food
+  gone off, how one feels; how one looks is a glance for others and a detail for oneself. A view says nothing
+  when there is nothing to say. Who perceives themselves gets how they feel: needs (hungry,
   tired), body (needing to pee, pain, arousal for adults, a prose description from what is actually there),
   clothing (warm or cold, what is uncomfortable), mind (mood, and their generated past as they would recount it,
   `mind:past`, from `worldsim_mind::recount`). For others: body (age as it looks, build, hair,
@@ -324,7 +328,7 @@ Areas meet through these, not through each other.
   `body::appear::add_cover` sources leave each part in view), mind (recognition, feelings), social (bond,
   closeness, whom they are talking with). For things: base (look, weight as an estimate, the places a place is
   part of), clothing (colour, role icon and tag, state, fabric), food (amount, condition, temperature, category
-  icon and tag), society (a price, whose a place is, whether a shop is open). **Access:** `perceive::add_access(sim,
+  icon and tag), society (a price, whose a place is, whether a shop is open, a job by its title and where it is). **Access:** `perceive::add_access(sim,
   |sim, observer, container| -> Option<Access>)` says how much of what is inside something an observer knows
   (`Hidden`, `Known`, `Seen`; the most any source grants wins). Base: the place one is in and oneself are seen;
   other people are hidden; a container is seen by whoever is where it is while it and everything around it is
@@ -502,7 +506,7 @@ pushes it caused.
 | `{"type":"control","entity":e}` | `controlling`. The agent becomes externally driven and is watched. Released on `release` or disconnect, when the simulation takes it back |
 | `{"type":"options"}` | `options`: proposed requests for the controlled agent (suggestions only) |
 | `{"type":"referents"}` | `referents`: `[{"source", "labels", "entity"}]`, what the controlled agent can refer to, in `get` form; `source` is the first of `labels`, every source's label for it (base: where it is; other mods: what it is to the agent, such as `clothing:worn`) |
-| `{"type":"perceive","entities":[…]}` | `perceived`: a `Percept` for each: `{"id","name","icon"?,"color"?,"tags"?,"prose"?,"facts"?:[{"key","label"?,"value","weight","on_body"?}],"access","inside"?,"on_body"?}`, what the controlled agent perceives and knows of it, in rich text (empty fields are left out) |
+| `{"type":"perceive","entities":[…]}` | `perceived`: a `Percept` for each: `{"id","name","icon"?,"color"?,"tags"?,"prose"?,"facts"?:[{"key","label"?,"value","weight","on_body"?}],"access","inside"?,"on_body"?,"group"?:{"key","label","icon"?,"order"}}`, what the controlled agent perceives and knows of it, in rich text (empty fields are left out) |
 | `{"type":"offers","entity":e}` | `offers`: `[{"request","at"?,"weight","ok","primary"}]`, what the controlled agent might do with it, the obvious thing first |
 | `{"type":"phrase","requests":[…]}` | `phrased`: `phrases`, each request in words as the controlled agent would put it (rich text), or `null` |
 | `{"type":"icons","names":[…]}` | `icons`: `{name: {"body","width","height"}}` for the Iconify icons the mods ship |
@@ -525,21 +529,42 @@ changed, in `get` form). Errors are `{"type":"error","message"}`.
 
 `client/` is served by `worldsim-server serve`. It plays one person in first person and shows only what that
 person perceives and knows, from percepts, in their terms; raw components are read only for how things nest
-and which slots they fit, and appear only in the inspector. A section with nothing in it is not shown. Things
-show by name; what the player knows of them (prose, facts, tags) is in tooltips and cards. The top bar holds
-the clock, what the player is doing, and time control (carry on while doing something, or wait an amount:
-waiting is `base:wait`, so being addressed wakes the player). The left panel is the player: how they feel,
-and what they carry (each thing where it is, in a hand, over a shoulder or inside them, with what is in it,
-and what is in their pockets); the rest of what they know of themselves is in their own tooltip and card. The
-middle panel is the place: the places it is within, its name, look and description, the people there (each
-named as the player knows them, with what they are doing), and the things there, grouped, with what the player
-knows is inside containers. The right panel holds what was said to the player (in words) and the ways out.
-Clicking anything does its primary interaction; right-click or `⋯` opens its card (what the player knows of it
-and every offer). The composer at the bottom builds any request: choose a verb from a card or by typing it and
-a space, and its parts read as a sentence (`cook [recipe] for [whom]`) with the active part's candidates as
-buttons; Tab moves to the next part and names it. Everything updates in place from `changes` and `signals`;
-nothing is a log. The inspector (`I`) is the omniscient view of anyone or anything, kept visibly apart and
-naming everything by its own name.
+and which slots they fit, and appear only in the inspector. Everything updates in place from `changes` and
+`signals`; nothing is a log. A section with nothing in it is not shown.
+
+Every thing reads the same way wherever it appears: its icon in its colour and its name as the player names
+it, then what one takes in at a glance (its unlabelled glance facts) as a quiet line, and labelled glance facts
+("wearing …") a line each. Identical things side by side are one entry with a count; things whose percepts give
+a group are listed under the group's heading. Hovering shows what one sees on looking closer (prose and detail
+facts). Clicking a thing does its primary interaction; right-click or `⋯` opens a closer look at it.
+
+The screen has one structure:
+
+- **Top bar**: the clock and date, what the player is doing in words with how far along it is, Carry on
+  (Space) while doing something, and Wait for a set or typed time (waiting is `base:wait`, so being addressed
+  wakes the player).
+- **You** (left): how the player feels and their state (their glance facts: hungry, cold, in pain, a wound);
+  what they have with them, each where it is (in a hand, over a shoulder, inside them) with what is in it; and
+  what they are wearing, as an outfit by clothing's groups (outerwear, tops, bottoms … underwear, jewelry), the
+  outermost of each first, with what is in the pockets under each garment. Their name opens a closer look at
+  themselves: how they look, and their past chapter by chapter.
+- **Here** (middle): the places this one is within, its name and glance facts (a shop open), its description,
+  and the ways out as buttons (with the walk when it is a minute or more) beside Somewhere else…, which starts
+  `go`. Then what was said to the player by someone no longer here; the people here as cards (who they are to
+  the player and what one notices of them, what they are doing, what they last said in words, an Answer button
+  when it was to the player, and Talk); what is around, with containers whose contents the player knows as boxes
+  with their open or close button: what the player sees into shows whole, what they only remember is one line
+  naming it until opened out; and who left just now.
+- **A closer look** (right, when something is chosen; a sheet from the bottom on narrow screens): the thing's
+  name, tags, glance facts, description and details, what the player knows is inside it, and everything they
+  might do with it, one button per verb; one that needs more said opens the composer.
+- **Composer** (bottom): typing a verb and a space switches to building its request as a sentence
+  (`cook [recipe] for [whom]`), the active part's candidates as buttons and Tab moving to the next part; All
+  actions (or focusing it) lays out every verb. Talking to someone picks what to say from a menu of the speech
+  acts their offers name, the most fitting first.
+
+Refusals show as a notice above the composer. The inspector (`I`) is the omniscient view of anyone or anything,
+kept visibly apart and naming everything by its own name.
 
 The character creator (`js/creator.js`, `openCreator(app)`; reached from choosing who to play) makes a new person
 to play in steps, every choice a button, swatch or slider with "chance" (the world decides) and "surprise me":

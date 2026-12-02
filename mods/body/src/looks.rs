@@ -15,7 +15,7 @@
 use crate::{basics, getter};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
-use worldsim_base::perceive::{OnBody, Percept};
+use worldsim_base::perceive::{OnBody, Percept, Weight};
 use worldsim_base::quantity::Level;
 use worldsim_base::rich::{Rich, Span, Tone};
 use worldsim_base::rng::Rng;
@@ -1353,6 +1353,12 @@ pub fn view(
     let mut opening = Vec::new();
     let shows =
         |part: &str, feature: Option<&str>, need: f32| self_view || visible(part, feature) > need;
+    // Others take in how someone looks at a glance; one's own looks are known, not noticed.
+    let looks_weight = if self_view {
+        Weight::Detail
+    } else {
+        Weight::Glance
+    };
 
     // Hair: what shows of it with a hat or hood on is the hair below it.
     if shows("head", Some("scalp"), 0.4) || basics::hair_length(sim, seen, "scalp") > 150.0 {
@@ -1385,7 +1391,13 @@ pub fn view(
         if let Some(w) = loss_words(&l.hair, stage) {
             value.push(Rich::text(format!("; {w}")));
         }
-        p.on_body("body:hair", "", Rich::seq(value), spot("head", "scalp"));
+        p.on_body_as(
+            "body:hair",
+            "",
+            Rich::seq(value),
+            spot("head", "scalp"),
+            looks_weight,
+        );
         opening.push(words);
     }
     if l.hair
@@ -1421,7 +1433,7 @@ pub fn view(
     let face = shows("head", Some("face"), 0.3);
     if face && (near || self_view) {
         let (rich, words) = eyes_rich(sim, seen, &l);
-        p.on_body("body:eyes", "", rich, spot("head", "eyes"));
+        p.on_body_as("body:eyes", "", rich, spot("head", "eyes"), looks_weight);
         opening.push(words);
     }
     let tone = get::<SkinTone>(sim, l.skin).unwrap_or_default();
@@ -1440,7 +1452,7 @@ pub fn view(
     );
     opening.push(skin_words);
     if let Some(f) = freckles {
-        p.on_body("body:freckles", "", f, spot("head", "face"));
+        p.on_body_as("body:freckles", "", f, spot("head", "face"), looks_weight);
     }
     if age >= 6.0 && (near || self_view) {
         let n = l.moles * (age / 30.0).clamp(0.0, 1.0) * if age > 65.0 { 0.8 } else { 1.0 };
@@ -1472,7 +1484,7 @@ pub fn view(
         if !icon.is_empty() {
             s = s.icon(icon);
         }
-        p.on_body(key, "", s, spot(&m.part, &m.feature));
+        p.on_body_as(key, "", s, spot(&m.part, &m.feature), looks_weight);
     }
 
     // Teeth and gums show when someone talks or smiles; their own they feel.

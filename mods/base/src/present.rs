@@ -101,7 +101,8 @@ pub fn explain(sim: &Sim, r: &Refusal) -> Option<String> {
 }
 
 /// Words a request as the actor would put it, if this phraser knows how (a speech act as the speaker would
-/// say it). Returns `None` to leave it to others.
+/// say it). Returns `None` to leave it to others. It is only given requests whose actor and every entity
+/// exist.
 pub type Phraser = Rc<dyn Fn(&Sim, Ent, &ActionRequest) -> Option<Rich>>;
 
 #[derive(Default)]
@@ -112,8 +113,12 @@ pub fn add_phraser(sim: &mut Sim, f: impl Fn(&Sim, Ent, &ActionRequest) -> Optio
     sim.res_mut::<Phrasers>().0.push(Rc::new(f));
 }
 
-/// How `actor` would put `req` in words, from the first phraser that knows.
+/// How `actor` would put `req` in words, from the first phraser that knows. A request naming something that
+/// no longer exists (food eaten up since) is not worded.
 pub fn phrase(sim: &Sim, actor: Ent, req: &ActionRequest) -> Option<Rich> {
+    if !sim.is_alive(actor) || !req.involved().all(|e| sim.is_alive(e)) {
+        return None;
+    }
     let list = sim.res::<Phrasers>().0.clone();
     list.iter().find_map(|f| f(sim, actor, req))
 }

@@ -219,6 +219,12 @@ fn mishap(f: &crate::fit::Flag) -> Option<&'static str> {
 /// (`clothing:presentation`); read whenever a garment is perceived.
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct Presentation {
+    /// What garments and jewelry are sorted into, in the order an outfit is named.
+    #[serde(default)]
+    pub groups: Vec<GroupLook>,
+    /// The group of every piece of jewelry.
+    #[serde(default)]
+    pub jewelry_group: String,
     #[serde(default)]
     pub roles: Vec<RoleLook>,
     #[serde(default)]
@@ -228,12 +234,36 @@ pub struct Presentation {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct GroupLook {
+    pub key: String,
+    pub label: String,
+    #[serde(default)]
+    pub icon: String,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct RoleLook {
     pub role: Role,
     pub icon: String,
     /// A tag def ([`worldsim_base::present::TagDef`]).
     #[serde(default)]
     pub tag: Option<Ent>,
+    /// A [`GroupLook::key`].
+    #[serde(default)]
+    pub group: String,
+}
+
+impl Presentation {
+    fn group(&self, key: &str) -> Option<perceive::Group> {
+        let i = self.groups.iter().position(|g| g.key == key)?;
+        let g = &self.groups[i];
+        Some(perceive::Group {
+            key: format!("clothing:{}", g.key),
+            label: g.label.clone(),
+            icon: g.icon.clone(),
+            order: i as i32,
+        })
+    }
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -312,6 +342,7 @@ fn thing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
             if let Some(t) = r.tag.and_then(|t| present::tag(sim, t)) {
                 p.tag(t);
             }
+            p.group = pres.group(&r.group);
         }
         let wearer = space::container(sim, seen).filter(|w| wear::worn(sim, *w).contains(&seen));
         if let Some(w) = wearer {
@@ -358,13 +389,14 @@ fn thing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
         {
             p.icon = l.icon.clone();
         }
+        p.group = pres.group(&pres.jewelry_group);
         if let Some(inp) = seen.view(&sim.world).try_cloned::<&WornJewelry>() {
             p.on_body = Some(OnBody {
                 part: inp.at.part.clone(),
                 feature: inp.at.feature.clone(),
                 layer: 0,
             });
-            p.detail("clothing:in", "", jewelry_place(j.kind, &inp.at));
+            p.glance("clothing:in", "", jewelry_place(j.kind, &inp.at));
             if j.kind == JewelryKind::Band
                 && let Some(g) = crate::jewelry::girth_at(sim, inp.by, &inp.at)
                 && g * 1.08 > crate::jewelry::size_mm(sim, seen, j) * 1.03
@@ -468,6 +500,11 @@ pub fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
                     "clothing:warmth",
                     "",
                     Span::new()
+                        .icon(if w < 0.0 {
+                            "mdi:snowflake"
+                        } else {
+                            "mdi:white-balance-sunny"
+                        })
                         .text(text)
                         .tone(tone)
                         .gauge((w.abs() / 3.0) as f32),

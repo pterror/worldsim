@@ -312,6 +312,16 @@ pub fn is_sexual(sim: &Sim, actor: Ent, req: &ActionRequest) -> bool {
 
 /// Everything the registry requires of a request, without starting it.
 pub fn check(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<Rc<ActionDef>, Refusal> {
+    prepare(sim, actor, req).map(|(def, _)| def)
+}
+
+/// Checks `req` and returns it with what its action infers filled in. Nothing of the request reaches the
+/// action (its inference included) until the actor and everything the request names are known to exist.
+fn prepare(
+    sim: &Sim,
+    actor: Ent,
+    req: &ActionRequest,
+) -> Result<(Rc<ActionDef>, ActionRequest), Refusal> {
     if !sim.world.is_alive(Entity::new(actor.0)) || !actor.view(&sim.world).has(Agent::id()) {
         return Err(Refusal::new("base:not_an_agent", format!("#{}", actor.0)));
     }
@@ -324,24 +334,18 @@ pub fn check(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<Rc<ActionDef>
             return Err(Refusal::new("base:no_such_entity", format!("#{}", e.0)));
         }
     }
-    let filled;
-    let req = match &def.infer {
-        Some(f) => {
-            let mut r = req.clone();
-            f(sim, actor, &mut r);
-            filled = r;
-            &filled
-        }
-        None => req,
-    };
-    if is_sexual(sim, actor, req) {
+    let mut req = req.clone();
+    if let Some(f) = &def.infer {
+        f(sim, actor, &mut req);
+    }
+    if is_sexual(sim, actor, &req) {
         invariant::check(sim, std::iter::once(actor).chain(req.involved()))?;
     }
-    (def.validate)(sim, actor, req)?;
+    (def.validate)(sim, actor, &req)?;
     for c in &sim.res::<Actions>().constraints {
-        c(sim, actor, req)?;
+        c(sim, actor, &req)?;
     }
-    Ok(def)
+    Ok((def, req))
 }
 
 pub fn doing(sim: &Sim, actor: Ent) -> Option<Doing> {
@@ -369,8 +373,7 @@ pub fn completed(sim: &Sim, actor: Ent, mut req: ActionRequest) -> ActionRequest
 
 /// Starts an action. Refused if the actor is busy; call [`interrupt`] first to switch.
 pub fn act(sim: &mut Sim, actor: Ent, req: ActionRequest) -> Result<(), Refusal> {
-    let req = completed(sim, actor, req);
-    let def = check(sim, actor, &req)?;
+    let (def, req) = prepare(sim, actor, &req)?;
     if is_busy(sim, actor) {
         return Err(Refusal::new("base:busy", "already doing something"));
     }

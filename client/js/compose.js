@@ -15,6 +15,7 @@ import { rich } from './rich.js';
 
 const SOURCE_ORDER = ['base:here', 'base:carried', 'base:nearby'];
 const MAX_CANDS = 40;
+const PLACEHOLDER = 'What do you do? Type a verb, or choose one';
 
 export class Composer {
   constructor(app, root) {
@@ -25,14 +26,17 @@ export class Composer {
     // Choices for `pick` params, by source; cleared whenever the world moves on.
     this.choices = new Map();
     this.verbs = [];
+    /** Whether every verb is laid out to choose from (nothing typed or chosen yet). */
+    this.browsing = false;
     this.clear();
     root.innerHTML = `
       <div class="c-line">
         <span class="c-prompt" aria-hidden="true">›</span>
         <div class="c-chips"></div>
         <input class="c-input" data-keep spellcheck="false" autocomplete="off"
-          placeholder="type what you do…" />
+          placeholder="${PLACEHOLDER}" />
         <div class="c-status"></div>
+        <button class="c-browse" type="button" title="Everything you can do">All actions</button>
         <button class="c-do" type="button" title="Do it (Enter)">Do <kbd>⏎</kbd></button>
       </div>
       <div class="c-cands" data-noflash></div>`;
@@ -46,9 +50,23 @@ export class Composer {
       this.render();
     });
     this.input.addEventListener('keydown', (ev) => this.key(ev));
-    this.input.addEventListener('focus', () => this.render());
+    this.input.addEventListener('focus', () => {
+      this.browsing = true;
+      this.render();
+    });
     root.querySelector('.c-do').addEventListener('click', () => this.submit());
+    root.querySelector('.c-browse').addEventListener('click', () => {
+      this.browsing = !this.browsing;
+      if (this.browsing) this.input.focus();
+      this.render();
+    });
     root.addEventListener('click', (ev) => this.click(ev));
+  }
+
+  closeBrowser() {
+    if (!this.browsing) return;
+    this.browsing = false;
+    this.render();
   }
 
   clear() {
@@ -334,6 +352,7 @@ export class Composer {
   candidates() {
     const q = this.text.trim().toLowerCase();
     if (!this.verb) {
+      if (!q) return [...this.verbs].sort((a, b) => a.label.localeCompare(b.label)).map((v) => ({ kind: 'verb', verb: v }));
       const out = [];
       for (const v of this.verbs) {
         const s = score(q, v.label);
@@ -427,6 +446,7 @@ export class Composer {
         return;
       case 'Enter': {
         ev.preventDefault();
+        if (!this.verb && !typed) return;
         const slot = this.slots[this.active];
         const needs = !this.verb || (slot && !this.slotDone(slot, this.active));
         if ((typed || needs) && cands[this.highlight]) this.accept(cands[this.highlight]);
@@ -478,10 +498,12 @@ export class Composer {
       }
       case 'Escape':
         ev.preventDefault();
-        if (this.verb || this.text) {
-          this.clear();
-          this.render();
-        } else this.input.blur();
+        if (this.verb || this.text) this.clear();
+        else {
+          this.browsing = false;
+          this.input.blur();
+        }
+        this.render();
         return;
       default:
         if (/^[1-9]$/.test(ev.key) && ev.altKey) {
@@ -570,6 +592,7 @@ export class Composer {
     const ok = await this.app.perform(req);
     if (ok) {
       this.clear();
+      this.browsing = false;
       this.input.blur();
       this.render();
     }
@@ -755,17 +778,30 @@ export class Composer {
     morph(this.statusEl, status);
     this.root.querySelector('.c-do').disabled = !(this.complete() && (!this.check || this.check.ok));
     this.root.classList.toggle('composing', !!this.verb);
+    this.input.placeholder = this.verb ? 'type to narrow the choices' : PLACEHOLDER;
 
-    const cands = this.verb || this.text ? this.candidates() : [];
+    const browse = !this.verb && !this.text.trim() && this.browsing;
+    const cands = this.verb || this.text.trim() || browse ? this.candidates() : [];
     if (this.highlight >= cands.length) this.highlight = Math.max(0, cands.length - 1);
     const slot = this.slots[this.active];
+    const verbButton = (c, i, hl) =>
+      `<button class="cand verb-cand ${hl} ${c.verb.sexual ? 'sexual' : ''}" data-c="cand" data-i="${i}">${icon(c.verb.icon)}<span class="vl">${esc(
+        c.verb.label,
+      )}</span></button>`;
+    if (browse) {
+      morph(
+        this.candsEl,
+        `<div class="c-head"><span>Everything you can do</span><span class="keys">type to search · <kbd>Esc</kbd> closes</span></div><div class="c-browser">${cands
+          .map((c, i) => verbButton(c, i, ''))
+          .join('')}</div>`,
+      );
+      this.root.classList.add('open');
+      return;
+    }
     let body = cands
       .map((c, i) => {
         const hl = i === this.highlight ? 'hl' : '';
-        if (c.kind === 'verb')
-          return `<button class="cand ${hl} ${c.verb.sexual ? 'sexual' : ''}" data-c="cand" data-i="${i}">${icon(c.verb.icon)}<b>${esc(
-            c.verb.label,
-          )}</b></button>`;
+        if (c.kind === 'verb') return verbButton(c, i, hl);
         const note = c.note || c.group;
         const label = c.kind === 'ent' ? this.app.thingHtml(c.id) : `<b>${esc(c.label)}</b>`;
         return `<button class="cand ${hl}" data-c="cand" data-i="${i}">${label}${c.count > 1 ? `<span class="count">×${c.count}</span>` : ''}${
@@ -946,6 +982,19 @@ function findVerb(app, req) {
   return app.composer.verbs.find(
     (v) => v.action === req.action && Object.entries(v.fixed).every(([k, x]) => req.params && req.params[k] === x),
   );
+}
+
+/**
+ * Which verb an offer is, as `key`, and how it reads on a button. Offers of an action that is a verb per def
+ * (each speech act of talking) are one entry, the action's own verb, which asks which.
+ */
+export function offerVerb(app, o) {
+  const action = o.request.action;
+  if (o.at && o.at.kind === 'refs' && action === 'base:speak') return { key: `${action}|refs`, label: 'talk about it', icon: 'mdi:chat' };
+  const v = findVerb(app, o.request);
+  if (v && !Object.keys(v.fixed).length) return { key: v.key, label: v.label, icon: v.icon };
+  const a = app.composer.actionVerbs.get(action);
+  return { key: action, ...(a || { label: action, icon: '' }) };
 }
 
 /**

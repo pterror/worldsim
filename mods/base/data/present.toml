@@ -27,6 +27,14 @@ components."base:Verb" = { action = "base:drop", label = "put down", icon = "mdi
 id = "verb/put"
 components."base:Verb" = { action = "base:put", label = "put in", icon = "mdi:package-variant" }
 
+[[def]]
+id = "verb/open"
+components."base:Verb" = { action = "base:open", label = "open", icon = "mdi:door-open" }
+
+[[def]]
+id = "verb/close"
+components."base:Verb" = { action = "base:close", label = "close", icon = "mdi:door-closed" }
+
 # ----- what refusals mean ---------------------------------------------------------------------------------
 
 [[def]]

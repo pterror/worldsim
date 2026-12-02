@@ -1,49 +1,46 @@
-// The first-person views: the top bar (time, what you are doing, time controls), yourself, where you are,
-// and what calls for your attention. Each returns HTML for its panel; panels are patched in place.
+// The first-person views: the top bar (time, what you are doing, time controls), you (how you feel, what you
+// have with you, what you are wearing) and where you are (the place, its ways out, the people there and what
+// is around). Each returns HTML for its region; regions are patched in place.
 //
-// Everything shown is what the player perceives and knows (percepts), in their terms. A section with
-// nothing in it is not shown. Things show by name; what one knows of them is a hover or a click away.
+// Everything shown is what the player perceives and knows (percepts), in their terms. Every thing reads the
+// same way wherever it appears: its icon in its colour and its name, then what one takes in at a glance
+// (`glance` facts) as a quiet line after it. Prose and what one sees on looking closer (`detail` facts) are a
+// hover or a closer look away. A section with nothing in it is not shown.
 
-import { esc, entLink, fmtClock, fmtDate, fmtDur, partOfDay, ago, gauge } from './present.js';
+import { esc, fmtClock, fmtDate, fmtDur, partOfDay, ago } from './present.js';
 import { defLabel } from './world.js';
-import { requestPhrase, refusalText, paramParts, contentEnts, verbLabel } from './compose.js';
+import { requestPhrase, refusalText, paramParts, contentEnts, verbLabel, offerVerb } from './compose.js';
 import { icon } from './icons.js';
-import { rich } from './rich.js';
+import { rich, plain } from './rich.js';
 
 const WALK_M_S = 1.4;
 const SAID_FRESH_MS = 60 * 60_000;
+const ARRIVED_FRESH_MS = 30 * 60_000;
+/** Ways out nearer than this are just through a door: their walk is not worth a number. */
+const WALK_SHOWN_MS = 60_000;
+/** Facts about what one has on one that the You panel shows in its own sections. */
+const CARRY_SUMMARY = new Set(['base:carrying', 'base:inside']);
 
-export function topbar(app) {
-  const w = app.world;
-  const doing = app.doing();
-  const waits = [5, 15, 60, 240, 480]
-    .map((m) => `<button class="tbtn" data-wait="${m}" title="Wait ${fmtDur(m * 60_000)}; anyone talking to you interrupts">${esc(fmtDur(m * 60_000).replace(' ', ''))}</button>`)
+// ----- things, wherever they appear ----------------------------------------------------------------------
+
+/** Something as the player names it: icon in its colour, then its name, as a link that acts on it. */
+export function ref(app, id, cls = '') {
+  return `<a class="ent ${cls}" data-ent="${id}" href="#" data-tip="${esc(app.tipOf(id))}">${app.thingHtml(id)}</a>`;
+}
+
+/** Glance facts that read on their own (no label), as one quiet line: "4 portions · spoiled: it smells off". */
+export function glanceLine(facts) {
+  const parts = facts.filter((f) => f.weight === 'glance' && !f.label).map((f) => `<span class="g">${rich(f.value)}</span>`);
+  return parts.length ? `<span class="glance">${parts.join('<span class="dot">·</span>')}</span>` : '';
+}
+
+/** Glance facts with a label, a line each: "wearing a black cardigan and …". */
+export function labelledLines(facts) {
+  return facts
+    .filter((f) => f.weight === 'glance' && f.label)
+    .map((f) => `<div class="fline"><span class="fk">${esc(f.label)}</span> ${rich(f.value)}</div>`)
     .join('');
-  return `
-    <div class="tb-time" title="${esc(fmtDate(w.now))}">
-      <span class="clock">${fmtClock(w.now)}</span>
-      <span class="date">${fmtDate(w.now)} · ${partOfDay(w.now)}</span>
-    </div>
-    <div class="tb-doing">${doing ? doingView(app, doing) : ''}</div>
-    <div class="tb-time-ctl">
-      ${doing ? `<button class="tbtn primary" data-continue title="Carry on until it is done or something needs you (Space)">${icon('mdi:play')} Carry on</button>` : ''}
-      <span class="lbl">wait</span>${waits}
-      <input class="tb-custom" data-keep placeholder="2h30" title="Wait a chosen time: 45, 2h, 1h30" />
-    </div>
-    <div class="tb-right">
-      <span class="conn ${esc(app.status)}" title="connection: ${esc(app.status)}">●</span>
-      <button class="tbtn insp-toggle ${app.inspector.open ? 'on' : ''}" data-inspector title="The omniscient inspector, for judging the simulation (I)">Inspector</button>
-    </div>`;
 }
-
-export function doingView(app, d) {
-  const w = app.world;
-  const span = Math.max(1, d.step_ends - d.step_started);
-  const frac = (w.now - d.step_started) / span;
-  return `<span class="doing">${requestPhrase(app, d.request)} ${gauge(frac)}</span>`;
-}
-
-// ----- you ---------------------------------------------------------------------------------------------
 
 /** Facts as a list of label and value. */
 export function factList(facts) {
@@ -53,196 +50,320 @@ export function factList(facts) {
     .join('')}</dl>`;
 }
 
-export function selfView(app) {
-  const w = app.world;
-  const me = w.get(w.player);
-  if (!me) return '';
-  const p = app.percept(w.player);
-  const out = [
-    `<header class="ph"><h2><span data-tip="${esc(app.tipOf(w.player))}">${esc(w.name(me))}</span></h2><a class="dots" data-card="${w.player}" href="#" title="everything you know of yourself">⋯</a></header>`,
-  ];
-  if (p) {
-    // What one carries has its own section; the percept's summary of it is what others take in.
-    const felt = p.facts.filter((f) => f.weight === 'glance' && !f.on_body && !CARRY_SUMMARY.has(f.key));
-    if (felt.length) out.push(`<section class="blk feel">${factList(felt)}</section>`);
-  }
-  const carried = carryingView(app);
-  if (carried) out.push(`<section class="blk"><h3>Carrying</h3>${carried}</section>`);
-  return out.join('');
-}
-
-const CARRY_SUMMARY = new Set(['base:carrying', 'base:inside']);
-
-/**
- * What the player carries: each thing with where it is (in a hand, over a shoulder, inside them) and what
- * is in it; then what is in the pockets of what they wear.
- */
-function carryingView(app) {
-  const w = app.world;
-  const rows = [];
-  const entry = (id, where) => {
-    const inner = knownInside(app, id).length ? thingTree(app, id, 1) : '';
-    return `<li data-key="c${id}"><a class="ent" data-ent="${id}" href="#" data-tip="${esc(app.tipOf(id))}">${app.thingHtml(id)}</a> <span class="where">${where}</span>${inner}</li>`;
-  };
-  for (const id of app.contentsOf(w.player)) {
-    const tp = app.percept(id);
-    const at = tp && tp.facts.find((f) => f.key === 'base:carried');
-    if (at) rows.push(entry(id, rich(at.value)));
-    else if (tp && tp.on_body && knownInside(app, id).length) rows.push(entry(id, 'pockets'));
-  }
-  return rows.length ? `<ul class="things carrying">${rows.join('')}</ul>` : '';
-}
-
-// ----- where you are ----------------------------------------------------------------------------------
-
-export function hereView(app) {
-  const w = app.world;
-  const placeId = app.place;
-  const place = w.get(placeId);
-  if (!place) return '';
-  const p = app.percept(placeId);
-  const out = [];
-  // The places this one is within, outermost first, short of the world's root: where in the building.
-  const within = (app.placeChain || []).slice(1, -1).reverse();
-  const crumbs = within.length
-    ? `<nav class="crumbs">${within
-        .map((id) => `<a class="ent crumb" data-ent="${id}" href="#" data-tip="${esc(app.tipOf(id))}">${app.thingHtml(id)}</a>`)
-        .join('<span class="sep">›</span>')}</nav>`
-    : '';
-  out.push(
-    `<header class="ph">${crumbs}<h2><span data-tip="${esc(app.tipOf(placeId))}">${app.thingHtml(placeId)}</span></h2>${
-      p && p.tags.length ? `<span class="tags">${p.tags.map(rich).join('')}</span>` : ''
-    }</header>`,
-  );
-  if (p && p.prose.length) out.push(`<p class="prose place-prose">${rich(p.prose[0])}</p>`);
-
-  const people = app.here.filter((id) => w.isPerson(w.get(id)) && id !== w.player);
-  if (people.length) {
-    out.push(`<section class="blk"><h3>People</h3><div class="people">${people.map((id) => personCard(app, id)).join('')}</div></section>`);
-  }
-
-  const things = thingTree(app, placeId, 0, (id) => !w.isPerson(w.get(id)) && !w.has(w.get(id), 'base:Place'));
-  if (things) out.push(`<section class="blk"><h3>Here</h3>${things}</section>`);
-
-  const gone = app.leftRecently.filter((l) => w.now - l.at < 30 * 60_000);
-  if (gone.length) {
-    out.push(
-      `<section class="blk"><h3>Left just now</h3><ul class="left">${gone
-        .map((l) => `<li data-key="${l.who}-${l.at}">${entLink(w, l.who)} → ${entLink(w, l.to)} <small>${ago(l.at, w.now)}</small></li>`)
-        .join('')}</ul></section>`,
-    );
-  }
-  return out.join('');
-}
-
-function personCard(app, id) {
-  const w = app.world;
-  const p = w.get(id);
-  const pc = app.percept(id);
-  const d = w.comp(p, 'base:Doing');
-  const seen = app.perceived.get(id) || {};
-  const lines = [];
-  if (d) lines.push(doingView(app, d));
-  const held = thingTree(app, id, 0, (x) => !app.labelled(x));
-  if (held) lines.push(`<div class="held"><span class="lbl">holding</span>${held}</div>`);
-  if (seen.said && w.now - seen.said.at < SAID_FRESH_MS) lines.push(`<div class="said">${utteranceView(app, seen.said.data, seen.said.at)}</div>`);
-  const age = pc && pc.facts.find((f) => f.key === 'body:age');
-  const arrived = seen.arrived && w.now - seen.arrived < 30 * 60_000 ? `<span class="badge">came in ${ago(seen.arrived, w.now)}</span>` : '';
-  return `<article class="person" data-key="p${id}">
-    <header><a class="ent who" data-ent="${id}" href="#" data-tip="${esc(app.tipOf(id))}">${app.thingHtml(id)}</a>${
-      age ? `<span class="age">${rich(age.value)}</span>` : ''
-    }${arrived}<a class="dots" data-card="${id}" href="#" title="everything you might do">⋯</a></header>
-    ${lines.join('')}
-  </article>`;
-}
-
-/**
- * The contents of `containerId` the player can see or knows of, as a tree, identical things grouped and
- * counted. A container shows what is in it only as far as the player knows (its percept's `access`).
- */
-export function thingTree(app, containerId, depth, keep = () => true) {
-  const ids = app.contentsOf(containerId).filter(keep);
-  if (!ids.length || depth > 4) return '';
-  const groups = new Map();
-  for (const id of ids) {
-    const p = app.percept(id);
-    const inner = knownInside(app, id).length;
-    const key = inner || !p ? `#${id}` : `${JSON.stringify(p.name)}|${p.icon}|${JSON.stringify(p.facts)}`;
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(id);
-  }
-  let out = '<ul class="things">';
-  for (const [key, members] of groups) {
-    const first = members[0];
-    const p = app.percept(first);
-    const count = members.length > 1 ? `<span class="count">×${members.length}</span>` : '';
-    const link = `<a class="ent" data-ent="${first}" href="#" data-tip="${esc(app.tipOf(first))}">${app.thingHtml(first)}</a>${count}`;
-    const inner = knownInside(app, first).length ? thingTree(app, first, depth + 1) : '';
-    out += inner
-      ? `<li data-key="${esc(key)}"><details class="holds"><summary>${link}</summary>${inner}</details></li>`
-      : `<li data-key="${esc(key)}">${link}</li>`;
-  }
-  return `${out}</ul>`;
-}
-
 /** What the player knows is inside `id`. */
-function knownInside(app, id) {
+export function knownInside(app, id) {
   const p = app.percept(id);
   if (!p || (p.access !== 'known' && p.access !== 'seen')) return [];
   return app.contentsOf(id);
 }
 
-// ----- attention --------------------------------------------------------------------------------------
-
-export function utteranceView(app, u, at) {
-  const w = app.world;
-  const me = w.player;
-  const to = (u.to || []).map((t) => (t === me ? '<b class="you">you</b>' : entLink(w, t))).join(', ');
-  const req = { action: "base:speak", targets: u.to, refs: u.about, params: { ...(u.params || {}), act: u.act } };
-  const inContent = contentEnts(app, req);
-  const about = (u.about || []).filter((a) => !inContent.has(a)).map((a) => entLink(w, a)).join(', ');
-  const extra = paramParts(app, req);
-  const words = app.words.get(`${u.speaker}@${at}`);
-  if (words)
-    return `<span class="utt">${u.speaker === me ? '<b class="you">You</b>' : entLink(w, u.speaker)}${to ? ` → ${to}` : ""}: <span class="said-words">“${esc(words)}”</span> <small>${ago(at, w.now)}</small></span>`;
-  return `<span class="utt">${u.speaker === me ? '<b class="you">You</b>' : entLink(w, u.speaker)}
-    <span class="act">${esc(verbLabel(app, req) || defLabel(u.act))}</span>${to ? ` → ${to}` : ''}${about ? ` <i>about</i> ${about}` : ''}${extra
-      .map(([k, v]) => ` ${k ? `<i>${esc(k)}</i> ` : ''}${esc(v)}`)
-      .join('')} <small>${ago(at, w.now)}</small></span>`;
+/** Identical things side by side are one entry with a count: which sandwich is not a choice. */
+function sameKey(app, id) {
+  const p = app.percept(id);
+  if (!p || knownInside(app, id).length) return `#${id}`;
+  return JSON.stringify([p.name, p.icon, p.color, p.facts, p.group?.key]);
 }
 
-export function asideView(app) {
-  const w = app.world;
-  const out = [];
-  if (app.notice) out.push(`<section class="blk notice ${esc(app.notice.kind)}"><p>${esc(app.notice.text)}</p></section>`);
-  const addressed = app.addressed;
-  if (addressed.length) {
-    out.push(
-      `<section class="blk addressed"><h3>Said to you</h3><ul>${addressed
-        .map(
-          (a, i) => `<li data-key="${a.speaker}-${a.at}">${utteranceView(app, a, a.at)}
-            <span class="acts"><button class="sbtn" data-reply="${i}">answer</button><button class="sbtn ghost" data-dismiss="${i}" title="let it go">×</button></span></li>`,
-        )
-        .join('')}</ul></section>`,
-    );
+function bunch(app, ids) {
+  const groups = new Map();
+  for (const id of ids) {
+    const k = sameKey(app, id);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(id);
   }
+  return [...groups.values()];
+}
 
-  const place = w.get(app.place);
-  const exits = (place && w.comp(place, 'base:Exits')?.list) || [];
-  if (exits.length) {
+/** One thing (or a bunch of identical ones) as a row: reference, count, glance line. */
+function thingRow(app, members, extra = '') {
+  const id = members[0];
+  const p = app.percept(id);
+  const count = members.length > 1 ? `<span class="count">×${members.length}</span>` : '';
+  const facts = p ? p.facts : [];
+  return `<div class="row" data-key="r${id}">${ref(app, id)}${count}${glanceLine(facts)}${extra}${labelledLines(facts)}</div>`;
+}
+
+/**
+ * Things side by side, as the player would sort them: by the group their percepts give (a wardrobe's tops
+ * apart from its trousers), ungrouped things first; containers whose contents the player knows as boxes with
+ * their contents, the rest as rows.
+ */
+export function listing(app, ids, depth = 0) {
+  if (!ids.length) return '';
+  const loose = [];
+  const groups = new Map();
+  for (const id of ids) {
+    const g = app.percept(id)?.group;
+    if (!g) loose.push(id);
+    else {
+      if (!groups.has(g.key)) groups.set(g.key, { ...g, ids: [] });
+      groups.get(g.key).ids.push(id);
+    }
+  }
+  const block = (list) => {
+    const boxes = list.filter((id) => knownInside(app, id).length);
+    const rows = bunch(app, list.filter((id) => !knownInside(app, id).length));
+    return `${rows.length ? `<div class="rows">${rows.map((m) => thingRow(app, m)).join('')}</div>` : ''}${boxes
+      .map((id) => containerBox(app, id, depth))
+      .join('')}`;
+  };
+  let out = block(loose);
+  for (const g of [...groups.values()].sort((a, b) => a.order - b.order)) {
+    out += `<div class="tgroup" data-key="g${esc(g.key)}"><h4>${icon(g.icon)}${esc(g.label)}</h4>${block(g.ids)}</div>`;
+  }
+  return out;
+}
+
+/**
+ * A container whose contents the player knows. What they see into (an open cupboard, a shop's shelves) shows
+ * whole; what they only remember (a closed fridge) shows as one line naming what is in it, until opened out.
+ */
+function containerBox(app, id, depth) {
+  const inside = knownInside(app, id);
+  const p = app.percept(id);
+  const seen = p.access === 'seen';
+  const open = app.expanded.has(id) ? app.expanded.get(id) : seen;
+  const names = bunch(app, inside)
+    .map((m) => {
+      const q = app.percept(m[0]);
+      return `${q ? esc(plain(q.name)) : 'something'}${m.length > 1 ? ` ×${m.length}` : ''}`;
+    })
+    .join(', ');
+  const toggle = `<button class="expand" data-expand="${id}" aria-expanded="${open}" title="${open ? 'Show less' : 'Show everything in it'}">${
+    open ? '▾' : '▸'
+  }</button>`;
+  // Getting at what is inside is what a container is for: what a click on it does is a button on it.
+  const first = app.boxOffers.get(id);
+  const act = first ? offerVerb(app, first) : null;
+  const button = act ? `<button class="btn small" data-primary="${id}">${icon(act.icon)}<span class="vl">${esc(act.label)}</span></button>` : '';
+  const head = `<div class="box-head">${toggle}${ref(app, id)}${glanceLine(p.facts)}<span class="grow"></span>${button}<a class="dots" data-card="${id}" href="#" title="Look closer">⋯</a></div>`;
+  const body = open
+    ? `<div class="box-body">${listing(app, inside, depth + 1)}</div>`
+    : `<div class="box-peek ${seen ? '' : 'remembered'}" data-expand="${id}">${names}</div>`;
+  return `<section class="box ${seen ? 'seen' : 'known'}" data-key="b${id}">${head}${body}</section>`;
+}
+
+// ----- the top bar ----------------------------------------------------------------------------------------
+
+const WAITS = [5, 15, 60, 240, 480];
+
+export function topbar(app) {
+  const w = app.world;
+  const doing = app.doing();
+  const waits = WAITS.map(
+    (m) => `<button class="seg" data-wait="${m}" title="Wait ${fmtDur(m * 60_000)}; anyone talking to you interrupts">${esc(
+      fmtDur(m * 60_000).replace(' ', ''),
+    )}</button>`,
+  ).join('');
+  return `
+    <div class="tb-time" title="${esc(fmtDate(w.now))}">
+      <span class="clock">${fmtClock(w.now)}</span>
+      <span class="date">${fmtDate(w.now)}<br>${partOfDay(w.now)}</span>
+    </div>
+    <div class="tb-doing">${doing ? doingView(app, doing, true) : '<span class="idle">Not doing anything</span>'}</div>
+    ${doing ? `<button class="btn primary" data-continue title="Carry on until it is done or something needs you (Space)">${icon('mdi:play')}Carry on</button>` : ''}
+    <div class="tb-wait" role="group" aria-label="Wait">
+      <span class="lbl">Wait</span>${waits}<input class="seg custom" data-keep placeholder="2h30" title="Wait a chosen time: 45, 2h, 1h30" />
+    </div>
+    <div class="tb-right">
+      <span class="conn ${esc(app.status)}" title="Connection: ${esc(app.status)}"></span>
+      <button class="btn ghost insp-toggle ${app.inspector.open ? 'on' : ''}" data-inspector title="The omniscient inspector, for judging the simulation (I)">Inspector</button>
+    </div>`;
+}
+
+/** What someone is doing, in words, with how far along the current step is. */
+export function doingView(app, d, withLeft = false) {
+  const w = app.world;
+  const span = Math.max(1, d.step_ends - d.step_started);
+  const frac = Math.max(0, Math.min(1, (w.now - d.step_started) / span));
+  const left = d.step_ends - w.now;
+  return `<span class="doing"><span class="what">${requestPhrase(app, d.request)}</span><span class="progress" aria-hidden="true"><span style="width:${(
+    frac * 100
+  ).toFixed(1)}%"></span></span>${withLeft && left > 0 ? `<span class="left">${esc(fmtDur(left))} left</span>` : ''}</span>`;
+}
+
+// ----- you -------------------------------------------------------------------------------------------------
+
+export function youView(app) {
+  const w = app.world;
+  const me = w.get(w.player);
+  if (!me) return '';
+  const p = app.percept(w.player);
+  const out = [
+    `<header class="you-head"><a class="ent you-name" data-card="${w.player}" href="#" title="Look at yourself: how you look, your past">${esc(
+      w.name(me),
+    )}</a><a class="dots" data-card="${w.player}" href="#" title="Look at yourself">⋯</a></header>`,
+  ];
+  if (p) {
+    const felt = p.facts.filter((f) => f.weight === 'glance' && !CARRY_SUMMARY.has(f.key));
+    if (felt.length)
+      out.push(
+        `<section class="sec feel" aria-label="How you are"><ul>${felt
+          .map((f) => `<li data-key="f${esc(f.key)}">${f.label ? `<span class="fk">${esc(f.label)}</span> ` : ''}${rich(f.value)}</li>`)
+          .join('')}</ul></section>`,
+      );
+  }
+  const mine = app.contentsOf(w.player);
+  const carried = mine.filter((id) => carriedAt(app, id));
+  if (carried.length) {
     out.push(
-      `<section class="blk"><h3>Go</h3><div class="exits">${[...exits]
-        .sort((a, b) => a.distance_m - b.distance_m)
-        .map(
-          (x) => `<a class="ent exit" data-ent="${x.to}" href="#" data-key="x${x.to}" data-tip="${esc(app.tipOf(x.to))}">${app.thingHtml(x.to)}<small>${esc(
-            fmtDur((x.distance_m / WALK_M_S) * 1000),
-          )}</small></a>`,
-        )
+      `<section class="sec"><h3>With you</h3><div class="rows">${carried
+        .map((id) => {
+          const inner = knownInside(app, id).length ? `<div class="inner">${listing(app, knownInside(app, id), 1)}</div>` : '';
+          return thingRowWhere(app, id, carriedAt(app, id), inner);
+        })
         .join('')}</div></section>`,
     );
   }
-
+  const worn = mine.filter((id) => !carriedAt(app, id) && app.percept(id));
+  if (worn.length) out.push(`<section class="sec wearing"><h3>Wearing</h3>${outfit(app, worn)}</section>`);
   return out.join('');
+}
+
+/** Where on oneself a carried thing is ("in your right hand"), from its `base:carried` fact. */
+function carriedAt(app, id) {
+  return app.percept(id)?.facts.find((f) => f.key === 'base:carried');
+}
+
+function thingRowWhere(app, id, at, inner) {
+  const p = app.percept(id);
+  const facts = p.facts.filter((f) => f !== at);
+  return `<div class="row" data-key="c${id}">${ref(app, id)}<span class="where">${rich(at.value)}</span>${glanceLine(facts)}${labelledLines(
+    facts,
+  )}${inner}</div>`;
+}
+
+/**
+ * What one has on, as one thinks of an outfit: by the groups clothing sorts garments into (outerwear, tops,
+ * bottoms … underwear, jewelry), the outermost of each first, with what is in the pockets under each.
+ */
+function outfit(app, ids) {
+  const groups = new Map();
+  for (const id of ids) {
+    const g = app.percept(id).group || { key: '', label: '', icon: '', order: 1e9 };
+    if (!groups.has(g.key)) groups.set(g.key, { ...g, ids: [] });
+    groups.get(g.key).ids.push(id);
+  }
+  const layer = (id) => app.percept(id).on_body?.layer ?? 0;
+  return [...groups.values()]
+    .sort((a, b) => a.order - b.order)
+    .map((g) => {
+      const rows = g.ids
+        .sort((a, b) => layer(b) - layer(a))
+        .map((id) => {
+          const inner = knownInside(app, id).length ? `<div class="inner pockets">${listing(app, knownInside(app, id), 1)}</div>` : '';
+          return thingRow(app, [id], inner);
+        })
+        .join('');
+      return `<div class="ogroup" data-key="o${esc(g.key)}">${g.label ? `<h4>${icon(g.icon)}${esc(g.label)}</h4>` : ''}<div class="rows">${rows}</div></div>`;
+    })
+    .join('');
+}
+
+// ----- where you are --------------------------------------------------------------------------------------
+
+export function hereView(app) {
+  const w = app.world;
+  const placeId = app.place;
+  if (!w.get(placeId)) return '';
+  const p = app.percept(placeId);
+  const out = [];
+  // The places this one is within, outermost first, short of the world's root: where in the building.
+  const within = (app.placeChain || []).slice(1, -1).reverse();
+  const crumbs = within.length ? `<nav class="crumbs">${within.map((id) => ref(app, id, 'crumb')).join('<span class="sep">›</span>')}</nav>` : '';
+  out.push(
+    `<header class="place-head">${crumbs}<h1>${ref(app, placeId, 'place')}${p ? glanceLine(p.facts) : ''}<a class="dots" data-card="${placeId}" href="#" title="Look closer">⋯</a></h1>${
+      p && p.prose.length ? `<p class="prose">${rich(p.prose[0])}</p>` : ''
+    }${waysOut(app)}</header>`,
+  );
+
+  const addressed = app.addressed.filter((a) => !app.here.includes(a.speaker));
+  if (addressed.length) {
+    out.push(
+      `<section class="sec"><h3>Said to you</h3>${addressed
+        .map((a) => `<div class="said to-you" data-key="a${a.speaker}-${a.at}">${utteranceView(app, a, a.at)}</div>`)
+        .join('')}</section>`,
+    );
+  }
+
+  const people = app.here.filter((id) => w.isPerson(w.get(id)) && id !== w.player);
+  if (people.length) out.push(`<section class="sec"><h3>People</h3><div class="people">${people.map((id) => personCard(app, id)).join('')}</div></section>`);
+
+  const things = app.here.filter((id) => !w.isPerson(w.get(id)) && !w.has(w.get(id), 'base:Place') && app.percept(id));
+  if (things.length) out.push(`<section class="sec"><h3>Around you</h3>${listing(app, things)}</section>`);
+
+  const gone = app.leftRecently.filter((l) => w.now - l.at < ARRIVED_FRESH_MS);
+  if (gone.length) {
+    out.push(
+      `<section class="sec"><h3>Left just now</h3><div class="rows">${gone
+        .map((l) => `<div class="row" data-key="l${l.who}-${l.at}">${ref(app, l.who)}<span class="glance">to ${ref(app, l.to)} · ${ago(l.at, w.now)}</span></div>`)
+        .join('')}</div></section>`,
+    );
+  }
+  return out.join('');
+}
+
+/** The ways out of here, nearest first, each a button that goes there; and the way to anywhere else. */
+function waysOut(app) {
+  const w = app.world;
+  const exits = (w.comp(w.get(app.place), 'base:Exits')?.list || []).slice().sort((a, b) => a.distance_m - b.distance_m);
+  const buttons = exits.map((x) => {
+    const ms = (x.distance_m / WALK_M_S) * 1000;
+    return `<a class="ent exit" data-ent="${x.to}" href="#" data-key="x${x.to}" data-tip="${esc(app.tipOf(x.to))}">${app.thingHtml(x.to)}${
+      ms >= WALK_SHOWN_MS ? `<small>${esc(fmtDur(ms))}</small>` : ''
+    }</a>`;
+  });
+  buttons.push(`<button class="exit elsewhere" data-goto title="Go anywhere you know of">${icon('mdi:map-marker')}Somewhere else…</button>`);
+  return `<nav class="ways" aria-label="Ways out">${buttons.join('')}</nav>`;
+}
+
+function personCard(app, id) {
+  const w = app.world;
+  const d = w.comp(w.get(id), 'base:Doing');
+  const pc = app.percept(id);
+  const facts = pc ? pc.facts.filter((f) => !f.on_body) : [];
+  const seen = app.perceived.get(id) || {};
+  const arrived = seen.arrived && w.now - seen.arrived < ARRIVED_FRESH_MS ? `<span class="arrived">came in ${ago(seen.arrived, w.now)}</span>` : '';
+  const toMe = app.addressed.filter((a) => a.speaker === id);
+  const said = toMe.length
+    ? toMe[toMe.length - 1]
+    : seen.said && w.now - seen.said.at < SAID_FRESH_MS
+      ? { ...seen.said.data, at: seen.said.at }
+      : null;
+  const saidHtml = said
+    ? `<div class="said ${toMe.length ? 'to-you' : ''}">${utteranceView(app, said, said.at, true)}${
+        toMe.length ? `<button class="btn small primary" data-answer="${id}">${icon('mdi:message-reply-text')}Answer</button>` : ''
+      }</div>`
+    : '';
+  return `<article class="person ${toMe.length ? 'addressed' : ''}" data-key="p${id}">
+    <header>${ref(app, id, 'who')}<a class="dots" data-card="${id}" href="#" title="Look closer">⋯</a></header>
+    <div class="psub">${glanceLine(facts)}${arrived}</div>
+    ${d ? `<div class="pdoing">${doingView(app, d)}</div>` : ''}
+    ${labelledLines(facts)}
+    ${saidHtml}
+    <footer><button class="btn small" data-talk="${id}">${icon('mdi:chat')}Talk</button></footer>
+  </article>`;
+}
+
+// ----- speech ---------------------------------------------------------------------------------------------
+
+/** Something said, in words when the speaker's words are known, else as what kind of thing was said. */
+export function utteranceView(app, u, at, onCard = false) {
+  const w = app.world;
+  const me = w.player;
+  const who = (id) => (id === me ? '<b class="you">you</b>' : ref(app, id));
+  const to = (u.to || []).map(who).join(', ');
+  const speaker = u.speaker === me ? '<b class="you">You</b>' : onCard ? '' : ref(app, u.speaker);
+  const head = onCard ? (to ? `<span class="to">to ${to}</span>` : '') : `${speaker}${to ? ` <span class="to">to ${to}</span>` : ''}`;
+  const words = app.words.get(`${u.speaker}@${at}`);
+  if (words) return `<span class="utt">${head}<q class="words">${esc(words)}</q><small>${ago(at, w.now)}</small></span>`;
+  const req = { action: 'base:speak', targets: u.to, refs: u.about, params: { ...(u.params || {}), act: u.act } };
+  const inContent = contentEnts(app, req);
+  const about = (u.about || []).filter((a) => !inContent.has(a)).map(who).join(', ');
+  const extra = paramParts(app, req);
+  return `<span class="utt">${head}<span class="act">${esc(verbLabel(app, req) || defLabel(u.act))}</span>${about ? ` about ${about}` : ''}${extra
+    .map(([k, v]) => ` ${k ? `${esc(k)} ` : ''}${esc(v)}`)
+    .join('')}<small>${ago(at, w.now)}</small></span>`;
 }
 
 export function refusalNotice(r) {

@@ -463,19 +463,33 @@ fn felt(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
         return;
     };
     let now = sim.now();
-    let say = |v: f64, words: [&str; 3]| -> Option<Span> {
+    let say = |v: f64, icon: &str, words: [&str; 3]| -> Option<Span> {
         let (text, tone) = match v {
             v if v >= 0.85 => (words[2], Tone::Bad),
             v if v >= 0.6 => (words[1], Tone::Warn),
             v if v >= 0.35 => (words[0], Tone::Dim),
             _ => return None,
         };
-        Some(Span::new().text(text).tone(tone).gauge(v as f32))
+        Some(
+            Span::new()
+                .icon(icon)
+                .text(text)
+                .tone(tone)
+                .gauge(v as f32),
+        )
     };
-    if let Some(s) = say(n.hunger.at(now), ["peckish", "hungry", "starving"]) {
+    if let Some(s) = say(
+        n.hunger.at(now),
+        "mdi:silverware-fork-knife",
+        ["peckish", "hungry", "starving"],
+    ) {
         p.glance("needs:hunger", "", s);
     }
-    if let Some(s) = say(n.fatigue.at(now), ["a little tired", "tired", "exhausted"]) {
+    if let Some(s) = say(
+        n.fatigue.at(now),
+        "mdi:sleep",
+        ["a little tired", "tired", "exhausted"],
+    ) {
         p.glance("needs:fatigue", "", s);
     }
 }

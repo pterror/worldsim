@@ -13,7 +13,7 @@ use crate::state::{self, Made};
 use flecs_ecs::prelude::*;
 use serde::Serialize;
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
-use worldsim_base::{Refusal, life, matter};
+use worldsim_base::{Refusal, life, matter, space};
 use worldsim_body::disease::{self, Via};
 use worldsim_engine::store::set_owned;
 use worldsim_engine::{Duration, Ent, Sim, Time};
@@ -122,12 +122,30 @@ fn validate(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refusal> {
             life::display_name(sim, *food),
         ));
     }
+    if let Some(eater) = eater_besides(sim, actor, *food) {
+        return Err(Refusal::new(
+            "food:being_eaten",
+            life::display_name(sim, eater),
+        ));
+    }
     if let Some(g) = req.params.get("grams")
         && !g.as_f64().is_some_and(|g| g > 0.0)
     {
         return Err(Refusal::new("base:bad_request", "grams must be positive"));
     }
     Ok(())
+}
+
+/// Someone other than `actor` eating `food` now. Whoever eats something can reach it, so they are where it is.
+fn eater_besides(sim: &Sim, actor: Ent, food: Ent) -> Option<Ent> {
+    let place = space::place_of(sim, food)?;
+    space::contents(sim, place).into_iter().find(|p| {
+        *p != actor
+            && life::is_person(sim, *p)
+            && agency::doing(sim, *p).is_some_and(|d| {
+                d.request.action == "food:eat" && d.request.targets.first() == Some(&food)
+            })
+    })
 }
 
 fn eat(sim: &mut Sim, who: Ent, req: &ActionRequest) {

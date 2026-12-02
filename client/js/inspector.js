@@ -110,7 +110,7 @@ export class Inspector {
         <span class="insp-title">Inspector</span>
         <span class="insp-warn">omniscient — not what ${esc(me ? w.givenName(me) : 'you')} knows</span>
         <span class="grow"></span>
-        <button class="sbtn ghost" data-iclose title="close (I)">close ✕</button>
+        <button class="btn small ghost" data-iclose title="close (I)">close ✕</button>
       </div>
       <div class="insp-body">
         <div class="insp-list">
@@ -174,7 +174,7 @@ export class Inspector {
     const e = w.get(this.selected);
     if (!e) return `<p class="none">#${this.selected} no longer exists.</p>`;
     const out = [];
-    out.push(`<header class="idh">${this.history.length ? '<button class="sbtn ghost" data-iback title="back">←</button>' : ''}
+    out.push(`<header class="idh">${this.history.length ? '<button class="btn small ghost" data-iback title="back">←</button>' : ''}
       <h2>${esc(w.name(e))}</h2><span class="dim">#${e.id}${e.def ? ` · ${esc(e.def)}` : ''}</span></header>`);
 
     const tags = Object.keys(e.components).filter((n) => e.components[n] === true);

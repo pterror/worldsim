@@ -69,6 +69,19 @@ pub struct OnBody {
     pub layer: i32,
 }
 
+/// What kind of thing among its neighbours something is to the observer, for listing things the way people
+/// sort them (a wardrobe's tops apart from its trousers). `key` identifies the group; groups sharing a
+/// container list in `order`.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+pub struct Group {
+    pub key: String,
+    pub label: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub icon: String,
+    #[serde(default)]
+    pub order: i32,
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct Percept {
     pub id: Ent,
@@ -93,6 +106,8 @@ pub struct Percept {
     pub inside: Vec<Ent>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub on_body: Option<OnBody>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<Group>,
 }
 
 impl Percept {
@@ -113,11 +128,23 @@ impl Percept {
     }
     /// A fact about one place on the seen body (a scar, a bruise, a piercing).
     pub fn on_body(&mut self, key: &str, label: &str, value: impl Into<Rich>, at: OnBody) {
+        self.on_body_as(key, label, value, at, Weight::Glance);
+    }
+    /// [`Percept::on_body`] with a weight: how one looks is a glance for others and a closer look for
+    /// oneself.
+    pub fn on_body_as(
+        &mut self,
+        key: &str,
+        label: &str,
+        value: impl Into<Rich>,
+        at: OnBody,
+        weight: Weight,
+    ) {
         self.facts.push(Fact {
             key: key.to_string(),
             label: label.to_string(),
             value: value.into(),
-            weight: Weight::Glance,
+            weight,
             on_body: Some(at),
         });
     }
@@ -281,8 +308,9 @@ fn thing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     {
         p.glance("base:wear", "", Span::new().text(words).tone(tone));
     }
+    // Shut is how cupboards and fridges are left; one notices one standing open.
     if let Some(c) = crate::closure::closure(sim, seen) {
-        p.glance(
+        p.fact(
             "base:closure",
             "",
             Span::new()
@@ -293,6 +321,7 @@ fn thing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
                     "mdi:door-closed"
                 })
                 .tone(Tone::Dim),
+            if c.open { Weight::Glance } else { Weight::Detail },
         );
     }
     if let Some(s) = v.try_cloned::<&matter::Specs>() {
@@ -333,7 +362,7 @@ fn origin_view(sim: &Sim, observer: Ent, o: &matter::Origin, p: &mut Percept) {
             Rich::ent(o.at, life::display_name(sim, o.at)),
         ]));
     }
-    p.glance("base:origin", "", Rich::join(parts, " "));
+    p.detail("base:origin", "", Rich::join(parts, " "));
     let from: Vec<Rich> = o
         .from
         .iter()
