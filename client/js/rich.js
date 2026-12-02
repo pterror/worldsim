@@ -4,6 +4,7 @@
 
 import { esc } from './present.js';
 import { icon } from './icons.js';
+import { paint } from './color.js';
 
 /** Rich text as HTML. */
 export function rich(r) {
@@ -22,10 +23,10 @@ export function plain(r) {
 }
 
 function span(s) {
-  // A colour with an icon is the thing's colour (a garment, a hair shade): the icon wears it, and the words
-  // stay readable.
-  const iconColor = s.icon && !s.tag ? s.color || '' : '';
-  const inner = `${s.icon ? icon(s.icon, iconColor) : ''}${s.text ? esc(s.text) : ''}${(s.of || []).map(rich).join('')}${
+  // A colour is the colour of what the words name (a garment, a hair shade): icon and words are written in
+  // it, legibly (`paint`). A tag's colour is its badge's.
+  const painted = s.color && !s.tag ? paint(s.color) : null;
+  const inner = `${s.icon ? icon(s.icon) : ''}${s.text ? esc(s.text) : ''}${(s.of || []).map(rich).join('')}${
     s.gauge !== undefined && s.gauge !== null ? meter(s.gauge, s.tone) : ''
   }`;
   const cls = ['rt'];
@@ -34,13 +35,15 @@ function span(s) {
   if (s.em) cls.push('em');
   if (s.tag) cls.push('tag');
   if (s.glow) cls.push('glow');
+  if (painted?.ground) cls.push('grounded');
   const style = [];
-  if (s.color && !iconColor) style.push(s.tag ? `--tag:${s.color}` : `color:${s.color}`);
+  if (s.tag && s.color) style.push(`--tag:${s.color}`);
+  if (painted?.style) style.push(painted.style);
   if (s.glow) style.push(`--glow:${s.glow}`);
   const st = style.length ? ` style="${esc(style.join(';'))}"` : '';
   const tip = s.tip ? ` data-tip="${esc(rich(s.tip))}"` : '';
   if (s.ref !== undefined && s.ref !== null)
-    return `<a class="ent ${cls.join(' ')}" data-ent="${s.ref}" href="#"${st}${tip}>${inner}</a>`;
+    return `<a class="ent" data-ent="${s.ref}" href="#"${tip}><span class="${cls.join(' ')}"${st}>${inner}</span></a>`;
   return `<span class="${cls.join(' ')}"${st}${tip}>${inner}</span>`;
 }
 

@@ -922,6 +922,20 @@ pub fn interrupt(sim: &mut Sim, actor: Ent) -> bool {
     true
 }
 
+/// Ends the actor's current step now, as though its time were up: its effect runs and the action goes on
+/// or completes as it would have then. Returns whether there was one.
+pub fn finish_step(sim: &mut Sim, actor: Ent) -> bool {
+    let Some(mut d) = doing(sim, actor) else {
+        return false;
+    };
+    sim.cancel(d.event);
+    let kind = sim.res::<Actions>().step_kind.expect("base registered");
+    d.event = sim.schedule_in(Duration::ZERO, kind, actor, d.step as u64);
+    d.step_ends = sim.now();
+    actor.view(&sim.world).set(d);
+    true
+}
+
 /// Gives an agent the chance to reconsider: if it is idle, or doing something wakeable and not asleep, it
 /// decides again now. Mods call this when something happens that an agent may want to respond to (a need
 /// becoming pressing, food being ready). It does not wake a sleeper; see [`rouse`].

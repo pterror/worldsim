@@ -236,6 +236,7 @@ impl Mod for SocialMod {
 
         compose::register(sim)?;
         media::register(sim)?;
+        media::register_screen(sim);
         for (action, hands) in [
             ("social:read", 1.0),
             ("social:watch", 0.0),

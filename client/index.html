@@ -2,21 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>worldsim</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="creator.css" />
 </head>
 <body>
   <header id="top" class="top"></header>
+  <nav id="tabs" class="tabs" aria-label="Show"></nav>
   <main class="main">
-    <section id="you" class="panel you" aria-label="You"></section>
+    <section id="you" class="panel you" aria-label="You and your things"></section>
     <section id="here" class="panel here" aria-label="Where you are"></section>
-    <aside id="look" class="panel look" aria-label="A closer look"></aside>
   </main>
   <aside id="inspector" class="inspector" aria-label="Inspector"></aside>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <footer id="composer" class="composer" aria-label="Act"></footer>
+  <div id="mapview" class="map-layer" hidden></div>
+  <div id="device" class="device-layer" hidden></div>
+  <div id="scrim" class="scrim" hidden></div>
+  <div id="card" class="card" role="dialog" aria-label="A closer look" hidden></div>
   <div id="menu" class="menu" hidden></div>
   <div id="overlay" class="overlay" hidden></div>
   <script type="module" src="js/app.js"></script>

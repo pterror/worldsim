@@ -424,3 +424,130 @@ pub fn register(sim: &mut Sim) -> anyhow::Result<()> {
     });
     Ok(())
 }
+
+/// Most posts a feed shows.
+const FEED_SHOWN: usize = 30;
+/// Most works of one medium a device lists.
+const LIBRARY_SHOWN: usize = 40;
+
+/// What a device that carries works shows `viewer`: the posts of people they know, newest first, on one
+/// that has a feed; and the works of each medium it plays that they could take in on it, those they know
+/// of first, each choosing to take it in on the device.
+fn screen(sim: &Sim, viewer: Ent, d: Ent, out: &mut Vec<worldsim_base::screen::Section>) {
+    use worldsim_base::rich::Rich;
+    use worldsim_base::screen::{Entry, Section};
+    let Some(dev) = device(sim, d) else {
+        return;
+    };
+    let now = sim.now();
+    let seen = viewer
+        .view(&sim.world)
+        .try_cloned::<&Media>()
+        .unwrap_or_default();
+    if dev.media.contains(&Medium::Post) {
+        let known: Vec<Ent> = crate::ties::ties(sim, viewer)
+            .map(|t| {
+                t.list
+                    .iter()
+                    .filter(|t| t.familiarity_at(now) > 0.12)
+                    .map(|t| t.other)
+                    .collect()
+            })
+            .unwrap_or_default();
+        let mut posts: Vec<(Ent, Work)> = Vec::new();
+        sim.world.each_entity::<&Work>(|e, w| {
+            let author = w.creators.first().copied();
+            if w.medium == Medium::Post
+                && now.0 - w.made.0 < FEED_DAYS * 86_400_000
+                && author.is_some_and(|a| a == viewer || known.contains(&a))
+            {
+                posts.push((Ent::from(e), w.clone()));
+            }
+        });
+        posts.sort_by(|a, b| b.1.made.cmp(&a.1.made).then(a.0.cmp(&b.0)));
+        out.push(Section {
+            key: "social:feed".into(),
+            label: "Feed".into(),
+            icon: "mdi:newspaper-variant-outline".into(),
+            how: Some("social:browse".into()),
+            entries: posts
+                .into_iter()
+                .take(FEED_SHOWN)
+                .map(|(e, w)| Entry {
+                    text: Rich::text(w.title.clone()),
+                    by: w.creators.first().copied(),
+                    at: Some(w.made),
+                    note: None,
+                    request: None,
+                    seen: w.creators.first() == Some(&viewer) || seen.get(e).is_some_and(|p| p.done),
+                })
+                .collect(),
+        });
+    }
+    for (how, media) in TAKING_IN {
+        let plays: Vec<Medium> = media.iter().copied().filter(|m| dev.media.contains(m)).collect();
+        if plays.is_empty() {
+            continue;
+        }
+        let mut works: Vec<(bool, Ent, Work)> = Vec::new();
+        sim.world.each_entity::<&Work>(|e, w| {
+            let e = Ent::from(e);
+            if !plays.contains(&w.medium) || !w.completed {
+                return;
+            }
+            let knows = mindlink::knows_item(sim, viewer, e);
+            if w.private && !knows {
+                return;
+            }
+            if w.sexual && worldsim_base::invariant::check(sim, [viewer]).is_err() {
+                return;
+            }
+            works.push((knows, e, w.clone()));
+        });
+        if works.is_empty() {
+            continue;
+        }
+        works.sort_by(|a, b| b.0.cmp(&a.0).then(a.2.title.cmp(&b.2.title)));
+        let label = match plays[0] {
+            Medium::Song => "Music",
+            Medium::Game => "Games",
+            Medium::Book => "Books",
+            _ => "Shows and films",
+        };
+        out.push(Section {
+            key: format!("social:library/{how}"),
+            label: label.into(),
+            icon: String::new(),
+            how: Some(how.into()),
+            entries: works
+                .into_iter()
+                .take(LIBRARY_SHOWN)
+                .map(|(_, e, w)| {
+                    let p = seen.get(e);
+                    let note = match p {
+                        Some(p) if p.done => Some("seen it".to_string()),
+                        Some(p) if p.minutes > 0.0 => Some(format!(
+                            "{}% through",
+                            ((p.minutes / w.minutes()) * 100.0).round().clamp(1.0, 99.0)
+                        )),
+                        _ => (w.year > 0).then(|| w.year.to_string()),
+                    };
+                    Entry {
+                        text: Rich::text(w.title.clone()),
+                        by: None,
+                        at: None,
+                        note: note.map(Rich::text),
+                        request: Some(
+                            ActionRequest::using(how).target(d).about(e),
+                        ),
+                        seen: p.is_some_and(|p| p.done),
+                    }
+                })
+                .collect(),
+        });
+    }
+}
+
+pub fn register_screen(sim: &mut Sim) {
+    worldsim_base::screen::add_source(sim, screen);
+}

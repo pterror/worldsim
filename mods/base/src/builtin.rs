@@ -99,6 +99,126 @@ pub fn add_speech_validator(
         .push(std::rc::Rc::new(f));
 }
 
+/// What a wait for someone (or, with nobody named, for anyone) waits for them to do.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum WaitEvent {
+    /// Come to where the waiter is.
+    Arrive,
+    /// Leave where the waiter is.
+    Leave,
+    /// Stop what they are doing, however it ends.
+    Done,
+}
+
+impl WaitEvent {
+    pub const ALL: [WaitEvent; 3] = [WaitEvent::Arrive, WaitEvent::Leave, WaitEvent::Done];
+
+    /// The word the wait's `until_they` param takes, as it reads after "until they".
+    pub fn word(self) -> &'static str {
+        match self {
+            WaitEvent::Arrive => "arrive",
+            WaitEvent::Leave => "leave",
+            WaitEvent::Done => "are done",
+        }
+    }
+
+    fn of(req: &ActionRequest) -> Option<WaitEvent> {
+        let w = req.params.get("until_they")?.as_str()?;
+        Self::ALL.into_iter().find(|e| e.word() == w)
+    }
+}
+
+/// The longest a wait for something to happen lasts when no time is given.
+pub const WAIT_FOR_EVENT_MAX: Duration = Duration::hours(12);
+
+fn with_param(params: &serde_json::Value, key: &str, v: serde_json::Value) -> serde_json::Value {
+    let mut p = match params {
+        serde_json::Value::Object(m) => m.clone(),
+        _ => serde_json::Map::new(),
+    };
+    p.insert(key.into(), v);
+    serde_json::Value::Object(p)
+}
+
+fn wait_until(req: &ActionRequest) -> Option<Time> {
+    req.params.get("until")?.as_i64().map(Time)
+}
+
+fn validate_wait(sim: &Sim, actor: Ent, req: &ActionRequest) -> Result<(), Refusal> {
+    if let Some(m) = req.params.get("minutes")
+        && !m.as_f64().is_some_and(|m| m > 0.0)
+    {
+        return Err(Refusal::new("base:bad_request", "minutes must be positive"));
+    }
+    if req.params.get("until").is_some() {
+        match wait_until(req) {
+            Some(t) if t > sim.now() => {}
+            Some(_) => return Err(Refusal::new("base:time_passed", "until is not later than now")),
+            None => return Err(Refusal::new("base:bad_request", "until must be a time in ms")),
+        }
+    }
+    if req.params.get("until_they").is_some() && WaitEvent::of(req).is_none() {
+        return Err(Refusal::new("base:bad_request", "until_they is not a wait event"));
+    }
+    let who = match req.targets.as_slice() {
+        [] => None,
+        [w] if life::is_person(sim, *w) && *w != actor => Some(*w),
+        _ => return Err(Refusal::new("base:bad_request", "waits for one other person")),
+    };
+    let here = place_of(sim, actor);
+    let is_here = |w: Ent| here.is_some() && place_of(sim, w) == here;
+    match (WaitEvent::of(req), who) {
+        (Some(WaitEvent::Arrive), Some(w)) if is_here(w) => {
+            Err(Refusal::new("base:already_here", life::display_name(sim, w)))
+        }
+        (Some(WaitEvent::Leave), Some(w)) if !is_here(w) => {
+            Err(Refusal::new("base:not_present", life::display_name(sim, w)))
+        }
+        (Some(WaitEvent::Done), None) => {
+            Err(Refusal::new("base:bad_request", "waiting for someone to be done names them"))
+        }
+        (Some(WaitEvent::Done), Some(w)) if !crate::agency::is_busy(sim, w) => {
+            Err(Refusal::new("base:not_busy", life::display_name(sim, w)))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// How long a wait lasts at most: the time given (as minutes, or until a moment; the sooner if both), else
+/// [`WAIT_FOR_EVENT_MAX`] for a wait for something to happen, else half an hour.
+fn wait_span(sim: &Sim, req: &ActionRequest) -> Duration {
+    let minutes = req
+        .params
+        .get("minutes")
+        .and_then(|m| m.as_f64())
+        .map(|m| Duration::from_secs_f64(m * 60.0));
+    let until = wait_until(req).map(|t| t.since(sim.now()));
+    match (minutes, until) {
+        (Some(a), Some(b)) => a.min(b),
+        (Some(d), None) | (None, Some(d)) => d,
+        (None, None) if WaitEvent::of(req).is_some() => WAIT_FOR_EVENT_MAX,
+        (None, None) => Duration::mins(30),
+    }
+}
+
+/// Ends the waits for something to happen whose event `happened` says has happened, as waits that ran their
+/// course. `happened` gets the waiter, whom they wait for (if anyone) and what for.
+fn end_waits(sim: &mut Sim, happened: impl Fn(&Sim, Ent, Option<Ent>, WaitEvent) -> bool) {
+    let mut done = Vec::new();
+    sim.world.each_entity::<&crate::agency::Doing>(|e, d| {
+        if d.request.action == "base:wait"
+            && let Some(event) = WaitEvent::of(&d.request)
+        {
+            done.push((Ent::from(e), d.request.targets.first().copied(), event));
+        }
+    });
+    for (actor, wanted, event) in done {
+        if happened(sim, actor, wanted, event) {
+            crate::agency::finish_step(sim, actor);
+        }
+    }
+}
+
 pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.component::<SpeechAct>("base:SpeechAct")?;
     sim.insert_res(SpeechValidators::default());
@@ -108,33 +228,66 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     define(
         sim,
         ActionDef::new("base:wait")
-            .form(Form::new().param(
-                "minutes",
-                ParamKind::Number {
-                    unit: "min".into(),
-                    min: Some(0.0),
-                    max: None,
-                    default: Some(30.0),
-                },
-                true,
-            ))
+            .form(
+                Form::new()
+                    .slot(Slot::new("for", &["base:Person"]).optional())
+                    .param(
+                        "minutes",
+                        ParamKind::Number {
+                            unit: "min".into(),
+                            min: Some(0.0),
+                            max: None,
+                            default: Some(30.0),
+                        },
+                        true,
+                    )
+                    .param("until", ParamKind::Time, true)
+                    .param(
+                        "until_they",
+                        ParamKind::Choice {
+                            options: WaitEvent::ALL.iter().map(|e| e.word().into()).collect(),
+                        },
+                        true,
+                    ),
+            )
             .wakeable()
             .clock_bound()
-            .validate(|_, _, req| match req.params.get("minutes") {
-                None => Ok(()),
-                Some(m) if m.as_f64().is_some_and(|m| m > 0.0) => Ok(()),
-                Some(_) => Err(Refusal::new("base:bad_request", "minutes must be positive")),
+            .infer(|sim, actor, req| {
+                if req.params.get("until_they").is_none()
+                    && let Some(&who) = req.targets.first()
+                {
+                    let here = place_of(sim, actor).is_some_and(|p| place_of(sim, who) == Some(p));
+                    let e = if here { WaitEvent::Done } else { WaitEvent::Arrive };
+                    req.params = with_param(&req.params, "until_they", e.word().into());
+                }
             })
-            .duration(|_, _, req, _| {
-                Duration::from_secs_f64(
-                    req.params
-                        .get("minutes")
-                        .and_then(|m| m.as_f64())
-                        .unwrap_or(30.0)
-                        * 60.0,
-                )
-            }),
+            .validate(validate_wait)
+            .duration(|sim, _, req, _| wait_span(sim, req)),
     )?;
+    sim.subscribe::<Moved>(|sim, m| {
+        let (who, from, to) = (m.who, m.from, m.to);
+        end_waits(sim, |sim, actor, wanted, event| {
+            if who == actor || wanted.is_some_and(|w| w != who) {
+                return false;
+            }
+            let Some(here) = place_of(sim, actor) else {
+                return false;
+            };
+            match event {
+                WaitEvent::Arrive => to == here && from != Some(here),
+                WaitEvent::Leave => from == Some(here) && to != here,
+                WaitEvent::Done => false,
+            }
+        });
+    });
+    fn ended(sim: &mut Sim, who: Ent) {
+        end_waits(sim, |_, _, wanted, event| {
+            event == WaitEvent::Done && wanted == Some(who)
+        });
+    }
+    sim.subscribe::<crate::agency::ActionCompleted>(|sim, s| ended(sim, s.actor));
+    sim.subscribe::<crate::agency::ActionInterrupted>(|sim, s| ended(sim, s.actor));
+    sim.subscribe::<crate::agency::ActionFailed>(|sim, s| ended(sim, s.actor));
 
     // Walking goes place by place along the shortest route, so the walker is somewhere real at every
     // moment and can meet people on the way. The route is recomputed at every leg.

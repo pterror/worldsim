@@ -57,6 +57,12 @@ pub enum Request {
         entity: EntArg,
     },
     Afforded,
+    /// The places the controlled agent knows and the walking ways between them.
+    Map,
+    /// What a device's screen shows the controlled agent.
+    Screen {
+        entity: EntArg,
+    },
     Icons {
         names: Vec<String>,
     },
@@ -503,6 +509,20 @@ impl Server {
                     "requests": interact::afforded_around(&self.sim, e),
                 }))
             }
+            Request::Map => {
+                let e = self.controlled(conn)?;
+                Ok(self.map(e))
+            }
+            Request::Screen { entity } => {
+                let e = self.controlled(conn)?;
+                let d = self.ent(&entity)?;
+                Ok(json!({
+                    "type": "screen",
+                    "entity": d.0,
+                    "form": worldsim_base::screen::form(&self.sim, d),
+                    "sections": worldsim_base::screen::show(&self.sim, e, d),
+                }))
+            }
             Request::Phrase { requests } => {
                 let e = self.controlled(conn)?;
                 let list: Vec<Value> = requests
@@ -625,6 +645,51 @@ impl Server {
     }
 
     /// Pushes recorded signals to every connection, and changed watched entities to their watchers.
+    /// The places `e` knows (those they can refer to, and the places those are within, short of the
+    /// outermost) and the ways between them as they would draw them (`space::ways_between`).
+    fn map(&self, e: Ent) -> Value {
+        use worldsim_base::space;
+        let sim = &self.sim;
+        let mut known: BTreeSet<Ent> = refer::referents(sim, e)
+            .into_iter()
+            .map(|(r, _)| r)
+            .filter(|&r| space::is_place(sim, r))
+            .collect();
+        known.extend(space::place_of(sim, e));
+        let mut within: Vec<Ent> = Vec::new();
+        for &p in &known {
+            let mut cur = space::container(sim, p);
+            while let Some(c) = cur {
+                if space::container(sim, c).is_none() {
+                    break;
+                }
+                within.push(c);
+                cur = space::container(sim, c);
+            }
+        }
+        known.extend(within);
+        known.retain(|&p| space::container(sim, p).is_some());
+        let shown: Vec<Ent> = known.iter().copied().collect();
+        let places: Vec<Value> = shown
+            .iter()
+            .map(|&p| {
+                let parent = space::container(sim, p).filter(|c| known.contains(c));
+                json!({"id": p.0, "in": parent.map(|c| c.0)})
+            })
+            .collect();
+        let ways: Vec<Value> = space::ways_between(sim, &shown)
+            .into_iter()
+            .map(|(a, b, m)| json!({"a": a.0, "b": b.0, "m": m}))
+            .collect();
+        json!({
+            "type": "map",
+            "here": space::place_of(sim, e).map(|p| p.0),
+            "walk_m_s": worldsim_base::builtin::WALK_SPEED_M_S,
+            "places": places,
+            "ways": ways,
+        })
+    }
+
     pub fn flush(&mut self, out: &mut Outgoing) {
         let signals = self.sim.drain_outbox();
         let now = time_json(self.sim.now());

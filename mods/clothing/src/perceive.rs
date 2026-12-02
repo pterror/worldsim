@@ -502,6 +502,19 @@ fn place_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
 }
 
 /// What `observer` perceives of `seen`'s clothes; for themselves, also how warm they feel.
+/// The colour someone reads as from across a room: that of the outermost garment over their torso, else of
+/// any outermost garment.
+fn person_color(sim: &Sim, who: Ent) -> Option<String> {
+    let app = wear::appearance(sim, who)?;
+    let pres = presentation(sim)?;
+    let over_torso = |g: &Ent| {
+        wear::garment(sim, *g).is_some_and(|k| matches!(k.hang, Hang::Shoulders | Hang::Chest))
+    };
+    let g = app.outer.iter().find(|g| over_torso(g)).or(app.outer.first())?;
+    let l = g.view(&sim.world).try_cloned::<&Look>()?;
+    pres.colors.iter().find(|c| c.name == l.color).map(|c| c.css.clone())
+}
+
 pub fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     if !life::is_person(sim, seen) {
         thing_view(sim, observer, seen, p);
@@ -510,6 +523,9 @@ pub fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     }
     if !appear::in_view(sim, observer, seen) {
         return;
+    }
+    if let Some(c) = person_color(sim, seen) {
+        p.color = c;
     }
     let worn = wear::worn(sim, seen);
     if observer == seen {

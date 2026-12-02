@@ -3,21 +3,29 @@
 //
 // What is shown comes from the server's percepts (`base::perceive`): how the player names things, their
 // look, descriptions and facts, and what they know is inside containers. Raw components are read only to
-// know how things nest and which action slots they fit; the omniscient inspector is the one place they show.
+// know how things nest, what holds things and has a screen, and which action slots they fit; the
+// omniscient inspector is the one place they show.
 //
-// The screen: the top bar (time, what you are doing, time controls), you on the left, where you are in the
-// middle, a closer look at whatever you choose on the right, and the composer along the bottom.
+// The screen: the top bar (time, what you are doing, waiting, the map), you on the left, where you are in
+// the middle, and the composer along the bottom. Anything shown anywhere is acted on where it is: pointing
+// at it shows a closer look beside it, clicking does the obvious thing, dragging puts it somewhere, and a
+// device opens to its screen.
 
 import { Connection } from './net.js';
 import { World } from './world.js';
 import { morph } from './morph.js';
-import { Composer, parseNumber, matches } from './compose.js';
+import { Composer, matches, requestPhrase } from './compose.js';
 import { Inspector } from './inspector.js';
-import { topbar, youView, hereView, refusalNotice, factList } from './views.js';
+import { topbar, tabs, youView, hereView, refusalNotice } from './views.js';
 import { esc } from './present.js';
 import { icon, initIcons } from './icons.js';
 import { bindTips, rich } from './rich.js';
-import { cardView, talkMenu } from './act.js';
+import { paintAttrs } from './color.js';
+import { Cards, talkMenu, sheetLayout } from './act.js';
+import { Dragging } from './drag.js';
+import { Devices } from './device.js';
+import { MapView } from './map.js';
+import { WaitPanel } from './time.js';
 import { openCreator } from './creator.js';
 
 const PROTOCOL = 1;
@@ -28,7 +36,6 @@ const STORAGE_KEY = 'worldsim.as';
 const ADDRESSED_FRESH_MS = 2 * 3_600_000;
 /** How long a notice (a refusal) stays up. */
 const TOAST_MS = 7000;
-/** Referent sources whose things are in front of the player or on them, and so perceived. */
 
 class App {
   constructor() {
@@ -49,25 +56,37 @@ class App {
     this.phrases = new Map();
     this.notice = null;
     this.running = false;
-    /** The closer look: `{ id, offers, past? }`, or null. */
-    this.focus = null;
-    /** Containers the player opened out or folded away, by id, overriding how they show by default. */
+    /** Containers the player folded away (false), by id. */
     this.expanded = new Map();
-    /** What a click on each container whose contents the player knows does, by id. */
+    /** What a click on each container does (open, close), by id. */
     this.boxOffers = new Map();
+    /** On narrow screens, which of `here` and `you` is in front. */
+    this.tab = 'here';
+    /** Walking speed, m/s, as the server gives it with the map. */
+    this.walkMs = 1.4;
+    /** The pointer type of the last press, so that a tap on a touch screen opens rather than acts. */
+    this.pointerType = 'mouse';
     this.inspector = new Inspector(this);
     this.el = {
       top: document.getElementById('top'),
+      tabs: document.getElementById('tabs'),
       you: document.getElementById('you'),
       here: document.getElementById('here'),
-      look: document.getElementById('look'),
       insp: document.getElementById('inspector'),
       composer: document.getElementById('composer'),
       menu: document.getElementById('menu'),
+      card: document.getElementById('card'),
+      scrim: document.getElementById('scrim'),
+      device: document.getElementById('device'),
+      map: document.getElementById('mapview'),
       toast: document.getElementById('toast'),
       overlay: document.getElementById('overlay'),
     };
     this.composer = new Composer(this, this.el.composer);
+    this.cards = new Cards(this, this.el.card);
+    this.devices = new Devices(this, this.el.device);
+    this.map = new MapView(this, this.el.map);
+    this.waitPanel = new WaitPanel(this);
     this.renderQueued = false;
   }
 
@@ -102,6 +121,7 @@ class App {
     await this.composer.buildVerbs(welcome.verbs || []);
     // Every verb's icon, asked for at once rather than menu by menu.
     for (const x of this.composer.verbs) icon(x.icon);
+    this.dragging = new Dragging(this);
     this.bindEvents();
     const wanted = new URLSearchParams(location.search).get('as') || storageGet(STORAGE_KEY);
     if (wanted && (await this.control(wanted))) return;
@@ -219,12 +239,9 @@ class App {
     }
     this.notice = null;
     this.closeMenu();
+    this.cards.close();
     await this.turn({ type: 'advance', until: 'input', ms: TURN_LIMIT_MS });
     return true;
-  }
-
-  async wait(minutes) {
-    return this.perform({ action: 'base:wait', targets: [], refs: [], params: { minutes } });
   }
 
   async turn(advance) {
@@ -306,8 +323,7 @@ class App {
     const seen = new Set([w.player, ...(this.place !== undefined ? [this.place] : []), ...exits, ...this.placeChain]);
     for (const r of this.referents) seen.add(r.id);
     for (const x of named) if (typeof x === 'number' && w.get(x)) seen.add(x);
-    if (this.focus) seen.add(this.focus.id);
-    // Only one's own doings are known in full; others' are what one perceives of them (percepts).
+    if (this.cards.id !== null) seen.add(this.cards.id);
     const phrased = [];
     const mine = this.doing();
     if (mine) phrased.push(mine.request);
@@ -318,11 +334,8 @@ class App {
     const p = await this.req({ type: 'perceive', entities: [...seen] });
     w.percepts = new Map(p.entities.map((x) => [x.id, { prose: [], facts: [], tags: [], access: 'none', ...x }]));
 
-    // Containers whose contents the player knows show what a click on them does (open, close).
-    const boxes = p.entities
-      .filter((x) => (x.access === 'known' || x.access === 'seen') && this.contentsOf(x.id).length)
-      .map((x) => x.id)
-      .filter((id) => id !== w.player && id !== this.place && !w.isPerson(w.get(id)) && !w.has(w.get(id), 'base:Place'));
+    // What a click on each container does (open, close) is a button on it.
+    const boxes = p.entities.map((x) => x.id).filter((id) => this.isContainer(id));
     const offered = await Promise.all(boxes.map((id) => this.req({ type: 'offers', entity: id })));
     this.boxOffers = new Map();
     boxes.forEach((id, i) => {
@@ -330,8 +343,20 @@ class App {
       if (first) this.boxOffers.set(id, first);
     });
 
-    if (this.focus) await this.loadFocus(this.focus.id);
+    if (this.cards.id !== null) this.cards.load();
+    if (this.devices.open) this.devices.load();
     if (this.inspector.open) await this.inspector.reload();
+  }
+
+  /** Perceives whatever of `ids` the player has not perceived yet. */
+  async ensurePercepts(ids) {
+    const w = this.world;
+    const missing = ids.filter((id) => !w.percepts.has(id));
+    if (!missing.length) return;
+    const unknown = missing.filter((id) => !w.get(id));
+    if (unknown.length) (await this.req({ type: 'get', entities: unknown }).catch(() => ({ entities: [] }))).entities.forEach((e) => w.put(e));
+    const p = await this.req({ type: 'perceive', entities: missing });
+    for (const x of p.entities) w.percepts.set(x.id, { prose: [], facts: [], tags: [], access: 'none', ...x });
   }
 
   contentsOf(id) {
@@ -342,21 +367,33 @@ class App {
     return this.world.percepts.get(id);
   }
 
-  /** Something as the player names it, with its icon, as HTML. */
-  thingHtml(id) {
-    const p = this.percept(id);
-    if (!p) return `<span>${esc(this.world.name(id))}</span>`;
-    return `${icon(p.icon, p.color)}<span>${rich(p.name)}</span>`;
+  /** Whether `id` is a thing that holds things (a wardrobe, a bag, a coat with pockets). */
+  isContainer(id) {
+    const w = this.world;
+    const e = w.get(id);
+    return !!e && w.has(e, 'base:Container') && !w.isPerson(e) && !w.has(e, 'base:Place');
   }
 
-  /** What one sees of something on looking closer, for a tooltip: its description and details. */
-  tipOf(id) {
+  /** Whether `id` has a screen to use. */
+  hasScreen(id) {
+    return this.world.has(this.world.get(id), 'base:Screen');
+  }
+
+  screenLabel() {
+    return 'use the screen';
+  }
+
+  /** Something as the player names it, with its icon, in its colour, as HTML. */
+  thingHtml(id) {
     const p = this.percept(id);
-    if (!p) return '';
-    const prose = p.prose.map((x) => `<p>${rich(x)}</p>`).join('');
-    const tags = p.tags.length ? `<p class="tags">${p.tags.map(rich).join('')}</p>` : '';
-    const details = p.facts.filter((f) => f.weight === 'detail' && f.key !== 'mind:past');
-    return `${tags}${prose}${factList(details)}`;
+    if (!p) return `<span class="paint"><span class="nm">${esc(this.world.name(id))}</span></span>`;
+    const fallback = this.world.isPerson(this.world.get(id)) ? 'mdi:account' : '';
+    return `<span${paintAttrs(p.color)}>${icon(p.icon || fallback)}<span class="nm">${rich(p.name)}</span></span>`;
+  }
+
+  /** A request in words, as the composer would build it. */
+  phraseHtml(req) {
+    return requestPhrase(this, req);
   }
 
   /** Puts up a notice for a while. */
@@ -379,11 +416,19 @@ class App {
   renderNow() {
     if (this.world.player === null) return;
     morph(this.el.top, topbar(this));
+    morph(this.el.tabs, tabs(this));
+    document.body.dataset.showing = this.tab;
+    this.el.you.setAttribute('data-drop', String(this.world.player));
+    if (this.place !== undefined) this.el.here.setAttribute('data-drop', String(this.place));
     morph(this.el.you, youView(this));
     morph(this.el.here, hereView(this));
-    document.body.classList.toggle('looking', !!this.focus);
-    morph(this.el.look, cardView(this));
-    if (this.menuBuild) morph(this.el.menu, this.menuBuild());
+    if (this.cards.c) this.cards.render();
+    if (this.menuBuild) {
+      morph(this.el.menu, this.menuBuild());
+      this.waitPanel.sync(this.el.menu);
+    }
+    if (this.devices.open) this.devices.render();
+    if (this.map.open) this.map.render();
     document.body.classList.toggle('inspecting', this.inspector.open);
     morph(this.el.insp, this.inspector.render());
     this.renderToast();
@@ -410,12 +455,12 @@ class App {
 
   // ----- interacting with things ------------------------------------------------------------------
 
-  /** What a click on a thing does: its primary interaction, or a closer look when it has none. */
-  async primary(id, x, y) {
+  /** What a click on a thing does: its primary interaction, or its closer look where it has none. */
+  async primary(id, el) {
     const r = await this.req({ type: 'offers', entity: id });
     const first = r.offers.find((o) => o.primary);
-    if (!first) return this.openCard(id);
-    return this.takeOffer(first, id, x, y, r.offers);
+    if (!first) return this.cards.show(id, el, true);
+    return this.takeOffer(first, id, el, r.offers);
   }
 
   /** What affords the way of doing something `how` now: entity ids, the player for what they do themselves. */
@@ -427,17 +472,18 @@ class App {
   }
 
   /** Does an offer at once when it is complete and possible; otherwise starts composing it. */
-  async takeOffer(offer, id, x, y, offers = null) {
+  async takeOffer(offer, id, el, offers = null) {
     const verbs = this.composer.verbs.filter((v) => v.action === offer.request.action && (v.how ? v.how === offer.request.how : !offer.request.how));
     const verb = verbs.find((v) => matches(v, offer.request));
     if (!verb && verbs.length > 1) {
       // The offer leaves open which of several verbs (talking to someone: which speech act).
-      return this.chooseVerb(verbs, offer, id, x, y, offers);
+      return this.chooseVerb(verbs, offer, id, el, offers);
     }
     const v = verb || verbs[0];
     if (!v) return;
     if (offer.ok) return this.perform(offer.request);
     this.closeMenu();
+    this.cards.close();
     return this.composeOffer(v, offer, id);
   }
 
@@ -457,86 +503,108 @@ class App {
    * Choosing which of several verbs an offer leaves open (what to say to someone): those the thing's offers
    * name, so that nothing the simulation would refuse outright is put to the player.
    */
-  async chooseVerb(verbs, offer, id, x, y, offers = null, reply = false) {
+  async chooseVerb(verbs, offer, id, el, offers = null, reply = false) {
+    const at = el && el.getBoundingClientRect ? el.getBoundingClientRect() : el;
     const list = offers || (await this.req({ type: 'offers', entity: id })).offers;
     const offered = verbs.filter((v) => list.some((o) => matches(v, o.request)));
+    this.cards.close();
     this.menuOffer = { offer, id };
-    this.openMenu(() => talkMenu(this, offered.length ? offered : verbs, list, id, reply), x, y);
+    this.openMenu(() => talkMenu(this, offered.length ? offered : verbs, list, id, reply), at);
   }
 
   /** Talking to someone: what to say, from what one might say to them. */
   talkTo(id, el, reply = false) {
-    const r = el.getBoundingClientRect();
     const offer = { request: { action: 'base:speak', targets: [id], refs: [], params: null }, ok: false };
     const speech = this.composer.verbs.filter((v) => v.action === 'base:speak');
-    return this.chooseVerb(speech, offer, id, r.left, r.bottom + 4, null, reply);
+    return this.chooseVerb(speech, offer, id, el, null, reply);
   }
 
-  /** Opens a closer look at something in the pane beside the scene. */
-  async openCard(id) {
-    this.closeMenu();
-    await this.loadFocus(id);
-    if (!this.percept(id)) {
-      const p = await this.req({ type: 'perceive', entities: [id] });
-      for (const x of p.entities) this.world.percepts.set(x.id, { prose: [], facts: [], tags: [], access: 'none', ...x });
-    }
-    this.render();
+  openWait(el) {
+    this.waitPanel.reset();
+    this.menuOffer = null;
+    this.openMenu(() => this.waitPanel.html(), el);
+    this.waitPanel.sync(this.el.menu);
   }
 
-  async loadFocus(id) {
-    const offers = (await this.req({ type: 'offers', entity: id })).offers;
-    const past = id === this.world.player ? (await this.req({ type: 'past' }).catch(() => ({ past: null }))).past : null;
-    this.focus = { id, offers, past };
+  /** The dimming behind a sheet, shown while one is up. */
+  syncScrim() {
+    const sheet = sheetLayout();
+    this.el.scrim.hidden = !sheet || !(this.cards.c?.pinned || !this.el.menu.hidden);
   }
 
-  closeCard() {
-    this.focus = null;
-    this.render();
-  }
-
-  /** Opens a popover at (x, y); `build` gives its HTML, and is called again whenever the page renders. */
-  openMenu(build, x, y) {
+  /**
+   * Opens a popover beside `anchor` (an element or a rectangle), or as a sheet on a narrow screen; `build`
+   * gives its HTML and is called again whenever the page renders.
+   */
+  openMenu(build, anchor) {
     this.menuBuild = build;
-    this.el.menu.innerHTML = build();
-    this.el.menu.hidden = false;
-    const r = this.el.menu.getBoundingClientRect();
-    this.el.menu.style.left = `${Math.max(8, Math.min(x, innerWidth - r.width - 8))}px`;
-    this.el.menu.style.top = `${Math.max(8, Math.min(y, innerHeight - r.height - 8))}px`;
+    const m = this.el.menu;
+    m.innerHTML = build();
+    m.hidden = false;
+    const sheet = sheetLayout();
+    m.classList.toggle('sheet', sheet);
+    this.syncScrim();
+    if (sheet) {
+      m.style.left = m.style.top = '';
+      return;
+    }
+    const r = m.getBoundingClientRect();
+    const a = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : anchor || { left: 16, top: 16, bottom: 16 };
+    const below = a.bottom + 6 + r.height <= innerHeight - 8;
+    m.style.left = `${Math.max(8, Math.min(a.left, innerWidth - r.width - 8))}px`;
+    m.style.top = `${below ? a.bottom + 6 : Math.max(8, a.top - r.height - 6)}px`;
   }
 
   closeMenu() {
     this.el.menu.hidden = true;
+    this.el.menu.classList.remove('sheet');
     this.menuBuild = null;
     this.menuOffer = null;
+    this.syncScrim();
   }
 
   // ----- input ------------------------------------------------------------------------------------
 
   bindEvents() {
     document.addEventListener('click', (ev) => this.click(ev));
+    document.addEventListener('pointerdown', (ev) => (this.pointerType = ev.pointerType || 'mouse'), true);
     document.addEventListener('contextmenu', (ev) => {
-      const el = ev.target.closest('a.ent[data-ent]');
+      const el = ev.target.closest('[data-ent]');
       if (!el || el.closest('#inspector')) return;
       ev.preventDefault();
-      this.openCard(Number(el.getAttribute('data-ent')));
+      this.cards.show(Number(el.getAttribute('data-ent')), el, true);
+    });
+    document.addEventListener('pointerover', (ev) => {
+      if (ev.pointerType !== 'mouse' || document.body.classList.contains('dragging')) return;
+      const el = ev.target.closest && ev.target.closest('[data-ent]');
+      if (!el || el.closest('#inspector, #card, #composer')) return;
+      this.cards.point(Number(el.getAttribute('data-ent')), el);
+    });
+    document.addEventListener('pointerout', (ev) => {
+      if (ev.pointerType !== 'mouse') return;
+      const el = ev.target.closest && ev.target.closest('[data-ent]');
+      if (!el || (ev.relatedTarget && el.contains(ev.relatedTarget))) return;
+      this.cards.leave();
     });
     document.addEventListener('keydown', (ev) => this.key(ev));
-    document.addEventListener('keydown', (ev) => {
-      const t = ev.target;
-      if (ev.key === 'Enter' && t.classList && t.classList.contains('custom')) {
-        const m = parseNumber(t.value.trim().toLowerCase(), 'min');
-        if (m && m > 0) {
-          t.value = '';
-          this.wait(m);
-        }
-      }
-    });
     document.addEventListener('input', (ev) => {
       if (ev.target.classList.contains('ifilter')) {
         this.inspector.filter = ev.target.value;
         this.render();
       }
     });
+    const field = (ev) => {
+      if (ev.target.matches && ev.target.matches('[data-wait-field]') && this.waitPanel.field(ev.target)) this.render();
+    };
+    this.el.menu.addEventListener('input', field);
+    this.el.menu.addEventListener('change', field);
+    this.el.menu.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' && ev.target.matches('[data-wait-field]')) {
+        const row = ev.target.closest('.wait-row');
+        row?.querySelector('[data-wait-go]')?.click();
+      }
+    });
+    addEventListener('resize', () => this.render());
   }
 
   click(ev) {
@@ -546,13 +614,11 @@ class App {
     if (!on('#composer')) this.composer.closeBrowser();
     if ((el = on('[data-pick]'))) return this.control(el.getAttribute('data-pick'));
     if (on('[data-create]')) return openCreator(this);
+    if (on('#device') && !on('a.ent, [data-card]')) return;
     if ((el = on('[data-offer]'))) {
       ev.preventDefault();
-      const f = this.focus;
-      if (f) {
-        const r = el.getBoundingClientRect();
-        this.takeOffer(f.offers[Number(el.getAttribute('data-offer'))], f.id, r.left, r.bottom + 4, f.offers);
-      }
+      const c = this.cards.c;
+      if (c && c.offers) this.takeOffer(c.offers[Number(el.getAttribute('data-offer'))], c.id, el, c.offers);
       return;
     }
     if ((el = on('[data-say]'))) {
@@ -563,43 +629,59 @@ class App {
       if (v && m) this.composeOffer(v, m.offer, m.id);
       return;
     }
+    if ((el = on('[data-wait-step]'))) {
+      this.waitPanel.stepBy(el.getAttribute('data-wait-step'));
+      return this.render();
+    }
+    if ((el = on('[data-wait-go]'))) {
+      const request = this.waitPanel.request(el.getAttribute('data-wait-go'));
+      this.closeMenu();
+      return this.perform(request);
+    }
+    if (on('#scrim')) {
+      this.closeMenu();
+      this.cards.close();
+      return;
+    }
     if (!on('#menu')) this.closeMenu();
+    if (!on('#card') && this.cards.c?.pinned && !on('[data-card]')) this.cards.close();
     if (on('[data-dismiss-toast]')) {
       this.notice = null;
       return this.render();
     }
-    if (on('[data-unfocus]')) return this.closeCard();
+    if (on('[data-unfocus]')) return this.cards.close();
+    if ((el = on('[data-tab]'))) {
+      this.tab = el.getAttribute('data-tab');
+      return this.render();
+    }
     if ((el = on('[data-expand]'))) {
       ev.preventDefault();
       const id = Number(el.getAttribute('data-expand'));
-      const open = el.closest('.box').querySelector('.box-body') !== null;
-      this.expanded.set(id, !open);
+      this.expanded.set(id, this.expanded.get(id) === false);
       return this.render();
     }
     if ((el = on('[data-primary]'))) {
       const id = Number(el.getAttribute('data-primary'));
       const offer = this.boxOffers.get(id);
-      const r = el.getBoundingClientRect();
-      if (offer) this.takeOffer(offer, id, r.left, r.bottom + 4);
+      if (offer) this.takeOffer(offer, id, el);
       return;
     }
+    if ((el = on('[data-screen]'))) {
+      this.cards.close();
+      return this.devices.show(Number(el.getAttribute('data-screen')));
+    }
+    if (on('[data-map]')) return this.map.show();
+    if ((el = on('[data-wait-open]'))) return this.openWait(el);
     if ((el = on('[data-talk]'))) return this.talkTo(Number(el.getAttribute('data-talk')), el);
     if ((el = on('[data-answer]'))) return this.talkTo(Number(el.getAttribute('data-answer')), el, true);
-    if (on('[data-goto]')) {
-      const go = this.composer.verbs.find((v) => v.action === 'base:go');
-      if (go) {
-        this.composer.setVerb(go);
-        this.composer.input.focus();
-      }
-      return;
-    }
     if ((el = on('[data-inspect]'))) {
       ev.preventDefault();
+      this.cards.close();
       return this.inspector.select(Number(el.getAttribute('data-inspect')));
     }
     if ((el = on('[data-card]'))) {
       ev.preventDefault();
-      return this.openCard(Number(el.getAttribute('data-card')));
+      return this.cards.show(Number(el.getAttribute('data-card')), el, true);
     }
     if ((el = on('[data-isel]'))) return this.inspector.select(Number(el.getAttribute('data-isel')));
     if ((el = on('[data-itab]'))) {
@@ -610,33 +692,52 @@ class App {
     if (on('[data-iback]')) return this.inspector.back();
     if (on('[data-inspector]')) return this.inspector.toggle();
     if (on('[data-continue]')) return this.turn({ type: 'advance', until: 'input', ms: TURN_LIMIT_MS });
-    if ((el = on('[data-wait]'))) return this.wait(Number(el.getAttribute('data-wait')));
     if ((el = on('a.ent[data-ent]'))) {
       ev.preventDefault();
       const id = Number(el.getAttribute('data-ent'));
       if (ev.shiftKey || on('#inspector')) return this.inspector.select(id);
       if (this.composer.offerEntity(id)) return;
-      return this.primary(id, ev.clientX + 4, ev.clientY + 4);
+      // Without a pointer to rest on things, a tap opens the closer look, which holds what a click would do.
+      if (this.pointerType !== 'mouse' || on('#device')) return this.cards.show(id, el, true);
+      this.cards.close();
+      return this.primary(id, el);
     }
   }
 
   key(ev) {
     const t = ev.target;
-    const typing = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA';
+    const typing = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT';
     if (ev.key === 'Escape') {
       if (!this.el.menu.hidden) return this.closeMenu();
-      if (typing) return;
+      if (this.cards.c) return this.cards.close();
+      if (typing && !this.devices.open) return;
+      if (this.devices.open) return this.devices.close();
+      if (this.map.open) return this.map.close();
       if (this.inspector.open) return this.inspector.toggle(false);
-      if (this.focus) return this.closeCard();
       return;
     }
+    if ((ev.key === 'ContextMenu' || (ev.key === 'F10' && ev.shiftKey)) && t.matches && t.matches('[data-ent]')) {
+      ev.preventDefault();
+      return this.cards.show(Number(t.getAttribute('data-ent')), t, true);
+    }
     if (typing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (this.devices.open) {
+      if (this.devices.composer && ev.key.length === 1) this.devices.composer.input.focus();
+      return;
+    }
+    if (this.map.open) return;
     if (ev.key === ' ' && this.doing()) {
       ev.preventDefault();
       this.turn({ type: 'advance', until: 'input', ms: TURN_LIMIT_MS });
     } else if (ev.key === 'i' || ev.key === 'I') {
       ev.preventDefault();
       this.inspector.toggle();
+    } else if (ev.key === 'w' || ev.key === 'W') {
+      ev.preventDefault();
+      this.openWait(this.el.top.querySelector('[data-wait-open]'));
+    } else if (ev.key === 'm' || ev.key === 'M') {
+      ev.preventDefault();
+      this.map.show();
     } else if (ev.key.length === 1 && /\S/.test(ev.key)) {
       // Any other printable key starts typing an act.
       this.composer.input.focus();

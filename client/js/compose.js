@@ -9,7 +9,7 @@
 // for what affords a verb, only what the server says affords it now. What one can do is what is with one
 // affords and what the operations can be done with: the verbs offered are those.
 
-import { esc, entLink, fmtDur, fmtNum } from "./present.js";
+import { esc, entLink, fmtDur, fmtNum, fmtClock, when } from "./present.js";
 import { actionLabel, defLabel } from './world.js';
 import { morph } from './morph.js';
 import * as build from './build.js';
@@ -30,14 +30,20 @@ export function matches(v, req) {
 }
 
 export class Composer {
-  constructor(app, root) {
+  /**
+   * A composer drawn into `root`. One made `within` another (typing on a device's screen) shares its verbs,
+   * defs and choices, and calls `onDone` once what it composed is under way.
+   */
+  constructor(app, root, within = null, onDone = null) {
     this.app = app;
     this.root = root;
-    this.defs = new Map();
-    this.loadingDefs = new Set();
+    this.onDone = onDone;
+    this.defs = within ? within.defs : new Map();
+    this.loadingDefs = within ? within.loadingDefs : new Set();
     // Choices for `pick` params, by source; cleared whenever the world moves on.
-    this.choices = new Map();
-    this.verbs = [];
+    this.choices = within ? within.choices : new Map();
+    this.verbs = within ? within.verbs : [];
+    this.actionVerbs = within ? within.actionVerbs : new Map();
     /** Whether every verb is laid out to choose from (nothing typed or chosen yet). */
     this.browsing = false;
     this.clear();
@@ -644,6 +650,7 @@ export class Composer {
       this.browsing = false;
       this.input.blur();
       this.render();
+      this.onDone?.();
     }
   }
 
@@ -759,6 +766,10 @@ export class Composer {
         for (const p of presets) if (p !== v && (!q || numLabel(p, k.unit).startsWith(q))) out.push({ value: p, label: numLabel(p, k.unit) });
         return out;
       }
+      case 'time': {
+        const v = parseTime(q, this.app.world.now);
+        return v === null ? [] : [{ value: v, label: timeLabel(v, this.app.world.now) }];
+      }
       case 'text':
         return q ? [{ value: this.text.trim(), label: `“${this.text.trim()}”` }] : [];
       default:
@@ -768,6 +779,7 @@ export class Composer {
 
   leafLabel(k, v) {
     if (k.kind === 'number') return numLabel(v, k.unit);
+    if (k.kind === 'time') return timeLabel(v, this.app.world.now);
     if (k.kind === 'pick') {
       const c = (this.choices.get(k.source) || []).find((x) => JSON.stringify(x.value) === JSON.stringify(v));
       return c ? c.label : JSON.stringify(v);
@@ -781,6 +793,7 @@ export class Composer {
     if (slot.kind === 'target' || slot.kind === 'refs') return `<span class="cv ent-chip">${this.app.thingHtml(v)}</span>`;
     if (slot.kind === 'free') return `<span class="cv">${esc(v[0])}=${esc(JSON.stringify(v[1]))}</span>`;
     if (slot.pkind === 'number') return `<span class="cv">${esc(numLabel(v, slot.unit))}</span>`;
+    if (slot.pkind === 'time') return `<span class="cv">${esc(timeLabel(v, this.app.world.now))}</span>`;
     if (slot.pkind === 'def' && typeof v === 'string') {
       const d = [...this.defs.values()].flat().find((x) => x.def === v);
       return `<span class="cv">${esc(d ? this.app.world.comp(d, 'base:Name')?.text || defLabel(v) : defLabel(v))}</span>`;
@@ -870,6 +883,7 @@ export class Composer {
       })
       .join('');
     if (slot && slot.pkind === 'text' && !cands.length) body = '<span class="hint">type it</span>';
+    if (slot && slot.pkind === 'time' && !cands.length) body = '<span class="hint">type a time: 18:30, 7am, tomorrow 9:15</span>';
     if (this.verb && slot && !cands.length && !body) body = `<span class="hint">nothing you know of fits</span>`;
     const head = !this.verb ? "" : slot ? esc(slot.hint || slot.role) : "";
     const keys = [];
@@ -916,6 +930,50 @@ export function parseNumber(q, unit) {
   }
   const n = Number(q);
   return Number.isFinite(n) ? n : null;
+}
+
+const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+/**
+ * A time typed as people say it ("18:30", "7am", "noon", "tomorrow 9:15", "friday 8pm"), as ms on the world's
+ * clock: the next such time after `now` unless a day is named.
+ */
+export function parseTime(q, now) {
+  const m = q.trim().toLowerCase().match(/^(?:(today|tomorrow|[a-z]+)\s+)?(?:(noon|midday|midnight)|(\d{1,2})(?:[:.h](\d{2}))?\s*(am|pm)?)$/);
+  if (!m) return null;
+  const [, day, word, h, min, ap] = m;
+  let hh;
+  let mm = 0;
+  if (word) hh = word === 'midnight' ? 0 : 12;
+  else {
+    hh = Number(h);
+    mm = Number(min || 0);
+    if (ap === 'pm' && hh < 12) hh += 12;
+    if (ap === 'am' && hh === 12) hh = 0;
+    if (hh > 23 || mm > 59 || (!min && !ap && h.length > 2)) return null;
+  }
+  const start = Math.floor(now / 86_400_000) * 86_400_000;
+  let at = start + hh * 3_600_000 + mm * 60_000;
+  if (!day || day === 'today') {
+    if (!day && at <= now) at += 86_400_000;
+  } else if (day === 'tomorrow') at += 86_400_000;
+  else {
+    const wd = WEEKDAYS.findIndex((d) => d.startsWith(day) && day.length >= 2);
+    if (wd < 0) return null;
+    const ahead = (wd - new Date(now).getUTCDay() + 7) % 7;
+    at += ahead * 86_400_000;
+    if (at <= now) at += 7 * 86_400_000;
+  }
+  return at;
+}
+
+/** A time to come, as one would say it: "18:30", "tomorrow 07:00", "in 3 d". */
+export function timeLabel(at, now) {
+  const days = Math.floor(at / 86_400_000) - Math.floor(now / 86_400_000);
+  if (days === 0) return fmtClock(at);
+  if (days === 1) return `tomorrow ${fmtClock(at)}`;
+  if (days < 7) return `${WEEKDAYS[new Date(at).getUTCDay()]} ${fmtClock(at)}`;
+  return `${when(at, now)} ${fmtClock(at)}`;
 }
 
 function numLabel(v, unit) {
@@ -1010,6 +1068,7 @@ function paramText(app, slot, v, refs = []) {
     return build.text(world, slot.schema, build.fromWire(world, slot.schema, v, refs), (k, x) => app.composer.leafLabel(k, x));
   }
   if (slot && slot.pkind === "number") return numLabel(v, slot.unit);
+  if (slot && slot.pkind === 'time') return timeLabel(v, app.world.now);
   if (slot && slot.pkind === "def" && typeof v === "string") return defLabel(v);
   if (slot && slot.pkind === 'pick') {
     const list = app.composer.choices.get(slot.source) || [];

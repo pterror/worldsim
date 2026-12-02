@@ -102,6 +102,18 @@ id = "reason/unknown_action"
 components."base:Reason" = { code = "base:unknown_action", say = "That isn't something anyone can do." }
 
 [[def]]
+id = "reason/already_here"
+components."base:Reason" = { code = "base:already_here", say = "They're already here." }
+
+[[def]]
+id = "reason/not_busy"
+components."base:Reason" = { code = "base:not_busy", say = "They aren't doing anything to wait for." }
+
+[[def]]
+id = "reason/time_passed"
+components."base:Reason" = { code = "base:time_passed", say = "That time has already gone." }
+
+[[def]]
 id = "reason/minor"
 components."base:Reason" = { code = "base:minor", say = "That isn't something that happens." }
 

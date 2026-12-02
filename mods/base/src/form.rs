@@ -101,6 +101,8 @@ pub enum ParamKind {
     },
     Text,
     Flag,
+    /// A moment on the world's clock, in ms since 1970 UTC.
+    Time,
     Choice {
         options: Vec<String>,
     },

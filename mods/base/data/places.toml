@@ -7,35 +7,35 @@ id = "place/building"
 prefab = true
 tags = ["base:Place"]
 components."base:Name" = { text = "building" }
-components."base:Look" = { icon = "mdi:office-building" }
+components."base:Look" = { icon = "mdi:office-building", color = "#c9a27e" }
 
 [[def]]
 id = "place/house"
 prefab = true
 is_a = "place/building"
 components."base:Name" = { text = "house" }
-components."base:Look" = { icon = "mdi:home" }
+components."base:Look" = { icon = "mdi:home", color = "#c9a27e" }
 
 [[def]]
 id = "place/flat"
 prefab = true
 is_a = "place/building"
 components."base:Name" = { text = "flat" }
-components."base:Look" = { icon = "mdi:home-city" }
+components."base:Look" = { icon = "mdi:home-city", color = "#c9a27e" }
 
 [[def]]
 id = "place/outdoors"
 prefab = true
 tags = ["base:Place"]
 components."base:Name" = { text = "outside" }
-components."base:Look" = { icon = "mdi:tree" }
+components."base:Look" = { icon = "mdi:tree", color = "#6fae6a" }
 
 [[def]]
 id = "place/street"
 prefab = true
 is_a = "place/outdoors"
 components."base:Name" = { text = "street" }
-components."base:Look" = { icon = "mdi:road-variant" }
+components."base:Look" = { icon = "mdi:road-variant", color = "#a3a9b1" }
 
 # ----- rooms -------------------------------------------------------------------------------------------
 
@@ -44,105 +44,105 @@ id = "room/room"
 prefab = true
 tags = ["base:Place"]
 components."base:Name" = { text = "room" }
-components."base:Look" = { icon = "mdi:door" }
+components."base:Look" = { icon = "mdi:door", color = "#c9a27e" }
 
 [[def]]
 id = "room/hall"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "hall" }
-components."base:Look" = { icon = "mdi:door" }
+components."base:Look" = { icon = "mdi:door", color = "#c9a27e" }
 
 [[def]]
 id = "room/landing"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "landing" }
-components."base:Look" = { icon = "mdi:stairs" }
+components."base:Look" = { icon = "mdi:stairs", color = "#c9a27e" }
 
 [[def]]
 id = "room/stairwell"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "stairwell" }
-components."base:Look" = { icon = "mdi:stairs" }
+components."base:Look" = { icon = "mdi:stairs", color = "#c9a27e" }
 
 [[def]]
 id = "room/kitchen"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "kitchen" }
-components."base:Look" = { icon = "mdi:stove" }
+components."base:Look" = { icon = "mdi:stove", color = "#c9a27e" }
 
 [[def]]
 id = "room/living_room"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "living room" }
-components."base:Look" = { icon = "mdi:sofa" }
+components."base:Look" = { icon = "mdi:sofa", color = "#c9a27e" }
 
 [[def]]
 id = "room/dining_room"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "dining room" }
-components."base:Look" = { icon = "mdi:table-chair" }
+components."base:Look" = { icon = "mdi:table-chair", color = "#c9a27e" }
 
 [[def]]
 id = "room/bedroom"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "bedroom" }
-components."base:Look" = { icon = "mdi:bed" }
+components."base:Look" = { icon = "mdi:bed", color = "#c9a27e" }
 
 [[def]]
 id = "room/bathroom"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "bathroom" }
-components."base:Look" = { icon = "mdi:shower" }
+components."base:Look" = { icon = "mdi:shower", color = "#c9a27e" }
 
 [[def]]
 id = "room/toilet"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "toilet" }
-components."base:Look" = { icon = "mdi:toilet" }
+components."base:Look" = { icon = "mdi:toilet", color = "#c9a27e" }
 
 [[def]]
 id = "room/utility"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "utility room" }
-components."base:Look" = { icon = "mdi:washing-machine" }
+components."base:Look" = { icon = "mdi:washing-machine", color = "#c9a27e" }
 
 [[def]]
 id = "room/study"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "study" }
-components."base:Look" = { icon = "mdi:desk" }
+components."base:Look" = { icon = "mdi:desk", color = "#c9a27e" }
 
 [[def]]
 id = "room/garden"
 prefab = true
 is_a = "place/outdoors"
 components."base:Name" = { text = "garden" }
-components."base:Look" = { icon = "mdi:flower-outline" }
+components."base:Look" = { icon = "mdi:flower-outline", color = "#6fae6a" }
 
 [[def]]
 id = "room/yard"
 prefab = true
 is_a = "place/outdoors"
 components."base:Name" = { text = "yard" }
-components."base:Look" = { icon = "mdi:fence" }
+components."base:Look" = { icon = "mdi:fence", color = "#6fae6a" }
 
 [[def]]
 id = "room/garage"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "garage" }
-components."base:Look" = { icon = "mdi:garage" }
+components."base:Look" = { icon = "mdi:garage", color = "#c9a27e" }
 
 # Rooms of work and public life.
 
@@ -151,88 +151,88 @@ id = "room/shop_floor"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "shop" }
-components."base:Look" = { icon = "mdi:storefront" }
+components."base:Look" = { icon = "mdi:storefront", color = "#6f9fd8" }
 
 [[def]]
 id = "room/stockroom"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "stockroom" }
-components."base:Look" = { icon = "mdi:package-variant" }
+components."base:Look" = { icon = "mdi:package-variant", color = "#6f9fd8" }
 
 [[def]]
 id = "room/office"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "office" }
-components."base:Look" = { icon = "mdi:briefcase" }
+components."base:Look" = { icon = "mdi:briefcase", color = "#6f9fd8" }
 
 [[def]]
 id = "room/staff_room"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "staff room" }
-components."base:Look" = { icon = "mdi:coffee" }
+components."base:Look" = { icon = "mdi:coffee", color = "#6f9fd8" }
 
 [[def]]
 id = "room/classroom"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "classroom" }
-components."base:Look" = { icon = "mdi:google-classroom" }
+components."base:Look" = { icon = "mdi:google-classroom", color = "#a98bd6" }
 
 [[def]]
 id = "room/bar"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "bar" }
-components."base:Look" = { icon = "mdi:glass-mug-variant" }
+components."base:Look" = { icon = "mdi:glass-mug-variant", color = "#6f9fd8" }
 
 [[def]]
 id = "room/waiting_room"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "waiting room" }
-components."base:Look" = { icon = "mdi:seat" }
+components."base:Look" = { icon = "mdi:seat", color = "#a98bd6" }
 
 [[def]]
 id = "room/consulting_room"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "consulting room" }
-components."base:Look" = { icon = "mdi:stethoscope" }
+components."base:Look" = { icon = "mdi:stethoscope", color = "#a98bd6" }
 
 [[def]]
 id = "room/reading_room"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "reading room" }
-components."base:Look" = { icon = "mdi:bookshelf" }
+components."base:Look" = { icon = "mdi:bookshelf", color = "#a98bd6" }
 
 [[def]]
 id = "room/hall_space"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "hall" }
-components."base:Look" = { icon = "mdi:account-group" }
+components."base:Look" = { icon = "mdi:account-group", color = "#a98bd6" }
 
 [[def]]
 id = "room/playroom"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "playroom" }
-components."base:Look" = { icon = "mdi:toy-brick" }
+components."base:Look" = { icon = "mdi:toy-brick", color = "#a98bd6" }
 
 [[def]]
 id = "room/bakehouse"
 prefab = true
 is_a = "room/kitchen"
 components."base:Name" = { text = "bakehouse" }
-components."base:Look" = { icon = "mdi:bread-slice" }
+components."base:Look" = { icon = "mdi:bread-slice", color = "#6f9fd8" }
 
 [[def]]
 id = "room/canteen"
 prefab = true
 is_a = "room/room"
 components."base:Name" = { text = "canteen" }
-components."base:Look" = { icon = "mdi:silverware-fork-knife" }
+components."base:Look" = { icon = "mdi:silverware-fork-knife", color = "#6f9fd8" }

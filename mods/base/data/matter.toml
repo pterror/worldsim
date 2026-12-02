@@ -170,6 +170,7 @@ prefab = true
 tags = ["base:Item", "base:Writable"]
 relations = [["base:MadeOf", "material/glass"], ["base:MadeOf", "material/steel"]]
 components."base:Name" = { text = "phone" }
+components."base:Screen" = { form = "handheld" }
 components."base:Mass" = { mg = 190000 }
 components."base:Volume" = { ul = 90000 }
 

@@ -556,6 +556,20 @@ fn doing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     p.glance("base:doing", "", Span::new().text(words).tone(Tone::Dim));
 }
 
+/// The colour of the nearest kind of `place` that gives one: what kind of place it is (a home, a shop, a
+/// street, a green), for a place that gives no colour of its own.
+fn kind_color(sim: &Sim, place: Ent) -> Option<String> {
+    let mut kind = space::kind_of(sim, place);
+    for _ in 0..8 {
+        let k = kind?;
+        if let Some(c) = present::look(sim, k).map(|l| l.color).filter(|c| !c.is_empty()) {
+            return Some(c);
+        }
+        kind = space::kind_of(sim, k);
+    }
+    None
+}
+
 fn base_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     if let Some(l) = present::look(sim, seen) {
         p.icon = l.icon;
@@ -568,6 +582,9 @@ fn base_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
         for para in l.prose {
             p.say(para);
         }
+    }
+    if p.color.is_empty() && space::is_place(sim, seen) {
+        p.color = kind_color(sim, seen).unwrap_or_default();
     }
     if !space::is_place(sim, seen) && !life::is_person(sim, seen) {
         thing_view(sim, observer, seen, p);

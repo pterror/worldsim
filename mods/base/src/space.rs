@@ -475,3 +475,61 @@ pub fn route(sim: &Sim, from: Ent, to: Ent) -> Option<Vec<(Ent, f32)>> {
     legs.reverse();
     Some(legs)
 }
+
+/// The walking ways between the places of `shown` as someone who knows only those would draw them: a way
+/// from one to another for every walk between them that passes through none of the others, with the
+/// shortest such walk in metres. A place people stand in that is not shown counts as the innermost shown
+/// place holding it (the rooms of a house shown only as the house), or as a place passed through on the
+/// way if no shown place holds it. Each pair once, the lower id first.
+pub fn ways_between(sim: &Sim, shown: &[Ent]) -> Vec<(Ent, Ent, f32)> {
+    let shown_set: HashSet<Ent> = shown.iter().copied().collect();
+    let mut standing: Vec<Ent> = Vec::new();
+    sim.world.each_entity::<&Exits>(|e, _| standing.push(Ent::from(e)));
+    let stands_for = |p: Ent| -> Option<Ent> {
+        let mut cur = Some(p);
+        for _ in 0..16 {
+            let c = cur?;
+            if shown_set.contains(&c) {
+                return Some(c);
+            }
+            cur = container(sim, c);
+        }
+        None
+    };
+    let rep: HashMap<Ent, Option<Ent>> = standing.iter().map(|&p| (p, stands_for(p))).collect();
+    let mut sources: BTreeMap<Ent, Vec<Ent>> = BTreeMap::new();
+    for (&p, r) in &rep {
+        if let Some(r) = r {
+            sources.entry(*r).or_default().push(p);
+        }
+    }
+    let mut best: BTreeMap<(Ent, Ent), f32> = BTreeMap::new();
+    for (&from, starts) in &sources {
+        let mut dist: HashMap<Ent, f32> = starts.iter().map(|&s| (s, 0.0)).collect();
+        let mut heap: BinaryHeap<Reverse<(u64, Ent)>> = starts.iter().map(|&s| Reverse((0, s))).collect();
+        while let Some(Reverse((d_mm, at))) = heap.pop() {
+            let d = d_mm as f32 / 1000.0;
+            if d > dist.get(&at).copied().unwrap_or(f32::INFINITY) {
+                continue;
+            }
+            for ex in exits(sim, at) {
+                let nd = d + ex.distance_m.max(0.0);
+                match rep.get(&ex.to).copied().flatten() {
+                    Some(to) if to == from => {}
+                    Some(to) => {
+                        let key = if from < to { (from, to) } else { (to, from) };
+                        let e = best.entry(key).or_insert(f32::INFINITY);
+                        *e = e.min(nd);
+                        continue;
+                    }
+                    None => {}
+                }
+                if nd < dist.get(&ex.to).copied().unwrap_or(f32::INFINITY) {
+                    dist.insert(ex.to, nd);
+                    heap.push(Reverse(((nd * 1000.0) as u64, ex.to)));
+                }
+            }
+        }
+    }
+    best.into_iter().map(|((a, b), d)| (a, b, d)).collect()
+}

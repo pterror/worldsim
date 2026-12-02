@@ -980,12 +980,17 @@ pub fn dyed_lengths(sim: &Sim, who: Ent, h: &HairLook) -> Option<(f32, f32)> {
 
 // ----- how it reads ----------------------------------------------------------------------------------------
 
-fn swatch(color: &str, label: &str) -> Rich {
-    Span::new()
-        .icon("mdi:circle")
-        .color(color.to_string())
-        .tip(label.to_string())
-        .into()
+/// `words` with the first `color_word` in it in that color (`hex`), or all of it if it does not name it.
+fn colored(words: &str, color_word: &str, hex: &str) -> Rich {
+    let paint = |t: &str| -> Rich { Span::new().text(t.to_string()).color(hex.to_string()).into() };
+    match words.find(color_word).filter(|_| !color_word.is_empty()) {
+        Some(i) => Rich::seq([
+            Rich::text(&words[..i]),
+            paint(color_word),
+            Rich::text(&words[i + color_word.len()..]),
+        ]),
+        None => paint(words),
+    }
 }
 
 /// A length of scalp hair in words: "shoulder-length".
@@ -1179,23 +1184,21 @@ fn eye_shade(sim: &Sim, who: Ent, e: Ent) -> EyeShade {
     shade
 }
 
-/// Eyes in words, with a swatch: "green eyes", or each eye's color with heterochromia.
+/// Eyes in words, each color in its color: "green eyes", or each eye's color with heterochromia.
 fn eyes_rich(sim: &Sim, who: Ent, l: &Looks) -> (Rich, String) {
     let a = eye_shade(sim, who, l.eyes[0]);
     let b = eye_shade(sim, who, l.eyes[1]);
     if a == b {
         let words = format!("{} eyes", a.label);
-        (
-            Rich::seq([swatch(&a.color, &a.label), Rich::text(format!(" {words}"))]),
-            words,
-        )
+        (colored(&words, &a.label, &a.color), words)
     } else {
         let words = format!("one {} eye and one {}", a.label, b.label);
         (
             Rich::seq([
-                swatch(&a.color, &a.label),
-                swatch(&b.color, &b.label),
-                Rich::text(format!(" {words}")),
+                Rich::text("one "),
+                colored(&a.label, &a.label, &a.color),
+                Rich::text(" eye and one "),
+                colored(&b.label, &b.label, &b.color),
             ]),
             words,
         )
@@ -1366,7 +1369,7 @@ pub fn view(
         let Color {
             words: color, hex, ..
         } = color_now(sim, seen, &l.hair, age);
-        let mut value = vec![swatch(&hex, &color), Rich::text(format!(" {words}"))];
+        let mut value = vec![colored(&words, &color, &hex)];
         if let Some((roots, _)) = dyed_lengths(sim, seen, &l.hair)
             && roots >= 6.0
             && (near || self_view || roots >= 20.0)
@@ -1445,10 +1448,7 @@ pub fn view(
     p.detail(
         "body:skin",
         "skin",
-        Rich::seq([
-            swatch(&tone.color, &tone.label),
-            Rich::text(format!(" {skin_words}")),
-        ]),
+        colored(&skin_words, &tone.label, &tone.color),
     );
     opening.push(skin_words);
     if let Some(f) = freckles {

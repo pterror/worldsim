@@ -160,6 +160,7 @@ components."base:Name" = { text = "TV" }
 components."base:Mass" = { mg = 9000000 }
 components."base:Volume" = { ul = 60000000 }
 components."social:Device" = { media = ["show", "film", "game"] }
+components."base:Screen" = { form = "wall" }
 
 [[def]]
 id = "item/radio"
@@ -169,6 +170,19 @@ components."base:Name" = { text = "radio" }
 components."base:Mass" = { mg = 900000 }
 components."base:Volume" = { ul = 2000000 }
 components."social:Device" = { media = ["song"] }
+
+[[def]]
+id = "item/laptop"
+prefab = true
+tags = ["base:Item", "base:Writable"]
+relations = [["base:MadeOf", "base:material/plastic"]]
+components."base:Name" = { text = "laptop" }
+components."base:Look" = { icon = "mdi:laptop" }
+components."base:Mass" = { mg = 1600000 }
+components."base:Volume" = { ul = 2200000 }
+components."base:Dims" = { mm = [320, 220, 18] }
+components."social:Device" = { media = ["meme", "post", "song", "show", "film", "game"] }
+components."base:Screen" = { form = "laptop" }
 
 # ----- who is attracted to whom ---------------------------------------------------------------------------
 

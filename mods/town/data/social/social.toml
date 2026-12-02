@@ -124,3 +124,8 @@ id = "in_joke/the_goose_incident"
 components."social:Work" = { title = "the goose incident", medium = "in_joke", private = true, virality = 0.3, about = ["place/park"], completed = true }
 components."social:Expression" = { form = "the goose incident", reaction = "laugh", intensity = 0.6, register = "casual" }
 components."social:InJoke" = { origin = "a goose chased Wei across the park and Priya filmed all of it", group = ["person/wei", "person/priya"], coined = "2023-04-02" }
+
+[[def]]
+id = "object/ortiz_laptop"
+is_a = "social:item/laptop"
+relations = [["base:In", "place/ortiz_bedroom"]]

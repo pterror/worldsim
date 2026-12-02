@@ -332,15 +332,16 @@ Areas meet through these, not through each other.
 | --- | --- |
 | `life` | `Person`, `Born` (age is derived, never stored), `PersonName`, `Name` (display only), `Pronouns` (with what someone of a body plan is called young and grown: `noun`), `ADULT_AGE_YEARS`; signal `Birth { child, mother, father }`, emitted by whoever creates a newborn |
 | `body` | Data-defined `BodyPlan`s: trees of parts of a `PartKind`, each with named features (landmarks such as `areola`, `inframammary_fold`, `waist`). Parts are entities that inherit from their kind |
-| `space` | `Place`, the exclusive `(In, container)` relation (places nest: a town holds streets and buildings, a building its rooms, or flats holding rooms; things are in places, containers or people), `Exits` with walking distances between the places people stand in, routing (`route`, and `distances` to many targets from one search; a place holding places is reached at the first place within it, `arrives`); `contents` (an index kept by observers in the singleton `base:Contents`, in the order things went in; cheap to call); room kinds (`kind_of`, `is_kind`: a room `is_a` a kind such as `base:room/kitchen`), `rooms`, `entrances`, `unit_of` (the house or flat a room keeps things for); `Belongs { rooms }` on kinds and `settle`/`room_for` (`choose_room` among several) to put what is loose in a building in the room it belongs in, with `add_placement` rules choosing among rooms of a kind (society: someone's things in their room). `In` does not fragment flecs tables (one table per container cost megabytes), so it is not in an entity's type: read it with `container`, not by iterating the type |
+| `space` | `Place`, the exclusive `(In, container)` relation (places nest: a town holds streets and buildings, a building its rooms, or flats holding rooms; things are in places, containers or people), `Exits` with walking distances between the places people stand in, routing (`route`, and `distances` to many targets from one search; a place holding places is reached at the first place within it, `arrives`); `ways_between`, the walks between a set of places as someone who knows only those would draw them (the graph contracted to them, a place not in the set standing for the innermost one holding it); `contents` (an index kept by observers in the singleton `base:Contents`, in the order things went in; cheap to call); room kinds (`kind_of`, `is_kind`: a room `is_a` a kind such as `base:room/kitchen`), `rooms`, `entrances`, `unit_of` (the house or flat a room keeps things for); `Belongs { rooms }` on kinds and `settle`/`room_for` (`choose_room` among several) to put what is loose in a building in the room it belongs in, with `add_placement` rules choosing among rooms of a kind (society: someone's things in their room). `In` does not fragment flecs tables (one table per container cost megabytes), so it is not in an entity's type: read it with `container`, not by iterating the type |
 | `matter` | `Item`, `Material`, `(MadeOf, material)`, `Mass` (mg), `Volume` (µl), `Container`, and `Stock` to fill containers from data (a thing made of a stocked kind comes filled: a pack of pads holds its pads); vocabulary where no area models more: `base:Writable` (a notebook, a phone), `base:Bin`, `base:BodyCare` (made to go inside one's own body for its care, not sex: a tampon); `Measure` on kinds (by count, mass, volume or share of a pack; `amount_words`, `pack_words`): the amount is always the mass, said in the units people use; `Make { brand, model }`, `Wear { level }` (0 new to 1 worn out), `Specs` (what a buyer reads, for what no area models) and `Origin { how, by, at, when, of, from }` (where a thing came from: made, left over, bought; what went into it) |
+| `screen` | Devices' screens: `Screen { form }` on a kind (`handheld`, `laptop`, `wall`), and what a screen shows a viewer as `Section`s of `Entry`s (a feed, a library; each entry may carry the request choosing it does), from sources the mods whose content it is add (`add_source`; social: posts and the works the device plays), read with `show` |
 | `rooms` | Buildings at variable resolution: `Layout` (rooms by key and kind, the ways between them, the entry) and the transition `base:rooms` between a building as one place and as its rooms, conserving every thing and person inside; `WasIn` remembers each one's room while folded; refined within one exit of an external agent (`update_resolution`); a room holding state of its own beyond its kind's is not folded |
 | `closure` | Containers that open and close: `Closure { open }`, the actions `base:open` and `base:close` (a click on such a container does one), `reach_into` (an act involving something in closed containers opens and closes them, and whoever is there sees inside), `Glimpses` (what each person last saw inside each container; `look_in`, `remembered`), signal `Toggled` |
 | `carry` | How what a person has on them is held: `Dims` (mm) on kinds, `Strap { on: hand/shoulder/back }`, a container's `Opening { mm, depth_mm }`, a body part kind's `Cavity { feature, sexual }`; `Carried { how: left/right/both/shoulder/back/arms/inside, part, feature }` on everything directly in a person that no placement source claims (`add_placement`: clothing claims what is worn), kept by `settle` (a free hand by the thing's `load`, else a strap slot, else a carried bag or pocket it `fits_in`, else the arms); hands (`hands`, `free_hands`, `add_unusable_hand`), `set_hands(kind, n)` (an operation or affordance) with the `base:hands_full` constraint, `keep`/`receive` for giving someone something, `at_hand` (what one can get at: held, in bags and pockets), `base:hold` (between hands, onto a shoulder or back) |
 | `quantity` | `Level` (a number changing at a rate between events, evaluated lazily, with predicted threshold crossings), `Mag` and `compare` for order-of-magnitude judgements |
 | `agency` | `ActionDef` (an operation, or an affordance of one: `of`, `by`, `by_actor`, `by_others`, `here`, `when`, `in_hand`, `done_in`) / `ActionRequest` (`action`, `how`, `kind()`) / `act` / `check` / `plan` / `interrupt` / `wake` / `rouse`; `def`; `affords`, `afforded_by`, `affording`, `place_to_do` (where one goes to do what one has on one: `done_in`); `add_preparation` (implied steps, run as part of the action: `Doing.then`); signals `ActionStarted`, `ActionCompleted`, `ActionFailed`, `ActionInterrupted`, one per step |
 | `decide` | NPC decision hooks; external control; `AWAITING_INPUT` halts |
-| `builtin` | The general operations: `base:wait`, `base:go`, `base:take`, `base:put` (down where one is, or into a container or a body cavity; what is not in hand is taken first), `base:use` and `base:consume` (`USE`, `CONSUME`: done only in the ways things afford), `base:speak` (the carrier of an utterance; the acts are defined by the mod that reads speech, with `base:SpeechAct`); signals `Moved`, `Uttered` |
+| `builtin` | The general operations: `base:wait` (for minutes, `until` a time, or for someone (`for`, or anyone) to arrive, leave or be done, `until_they`; a wait for something to happen ends when it does, `agency::finish_step`, and lasts at most `WAIT_FOR_EVENT_MAX` without a time), `base:go`, `base:take`, `base:put` (down where one is, or into a container or a body cavity; what is not in hand is taken first), `base:use` and `base:consume` (`USE`, `CONSUME`: done only in the ways things afford), `base:speak` (the carrier of an utterance; the acts are defined by the mod that reads speech, with `base:SpeechAct`); signals `Moved`, `Uttered` |
 | `form` | `Form`: the shape of an action's requests (target slots, refs slots in order, params), for clients composing them; a slot's `role` is the word joining it to the verb ("to", "for"; empty for what the verb acts on) and `hint` what fits; `implicit` params are inferred by the action (`ActionDef::infer`) and never asked; `base:Form` on a def extends the form of an action that takes that def; `Choices` sources for `pick` params; a slot marked `actor` may be filled by the actor themselves (cooking for oneself), whom referents leave out |
 | `refer` | Referents: what an agent can name in a request (here, carried, nearby, inside containers as far as they know what is in them; mods add what it knows) |
 | `perceive` | The knowledge layer: `Percept`s, what an agent perceives and knows of something (how they name it, its look, prose, facts at a glance or in detail, where on a body it sits, what it is among its neighbours (`group`), how much of what is inside it they know and what they know is inside it, `inside`), from views and access sources registered by the mods that own the state; naming and referring (`Naming`, `add_namer`, `Feature`, `add_features`, `name`, `refer`, `refer_words`, `perceive_all`, `surroundings`); sight (`in_sight`, `add_sight`); what someone in sight is doing (`base:doing`) |
@@ -428,7 +429,7 @@ Areas meet through these, not through each other.
   where people should already know them.
 - **Composing requests.** Give every action a form, `ActionDef::form(Form::new().target("to", &["base:Place"]))`:
   targets with the names a fitting entity has, refs slots in the order they take refs (`.refs(Slot::object("recipe",
-  …)).refs(Slot::new("for", …).many())`), and params (`number` with a unit, `text`, `flag`, `choice`, `def` of
+  …)).refs(Slot::new("for", …).many())`), and params (`number` with a unit, `text`, `flag`, `time` (a moment on the world's clock, ms), `choice`, `def` of
   entities with given names, `pick` from a choices source). A slot's `role` is the word that joins it to the verb
   when the act reads as a sentence ("to", "into", "for"); what the verb acts on directly has no role and a `hint`
   saying what fits (`Form::object("food", …)`, `Slot::object`). A param a person would never state (how much of a
@@ -686,6 +687,8 @@ pushes it caused.
 | `{"type":"referents"}` | `referents`: `[{"source", "labels", "entity"}]`, what the controlled agent can refer to, in `get` form; `source` is the first of `labels`, every source's label for it (base: where it is; other mods: what it is to the agent, such as `clothing:worn`) |
 | `{"type":"perceive","entities":[…]}` | `perceived`: a `Percept` for each: `{"id","name","icon"?,"color"?,"tags"?,"prose"?,"facts"?:[{"key","label"?,"value","weight","on_body"?}],"access","inside"?,"on_body"?,"group"?:{"key","label","icon"?,"order"}}`, what the controlled agent perceives and knows of it, in rich text (empty fields are left out); `name` is how they would refer to it among everything around them (`perceive::perceive_all`) |
 | `{"type":"offers","entity":e}` | `offers`: `[{"request","at"?,"weight","ok","primary"}]`, what the controlled agent might do with it, the obvious thing first |
+| `{"type":"map"}` | `map`: `here`, `walk_m_s`, `places` (`[{"id","in"}]`, the places the controlled agent can refer to and those they are within, short of the outermost; `in` is the place holding it when that is listed) and `ways` (`[{"a","b","m"}]`, walking metres between them, `space::ways_between`) |
+| `{"type":"screen","entity":e}` | `screen`: `form` (the device's `base:Screen` form, or null) and `sections` (`[{"key","label","icon"?,"how"?,"entries":[{"text","by"?,"at"?,"note"?,"request"?,"seen"?}]}]`), what the device shows the controlled agent (`screen::show`) |
 | `{"type":"afforded"}` | `afforded`: `requests`, every way of doing something that what is with the controlled agent affords now, each a request naming what affords it (none for what they or the place they are in affords) |
 | `{"type":"phrase","requests":[…]}` | `phrased`: `phrases`, each request in words as the controlled agent would put it (rich text), or `null` |
 | `{"type":"icons","names":[…]}` | `icons`: `{name: {"body","width","height"}}` for the Iconify icons the mods ship |
@@ -711,40 +714,56 @@ person perceives and knows, from percepts, in their terms; raw components are re
 and which slots they fit, and appear only in the inspector. Everything updates in place from `changes` and
 `signals`; nothing is a log. A section with nothing in it is not shown.
 
-Every thing reads the same way wherever it appears: its icon in its colour and its name as the player would
-refer to it (everything the player can refer to is perceived, so nothing shows by a name they do not know), then what one takes in at a glance (its unlabelled glance facts) as a quiet line, and labelled glance facts
-("wearing …") a line each. Identical things side by side are one entry with a count; things whose percepts give
-a group are listed under the group's heading. Hovering shows what one sees on looking closer (prose and detail
-facts). Clicking a thing does its primary interaction; right-click or `⋯` opens a closer look at it.
+Every thing reads and behaves the same way wherever it appears and whoever's it is (one's own coat, someone
+else's jeans, a person, a place): its icon and its name in its colour, then what one takes in at a glance (its
+unlabelled glance facts) as a quiet line, and labelled glance facts ("wearing …") a line each. Everything the player
+can refer to is perceived, so nothing shows by a name they do not know. A colour is written legibly at a contrast of
+at least 7:1 (`js/color.js`): as it is where it reads on the dark surfaces, on a light ground for a dark colour,
+moved in lightness only as far as it must otherwise. A person's colour is that of what they wear over their torso
+(clothing), a place's its kind's (base data: homes, shops, streets, greens). Identical things side by side are one
+entry with a count; things whose percepts give a group are listed under the group's heading.
+
+Things are acted on where they are. Pointing at a thing shows its closer look beside it after a moment (name, tags,
+glance facts, every way of acting on it as alike buttons, description and details, what the player knows is inside
+it); clicking does its primary interaction, or opens its closer look when it has none; right-clicking, the look
+button (an eye), a long press or a tap on a touch screen pins the closer look, which on a narrow or touch screen is a
+sheet from the bottom. Dragging a thing (with a mouse once it moves, on a touch screen after a long press) puts it
+where it is dropped: into a container, onto a person, onto oneself (taking it), into the place (putting it down);
+what a drop does is an offer the server makes for that pair, checked as it hovers (`js/drag.js`). A container is
+always shown as one, open or closed: its name, whether it stands open, its open or close button, and what the player
+sees in it, remembers from when they last looked (marked so), or that they do not know. A thing with a
+`base:Screen` has a button to use it, which shows the device as itself (`js/device.js`): a phone held in the hand
+with a keyboard on its screen, a laptop with its keyboard, a television; its apps are the ways it affords being used,
+their content what `screen` gives (a feed, the works it plays, each chosen by tapping it), and an app that needs
+something said is typed on the device's keyboard into the same structured composer as below.
 
 The screen has one structure:
 
-- **Top bar**: the clock and date, what the player is doing in words with how far along it is, Carry on
-  (Space) while doing something, and Wait for a set or typed time (waiting is `base:wait`, so being addressed
-  wakes the player).
-- **You** (left): how the player feels and their state (their glance facts: hungry, cold, in pain, a wound);
-  what they have with them, each where it is (in a hand, over a shoulder, inside them) with what is in it; and
-  what they are wearing, as an outfit by clothing's groups (outerwear, tops, bottoms … underwear, jewelry), the
-  outermost of each first, with what is in the pockets under each garment. Their name opens a closer look at
-  themselves: how they look, and their past chapter by chapter.
-- **Here** (middle): the places this one is within, its name and glance facts (a shop open), its description,
-  and the ways out as buttons (with the walk when it is a minute or more) beside Somewhere else…, which starts
-  `go`. Then what was said to the player by someone no longer here; the people here as cards (who they are to
-  the player, how they look, what one notices of them, what they are doing as far as the player sees it and
-  what they said they would do, what they last said in words, an Answer button
-  when it was to the player, and Talk); what is around, with containers whose contents the player knows as boxes
-  with their open or close button: what the player sees into shows whole, what they only remember is one line
-  naming it until opened out; and who left just now.
-- **A closer look** (right, when something is chosen; a sheet from the bottom on narrow screens): the thing's
-  name, tags, glance facts, description and details, what the player knows is inside it, and everything they
-  might do with it, one button per verb; one that needs more said opens the composer.
+- **Top bar**: the clock and date, what the player is doing in words with how far along it is, Carry on (Space)
+  while doing something, Wait (`W`) and the Map (`M`). Wait opens beside the button: for hours and minutes
+  (typed or stepped), until a time of day on a chosen day, or for someone (or anyone) until they arrive, leave or
+  are done, the choices from the wait's form (`js/time.js`); being addressed cuts any wait short.
+- **You** (left): how the player feels and their state; what they have with them, each where it is (in a hand,
+  over a shoulder, inside them), a bag as a container; and what they are wearing, as an outfit by clothing's groups,
+  the outermost of each first, with what is in the pockets under each. Dropping a thing here takes it.
+- **Here** (middle): the places this one is within, its name and glance facts, its description, and the ways out
+  (with the walk when it is a minute or more) beside Somewhere else…, which opens the map. Then what was said to the
+  player by someone no longer here; the people here as cards (what they are doing and said, Answer when it was to
+  the player, Talk); what is around, containers as containers; and who left just now. Dropping a thing here puts it
+  down.
+- **Map** (`js/map.js`): the places the player knows (`map`) laid out so that distances on the page follow
+  walking distances (classical scaling, then stress majorization, as the world has no coordinates), places within
+  others drawn inside them where opened out (always the one the player is in). Choosing a place, on the map or by
+  finding it in the list, shows the walk there, the way through the places they know, Go there and its closer look.
 - **Composer** (bottom): typing a verb and a space switches to building its request as a sentence
   (`cook [recipe] for [whom]`), the active part's candidates as buttons and Tab moving to the next part; What
   you can do (or focusing it) lays out the verbs the player can do now: each way of doing something that what
   is with them affords (`afforded`), speech when there is someone to talk to, and every other operation that
-  something they know of fits. What affords a verb is chosen only from what the server says affords it.
-  Talking to someone picks what to say from a menu of the speech acts their offers name, the most fitting
-  first.
+  something they know of fits. What affords a verb is chosen only from what the server says affords it. A time is
+  typed as people say it ("18:30", "7am", "tomorrow 9:15"). Talking to someone picks what to say from a menu of the
+  speech acts their offers name, the most fitting first.
+
+On a narrow screen the You and Here panels are one at a time, chosen with tabs, and popovers are sheets.
 
 Refusals show as a notice above the composer. The inspector (`I`) is the omniscient view of anyone or anything,
 kept visibly apart and naming everything by its own name.

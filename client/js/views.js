@@ -1,11 +1,12 @@
-// The first-person views: the top bar (time, what you are doing, time controls), you (how you feel, what you
-// have with you, what you are wearing) and where you are (the place, its ways out, the people there and what
-// is around). Each returns HTML for its region; regions are patched in place.
+// The first-person views: the top bar (time, what you are doing, waiting, the map), you (how you feel, what
+// you have with you, what you are wearing) and where you are (the place, its ways out, the people there and
+// what is around). Each returns HTML for its region; regions are patched in place.
 //
-// Everything shown is what the player perceives and knows (percepts), in their terms. Every thing reads the
-// same way wherever it appears: its icon in its colour and its name, then what one takes in at a glance
-// (`glance` facts) as a quiet line after it. Prose and what one sees on looking closer (`detail` facts) are a
-// hover or a closer look away. A section with nothing in it is not shown.
+// Everything shown is what the player perceives and knows (percepts), in their terms, and every thing reads
+// and behaves the same way wherever it appears and whoever's it is: its icon and name in its colour, then
+// what one takes in at a glance as a quiet line. Pointing at it shows a closer look beside it; clicking it
+// does the obvious thing; dragging it puts it somewhere (`data-drop` marks where things can go). A
+// container is always shown as one, open or closed, with what the player knows is in it.
 
 import { esc, fmtClock, fmtDate, fmtDur, partOfDay, ago } from './present.js';
 import { defLabel } from './world.js';
@@ -13,7 +14,6 @@ import { requestPhrase, refusalText, paramParts, contentEnts, verbLabel, offerVe
 import { icon } from './icons.js';
 import { rich, plain } from './rich.js';
 
-const WALK_M_S = 1.4;
 const SAID_FRESH_MS = 60 * 60_000;
 const ARRIVED_FRESH_MS = 30 * 60_000;
 /** Ways out nearer than this are just through a door: their walk is not worth a number. */
@@ -23,14 +23,19 @@ const CARRY_SUMMARY = new Set(['base:carrying', 'base:inside']);
 
 // ----- things, wherever they appear ----------------------------------------------------------------------
 
-/** Something as the player names it: icon in its colour, then its name, as a link that acts on it. */
+/** Something as the player names it: icon and name in its colour, as a link that acts on it. */
 export function ref(app, id, cls = '') {
-  return `<a class="ent ${cls}" data-ent="${id}" href="#" data-tip="${esc(app.tipOf(id))}">${app.thingHtml(id)}</a>`;
+  return `<a class="ent ${cls}" data-ent="${id}" href="#">${app.thingHtml(id)}</a>`;
+}
+
+/** The button that opens a closer look at something, for whoever cannot point at it (touch, keyboard). */
+export function lookButton(id, label = 'Look closer') {
+  return `<button class="look-btn" data-card="${id}" title="${esc(label)}" aria-label="${esc(label)}">${icon('mdi:eye-outline')}</button>`;
 }
 
 /** Glance facts that read on their own (no label), as one quiet line: "4 portions · spoiled: it smells off". */
-export function glanceLine(facts) {
-  const parts = facts.filter((f) => f.weight === 'glance' && !f.label).map((f) => `<span class="g">${rich(f.value)}</span>`);
+export function glanceLine(facts, skip = () => false) {
+  const parts = facts.filter((f) => f.weight === 'glance' && !f.label && !skip(f)).map((f) => `<span class="g">${rich(f.value)}</span>`);
   return parts.length ? `<span class="glance">${parts.join('<span class="dot">·</span>')}</span>` : '';
 }
 
@@ -60,7 +65,7 @@ export function knownInside(app, id) {
 /** Identical things side by side are one entry with a count: which sandwich is not a choice. */
 function sameKey(app, id) {
   const p = app.percept(id);
-  if (!p || knownInside(app, id).length) return `#${id}`;
+  if (!p || asBox(app, id)) return `#${id}`;
   return JSON.stringify([p.name, p.icon, p.color, p.facts, p.group?.key]);
 }
 
@@ -74,19 +79,39 @@ function bunch(app, ids) {
   return [...groups.values()];
 }
 
+/** What can be done with a thing's screen, as a button on it. */
+function screenButton(app, id) {
+  return app.hasScreen(id)
+    ? `<button class="btn small" data-screen="${id}">${icon('mdi:gesture-tap')}<span class="vl">${esc(app.screenLabel(id))}</span></button>`
+    : '';
+}
+
 /** One thing (or a bunch of identical ones) as a row: reference, count, glance line. */
-function thingRow(app, members, extra = '') {
+function thingRow(app, members, extra = '', skip = () => false) {
   const id = members[0];
   const p = app.percept(id);
   const count = members.length > 1 ? `<span class="count">×${members.length}</span>` : '';
-  const facts = p ? p.facts : [];
-  return `<div class="row" data-key="r${id}">${ref(app, id)}${count}${glanceLine(facts)}${extra}${labelledLines(facts)}</div>`;
+  const facts = p ? p.facts.filter((f) => !skip(f)) : [];
+  return `<div class="row" data-key="r${id}"><div class="row-line">${ref(app, id)}${count}${glanceLine(facts)}<span class="grow"></span>${screenButton(
+    app,
+    id,
+  )}</div>${labelledLines(facts)}${extra}</div>`;
+}
+
+/**
+ * Whether a thing among others shows as a container: what is for holding things (a wardrobe, a bag, a
+ * fridge) always does; something that only happens to hold things (a coat with pockets, sorted among other
+ * clothes) does when the player knows something is in it.
+ */
+function asBox(app, id) {
+  if (!app.isContainer(id)) return false;
+  const p = app.percept(id);
+  return !p?.group || knownInside(app, id).length > 0;
 }
 
 /**
  * Things side by side, as the player would sort them: by the group their percepts give (a wardrobe's tops
- * apart from its trousers), ungrouped things first; containers whose contents the player knows as boxes with
- * their contents, the rest as rows.
+ * apart from its trousers), ungrouped things first; containers as boxes, the rest as rows.
  */
 export function listing(app, ids, depth = 0) {
   if (!ids.length) return '';
@@ -101,8 +126,8 @@ export function listing(app, ids, depth = 0) {
     }
   }
   const block = (list) => {
-    const boxes = list.filter((id) => knownInside(app, id).length);
-    const rows = bunch(app, list.filter((id) => !knownInside(app, id).length));
+    const boxes = list.filter((id) => asBox(app, id));
+    const rows = bunch(app, list.filter((id) => !asBox(app, id)));
     return `${rows.length ? `<div class="rows">${rows.map((m) => thingRow(app, m)).join('')}</div>` : ''}${boxes
       .map((id) => containerBox(app, id, depth))
       .join('')}`;
@@ -114,57 +139,64 @@ export function listing(app, ids, depth = 0) {
   return out;
 }
 
+/** Whether a container stands open, as the player sees it (its `base:closure` fact), if it opens at all. */
+function lidState(p) {
+  const f = p.facts.find((x) => x.key === 'base:closure');
+  return f ? plain(f.value) : '';
+}
+
 /**
- * A container whose contents the player knows. What they see into (an open cupboard, a shop's shelves) shows
- * whole; what they only remember (a closed fridge) shows as one line naming what is in it, until opened out.
+ * A container, open or closed, always as a box: its name, whether it stands open, what opening or closing
+ * it does as a button, and what the player knows is in it: what they see into, what they remember from
+ * when they last looked (marked so), or that they don't know.
  */
-function containerBox(app, id, depth) {
-  const inside = knownInside(app, id);
+export function containerBox(app, id, depth = 0) {
   const p = app.percept(id);
+  if (!p) return '';
+  const inside = knownInside(app, id);
   const seen = p.access === 'seen';
-  const open = app.expanded.has(id) ? app.expanded.get(id) : seen;
-  const names = bunch(app, inside)
-    .map((m) => {
-      const q = app.percept(m[0]);
-      return `${q ? esc(plain(q.name)) : 'something'}${m.length > 1 ? ` ×${m.length}` : ''}`;
-    })
-    .join(', ');
-  const toggle = `<button class="expand" data-expand="${id}" aria-expanded="${open}" title="${open ? 'Show less' : 'Show everything in it'}">${
-    open ? '▾' : '▸'
-  }</button>`;
-  // Getting at what is inside is what a container is for: what a click on it does is a button on it.
+  const remembered = p.access === 'known';
+  const folded = app.expanded.get(id) === false;
+  const lid = lidState(p);
   const first = app.boxOffers.get(id);
   const act = first ? offerVerb(app, first) : null;
   const button = act ? `<button class="btn small" data-primary="${id}">${icon(act.icon)}<span class="vl">${esc(act.label)}</span></button>` : '';
-  const head = `<div class="box-head">${toggle}${ref(app, id)}${glanceLine(p.facts)}<span class="grow"></span>${button}<a class="dots" data-card="${id}" href="#" title="Look closer">⋯</a></div>`;
-  const body = open
-    ? `<div class="box-body">${listing(app, inside, depth + 1)}</div>`
-    : `<div class="box-peek ${seen ? '' : 'remembered'}" data-expand="${id}">${names}</div>`;
-  return `<section class="box ${seen ? 'seen' : 'known'}" data-key="b${id}">${head}${body}</section>`;
+  const toggle = inside.length
+    ? `<button class="fold" data-expand="${id}" aria-expanded="${!folded}" title="${folded ? 'Show what is in it' : 'Fold it away'}">${icon(
+        folded ? 'mdi:chevron-right' : 'mdi:chevron-down',
+      )}</button>`
+    : '<span class="fold-gap"></span>';
+  const head = `<div class="box-head">${toggle}${ref(app, id)}${glanceLine(p.facts, (f) => f.key === 'base:closure')}${
+    lid ? `<span class="lid-state">${icon(lid === 'open' ? 'mdi:door-open' : 'mdi:door-closed')}${esc(lid)}</span>` : ''
+  }<span class="grow"></span>${screenButton(app, id)}${button}</div>`;
+  let body;
+  if (!inside.length) {
+    body = `<div class="box-note">${seen ? 'Empty' : remembered ? 'Empty, when you last looked' : "You don't know what's in it"}</div>`;
+  } else if (folded) {
+    const names = bunch(app, inside)
+      .map((m) => `${esc(plain(app.percept(m[0])?.name) || 'something')}${m.length > 1 ? ` ×${m.length}` : ''}`)
+      .join(', ');
+    body = `<div class="box-note peek" data-expand="${id}">${names}</div>`;
+  } else {
+    body = `${remembered ? '<div class="box-note">As you last saw it</div>' : ''}<div class="box-body">${listing(app, inside, depth + 1)}</div>`;
+  }
+  return `<section class="box ${seen ? 'seen' : remembered ? 'remembered' : 'unknown'}" data-key="b${id}" data-drop="${id}">${head}${body}</section>`;
 }
 
 // ----- the top bar ----------------------------------------------------------------------------------------
 
-const WAITS = [5, 15, 60, 240, 480];
-
 export function topbar(app) {
   const w = app.world;
   const doing = app.doing();
-  const waits = WAITS.map(
-    (m) => `<button class="seg" data-wait="${m}" title="Wait ${fmtDur(m * 60_000)}; anyone talking to you interrupts">${esc(
-      fmtDur(m * 60_000).replace(' ', ''),
-    )}</button>`,
-  ).join('');
   return `
     <div class="tb-time" title="${esc(fmtDate(w.now))}">
       <span class="clock">${fmtClock(w.now)}</span>
       <span class="date">${fmtDate(w.now)}<br>${partOfDay(w.now)}</span>
     </div>
     <div class="tb-doing">${doing ? doingView(app, doing, true) : '<span class="idle">Not doing anything</span>'}</div>
-    ${doing ? `<button class="btn primary" data-continue title="Carry on until it is done or something needs you (Space)">${icon('mdi:play')}Carry on</button>` : ''}
-    <div class="tb-wait" role="group" aria-label="Wait">
-      <span class="lbl">Wait</span>${waits}<input class="seg custom" data-keep placeholder="2h30" title="Wait a chosen time: 45, 2h, 1h30" />
-    </div>
+    ${doing ? `<button class="btn" data-continue title="Carry on until it is done or something needs you (Space)">${icon('mdi:play')}Carry on</button>` : ''}
+    <button class="btn" data-wait-open title="Wait a while, until a time, or for someone (W)">${icon('mdi:timer-sand')}Wait…</button>
+    <button class="btn" data-map title="The places you know, and the way there (M)">${icon('mdi:map')}Map</button>
     <div class="tb-right">
       <span class="conn ${esc(app.status)}" title="Connection: ${esc(app.status)}"></span>
       <button class="btn ghost insp-toggle ${app.inspector.open ? 'on' : ''}" data-inspector title="The omniscient inspector, for judging the simulation (I)">Inspector</button>
@@ -182,18 +214,26 @@ export function doingView(app, d, withLeft = false) {
   ).toFixed(1)}%"></span></span>${withLeft && left > 0 ? `<span class="left">${esc(fmtDur(left))} left</span>` : ''}</span>`;
 }
 
+/** On narrow screens: which of you and where you are is in front. */
+export function tabs(app) {
+  const t = (key, label, ic) =>
+    `<button class="tab ${app.tab === key ? 'on' : ''}" data-tab="${key}" aria-pressed="${app.tab === key}">${icon(ic)}${label}</button>`;
+  return `${t('here', 'Here', 'mdi:map-marker')}${t('you', 'You and your things', 'mdi:bag-personal')}`;
+}
+
 // ----- you -------------------------------------------------------------------------------------------------
+
+/** Where on oneself a carried thing is ("in your right hand"), from its `base:carried` fact. */
+function carriedAt(app, id) {
+  return app.percept(id)?.facts.find((f) => f.key === 'base:carried');
+}
 
 export function youView(app) {
   const w = app.world;
   const me = w.get(w.player);
   if (!me) return '';
   const p = app.percept(w.player);
-  const out = [
-    `<header class="you-head"><a class="ent you-name" data-card="${w.player}" href="#" title="Look at yourself: how you look, your past">${esc(
-      w.name(me),
-    )}</a><a class="dots" data-card="${w.player}" href="#" title="Look at yourself">⋯</a></header>`,
-  ];
+  const out = [`<header class="you-head">${ref(app, w.player, 'you-name')}${lookButton(w.player, 'Look at yourself: how you look, your past')}</header>`];
   if (p) {
     const felt = p.facts.filter((f) => f.weight === 'glance' && !CARRY_SUMMARY.has(f.key));
     if (felt.length)
@@ -205,32 +245,27 @@ export function youView(app) {
   }
   const mine = app.contentsOf(w.player);
   const carried = mine.filter((id) => carriedAt(app, id));
-  if (carried.length) {
-    out.push(
-      `<section class="sec"><h3>With you</h3><div class="rows">${carried
-        .map((id) => {
-          const inner = knownInside(app, id).length ? `<div class="inner">${listing(app, knownInside(app, id), 1)}</div>` : '';
-          return thingRowWhere(app, id, carriedAt(app, id), inner);
-        })
-        .join('')}</div></section>`,
-    );
-  }
+  out.push(
+    `<section class="sec carried"><h3>With you</h3>${
+      carried.length
+        ? `<div class="rows">${carried.map((id) => carriedRow(app, id)).join('')}</div>`
+        : '<p class="empty-note">Nothing in your hands or on your back. Drag something here to pick it up.</p>'
+    }</section>`,
+  );
   const worn = mine.filter((id) => !carriedAt(app, id) && app.percept(id));
   if (worn.length) out.push(`<section class="sec wearing"><h3>Wearing</h3>${outfit(app, worn)}</section>`);
   return out.join('');
 }
 
-/** Where on oneself a carried thing is ("in your right hand"), from its `base:carried` fact. */
-function carriedAt(app, id) {
-  return app.percept(id)?.facts.find((f) => f.key === 'base:carried');
-}
-
-function thingRowWhere(app, id, at, inner) {
-  const p = app.percept(id);
-  const facts = p.facts.filter((f) => f !== at);
-  return `<div class="row" data-key="c${id}">${ref(app, id)}<span class="where">${rich(at.value)}</span>${glanceLine(facts)}${labelledLines(
-    facts,
-  )}${inner}</div>`;
+/** A thing one has with one, saying where (in a hand, over a shoulder); a bag or pocketed thing with what is in it. */
+function carriedRow(app, id) {
+  const at = carriedAt(app, id);
+  const skip = (f) => f === at;
+  if (app.isContainer(id)) {
+    return `<div class="row carried-box" data-key="c${id}"><div class="where-line">${rich(at.value)}</div>${containerBox(app, id, 1)}</div>`;
+  }
+  const where = `<div class="where-line">${rich(at.value)}</div>`;
+  return `<div class="carried-item" data-key="c${id}">${where}${thingRow(app, [id], '', skip)}</div>`;
 }
 
 /**
@@ -251,8 +286,10 @@ function outfit(app, ids) {
       const rows = g.ids
         .sort((a, b) => layer(b) - layer(a))
         .map((id) => {
-          const inner = knownInside(app, id).length ? `<div class="inner pockets">${listing(app, knownInside(app, id), 1)}</div>` : '';
-          return thingRow(app, [id], inner);
+          if (!app.isContainer(id)) return thingRow(app, [id]);
+          const inside = knownInside(app, id);
+          const pockets = `<div class="inner pockets" data-drop="${id}">${inside.length ? listing(app, inside, 1) : '<span class="empty-note">Pockets empty</span>'}</div>`;
+          return thingRow(app, [id], pockets);
         })
         .join('');
       return `<div class="ogroup" data-key="o${esc(g.key)}">${g.label ? `<h4>${icon(g.icon)}${esc(g.label)}</h4>` : ''}<div class="rows">${rows}</div></div>`;
@@ -272,7 +309,7 @@ export function hereView(app) {
   const within = (app.placeChain || []).slice(1, -1).reverse();
   const crumbs = within.length ? `<nav class="crumbs">${within.map((id) => ref(app, id, 'crumb')).join('<span class="sep">›</span>')}</nav>` : '';
   out.push(
-    `<header class="place-head">${crumbs}<h1>${ref(app, placeId, 'place')}${p ? glanceLine(p.facts) : ''}<a class="dots" data-card="${placeId}" href="#" title="Look closer">⋯</a></h1>${
+    `<header class="place-head">${crumbs}<h1>${ref(app, placeId, 'place')}${p ? glanceLine(p.facts) : ''}${lookButton(placeId)}</h1>${
       p && p.prose.length ? `<p class="prose">${rich(p.prose[0])}</p>` : ''
     }${waysOut(app)}</header>`,
   );
@@ -290,7 +327,7 @@ export function hereView(app) {
   if (people.length) out.push(`<section class="sec"><h3>People</h3><div class="people">${people.map((id) => personCard(app, id)).join('')}</div></section>`);
 
   const things = app.here.filter((id) => !w.isPerson(w.get(id)) && !w.has(w.get(id), 'base:Place') && app.percept(id));
-  if (things.length) out.push(`<section class="sec"><h3>Around you</h3>${listing(app, things)}</section>`);
+  if (things.length) out.push(`<section class="sec around"><h3>Around you</h3>${listing(app, things)}</section>`);
 
   const gone = app.leftRecently.filter((l) => w.now - l.at < ARRIVED_FRESH_MS);
   if (gone.length) {
@@ -303,17 +340,16 @@ export function hereView(app) {
   return out.join('');
 }
 
-/** The ways out of here, nearest first, each a button that goes there; and the way to anywhere else. */
+/** The ways out of here, nearest first, each the place it leads to (clicking goes there); and the map. */
 function waysOut(app) {
   const w = app.world;
   const exits = (w.comp(w.get(app.place), 'base:Exits')?.list || []).slice().sort((a, b) => a.distance_m - b.distance_m);
+  const walk = app.walkMs || 1.4;
   const buttons = exits.map((x) => {
-    const ms = (x.distance_m / WALK_M_S) * 1000;
-    return `<a class="ent exit" data-ent="${x.to}" href="#" data-key="x${x.to}" data-tip="${esc(app.tipOf(x.to))}">${app.thingHtml(x.to)}${
-      ms >= WALK_SHOWN_MS ? `<small>${esc(fmtDur(ms))}</small>` : ''
-    }</a>`;
+    const ms = (x.distance_m / walk) * 1000;
+    return `<a class="ent exit" data-ent="${x.to}" href="#" data-key="x${x.to}">${app.thingHtml(x.to)}${ms >= WALK_SHOWN_MS ? `<small>${esc(fmtDur(ms))}</small>` : ''}</a>`;
   });
-  buttons.push(`<button class="exit elsewhere" data-goto title="Go anywhere you know of">${icon('mdi:map-marker')}Somewhere else…</button>`);
+  buttons.push(`<button class="exit elsewhere" data-map title="Somewhere further: plan the way on the map">${icon('mdi:map')}Somewhere else…</button>`);
   return `<nav class="ways" aria-label="Ways out">${buttons.join('')}</nav>`;
 }
 
@@ -329,18 +365,16 @@ function personCard(app, id) {
     : seen.said && w.now - seen.said.at < SAID_FRESH_MS
       ? { ...seen.said.data, at: seen.said.at }
       : null;
-  const saidHtml = said
-    ? `<div class="said ${toMe.length ? 'to-you' : ''}">${utteranceView(app, said, said.at, true)}${
-        toMe.length ? `<button class="btn small primary" data-answer="${id}">${icon('mdi:message-reply-text')}Answer</button>` : ''
-      }</div>`
-    : '';
-  return `<article class="person ${toMe.length ? 'addressed' : ''}" data-key="p${id}">
-    <header>${ref(app, id, 'who')}<a class="dots" data-card="${id}" href="#" title="Look closer">⋯</a></header>
+  const saidHtml = said ? `<div class="said ${toMe.length ? 'to-you' : ''}">${utteranceView(app, said, said.at, true)}</div>` : '';
+  return `<article class="person ${toMe.length ? 'addressed' : ''}" data-key="p${id}" data-drop="${id}">
+    <header>${ref(app, id, 'who')}<span class="grow"></span>${lookButton(id)}</header>
     ${pc && pc.prose.length ? `<p class="plook">${rich(pc.prose[0])}</p>` : ''}
     <div class="psub">${glanceLine(facts)}${arrived}</div>
     ${labelledLines(facts)}
     ${saidHtml}
-    <footer><button class="btn small" data-talk="${id}">${icon('mdi:chat')}Talk</button></footer>
+    <footer>${
+      toMe.length ? `<button class="btn small" data-answer="${id}">${icon('mdi:message-reply-text')}Answer</button>` : ''
+    }<button class="btn small" data-talk="${id}">${icon('mdi:chat')}Talk</button></footer>
   </article>`;
 }
 

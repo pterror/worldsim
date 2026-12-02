@@ -34,6 +34,7 @@ pub mod refer;
 pub mod rich;
 pub mod rng;
 pub mod rooms;
+pub mod screen;
 pub mod space;
 
 use flecs_ecs::prelude::*;
@@ -252,6 +253,8 @@ impl Mod for Base {
         rooms::register(sim)?;
         access::register(sim);
         carry::register(sim)?;
+        screen::register(sim)?;
+        inherit::<screen::Screen>(sim);
         sim.observable::<life::Birth>("base:Birth")?;
 
         sim.on_new_world(new_world);
