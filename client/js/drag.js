@@ -193,8 +193,8 @@ export class Dragging {
     this.cancel();
     if (!zone) return;
     const r = await this.results.get(key);
-    if (r && r.ok) this.app.perform(r.request);
-    else if (r) this.app.say(r.say);
+    if (r && r.ok) this.app.perform(r.request, zone);
+    else if (r) this.app.say(r.say, zone);
   }
 
   cancel() {

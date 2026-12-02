@@ -313,6 +313,8 @@ ol.chapters .rt.strong { color: inherit; font-weight: inherit; }
   padding: 8px 8px 8px 14px; border-radius: var(--radius); box-shadow: 0 8px 28px #000a; max-width: min(640px, 92vw);
 }
 .toast-msg .close { color: #f4c2c2; font-size: 18px; }
+.toast.placed { transform: none; bottom: auto; }
+.toast.placed .toast-msg { max-width: min(380px, calc(100vw - 16px)); }
 
 /* ----- composer ----- */
 .composer { background: var(--panel2); border-top: 1px solid var(--line); position: relative; }

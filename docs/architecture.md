@@ -123,8 +123,12 @@ other area; each area tells it what its people go through.
   room suited to what is to be done (`base:not_suited`); clothing takes off what is worn to put it away or
   wash it, and takes out jewelry put through a garment's fabric before taking that garment off (one's own
   only). A step that cannot be done refuses the request with its own reason, which
-  says what is in the way ("You'd have to take off your dress first"). A step taking something off someone
-  else, or a chain of errands, is never implied.
+  says what is in the way ("You'd have to take off your dress first"). What is in the way is physical: a
+  garment worn under another comes off without it when the way it comes off (opened, pulled down, pulled up)
+  leads out through an opening the other leaves (a bra unhooked, its straps slid down the arms through the
+  armholes or out of a loose sleeve, and drawn out from under the hem; knickers or tights pulled down from
+  under a skirt), `act::slips_out_under`. A step taking something off someone else, or a chain of errands,
+  is never implied.
 - **Referring to things: base (`perceive`), from what each area knows the observer perceives.** How someone
   names a thing on its own is a `perceive::Naming` from namers (`add_namer`): base names things by their names
   and body parts by where they are, social names a person by the name the observer knows or as a stranger
@@ -767,7 +771,9 @@ The screen has one structure:
 
 On a narrow screen the You and Here panels are one at a time, chosen with tabs, and popovers are sheets.
 
-Refusals show as a notice above the composer. The inspector (`I`) is the omniscient view of anyone or anything,
+A refusal shows where the player asked for what it refuses: beside the thing clicked, the button pressed or
+where something was dropped, and above the composer only for an act composed there. An offer that needs
+nothing more said is done without passing through the composer. The inspector (`I`) is the omniscient view of anyone or anything,
 kept visibly apart and naming everything by its own name.
 
 The character creator (`js/creator.js`, `openCreator(app)`; reached from choosing who to play) makes a new person

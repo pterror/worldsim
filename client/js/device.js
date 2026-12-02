@@ -228,13 +228,13 @@ export class Devices {
     if ((el = on('[data-dev-app]'))) return this.go(el.getAttribute('data-dev-app'));
     if ((el = on('[data-dev-do]'))) {
       const a = this.apps().find((x) => x.how === el.getAttribute('data-dev-do'));
-      if (a) this.app.perform(a.offer.request);
+      if (a) this.app.perform(a.offer.request, el);
       return;
     }
     if ((el = on('[data-dev-entry]'))) {
       const [key, i] = el.getAttribute('data-dev-entry').split('|');
       const e = this.d.sections.find((s) => s.key === key)?.entries[Number(i)];
-      if (e?.request) this.app.perform(e.request);
+      if (e?.request) this.app.perform(e.request, el);
     }
   }
 }

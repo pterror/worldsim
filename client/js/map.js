@@ -410,8 +410,7 @@ export class MapView {
     }
     if ((el = on('[data-map-go]'))) {
       const id = Number(el.getAttribute('data-map-go'));
-      this.close();
-      return this.app.perform({ action: 'base:go', targets: [id], refs: [], params: null });
+      return this.app.perform({ action: 'base:go', targets: [id], refs: [], params: null }, el);
     }
     if ((el = on('[data-map-node]'))) {
       ev.preventDefault();

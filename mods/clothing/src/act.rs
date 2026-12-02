@@ -13,7 +13,9 @@
 //!
 //! Whether a garment can go on is physical: its opening must pass the head, hips, hands or feet at its
 //! largest stretch; a fastening that will not close leaves it open; an inner layer cannot go on under an
-//! outer one already worn over the same part. What it then does on the body is the fit's business.
+//! outer one already worn over the same part. Whether one under another can come off is physical too: the
+//! way it comes off (opened, pulled down, pulled up) must lead out through an opening the other leaves.
+//! What it then does on the body is the fit's business.
 //!
 //! Erotic garments, and adjustments that bare someone else's breasts or genitals, are sexual: the
 //! registry's invariant check then covers the wearer.
@@ -186,41 +188,14 @@ pub fn can_get_on(fig: &Figure, s: &Spec) -> Result<(), Refusal> {
             return too_small("too small");
         }
     }
-    let Some(t) = &s.tube else { return Ok(()) };
+    let Some(pass) = passes(fig, s) else {
+        return Ok(());
+    };
     let open_full = s.closure.as_ref().is_some_and(|c| c.full);
-    // With a fly or zip open from the top edge, the opening spreads into a V: what has to pass is the
-    // closed garment at the bottom of the fastening, not the edge.
-    let open_to = s
-        .closure
-        .as_ref()
-        .filter(|c| !c.full && c.from <= t.top)
-        .map(|c| c.to);
-    let top_max = if open_to.is_some() {
-        f32::INFINITY
-    } else {
-        loop_max(s, t.top_circ, t.top_band)
-    };
-    let largest_below = |from: Lv| {
-        let mut m = 0.0f32;
-        for lv in Lv::ALL {
-            if lv >= from && lv <= Lv::Thigh {
-                m = m.max(fig.girth[lv.i()]);
-            }
-        }
-        m
-    };
-    let over_head = top_max >= fig.head;
-    let hips = largest_below(Lv::Waist);
-    let step_in = top_max >= hips
-        && t.rings.iter().all(|r| {
-            r.at < Lv::Waist
-                || open_to.is_some_and(|to| r.at < to)
-                || loop_max(s, r.circ, r.band) >= fig.girth[r.at.i()] * 0.98
-        });
     let ok = match s.g.put_on {
-        PutOn::OverHead => over_head,
-        PutOn::StepIn => step_in,
-        PutOn::Either => over_head || step_in,
+        PutOn::OverHead => pass.over_head,
+        PutOn::StepIn => pass.step_in,
+        PutOn::Either => pass.over_head || pass.step_in,
         PutOn::Wrap => true,
         PutOn::Onto => true,
     } || open_full;
@@ -239,6 +214,108 @@ pub fn can_get_on(fig: &Figure, s: &Spec) -> Result<(), Refusal> {
         }
     }
     Ok(())
+}
+
+/// Which ways the part of a garment round the trunk passes this body at full stretch, as it is fastened.
+struct Passes {
+    /// Through the top edge over the head.
+    over_head: bool,
+    /// Through the top edge and every ring below the waist over the hips: stepped into or out of.
+    step_in: bool,
+}
+
+/// How a garment's trunk part passes the body; `None` for a garment without one.
+fn passes(fig: &Figure, s: &Spec) -> Option<Passes> {
+    let t = s.tube.as_ref()?;
+    // With a fly or zip open from the top edge, the opening spreads into a V: what has to pass is the
+    // closed garment at the bottom of the fastening, not the edge.
+    let open_to = s
+        .closure
+        .as_ref()
+        .filter(|c| !c.full && c.from <= t.top)
+        .map(|c| c.to);
+    let top_max = if open_to.is_some() {
+        f32::INFINITY
+    } else {
+        loop_max(s, t.top_circ, t.top_band)
+    };
+    let hips = Lv::ALL
+        .iter()
+        .filter(|lv| **lv >= Lv::Waist && **lv <= Lv::Thigh)
+        .map(|lv| fig.girth[lv.i()])
+        .fold(0.0f32, f32::max);
+    Some(Passes {
+        over_head: top_max >= fig.head,
+        step_in: top_max >= hips
+            && t.rings.iter().all(|r| {
+                r.at < Lv::Waist
+                    || open_to.is_some_and(|to| r.at < to)
+                    || loop_max(s, r.circ, r.band) >= fig.girth[r.at.i()] * 0.98
+            }),
+    })
+}
+
+/// How much more than the upper arm's girth a sleeve must pass for the arm to be drawn back into it, the
+/// elbow bent: about a quarter.
+const ARM_DRAWN_IN: f32 = 1.25;
+
+/// Whether an arm can be drawn back out of `outer`'s sleeve into its body: the sleeve passes the bent arm,
+/// and round the chest it stretches far enough to hold the arm beside the body.
+fn arm_draws_in(fig: &Figure, outer: &Spec) -> bool {
+    let (Some(sl), Some(t)) = (&outer.sleeves, &outer.tube) else {
+        return false;
+    };
+    let chest = t
+        .rings
+        .iter()
+        .filter(|r| r.at >= Lv::Armpit && r.at <= Lv::Waist)
+        .any(|r| loop_max(outer, r.circ, r.band) >= fig.girth[r.at.i()] + fig.upper_arm);
+    chest && loop_max(outer, sl.bicep, None) >= fig.upper_arm * ARM_DRAWN_IN
+}
+
+/// Whether `inner` can come off while `outer`, worn over it and closed, stays on: the way it comes off
+/// leads out through an opening `outer` leaves.
+///
+/// - Opened all the way (a bra's hooks, a shirt's buttons), it is a strip held only by what loops round
+///   the arms and the neck; once those are free, it is drawn out at `outer`'s hem, or through an armhole.
+/// - Pulled down over the hips (underpants, tights, a stocking rolled down), it goes out at the hem of
+///   something that leaves the legs free (a skirt, a dress), with its own arm and neck loops freed first.
+/// - Pulled up over the head, it goes out from under something that covers only the lower body (a top
+///   tucked into trousers), as long as it has no legs held there.
+///
+/// Loops round an arm come free under `outer` when `outer` leaves the arms bare (a strap slides down the
+/// arm and out of the armhole; a sleeve is outside it), or when the arm can be drawn back into `outer`'s
+/// sleeve and out of a strap. A sleeve inside a sleeve does not come free.
+fn slips_out_under(fig: &Figure, inner: &Spec, outer: &Spec) -> bool {
+    let outer_up = matches!(outer.g.hang, Hang::Shoulders | Hang::Neck | Hang::Chest);
+    // An open hem below: a garment round the trunk with no legs closing it under the crotch.
+    let outer_open_below = outer.tube.is_some() && outer.legs.is_none();
+    let outer_armholes = outer_up && outer.sleeves.is_none();
+    let straps = inner.g.hang == Hang::Shoulders
+        && inner
+            .shoulders
+            .as_ref()
+            .is_none_or(|s| matches!(s.straps, Straps::Thin | Straps::Wide));
+    let arms_free = !outer_up
+        || (inner.sleeves.is_none() && !straps)
+        || outer.sleeves.is_none()
+        || (inner.sleeves.is_none() && arm_draws_in(fig, outer));
+    let opens = inner.closure.as_ref().filter(|c| c.full);
+    let neck_free = inner.g.hang != Hang::Neck || !outer_up;
+    let pass = passes(fig, inner);
+
+    let unwrapped = opens.is_some()
+        && arms_free
+        && (neck_free || opens.is_some_and(|c| c.from == Lv::Neck))
+        && (outer_open_below || outer_armholes);
+    let pulled_down = (pass.as_ref().is_some_and(|p| p.step_in) || inner.legtube.is_some())
+        && outer_open_below
+        && arms_free
+        && neck_free;
+    let pulled_up = !outer_up
+        && inner.legs.is_none()
+        && (pass.as_ref().is_some_and(|p| p.over_head) || opens.is_some());
+    unwrapped || pulled_down || pulled_up
 }
 
 /// The garment as it would be worn by `who` with `worn`.
@@ -376,8 +453,13 @@ pub fn check_take_off(sim: &Sim, actor: Ent, g: Ent) -> Result<(), Refusal> {
     }
     let mine = region(sim, g);
     let layer = wear::garment(sim, g).map(|k| k.layer).unwrap_or(2);
-    let fit = wear::fit_of(sim, w.by).unwrap_or_default();
-    let role = wear::garment(sim, g).map(|k| k.role);
+    let fig = wear::figure(sim, w.by);
+    let jewels = wear::jewelry_worn(sim, w.by);
+    let spec = |e: Ent| {
+        fig.as_ref()
+            .and_then(|f| wear::spec_with(sim, e, None, f, &jewels, false))
+    };
+    let inner = spec(g);
     for other in wear::worn(sim, w.by) {
         if other == g {
             continue;
@@ -392,13 +474,12 @@ pub fn check_take_off(sim: &Sim, actor: Ent, g: Ent) -> Result<(), Refusal> {
             .try_cloned::<&Closure>()
             .is_some_and(|c| c.full)
             && ow.fastened == Fasten::Open;
-        // A bra comes out from under a loose top through a sleeve.
-        let loose = fit
-            .placed
-            .iter()
-            .find(|p| p.garment == other)
-            .is_some_and(|p| p.strain < -0.05);
-        if open || (role == Some(Role::Bra) && loose) {
+        if open {
+            continue;
+        }
+        if let (Some(f), Some(i), Some(o)) = (fig.as_ref(), inner.as_ref(), spec(other))
+            && slips_out_under(f, i, &o)
+        {
             continue;
         }
         return Err(in_the_way(actor, w.by, name(sim, other)));

@@ -199,15 +199,21 @@ export class Composer {
     return this.verb ? this.slotsOf(this.verb) : [];
   }
 
-  setVerb(v) {
-    this.verb = v;
-    this.fills = this.slotsOf(v).map((s) => {
+  /** What each part of `verb` holds before anything is chosen. */
+  initialFills(verb) {
+    return this.slotsOf(verb).map((s) => {
       const init = s.structured && !s.optional ? build.initial(this.app.world, s.schema) : undefined;
       return init === undefined ? [] : [init];
     });
+  }
+
+  /** Starts composing `v`, with its parts holding `fills` and `extra` the params no part takes. */
+  setVerb(v, fills = this.initialFills(v), extra = {}) {
+    this.verb = v;
+    this.fills = fills;
     this.undo = [];
     this.cursor = null;
-    this.extra = {};
+    this.extra = extra;
     this.active = this.startSlot();
     this.text = '';
     this.input.value = '';
@@ -233,64 +239,72 @@ export class Composer {
     return -1;
   }
 
-  /** Loads a whole request (a suggestion, a reply) into the composer. */
-  load(req, as = null) {
-    const verb =
-      as ||
-      this.verbs.find((v) => matches(v, req)) ||
-      this.verbs.find((v) => v.action === req.action && (v.how ? v.how === req.how : !req.how));
-    if (!verb) return;
-    this.setVerb(verb);
-    const slots = this.slots;
+  /** What a whole request fills in each part of `verb`, and the params no part takes: `{ fills, extra }`. */
+  fillsFor(verb, req) {
+    const slots = this.slotsOf(verb);
+    const fills = this.initialFills(verb);
+    const extra = {};
     const targets = [...(req.targets || [])];
     slots.forEach((s, i) => {
       if (s.kind === 'target') {
-        if (s.many) this.fills[i] = targets.splice(0);
-        else if (targets.length) this.fills[i] = [targets.shift()];
-      } else if (s.kind === 'refs') this.fills[i] = [];
+        if (s.many) fills[i] = targets.splice(0);
+        else if (targets.length) fills[i] = [targets.shift()];
+      } else if (s.kind === 'refs') fills[i] = [];
       else if (s.kind === "param" && req.params && req.params[s.key] !== undefined) {
         const v = req.params[s.key];
-        if (s.structured) this.fills[i] = [build.fromWire(this.app.world, s.schema, v, req.refs || [])];
-        else this.fills[i] = s.many && Array.isArray(v) ? [...v] : [v];
+        if (s.structured) fills[i] = [build.fromWire(this.app.world, s.schema, v, req.refs || [])];
+        else fills[i] = s.many && Array.isArray(v) ? [...v] : [v];
       }
     });
     // Each ref goes to the first refs slot it fits with room left, in order: a recipe, then whom it is for.
     for (const r of req.refs || []) {
       const ent = this.app.world.get(r);
-      const i = slots.findIndex((s, j) => s.kind === 'refs' && (s.many || !this.fills[j].length) && (!ent || this.fits(s, ent)));
-      if (i >= 0) this.fills[i].push(r);
+      const i = slots.findIndex((s, j) => s.kind === 'refs' && (s.many || !fills[j].length) && (!ent || this.fits(s, ent)));
+      if (i >= 0) fills[i].push(r);
     }
     const known = new Set([...Object.keys(verb.fixed), ...slots.filter((s) => s.key).map((s) => s.key)]);
     if (req.params && typeof req.params === 'object') {
-      for (const [k, x] of Object.entries(req.params)) if (!known.has(k)) this.extra[k] = x;
+      for (const [k, x] of Object.entries(req.params)) if (!known.has(k)) extra[k] = x;
     }
-    this.active = this.firstOpenSlot(0);
-    this.changed();
+    return { fills, extra };
   }
 
   request() {
-    if (!this.verb) return null;
-    const req = { action: this.verb.action, targets: [], refs: [], params: { ...this.verb.fixed } };
-    if (this.verb.how) req.how = this.verb.how;
-    this.slots.forEach((s, i) => {
-      const vals = this.fills[i];
+    return this.verb ? this.requestOf(this.verb, this.fills, this.extra) : null;
+  }
+
+  /** The request `verb` makes with its parts holding `fills`. */
+  requestOf(verb, fills, extra) {
+    const req = { action: verb.action, targets: [], refs: [], params: { ...verb.fixed } };
+    if (verb.how) req.how = verb.how;
+    this.slotsOf(verb).forEach((s, i) => {
+      const vals = fills[i];
       if (s.kind === 'target') req.targets.push(...vals);
       else if (s.kind === 'refs') req.refs.push(...vals);
       else if (s.kind === 'param' && s.structured && vals.length) req.params[s.key] = build.toWire(this.app.world, s.schema, vals[0], req.refs);
       else if (s.kind === 'param' && vals.length) req.params[s.key] = s.many ? vals : vals[0];
       else if (s.kind === 'free') for (const [k, v] of vals) req.params[k] = v;
     });
-    Object.assign(req.params, this.extra);
+    Object.assign(req.params, extra);
     if (Object.keys(req.params).length === 0) req.params = null;
     return req;
   }
 
   complete() {
-    return this.verb && this.slots.every((s, i) => this.slotDone(s, i));
+    return !!this.verb && this.completeOf(this.verb, this.fills);
+  }
+
+  /** Whether `verb` with its parts holding `fills` says everything it needs. */
+  completeOf(verb, fills) {
+    return this.slotsOf(verb).every((s, i) => this.filled(s, fills[i]));
   }
 
   slotDone(s, i) {
-    const vals = this.fills[i];
+    return this.filled(s, this.fills[i]);
+  }
+
+  /** Whether part `s` holding `vals` is done. */
+  filled(s, vals) {
     if (!vals.length) return !!s.optional;
     if (s.structured) return build.holes(this.app.world, s.schema, vals[0]).length === 0;
     return true;
@@ -373,14 +387,25 @@ export class Composer {
    * slot the offer names when the request does not name it yet. Filling goes on from the first part left.
    */
   loadOffer(verb, offer, thing) {
-    this.load({ ...offer.request, params: { ...(offer.request.params || {}), ...verb.fixed } }, verb);
+    const { fills, extra } = this.offerFills(verb, offer, thing);
+    this.setVerb(verb, fills, extra);
+  }
+
+  /** What an offer for `thing` as `verb` fills in its parts, without composing it: `{ fills, extra }`. */
+  offerFills(verb, offer, thing) {
+    const { fills, extra } = this.fillsFor(verb, { ...offer.request, params: { ...(offer.request.params || {}), ...verb.fixed } });
     if (offer.at) {
       const kind = offer.at.kind === 'target' ? 'target' : 'refs';
-      const slot = this.slots.map((s, i) => [s, i]).filter(([s]) => s.kind === kind)[offer.at.index];
-      if (slot && !this.fills[slot[1]].includes(thing)) this.fills[slot[1]].push(thing);
+      const slot = this.slotsOf(verb).map((s, i) => [s, i]).filter(([s]) => s.kind === kind)[offer.at.index];
+      if (slot && !fills[slot[1]].includes(thing)) fills[slot[1]].push(thing);
     }
-    this.active = this.startSlot();
-    this.changed();
+    return { fills, extra };
+  }
+
+  /** An offer for `thing` as `verb` as a whole request when it needs nothing more said; otherwise null. */
+  offerRequest(verb, offer, thing) {
+    const { fills, extra } = this.offerFills(verb, offer, thing);
+    return this.completeOf(verb, fills) ? this.requestOf(verb, fills, extra) : null;
   }
 
   // ----- candidates -------------------------------------------------------------------------------
@@ -644,7 +669,7 @@ export class Composer {
       return;
     }
     const req = this.request();
-    const ok = await this.app.perform(req);
+    const ok = await this.app.perform(req, this.root.querySelector('.c-line'));
     if (ok) {
       this.clear();
       this.browsing = false;

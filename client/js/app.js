@@ -223,23 +223,28 @@ class App {
     return me ? this.world.comp(me, 'base:Doing') : undefined;
   }
 
-  /** Starts an action for the player, then runs the world until the player must act again. */
-  async perform(request) {
+  /**
+   * Starts an action for the player, then runs the world until the player must act again. `place` is where
+   * the player asked for it (an element or a rectangle), where a refusal is told.
+   */
+  async perform(request, place = null) {
     if (this.running) return false;
+    const rect = rectOf(place);
     try {
       const r = await this.req({ type: 'act', request, interrupt: !!this.doing() });
       if (r.type === 'refused') {
-        this.notice = { ...refusalNotice(r), at: Date.now() };
+        this.notice = { ...refusalNotice(r), place, rect, shown: Date.now() };
         this.render();
         return false;
       }
     } catch (e) {
-      this.say(e.message);
+      this.say(e.message, place);
       return false;
     }
     this.notice = null;
     this.closeMenu();
     this.cards.close();
+    if (this.map.open) this.map.close();
     await this.turn({ type: 'advance', until: 'input', ms: TURN_LIMIT_MS });
     return true;
   }
@@ -396,9 +401,9 @@ class App {
     return requestPhrase(this, req);
   }
 
-  /** Puts up a notice for a while. */
-  say(text) {
-    this.notice = { kind: 'refused', text, at: Date.now() };
+  /** Puts up a notice for a while, at `place` (an element or a rectangle) or else above the composer. */
+  say(text, place = null) {
+    this.notice = { kind: 'refused', text, place, rect: rectOf(place), shown: Date.now() };
     this.render();
   }
 
@@ -435,12 +440,22 @@ class App {
     this.composer.render();
   }
 
+  /** The notice, beside where the player asked for what it answers (as `openMenu` places a popover). */
   renderToast() {
     const n = this.notice;
-    const live = n && Date.now() - n.at < TOAST_MS;
-    morph(this.el.toast, live ? `<div class="toast-msg ${esc(n.kind)}">${icon('mdi:alert')}<span>${esc(n.text)}</span><button class="close" data-dismiss-toast title="Dismiss">×</button></div>` : '');
+    const live = n && Date.now() - n.shown < TOAST_MS;
+    const t = this.el.toast;
+    morph(t, live ? `<div class="toast-msg ${esc(n.kind)}">${icon('mdi:alert')}<span>${esc(n.text)}</span><button class="close" data-dismiss-toast title="Dismiss">×</button></div>` : '');
+    const a = live ? placeRect(n) : null;
+    t.classList.toggle('placed', !!a);
+    if (a) {
+      const r = t.getBoundingClientRect();
+      const below = a.bottom + 6 + r.height <= innerHeight - 8;
+      t.style.left = `${Math.max(8, Math.min(a.left, innerWidth - r.width - 8))}px`;
+      t.style.top = `${below ? a.bottom + 6 : Math.max(8, a.top - r.height - 6)}px`;
+    } else t.style.left = t.style.top = '';
     clearTimeout(this.toastTimer);
-    if (live) this.toastTimer = setTimeout(() => this.render(), TOAST_MS - (Date.now() - n.at) + 50);
+    if (live) this.toastTimer = setTimeout(() => this.render(), TOAST_MS - (Date.now() - n.shown) + 50);
   }
 
   showOverlay(html) {
@@ -481,22 +496,21 @@ class App {
     }
     const v = verb || verbs[0];
     if (!v) return;
-    if (offer.ok) return this.perform(offer.request);
-    this.closeMenu();
-    this.cards.close();
-    return this.composeOffer(v, offer, id);
+    if (offer.ok) return this.perform(offer.request, el);
+    return this.composeOffer(v, offer, id, el);
   }
 
   /**
-   * An offer as `verb`: done when it needs nothing more said, so that a refusal answers the click as a notice;
-   * otherwise composed.
+   * An offer as `verb`, asked for at `el`: done when it needs nothing more said, so that a refusal answers it
+   * there; otherwise composed.
    */
-  composeOffer(verb, offer, id) {
+  composeOffer(verb, offer, id, el) {
+    const request = this.composer.offerRequest(verb, offer, id);
+    if (request) return this.perform(request, el);
+    this.closeMenu();
+    this.cards.close();
     this.composer.loadOffer(verb, offer, id);
-    if (!this.composer.complete()) return this.composer.input.focus();
-    const request = this.composer.request();
-    this.composer.clear();
-    return this.perform(request);
+    return this.composer.input.focus();
   }
 
   /**
@@ -625,8 +639,8 @@ class App {
       ev.preventDefault();
       const v = this.composer.verbs.find((x) => x.key === el.getAttribute('data-say'));
       const m = this.menuOffer;
-      this.closeMenu();
-      if (v && m) this.composeOffer(v, m.offer, m.id);
+      if (v && m) this.composeOffer(v, m.offer, m.id, el);
+      else this.closeMenu();
       return;
     }
     if ((el = on('[data-wait-step]'))) {
@@ -635,8 +649,11 @@ class App {
     }
     if ((el = on('[data-wait-go]'))) {
       const request = this.waitPanel.request(el.getAttribute('data-wait-go'));
-      this.closeMenu();
-      return this.perform(request);
+      return this.perform(request, el);
+    }
+    if (on('[data-dismiss-toast]')) {
+      this.notice = null;
+      return this.render();
     }
     if (on('#scrim')) {
       this.closeMenu();
@@ -645,10 +662,6 @@ class App {
     }
     if (!on('#menu')) this.closeMenu();
     if (!on('#card') && this.cards.c?.pinned && !on('[data-card]')) this.cards.close();
-    if (on('[data-dismiss-toast]')) {
-      this.notice = null;
-      return this.render();
-    }
     if (on('[data-unfocus]')) return this.cards.close();
     if ((el = on('[data-tab]'))) {
       this.tab = el.getAttribute('data-tab');
@@ -743,6 +756,22 @@ class App {
       this.composer.input.focus();
     }
   }
+}
+
+/** The rectangle `place` (an element or a rectangle) takes up on screen, or null when it shows nowhere. */
+function rectOf(place) {
+  if (!place) return null;
+  if (!place.getBoundingClientRect) return place;
+  if (!place.isConnected) return null;
+  const r = place.getBoundingClientRect();
+  return r.width || r.height ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
+}
+
+/** Where a notice goes: where its place is now, else where it last showed (it may have been redrawn away). */
+function placeRect(n) {
+  const r = rectOf(n.place);
+  if (r) n.rect = r;
+  return n.rect || null;
 }
 
 function storageGet(k) {
