@@ -450,7 +450,7 @@ fn step(sim: &mut Sim, scope: Ent) {
             Duration::days(7)
         },
         kind,
-        scope.0,
+        scope,
         0,
     );
     scope.view(&sim.world).set(h);
@@ -745,7 +745,7 @@ impl Plan for CoarsenPlan {
             .map(|(p, _)| (*p, disease::cumulative_exposure(sim, self.scope, *p)))
             .collect();
         let kind = sim.res::<Kinds>().step;
-        h.event = sim.schedule_in(Duration::days(1), kind, self.scope.0, 0);
+        h.event = sim.schedule_in(Duration::days(1), kind, self.scope, 0);
         let v = self.scope.view(&sim.world);
         v.remove(Detailed::id());
         v.set(h);
@@ -939,7 +939,7 @@ pub(crate) fn ready(sim: &mut Sim) {
             c.infections.retain(|i| i.count > 0);
         }
         let kind = sim.res::<Kinds>().step;
-        h.event = sim.schedule_in(Duration::days(1), kind, scope.0, 0);
+        h.event = sim.schedule_in(Duration::days(1), kind, scope, 0);
         scope.view(&sim.world).set(h);
     }
 }
@@ -955,7 +955,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.observable::<PopulationEvents>("body:PopulationEvents")?;
     sim.insert_res(Quiet(false));
     let kind = sim.on_event("body:population", |sim, ev| {
-        let scope = Ent(ev.subject);
+        let scope = ev.subject;
         if health(sim, scope).is_some_and(|h| h.event == ev.id) {
             step(sim, scope);
         }

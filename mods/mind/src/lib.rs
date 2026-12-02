@@ -126,33 +126,35 @@ impl Mod for MindMod {
             .add_trait::<(flecs::OnInstantiate, flecs::Inherit)>();
         sim.observable::<Recalled>("mind:Recalled")?;
         sim.observable::<Dreamed>("mind:Dreamed")?;
-        sim.insert_res(Minds::default());
+        sim.singleton("mind:Minds", Minds::default())?;
         past::register(sim)?;
         archive::register(sim)?;
 
-        let setup = sim.on_event("mind:setup", |sim, ev| past::setup(sim, Ent(ev.subject)))?;
+        let setup = sim.on_event("mind:setup", |sim, ev| past::setup(sim, ev.subject))?;
         let intrusion = sim.on_event("mind:intrusion", |sim, ev| {
-            recall::on_intrusion(sim, Ent(ev.subject), ev.id)
+            recall::on_intrusion(sim, ev.subject, ev.id)
         })?;
         let daily = sim.on_event("mind:daily", |sim, ev| {
-            routine::on_daily(sim, Ent(ev.subject), ev.id)
+            routine::on_daily(sim, ev.subject, ev.id)
         })?;
-        let rem = sim.on_event("mind:rem", |sim, ev| {
-            sleep::on_rem(sim, Ent(ev.subject), ev.id)
-        })?;
-        minds_mut(sim).kinds = Some(Kinds {
-            setup,
-            intrusion,
-            daily,
-            rem,
+        let rem = sim.on_event("mind:rem", |sim, ev| sleep::on_rem(sim, ev.subject, ev.id))?;
+        sim.insert_res(state::Derived {
+            kinds: Kinds {
+                setup,
+                intrusion,
+                daily,
+                rem,
+            },
+            catalog: Default::default(),
+            catalog_loaded: false,
         });
 
         // Set up after whatever brought the person into being has finished (a population member gets
         // its membership, which its key depends on, just after it appears).
         sim.subscribe::<Appeared>(|sim, a| {
             if life::is_person(sim, a.who) {
-                let kind = minds(sim).kinds().setup;
-                sim.schedule(sim.now(), kind, a.who.0, 0);
+                let kind = state::kinds(sim).setup;
+                sim.schedule(sim.now(), kind, a.who, 0);
             }
         });
         sim.subscribe::<Leaving>(|sim, l| forget_person(sim, l.who));
@@ -164,6 +166,10 @@ impl Mod for MindMod {
         views::register(sim);
 
         sim.on_ready(|sim| {
+            state::load_catalog(sim);
+            Ok(())
+        });
+        sim.on_new_world(|sim| {
             state::ensure_loaded(sim);
             archive::mark_fine_places(sim);
             Ok(())

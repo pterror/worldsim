@@ -14,10 +14,11 @@ use crate::wardrobe;
 use crate::warmth;
 use crate::wear;
 use flecs_ecs::prelude::*;
-use std::cell::RefCell;
+use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use worldsim_base::agency::{self, ActionRequest};
 use worldsim_base::{calendar, decide, life, space};
+use worldsim_engine::store::Shared;
 use worldsim_engine::{Duration, Ent, Sim, Time};
 
 const PURPOSE: &str = "purpose";
@@ -472,7 +473,7 @@ fn others_here(sim: &Sim, who: Ent) -> bool {
 }
 
 /// What a decision to dress depends on, beyond the clothes within reach.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 struct Situation {
     want: Occasion,
     place: Option<Ent>,
@@ -484,35 +485,61 @@ struct Situation {
 
 /// The change of clothes, and the layer to put on against the cold, last worked out for each person, and
 /// when: the same situation is not worked out again for a while, since only clothes coming within reach could
-/// change the answer.
-#[derive(Default)]
-struct DressMemo(RefCell<HashMap<(Ent, Memo), Worked>>);
+/// change the answer. A singleton (`clothing:DressMemo`).
+#[derive(Component, Serialize, Deserialize, Clone, Debug, Default)]
+struct DressMemo(Shared<Memos>);
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+struct Memos(#[serde(with = "as_list")] HashMap<(Ent, Memo), Worked>);
 
 /// When it was worked out, for what, and what came of it.
 type Worked = (Time, Situation, Option<ActionRequest>);
 
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
 enum Memo {
     Dress,
     Warm,
 }
 
-/// People who had no laundry to see to here, and when.
-#[derive(Default)]
-struct NoLaundry(RefCell<HashMap<Ent, (Time, Option<Ent>)>>);
+/// People who had no laundry to see to here, and when. A singleton (`clothing:NoLaundry`).
+#[derive(Component, Serialize, Deserialize, Clone, Debug, Default)]
+struct NoLaundry(Shared<HashMap<Ent, (Time, Option<Ent>)>>);
+
+/// A map saved as a list of entries, for keys JSON cannot have.
+mod as_list {
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+    use std::collections::HashMap;
+    use std::hash::Hash;
+
+    pub fn serialize<K: Serialize, V: Serialize, S: Serializer>(
+        map: &HashMap<K, V>,
+        s: S,
+    ) -> Result<S::Ok, S::Error> {
+        s.collect_seq(map.iter())
+    }
+
+    pub fn deserialize<'de, K, V, D>(d: D) -> Result<HashMap<K, V>, D::Error>
+    where
+        K: Deserialize<'de> + Eq + Hash,
+        V: Deserialize<'de>,
+        D: Deserializer<'de>,
+    {
+        Ok(Vec::<(K, V)>::deserialize(d)?.into_iter().collect())
+    }
+}
 
 const RECHECK: Duration = Duration::mins(20);
 
 fn recalled(sim: &Sim, who: Ent, what: Memo, s: &Situation) -> Option<Option<ActionRequest>> {
-    let m = sim.try_res::<DressMemo>()?.0.borrow();
-    let (at, was, r) = m.get(&(who, what))?;
+    let memos = sim.try_single::<DressMemo>()?.0.lock();
+    let (at, was, r) = memos.0.get(&(who, what))?;
     (was == s && sim.now() < *at + RECHECK).then(|| r.clone())
 }
 
 fn remember(sim: &Sim, who: Ent, what: Memo, s: Situation, r: Option<ActionRequest>) {
-    if let Some(m) = sim.try_res::<DressMemo>() {
-        let mut m = m.0.borrow_mut();
-        let now = sim.now();
+    let now = sim.now();
+    if let Some(memo) = sim.try_single::<DressMemo>() {
+        let m = &mut memo.0.lock().0;
         m.retain(|_, (at, _, _)| now < *at + RECHECK);
         m.insert((who, what), (now, s, r));
     }
@@ -723,20 +750,20 @@ fn propose(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
     }
 
     let idle = sim
-        .try_res::<NoLaundry>()
-        .and_then(|m| m.0.borrow().get(&who).copied())
+        .try_single::<NoLaundry>()
+        .and_then(|m| m.0.lock().get(&who).copied())
         .is_some_and(|(at, p)| p == here && sim.now() < at + RECHECK);
     // Laundry waits until the morning once it is time for bed.
     if !idle && want != Occasion::Sleep {
         let before = out.len();
         laundry(sim, who, out);
-        if out.len() == before
-            && let Some(m) = sim.try_res::<NoLaundry>()
-        {
-            let mut m = m.0.borrow_mut();
+        if out.len() == before {
             let now = sim.now();
-            m.retain(|_, (at, _)| now < *at + RECHECK);
-            m.insert(who, (now, here));
+            if let Some(m) = sim.try_single::<NoLaundry>() {
+                let mut m = m.0.lock();
+                m.retain(|_, (at, _)| now < *at + RECHECK);
+                m.insert(who, (now, here));
+            }
         }
     }
 }
@@ -1086,9 +1113,10 @@ fn appraise(sim: &Sim, who: Ent, req: &ActionRequest) -> f64 {
     }
 }
 
-pub(crate) fn register(sim: &mut Sim) {
-    sim.insert_res(DressMemo::default());
-    sim.insert_res(NoLaundry::default());
+pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
+    sim.singleton("clothing:DressMemo", DressMemo::default())?;
+    sim.singleton("clothing:NoLaundry", NoLaundry::default())?;
     decide::add_proposer(sim, propose);
     decide::add_appraiser(sim, appraise);
+    Ok(())
 }

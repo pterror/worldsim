@@ -53,6 +53,17 @@ client from `./client` (`--client DIR` for another). `?as=town:person/maria` pic
 `town:person/…`); `?server=ws://host:port` points a client served from elsewhere at a server. The world
 advances only when the player continues or waits; closing the page hands the person back to the simulation.
 
+The world is kept in `./world.save`, and `serve` continues from it when it starts:
+
+- `--save FILE` keeps it in `FILE` instead.
+- `--new` builds a new world from the mods instead of continuing the saved one; the new world replaces the
+  save the next time it is saved.
+- `--autosave MINUTES` saves every `MINUTES` (default 5) of wall time while the world changes, in the
+  background; `0` saves only when the server stops.
+
+Stop the server with Ctrl-C or SIGTERM: it saves before it exits (SIGKILL loses what changed since the last
+save). A save loads only into the same build with the same mods; after changing either, start with `--new`.
+
 ## Driving the client headlessly
 
 The screenshots in the integration report were taken with headless Chrome driven over the DevTools protocol

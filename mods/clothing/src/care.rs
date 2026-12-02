@@ -326,7 +326,7 @@ fn washing(sim: &mut Sim, g: Ent, temp: Wash, hand: bool) {
         Wash::Warm => 1.0,
         Wash::Hot => 1.4,
     };
-    let rng = &mut sim.res_mut::<WorldRng>().0;
+    let rng = &mut sim.single_mut::<WorldRng>().0;
     c.damage
         .retain(|d| d.kind != DamageKind::Stain || rng.unit() > 0.5 * temp_k);
     // Elastic recovers some of its stretch in the wash.
@@ -487,9 +487,7 @@ fn first_with<T: ComponentId>(sim: &Sim, req: &ActionRequest) -> Option<Ent> {
 }
 
 pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
-    let kind = sim.on_event("clothing:cycle", |sim, ev| {
-        on_cycle(sim, Ent(ev.subject), ev.id)
-    })?;
+    let kind = sim.on_event("clothing:cycle", |sim, ev| on_cycle(sim, ev.subject, ev.id))?;
     sim.insert_res(CycleKind(kind));
     sim.observable::<Laundered>("clothing:Laundered")?;
     sim.subscribe::<worldsim_body::Soiled>(on_soiled);
@@ -819,7 +817,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
 fn start(sim: &mut Sim, m: Ent, wash: Option<Wash>, minutes: f32) {
     let kind = sim.res::<CycleKind>().0;
     let d = Duration::from_secs_f64(minutes as f64 * 60.0);
-    let event = sim.schedule_in(d, kind, m.0, 0);
+    let event = sim.schedule_in(d, kind, m, 0);
     let ends = sim.now() + d;
     m.view(&sim.world).set(Cycle { wash, ends, event });
     for g in machine_contents(sim, m) {

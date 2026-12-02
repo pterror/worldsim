@@ -238,8 +238,9 @@ pub fn kind_profile(f: &Food) -> Profile {
     }
 }
 
-/// All recipes and methods, indexed when the world is ready.
-#[derive(Default)]
+/// All recipes and methods, indexed when a world is built and added to as people write recipes. A
+/// singleton (`food:Cookbook`).
+#[derive(Component, Serialize, Deserialize, Clone, Debug, Default)]
 pub struct Cookbook {
     pub recipes: Vec<Ent>,
     pub methods: Vec<Ent>,
@@ -496,6 +497,6 @@ pub fn index(sim: &mut Sim) -> anyhow::Result<()> {
     book.methods = methods;
     book.cuisines.sort();
     book.ready = true;
-    sim.insert_res(book);
+    *sim.single_mut::<Cookbook>() = book;
     Ok(())
 }

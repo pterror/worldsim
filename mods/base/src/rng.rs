@@ -5,7 +5,7 @@
 //! the same whenever it is regenerated.
 
 /// SplitMix64: small, fast and good enough for simulation sampling.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct Rng(u64);
 
 impl Rng {

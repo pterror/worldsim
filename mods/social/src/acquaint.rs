@@ -5,6 +5,7 @@
 //! ([`crate::mindlink::provide_pasts`]), so people recognise those they live and work with.
 
 use crate::ties::{self, Bond, Nudge};
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use worldsim_base::{life, space};
 use worldsim_engine::flecs_ecs::prelude::*;
@@ -138,8 +139,8 @@ pub fn from_society(sim: &mut Sim) {
     apply(sim, None);
 }
 
-/// People who came into being as individuals since the last [`on_settle`].
-#[derive(Default)]
+/// People who came into being as individuals since the last [`on_settle`]. A singleton.
+#[derive(Component, Serialize, Deserialize, Clone, Debug, Default)]
 pub struct Arrived {
     pub people: Vec<Ent>,
     pub event: worldsim_engine::EventId,
@@ -150,16 +151,16 @@ pub struct Arrived {
 /// only after they appear; everyone who appeared at that moment is settled in one pass.
 pub fn on_appeared(sim: &mut Sim, who: Ent, kind: worldsim_engine::EventKind) {
     let now = sim.now();
-    let a = sim.res_mut::<Arrived>();
+    let a = sim.single_mut::<Arrived>();
     a.people.push(who);
     if a.event == worldsim_engine::EventId::default() {
-        let ev = sim.schedule(now, kind, 0, 0);
-        sim.res_mut::<Arrived>().event = ev;
+        let ev = sim.schedule(now, kind, Ent::NONE, 0);
+        sim.single_mut::<Arrived>().event = ev;
     }
 }
 
 pub fn on_settle(sim: &mut Sim) {
-    let a = std::mem::take(sim.res_mut::<Arrived>());
+    let a = std::mem::take(sim.single_mut::<Arrived>());
     let only: HashSet<Ent> = a.people.into_iter().filter(|e| sim.is_alive(*e)).collect();
     if only.is_empty() {
         return;

@@ -66,7 +66,7 @@ impl Attitude {
 }
 
 /// A person's learned attitudes, sorted by node: 6 bytes each.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Attitudes(Vec<(NodeId, Attitude)>);
 
 /// At most this many attitudes are kept; the weakest and least familiar are forgotten first.

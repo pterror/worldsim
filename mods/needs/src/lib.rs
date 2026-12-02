@@ -118,7 +118,7 @@ fn update(sim: &mut Sim, who: Ent, mut n: Needs) {
     n.alarm = match next {
         Some(t) => {
             let kind = sim.res::<AlarmKind>().0;
-            sim.schedule(t, kind, who.0, 0)
+            sim.schedule(t, kind, who, 0)
         }
         None => EventId::default(),
     };
@@ -266,7 +266,7 @@ impl Mod for NeedsMod {
             .add_trait::<(flecs::OnInstantiate, flecs::Inherit)>();
 
         let kind = sim.on_event("needs:alarm", |sim, ev| {
-            let who = Ent(ev.subject);
+            let who = ev.subject;
             if needs(sim, who).is_some_and(|n| n.alarm == ev.id) {
                 agency::wake(sim, who);
             }
@@ -278,7 +278,7 @@ impl Mod for NeedsMod {
                 return;
             }
             let now = sim.now();
-            let rng = &mut sim.res_mut::<WorldRng>().0;
+            let rng = &mut sim.single_mut::<WorldRng>().0;
             let (h, f) = (0.1 + rng.unit() * 0.4, 0.1 + rng.unit() * 0.3);
             let n = Needs {
                 hunger: Level::new(h, HUNGER_PER_HOUR, now, 0.0, 1.0),

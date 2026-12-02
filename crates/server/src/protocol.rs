@@ -124,6 +124,7 @@ pub struct Server {
     pub sim: Sim,
     mods: Vec<Manifest>,
     sessions: BTreeMap<ConnId, Session>,
+    saves: Option<crate::persist::Saves>,
 }
 
 /// Messages to send: (connection, JSON text).
@@ -155,16 +156,77 @@ impl Server {
             sim,
             mods,
             sessions: BTreeMap::new(),
+            saves: None,
         }
+    }
+
+    /// Keeps the world saved as [`crate::persist`] describes.
+    pub fn with_saves(mut self, saves: crate::persist::Saves) -> Self {
+        self.saves = Some(saves);
+        self
+    }
+
+    /// What the server does between messages: reports a background save that has finished, and starts
+    /// one when it is due.
+    pub fn idle(&mut self) {
+        let Some(saves) = self.saves.as_mut() else {
+            return;
+        };
+        saves.reap(false);
+        if !saves.due() {
+            return;
+        }
+        #[cfg(unix)]
+        match crate::persist::fork() {
+            Ok(crate::persist::Forked::Child) => {
+                let path = saves.path().to_path_buf();
+                self.disconnect_all();
+                crate::persist::exit_child(self.sim.save_to(&path))
+            }
+            Ok(crate::persist::Forked::Parent(pid)) => {
+                if let Some(saves) = self.saves.as_mut() {
+                    saves.started(pid)
+                }
+            }
+            Err(e) => eprintln!("worldsim: cannot start a background save: {e}"),
+        }
+    }
+
+    /// Ends every connection's hold on the world, as if each disconnected, and saves the world.
+    pub fn shutdown(&mut self) -> anyhow::Result<()> {
+        self.disconnect_all();
+        let Some(saves) = self.saves.as_mut() else {
+            return Ok(());
+        };
+        saves.reap(true);
+        let t = std::time::Instant::now();
+        self.sim.save_to(saves.path())?;
+        saves.saved();
+        eprintln!(
+            "worldsim: saved the world to {} in {:.1} s",
+            saves.path().display(),
+            t.elapsed().as_secs_f64()
+        );
+        Ok(())
     }
 
     pub fn connect(&mut self, conn: ConnId) {
         self.sessions.insert(conn, Session::default());
     }
 
+    fn disconnect_all(&mut self) {
+        let conns: Vec<ConnId> = self.sessions.keys().copied().collect();
+        for c in conns {
+            self.disconnect(c);
+        }
+    }
+
     /// Releases whatever the connection controlled, handing it back to the simulation, and removes the
     /// people it made but never played.
     pub fn disconnect(&mut self, conn: ConnId) {
+        if let Some(saves) = self.saves.as_mut() {
+            saves.changed();
+        }
         if let Some(s) = self.sessions.remove(&conn) {
             if let Some(e) = s.controls {
                 self.release(e);
@@ -188,6 +250,9 @@ impl Server {
 
     /// Handles one message from `conn`. Returns the pushes it caused, then the reply to `conn`, last.
     pub fn handle_text(&mut self, conn: ConnId, text: &str) -> Outgoing {
+        if let Some(saves) = self.saves.as_mut() {
+            saves.changed();
+        }
         let raw: Value = match serde_json::from_str(text) {
             Ok(v) => v,
             Err(e) => {

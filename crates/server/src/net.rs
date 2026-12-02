@@ -5,11 +5,12 @@
 //! connection count is small and the target machine has 512 MB.
 
 use crate::http;
+use crate::persist;
 use crate::protocol::{ConnId, Server};
 use std::io::ErrorKind;
 use std::net::{TcpListener, TcpStream};
 use std::path::PathBuf;
-use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::thread;
 use std::time::Duration;
 use tungstenite::{Message, WebSocket};
@@ -20,7 +21,8 @@ enum Incoming {
     Closed(ConnId),
 }
 
-/// Serves `server` on `listener` until the process ends. `make_server` runs on the simulation thread,
+/// Serves `server` on `listener` until the process is asked to stop ([`persist::stopping`]), then shuts the
+/// server down (saving the world) and ends the process. `make_server` runs on the simulation thread,
 /// because a flecs world must stay on the thread that created it.
 pub fn serve(
     listener: TcpListener,
@@ -85,9 +87,28 @@ pub fn serve_with_client(
     Ok(())
 }
 
+/// How often the simulation thread looks up from waiting for messages: to save, or to stop.
+const TICK: Duration = Duration::from_millis(250);
+
 fn run_sim(mut server: Server, rx: Receiver<Incoming>) {
     let mut conns: std::collections::HashMap<ConnId, Sender<String>> = Default::default();
-    while let Ok(msg) = rx.recv() {
+    loop {
+        if persist::stopping() {
+            let code = match server.shutdown() {
+                Ok(()) => 0,
+                Err(e) => {
+                    eprintln!("worldsim: saving on shutdown failed: {e:#}");
+                    1
+                }
+            };
+            std::process::exit(code);
+        }
+        server.idle();
+        let msg = match rx.recv_timeout(TICK) {
+            Ok(msg) => msg,
+            Err(RecvTimeoutError::Timeout) => continue,
+            Err(RecvTimeoutError::Disconnected) => return,
+        };
         let out = match msg {
             Incoming::Open(id, out) => {
                 conns.insert(id, out);

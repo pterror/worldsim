@@ -80,7 +80,8 @@ pub struct Dormant {
     pub last: Time,
 }
 
-#[derive(Default)]
+/// A singleton.
+#[derive(Component, Serialize, Deserialize, Clone, Debug, Default)]
 pub struct DormantTies {
     pub list: Vec<Dormant>,
 }
@@ -298,7 +299,7 @@ pub const USER_W: f32 = 0.25;
 pub struct SocialStage;
 
 fn dormant_involving(sim: &Sim, keys: &std::collections::HashSet<u64>) -> Vec<Dormant> {
-    sim.res::<DormantTies>()
+    sim.single::<DormantTies>()
         .list
         .iter()
         .filter(|d| keys.contains(&d.holder) || keys.contains(&d.other))
@@ -540,7 +541,7 @@ impl Plan for CoarsenPlan {
                     .remove((crate::ties::AttractedTo::id(), t));
             }
         }
-        sim.res_mut::<DormantTies>().list.extend(self.live_ext);
+        sim.single_mut::<DormantTies>().list.extend(self.live_ext);
         self.scope.view(&sim.world).remove(FineLinks::id());
         self.scope.view(&sim.world).set(self.fabric);
         schedule_spread(sim, self.scope);
@@ -639,7 +640,7 @@ impl Plan for RefinePlan {
             .map(|(_, _, d)| (d.holder, d.other))
             .collect();
         let keys = self.keep_keys;
-        sim.res_mut::<DormantTies>().list.retain(|d| {
+        sim.single_mut::<DormantTies>().list.retain(|d| {
             !(woken.contains(&(d.holder, d.other))
                 && (keys.contains(&d.holder) || keys.contains(&d.other)))
         });
@@ -825,11 +826,15 @@ pub fn schedule_spread(sim: &mut Sim, scope: Ent) {
     sim.cancel(f.spread_event);
     let total: f64 = rates(sim, scope, &f).iter().map(|(_, r)| r).sum();
     f.spread_event = if total > 0.0 {
-        let u = sim.res_mut::<worldsim_base::WorldRng>().0.unit().max(1e-12);
+        let u = sim
+            .single_mut::<worldsim_base::WorldRng>()
+            .0
+            .unit()
+            .max(1e-12);
         let days = -u.ln() / total;
         let kind = sim.res::<SpreadKind>().0;
         let at = sim.now() + Duration::from_secs_f64((days * 86_400.0).min(3.0e9));
-        sim.schedule(at, kind, scope.0, 0)
+        sim.schedule(at, kind, scope, 0)
     } else {
         EventId::default()
     };
@@ -847,7 +852,7 @@ pub fn on_spread(sim: &mut Sim, scope: Ent, ev: EventId) {
     let rs = rates(sim, scope, &f);
     let total: f64 = rs.iter().map(|(_, r)| r).sum();
     if total > 0.0 {
-        let mut x = sim.res_mut::<worldsim_base::WorldRng>().0.unit() * total;
+        let mut x = sim.single_mut::<worldsim_base::WorldRng>().0.unit() * total;
         let mut pick = rs[0].0;
         for (c, r) in &rs {
             x -= r;
@@ -917,7 +922,7 @@ fn pick_learner(sim: &mut Sim, scope: Ent, item: Ent) -> Option<u64> {
     let n: u32 = pop.cohorts.iter().map(|c| c.count).sum();
     for _ in 0..32 {
         let mut i = sim
-            .res_mut::<worldsim_base::WorldRng>()
+            .single_mut::<worldsim_base::WorldRng>()
             .0
             .below(n.max(1) as u64) as u32;
         for c in &pop.cohorts {

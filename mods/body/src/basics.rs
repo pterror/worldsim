@@ -220,7 +220,7 @@ pub(crate) fn update(sim: &mut Sim, who: Ent) {
     b.alarm = match next {
         Some(t) => {
             let kind = sim.res::<Kinds>().alarm;
-            sim.schedule(t, kind, who.0, 0)
+            sim.schedule(t, kind, who, 0)
         }
         None => EventId::default(),
     };
@@ -502,7 +502,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         .component::<Toilet>()
         .add_trait::<(flecs::OnInstantiate, flecs::Inherit)>();
     let alarm_kind = sim.on_event("body:basics", |sim, ev| {
-        let who = Ent(ev.subject);
+        let who = ev.subject;
         if basics(sim, who).is_some_and(|b| b.alarm == ev.id) {
             alarm(sim, who);
         }

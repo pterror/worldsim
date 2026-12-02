@@ -20,8 +20,8 @@ pub fn schedule_daily(sim: &mut Sim, who: Ent) {
     } else {
         Duration::days(1)
     };
-    let kind = minds(sim).kinds().daily;
-    let id = sim.schedule_in(first, kind, who.0, 0);
+    let kind = crate::state::kinds(sim).daily;
+    let id = sim.schedule_in(first, kind, who, 0);
     if let Some(m) = minds_mut(sim).people.get_mut(&who) {
         m.daily = id;
     }

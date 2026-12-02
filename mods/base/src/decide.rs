@@ -152,7 +152,7 @@ pub fn idle(sim: &mut Sim, actor: Ent) {
         return;
     }
     let kind = sim.res::<Decision>().kind.expect("base registered");
-    sim.schedule(sim.now(), kind, actor.0, 0);
+    sim.schedule(sim.now(), kind, actor, 0);
 }
 
 /// External agents the simulation is waiting on.
@@ -208,7 +208,7 @@ fn on_decide(sim: &mut Sim, actor: Ent) {
 
 pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.insert_res(Decision::default());
-    let kind = sim.on_event("base:decide", |sim, ev| on_decide(sim, Ent(ev.subject)))?;
+    let kind = sim.on_event("base:decide", |sim, ev| on_decide(sim, ev.subject))?;
     sim.res_mut::<Decision>().kind = Some(kind);
     // Waiting and walking to a neighbouring place are always options.
     add_proposer(sim, |_, _, out| {
@@ -241,7 +241,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
 fn best(sim: &mut Sim, actor: Ent) -> Option<(f64, ActionRequest)> {
     let mut best: Option<(f64, ActionRequest)> = None;
     for req in options(sim, actor) {
-        let noise = sim.res_mut::<WorldRng>().0.unit() * 0.05;
+        let noise = sim.single_mut::<WorldRng>().0.unit() * 0.05;
         let score = appraise(sim, actor, &req) + noise;
         if best.as_ref().is_none_or(|(s, _)| score > *s) {
             best = Some((score, req));

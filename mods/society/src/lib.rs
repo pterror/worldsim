@@ -110,7 +110,7 @@ fn nightly(sim: &mut Sim) {
     business::nightly(sim);
     coarse::daily(sim);
     let kind = sim.res::<Nightly>().0;
-    sim.schedule(next_night(now), kind, 0, 0);
+    sim.schedule(next_night(now), kind, Ent::NONE, 0);
 }
 
 fn on_appeared(sim: &mut Sim, a: &Appeared) {
@@ -127,8 +127,8 @@ fn on_appeared(sim: &mut Sim, a: &Appeared) {
     }
 }
 
-fn ready(sim: &mut Sim) -> anyhow::Result<()> {
-    let mut econ = sim.world.try_cloned::<&Economy>().unwrap_or_default();
+fn new_world(sim: &mut Sim) -> anyhow::Result<()> {
+    let mut econ = sim.single::<Economy>().clone();
     if econ.outside.is_none() {
         econ.outside = sim
             .def("society:org/outside")
@@ -144,7 +144,7 @@ fn ready(sim: &mut Sim) -> anyhow::Result<()> {
             v.set(money::Funds::default());
         }
     }
-    sim.insert_res(econ);
+    *sim.single_mut::<Economy>() = econ;
     property::index_dwellings(sim);
     business::open_shops(sim);
     coarse::ready(sim);
@@ -161,7 +161,7 @@ fn ready(sim: &mut Sim) -> anyhow::Result<()> {
     }
     let kind = sim.res::<Nightly>().0;
     let at = next_night(sim.now());
-    sim.schedule(at, kind, 0, 0);
+    sim.schedule(at, kind, Ent::NONE, 0);
     Ok(())
 }
 
@@ -173,11 +173,10 @@ impl Mod for SocietyMod {
     }
 
     fn register(&self, sim: &mut Sim) -> anyhow::Result<()> {
-        sim.component::<Economy>("society:Economy")?;
+        sim.singleton("society:Economy", Economy::default())?;
         sim.component::<money::Funds>("society:Funds")?;
         sim.tag::<money::Sovereign>("society:Sovereign")?;
         sim.observable::<money::Payment>("society:Payment")?;
-        sim.insert_res(Economy::default());
 
         property::register(sim)?;
         household::register(sim)?;
@@ -195,7 +194,7 @@ impl Mod for SocietyMod {
         let kind = sim.on_event("society:nightly", |sim, _| nightly(sim))?;
         sim.insert_res(Nightly(kind));
         sim.subscribe::<Appeared>(on_appeared);
-        sim.on_ready(ready);
+        sim.on_new_world(new_world);
         Ok(())
     }
 }

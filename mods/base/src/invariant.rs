@@ -21,6 +21,7 @@ use crate::Refusal;
 use crate::life::{ADULT_AGE_YEARS, Born, Person};
 use crate::population::{Populated, Population};
 use flecs_ecs::prelude::*;
+use serde::{Deserialize, Serialize};
 use std::cell::RefCell;
 use std::rc::Rc;
 use worldsim_engine::{Clock, Ent, Sim, Time};
@@ -64,43 +65,41 @@ pub fn check(sim: &Sim, involved: impl IntoIterator<Item = Ent>) -> Result<(), R
 }
 
 /// Record of state the backstop had to remove. Empty in a correct world; tests assert it stays empty.
-#[derive(Clone, Default)]
-pub struct Violations(pub Rc<RefCell<Vec<String>>>);
+#[derive(Component, Serialize, Deserialize, Clone, Debug, Default)]
+pub struct Violations(pub Vec<String>);
 
 impl Violations {
     pub fn count(&self) -> usize {
-        self.0.borrow().len()
+        self.0.len()
     }
     pub fn list(&self) -> Vec<String> {
-        self.0.borrow().clone()
+        self.0.clone()
     }
 }
 
 /// The guarded ids, shared by the observers.
 pub(crate) struct Guard {
     clock: Clock,
-    violations: Violations,
     components: RefCell<Vec<(Entity, String)>>,
     relations: RefCell<Vec<(Entity, String)>>,
 }
 
 impl Guard {
-    pub(crate) fn new(sim: &Sim, violations: Violations) -> Rc<Guard> {
+    pub(crate) fn new(sim: &Sim) -> Rc<Guard> {
         Rc::new(Guard {
             clock: sim.clock(),
-            violations,
             components: Default::default(),
             relations: Default::default(),
         })
     }
 
-    fn reject(&self, what: String) {
-        self.violations.0.borrow_mut().push(what);
+    fn reject(world: &World, what: String) {
+        world.get::<&mut Violations>(|v| v.0.push(what));
     }
 
     fn check_component(&self, world: &World, e: Entity, id: Entity, name: &str) {
         if let Err(r) = check_entity(world, self.clock.now(), e) {
-            self.reject(format!("{name} on #{}: {}", *e, r.code));
+            Self::reject(world, format!("{name} on #{}: {}", *e, r.code));
             world.entity_from_id(e).remove(id);
         }
     }
@@ -108,7 +107,7 @@ impl Guard {
     fn check_pair(&self, world: &World, e: Entity, rel: Entity, target: Entity, name: &str) {
         let now = self.clock.now();
         if let Err(r) = check_entity(world, now, e).and_then(|_| check_entity(world, now, target)) {
-            self.reject(format!("{name} #{} -> #{}: {}", *e, *target, r.code));
+            Self::reject(world, format!("{name} #{} -> #{}: {}", *e, *target, r.code));
             world.entity_from_id(e).remove((rel, target));
         }
     }

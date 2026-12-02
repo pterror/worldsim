@@ -123,7 +123,7 @@ impl Decay {
 pub const MOOD_HALF_LIFE_MIN: f32 = 12.0 * 60.0;
 pub const AROUSAL_HALF_LIFE_MIN: f32 = 90.0;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Affect {
     pub emotions: [Decay; EMOTIONS],
     pub valence: Decay,

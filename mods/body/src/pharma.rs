@@ -849,7 +849,7 @@ fn schedule(sim: &mut Sim, who: Ent) {
     m.event = match next {
         Some(t) => {
             let kind = sim.res::<Kinds>().event;
-            sim.schedule(t, kind, who.0, 0)
+            sim.schedule(t, kind, who, 0)
         }
         None => EventId::default(),
     };
@@ -1242,7 +1242,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     }
     sim.component::<Medication>("body:Medication")?;
     let event = sim.on_event("body:medication", |sim, ev| {
-        let who = Ent(ev.subject);
+        let who = ev.subject;
         if medication(sim, who).is_some_and(|m| m.event == ev.id) && !crate::is_dead(sim, who) {
             on_event(sim, who);
         }

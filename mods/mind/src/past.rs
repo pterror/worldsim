@@ -233,11 +233,12 @@ fn cast_node(sim: &mut Sim, who: Ent, role: &str) -> NodeId {
     {
         return n;
     }
+    let catalog = crate::state::catalog(sim).clone();
     let m = minds_mut(sim);
     let key = m.people[&who].key;
     let class = m.lex.concept(role);
-    let mut rng = Rng::keyed(m.catalog.seed, &[key, fnv(role.as_bytes()), 0xCA57]);
-    let label = rng.pick(&m.catalog.names).cloned().unwrap_or_default();
+    let mut rng = Rng::keyed(catalog.seed, &[key, fnv(role.as_bytes()), 0xCA57]);
+    let label = rng.pick(&catalog.names).cloned().unwrap_or_default();
     let n = m
         .lex
         .abstract_node(key_of(&[key, fnv(role.as_bytes())]), class, &label);
@@ -260,7 +261,7 @@ fn setting_place(
     kind: &str,
     current: bool,
 ) -> Option<Ent> {
-    let c = &minds(sim).catalog;
+    let c = crate::state::catalog(sim);
     let mut rng = Rng::keyed(c.seed, &[key, chapter as u64, 0x10CA1]);
     let local = current || rng.unit() < 0.35;
     if !local {
@@ -387,7 +388,13 @@ fn plan_of(sim: &Sim, who: Ent) -> Option<(LifePlan, Time)> {
     let born = person_born(sim, who)?;
     let until = mind_past_until(sim, who)?;
     Some((
-        LifePlan::generate(&m.catalog, mind.key, born, until, &mind.personality),
+        LifePlan::generate(
+            crate::state::catalog(sim),
+            mind.key,
+            born,
+            until,
+            &mind.personality,
+        ),
         until,
     ))
 }
@@ -419,7 +426,10 @@ pub struct PastUntil {
 pub(crate) fn invent_personality(sim: &mut Sim, who: Ent) -> Personality {
     ensure_loaded(sim);
     let key = entity_key(sim, who);
-    Personality::generate(&mut Rng::keyed(minds(sim).catalog.seed, &[key, 0x9E450]))
+    Personality::generate(&mut Rng::keyed(
+        crate::state::catalog(sim).seed,
+        &[key, 0x9E450],
+    ))
 }
 
 /// Sets up the mind of a person who has just come into being: personality (unless already set, as a
@@ -434,7 +444,7 @@ pub fn setup(sim: &mut Sim, who: Ent) {
     let nowm = minutes(now);
     let key = entity_key(sim, who);
     let me = node_of(sim, who);
-    let catalog = minds(sim).catalog.clone();
+    let catalog = crate::state::catalog(sim).clone();
     let personality = match who.view(&sim.world).try_cloned::<&Personality>() {
         Some(p) => p,
         None => invent_personality(sim, who),
@@ -923,7 +933,7 @@ impl Transition for ChapterTransition {
             .try_cloned::<&ChapterSummary>()
             .ok_or("no summary")?;
         let (plan, until) = plan_of(sim, ch.person).ok_or("no mind or no past")?;
-        let catalog = minds(sim).catalog.clone();
+        let catalog = crate::state::catalog(sim).clone();
         let key = minds(sim).people[&ch.person].key;
         let planned: Vec<&Planned> = plan.in_chapter(ch.index).collect();
         let lex = &minds(sim).lex;
@@ -1145,7 +1155,7 @@ pub fn recount(sim: &Sim, who: Ent) -> Option<Recounted> {
     let born = person_born(sim, who)?;
     let m = minds(sim);
     let key = m.people.get(&who)?.key;
-    let c = &m.catalog;
+    let c = crate::state::catalog(sim);
     let home = who_home(sim, who);
     let last = plan.chapters.len().saturating_sub(1);
     let years = |t: Time| age_at(born, t).max(0.0) as u32;

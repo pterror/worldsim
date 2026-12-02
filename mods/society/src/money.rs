@@ -120,11 +120,11 @@ pub fn split(total: i64, n: usize) -> Vec<i64> {
 }
 
 pub fn outside(sim: &Sim) -> Ent {
-    sim.res::<Economy>().outside
+    sim.single::<Economy>().outside
 }
 
 pub fn treasury(sim: &Sim) -> Ent {
-    sim.res::<Economy>().treasury
+    sim.single::<Economy>().treasury
 }
 
 /// Sum of every balance in the world.

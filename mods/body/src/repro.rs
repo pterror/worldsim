@@ -574,7 +574,7 @@ pub fn conceive(sim: &mut Sim, who: Ent, father: Ent, at: Time) {
     who.view(&sim.world).set(ob);
     sim.emit(Conceived { who, father });
     let kind = sim.res::<Kinds>().pregnancy;
-    let ev = sim.schedule(at + Duration::days(9), kind, who.0, 0);
+    let ev = sim.schedule(at + Duration::days(9), kind, who, 0);
     if let Some(mut p) = pregnancy(sim, who) {
         p.event = ev;
         who.view(&sim.world).set(p);
@@ -674,7 +674,7 @@ fn cycle_tick(sim: &mut Sim, who: Ent) {
     c.event = match next {
         Some(t) if !pregnant => {
             let kind = sim.res::<Kinds>().cycle;
-            sim.schedule(t, kind, who.0, 0)
+            sim.schedule(t, kind, who, 0)
         }
         _ => EventId::default(),
     };
@@ -730,7 +730,7 @@ fn pregnancy_tick(sim: &mut Sim, who: Ent) {
     }
     let next = (now + Duration::days(7)).min(p.labor_at.max(now + Duration::mins(1)));
     let kind = sim.res::<Kinds>().pregnancy;
-    p.event = sim.schedule(next, kind, who.0, 0);
+    p.event = sim.schedule(next, kind, who, 0);
     who.view(&sim.world).set(p);
     crate::measure::update(sim, who);
     crate::basics::update(sim, who);
@@ -797,7 +797,7 @@ fn labor_schedule(sim: &mut Sim, who: Ent) {
     let Some(l) = p.labor else { return };
     sim.cancel(p.event);
     let kind = sim.res::<Kinds>().pregnancy;
-    p.event = sim.schedule(l.stage_ends, kind, who.0, 1);
+    p.event = sim.schedule(l.stage_ends, kind, who, 1);
     who.view(&sim.world).set(p);
 }
 
@@ -962,7 +962,7 @@ fn deliver(sim: &mut Sim, mother: Ent, p: &Pregnancy, f: Fetus, ga: f64) {
         sim.cancel(m.event);
         let due = now + crate::from_days(crate::rng(sim).unit() * 21.0);
         let kind = sim.res::<crate::Kinds>().mortality;
-        m.event = sim.schedule(due, kind, child.0, 0);
+        m.event = sim.schedule(due, kind, child, 0);
         m.due = due;
         child.view(&sim.world).set(m);
     }
@@ -1046,7 +1046,7 @@ fn postpartum_tick(sim: &mut Sim, who: Ent) {
         Duration::days(14)
     };
     let kind = sim.res::<Kinds>().postpartum;
-    pp.event = sim.schedule_in(step, kind, who.0, 0);
+    pp.event = sim.schedule_in(step, kind, who, 0);
     who.view(&sim.world).set(pp);
 }
 
@@ -1200,12 +1200,12 @@ fn resume_pregnancy(sim: &mut Sim, who: Ent) {
     let kind = sim.res::<Kinds>().pregnancy;
     let now = sim.now();
     p.event = match p.labor {
-        Some(l) => sim.schedule(l.stage_ends, kind, who.0, 1),
+        Some(l) => sim.schedule(l.stage_ends, kind, who, 1),
         None => sim.schedule(
             now.max(p.conceived + Duration::days(9))
                 .min(p.labor_at.max(now)),
             kind,
-            who.0,
+            who,
             0,
         ),
     };
@@ -1299,7 +1299,7 @@ fn schedule_adulthood(sim: &mut Sim, who: Ent) {
     };
     let at = calendar::birthday(born, life::ADULT_AGE_YEARS);
     let kind = sim.res::<AdultKind>().0;
-    sim.schedule(at, kind, who.0, 0);
+    sim.schedule(at, kind, who, 0);
 }
 
 fn adult(sim: &mut Sim, who: Ent) {
@@ -1384,13 +1384,13 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.observable::<LaborStarted>("body:LaborStarted")?;
     sim.observable::<PeriodStarted>("body:PeriodStarted")?;
     let cycle_kind = sim.on_event("body:cycle", |sim, ev| {
-        let who = Ent(ev.subject);
+        let who = ev.subject;
         if cycle(sim, who).is_some_and(|c| c.event == ev.id) && !crate::is_dead(sim, who) {
             cycle_tick(sim, who);
         }
     })?;
     let preg_kind = sim.on_event("body:pregnancy", |sim, ev| {
-        let who = Ent(ev.subject);
+        let who = ev.subject;
         if pregnancy(sim, who).is_some_and(|p| p.event == ev.id) && !crate::is_dead(sim, who) {
             if ev.arg == 1 {
                 labor_tick(sim, who);
@@ -1400,7 +1400,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         }
     })?;
     let pp_kind = sim.on_event("body:postpartum", |sim, ev| {
-        let who = Ent(ev.subject);
+        let who = ev.subject;
         if postpartum(sim, who).is_some_and(|p| p.event == ev.id) && !crate::is_dead(sim, who) {
             postpartum_tick(sim, who);
         }
@@ -1410,7 +1410,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         pregnancy: preg_kind,
         postpartum: pp_kind,
     });
-    let adult_kind = sim.on_event("body:adulthood", |sim, ev| adult(sim, Ent(ev.subject)))?;
+    let adult_kind = sim.on_event("body:adulthood", |sim, ev| adult(sim, ev.subject))?;
     sim.insert_res(AdultKind(adult_kind));
 
     agency::define(

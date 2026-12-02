@@ -168,7 +168,7 @@ impl Mod for ClothingMod {
         sim.observable::<wear::Mishap>("clothing:Mishap")?;
 
         let drift = sim.on_event("clothing:drift", |sim, ev| {
-            wear::on_drift(sim, Ent(ev.subject), ev.id)
+            wear::on_drift(sim, ev.subject, ev.id)
         })?;
         sim.insert_res(wear::DriftKind(drift));
 
@@ -178,7 +178,7 @@ impl Mod for ClothingMod {
         care::register(sim)?;
         act::register(sim)?;
         jewelry::register(sim)?;
-        routine::register(sim);
+        routine::register(sim)?;
         wardrobe::register(sim);
         perceive::register(sim)?;
 
@@ -237,6 +237,9 @@ impl Mod for ClothingMod {
             wear::build_plans(sim);
             wardrobe::ready(sim);
             sim.insert_res(Ready);
+            Ok(())
+        });
+        sim.on_new_world(|sim| {
             let mut people = Vec::new();
             sim.world
                 .query::<()>()

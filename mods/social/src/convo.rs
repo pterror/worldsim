@@ -340,6 +340,6 @@ pub fn record(
     }
     conv.last = now;
     sim.cancel(conv.end_event);
-    conv.end_event = sim.schedule(now + IDLE_END, idle_kind, c.0, 0);
+    conv.end_event = sim.schedule(now + IDLE_END, idle_kind, c, 0);
     c.view(&sim.world).set(conv);
 }

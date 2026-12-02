@@ -115,8 +115,12 @@ fn appraise(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
                 - 0.12 * anxiety * (1.0 + p.neuroticism.max(0.0))
         }
         other => {
-            let tastes = m.catalog.reaction(other).is_some_and(|r| r.taste);
-            let social = m.catalog.reaction(other).is_some_and(|r| r.social);
+            let tastes = crate::state::catalog(sim)
+                .reaction(other)
+                .is_some_and(|r| r.taste);
+            let social = crate::state::catalog(sim)
+                .reaction(other)
+                .is_some_and(|r| r.social);
             match req.targets.first() {
                 Some(&t) if tastes => 0.35 * crate::liking(sim, actor, t),
                 Some(&t) if social => 0.15 * crate::liking(sim, actor, t),

@@ -2,7 +2,8 @@
 //!
 //! The engine is zero-core: it is only
 //! - the **scheduler** ([`Sim::schedule`], [`Sim::advance`]): event-driven time with no fixed step;
-//! - the **data store** ([`Sim::world`], a flecs world, plus [`Names`] and [`Defs`] for stable names);
+//! - the **data store** ([`Sim::world`], a flecs world, plus [`Names`] and [`Defs`] for stable names), which
+//!   holds all simulation state and saves and restores it ([`save`]);
 //! - the **mod host** ([`modhost`], [`data`]): loads mods, their code registrations and their data files;
 //! - the **resolution contract** ([`resolution`]): refine/coarsen with conservation checking.
 //!
@@ -13,6 +14,7 @@
 pub mod data;
 pub mod modhost;
 pub mod resolution;
+pub mod save;
 pub mod schedule;
 pub mod store;
 pub mod time;
@@ -79,7 +81,11 @@ pub struct Sim {
     outbox: Option<Vec<(String, Value)>>,
     resources: HashMap<TypeId, Box<dyn Any>>,
     pub(crate) transitions: HashMap<String, resolution::Stages>,
-    ready: Vec<ReadyHook>,
+    ready: Vec<(When, ReadyHook)>,
+    /// What registration left in the world; see [`save`].
+    pub(crate) registered: Option<save::Registered>,
+    /// The mods loaded, as (id, version), in load order.
+    pub(crate) mods: Vec<(String, String)>,
     halts: Vec<Halt>,
     /// Namespace of the mod currently registering; names it registers must start with `"<ns>:"`.
     namespace: String,
@@ -115,6 +121,8 @@ impl Sim {
             resources: HashMap::new(),
             transitions: HashMap::new(),
             ready: Vec::new(),
+            registered: None,
+            mods: Vec::new(),
             halts: Vec::new(),
             namespace: String::new(),
             profile: RefCell::new(None),
@@ -290,7 +298,7 @@ impl Sim {
     }
 
     /// Schedules an event. Times in the past are moved to now.
-    pub fn schedule(&mut self, at: Time, kind: EventKind, subject: u64, arg: u64) -> EventId {
+    pub fn schedule(&mut self, at: Time, kind: EventKind, subject: Ent, arg: u64) -> EventId {
         self.sched.schedule(at, kind, subject, arg)
     }
 
@@ -298,7 +306,7 @@ impl Sim {
         &mut self,
         after: Duration,
         kind: EventKind,
-        subject: u64,
+        subject: Ent,
         arg: u64,
     ) -> EventId {
         let at = self.now() + after;
@@ -515,18 +523,76 @@ impl Sim {
         Ok(())
     }
 
-    /// Runs `f` once every mod is registered and all data is loaded, in mod load order.
+    /// Runs `f` once the world's state is in place: after data has loaded into a new world, or after a
+    /// saved world is restored. For what is derived from the state and kept outside it (indexes,
+    /// catalogs read from defs); `f` must not change the state, since a restored world is already whole.
     pub fn on_ready(&mut self, f: impl Fn(&mut Sim) -> anyhow::Result<()> + 'static) {
-        self.ready.push(Rc::new(f));
+        self.ready.push((When::Always, Rc::new(f)));
     }
 
-    pub(crate) fn run_ready(&mut self) -> anyhow::Result<()> {
+    /// Runs `f` once, when a new world is built from data: setting it up (placing it on its timeline,
+    /// setting up the people in it, scheduling first events). Never runs for a restored world. Hooks of
+    /// both kinds run in the order they were added, which follows mod load order.
+    pub fn on_new_world(&mut self, f: impl Fn(&mut Sim) -> anyhow::Result<()> + 'static) {
+        self.ready.push((When::NewWorld, Rc::new(f)));
+    }
+
+    pub(crate) fn run_ready(&mut self, new_world: bool) -> anyhow::Result<()> {
         let hooks = std::mem::take(&mut self.ready);
-        for h in &hooks {
-            h(self)?;
+        for (when, h) in &hooks {
+            if new_world || *when == When::Always {
+                h(self)?;
+            }
         }
         Ok(())
     }
+
+    // ----- world-wide state ----------------------------------------------------------------------------
+
+    /// Registers `T` as a component under `name` and gives the world its one value of it, kept on the
+    /// component's own entity (a flecs singleton). State a mod keeps for the whole world, rather than per
+    /// entity, lives here, in the data store, so that it is saved with the world. `T` must never be set
+    /// on any other entity: [`Sim::single`] relies on the singleton being alone in its table.
+    pub fn singleton<T>(&mut self, name: &str, value: T) -> anyhow::Result<Entity>
+    where
+        T: ComponentId
+            + DataComponent
+            + ComponentType<flecs_ecs::core::Struct>
+            + Serialize
+            + DeserializeOwned
+            + Default
+            + 'static,
+    {
+        let id = self.component::<T>(name)?;
+        self.world.set(value);
+        Ok(id)
+    }
+
+    /// The world's value of a [`Sim::singleton`].
+    pub fn try_single<T: ComponentId + DataComponent>(&self) -> Option<&T> {
+        store::singleton_in(&self.world)
+    }
+
+    pub fn single<T: ComponentId + DataComponent>(&self) -> &T {
+        self.try_single()
+            .unwrap_or_else(|| panic!("singleton {} missing", std::any::type_name::<T>()))
+    }
+
+    pub fn single_mut<T: ComponentId + DataComponent>(&mut self) -> &mut T {
+        let id = T::entity_id(&self.world);
+        // SAFETY: as in `try_single`; `&mut self` makes this the only borrow.
+        let p = unsafe { flecs_ecs::sys::ecs_get_mut_id(self.world.ptr_mut(), id, id) } as *mut T;
+        if p.is_null() {
+            panic!("singleton {} missing", std::any::type_name::<T>());
+        }
+        unsafe { &mut *p }
+    }
+}
+
+#[derive(Copy, Clone, PartialEq, Eq)]
+enum When {
+    Always,
+    NewWorld,
 }
 
 #[cfg(test)]
@@ -541,14 +607,14 @@ mod tests {
         let l = log.clone();
         let k = sim
             .on_event("t:e", move |sim, ev| {
-                l.borrow_mut().push(ev.subject);
-                if ev.subject == 2 {
+                l.borrow_mut().push(ev.subject.0);
+                if ev.subject == Ent(2) {
                     sim.halt("t:input", 2);
                 }
             })
             .unwrap();
         for s in 1..=3 {
-            sim.schedule(Time(s as i64 * 10), k, s, 0);
+            sim.schedule(Time(s as i64 * 10), k, Ent(s), 0);
         }
         let a = sim.advance(Until::Halt { limit: Time(1000) });
         assert_eq!(a.now, Time(20));

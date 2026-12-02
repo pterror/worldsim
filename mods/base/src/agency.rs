@@ -409,7 +409,7 @@ fn schedule_step(
         .max(MIN_STEP);
     let kind = sim.res::<Actions>().step_kind.expect("base registered");
     let now = sim.now();
-    let event = sim.schedule_in(d, kind, actor.0, step as u64);
+    let event = sim.schedule_in(d, kind, actor, step as u64);
     actor.view(&sim.world).set(Doing {
         request,
         started,
@@ -559,7 +559,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.component::<Doing>("base:Doing")?;
     sim.insert_res(Actions::default());
     let kind = sim.on_event("base:step", |sim, ev| {
-        on_step(sim, Ent(ev.subject), ev.arg as u32)
+        on_step(sim, ev.subject, ev.arg as u32)
     })?;
     sim.res_mut::<Actions>().step_kind = Some(kind);
     sim.observable::<ActionStarted>("base:ActionStarted")?;

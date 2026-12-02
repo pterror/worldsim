@@ -461,7 +461,7 @@ pub fn update_all(sim: &mut Sim) {
 fn check_soon(sim: &mut Sim, kitchens: Vec<Ent>) {
     let kind = sim.res::<PolicyKind>().0;
     for k in kitchens {
-        sim.schedule(sim.now(), kind, k.0, 0);
+        sim.schedule(sim.now(), kind, k, 0);
     }
 }
 
@@ -470,8 +470,8 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.observable::<Wasted>("food:Wasted")?;
     sim.transition(TRANSITION, LarderTransition)?;
     let k = sim.on_event("food:larder_policy", |sim, ev| {
-        if sim.is_alive(Ent(ev.subject)) {
-            update_scope(sim, Ent(ev.subject))
+        if sim.is_alive(ev.subject) {
+            update_scope(sim, ev.subject)
         }
     })?;
     sim.insert_res(PolicyKind(k));

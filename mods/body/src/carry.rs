@@ -244,7 +244,7 @@ fn schedule_slip(sim: &mut Sim, who: Ent, item: Ent, feature: &str) {
     let u = crate::rng(sim).unit().max(1e-12);
     let hours = (-u.ln() / per_hour).min(24.0 * 7.0);
     let kind = sim.res::<SlipKind>().0;
-    let event = sim.schedule_in(crate::from_hours(hours), kind, item.0, 0);
+    let event = sim.schedule_in(crate::from_hours(hours), kind, item, 0);
     item.view(&sim.world).set(Lodged { event });
 }
 
@@ -293,7 +293,7 @@ fn drop_from_unusable(sim: &mut Sim, who: Ent) {
 pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.component::<Lodged>("body:Lodged")?;
     sim.observable::<SlippedOut>("body:SlippedOut")?;
-    let kind = sim.on_event("body:slip", |sim, ev| slip(sim, Ent(ev.subject), ev.id))?;
+    let kind = sim.on_event("body:slip", |sim, ev| slip(sim, ev.subject, ev.id))?;
     sim.insert_res(SlipKind(kind));
     agency::add_constraint(sim, constraint);
     agency::add_pace(sim, pace);

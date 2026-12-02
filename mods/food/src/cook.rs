@@ -559,7 +559,7 @@ fn execute(
     heat: Option<Heat>,
     catches: f32,
 ) -> (f32, Option<(f32, f32)>) {
-    let rng = &mut sim.res_mut::<WorldRng>().0;
+    let rng = &mut sim.single_mut::<WorldRng>().0;
     let slip = rng.unit() as f32;
     let mut exec = 1.0 - (difficulty - ability).max(0.0) * 1.3 - (1.0 - ability) * 0.2 * slip;
     if t.burn_risk > 0.0 && (rng.unit() as f32) < t.burn_risk * (1.0 - ability).powi(2) * catches {
@@ -662,7 +662,7 @@ fn hurt(sim: &mut Sim, actor: Ent, t: &Technique, minutes: f32, ability: f32, sl
         let tool = if h.kind == "cut" { slips } else { 1.0 };
         let rate = h.per_hour * (0.15 + 0.85 * (1.0 - ability).powi(2)) * tool;
         let p = 1.0 - (-(rate * minutes / 60.0) as f64).exp();
-        let rng = &mut sim.res_mut::<WorldRng>().0;
+        let rng = &mut sim.single_mut::<WorldRng>().0;
         if rng.unit() >= p || h.parts.is_empty() {
             continue;
         }
@@ -894,7 +894,7 @@ fn finish(sim: &mut Sim, actor: Ent, bent: Ent) -> Option<Ent> {
     sim.cancel(b.wake);
     sim.delete(bent);
     let mut cook = get::<Cook>(sim, actor).unwrap_or_default();
-    let difficulty = sim.res::<Cookbook>().difficulty(b.recipe);
+    let difficulty = sim.single::<Cookbook>().difficulty(b.recipe);
     if let Some(s) = r.steps.last() {
         cook.practise(s.technique, b.recipe, difficulty);
     }
@@ -1092,7 +1092,7 @@ fn schedule_wake(sim: &mut Sim, bent: Ent, at: Time) {
     };
     sim.cancel(b.wake);
     let kind = sim.res::<WakeKind>().0;
-    b.wake = sim.schedule(at, kind, bent.0, 0);
+    b.wake = sim.schedule(at, kind, bent, 0);
     bent.view(&sim.world).set(b);
 }
 
@@ -1490,10 +1490,10 @@ pub fn register_custom(
     });
     e.view(&sim.world).set(r);
     sim.name_def(&format!("food:custom/{}", e.0), e).ok()?;
-    if let Some(book) = sim.try_res::<Cookbook>()
+    if let Some(book) = sim.try_single::<Cookbook>()
         && book.ready
     {
-        let book = sim.res_mut::<Cookbook>();
+        let book = sim.single_mut::<Cookbook>();
         book.recipes.push(e);
         book.difficulty.insert(e, difficulty.clamp(0.0, 1.0));
         book.making.entry(product).or_default().push(e);
@@ -1612,7 +1612,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.component::<Cooking>("food:Cooking")?;
     sim.observable::<Cooked>("food:Cooked")?;
     sim.observable::<Invented>("food:Invented")?;
-    let kind = sim.on_event("food:batch_ready", |sim, ev| on_wake(sim, Ent(ev.subject)))?;
+    let kind = sim.on_event("food:batch_ready", |sim, ev| on_wake(sim, ev.subject))?;
     sim.insert_res(WakeKind(kind));
 
     agency::define(

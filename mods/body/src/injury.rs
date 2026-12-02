@@ -568,7 +568,7 @@ fn review(sim: &mut Sim, who: Ent) {
     ws.event = match step {
         Some(d) => {
             let kind = sim.res::<Kinds>().review;
-            sim.schedule_in(d, kind, who.0, 0)
+            sim.schedule_in(d, kind, who, 0)
         }
         None => EventId::default(),
     };
@@ -998,7 +998,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.observable::<Healed>("body:Healed")?;
     worldsim_base::carry::add_unusable_hand(sim, hand_unusable);
     let review_kind = sim.on_event("body:wounds", |sim, ev| {
-        let who = Ent(ev.subject);
+        let who = ev.subject;
         if wounds(sim, who).is_some_and(|w| w.event == ev.id) && !crate::is_dead(sim, who) {
             review(sim, who);
         }

@@ -185,7 +185,7 @@ fn propose_cooking(
     let eaters = eaters(sim, actor, kitchen, here);
     let servings = eaters.len().max(1) as f32;
     let now = sim.now();
-    let book = sim.res::<Cookbook>();
+    let book = sim.single::<Cookbook>();
     let mut scored: Vec<(f32, Ent, f32)> = Vec::new();
     for &r in cook.known.iter() {
         let Some(rec) = recipe::recipe(sim, r) else {
@@ -270,7 +270,7 @@ fn improvisation(
     pool: &[Ent],
     servings: f32,
 ) -> Option<ActionRequest> {
-    let book = sim.try_res::<Cookbook>()?;
+    let book = sim.try_single::<Cookbook>()?;
     let palate = get::<Palate>(sim, actor)?;
     let usable: Vec<Ent> = pool
         .iter()
@@ -371,7 +371,7 @@ fn propose_prep(sim: &Sim, actor: Ent, pool: &[Ent], out: &mut Vec<ActionRequest
         return;
     };
     let st = cook::stuff(sim, pool);
-    let book = sim.res::<Cookbook>();
+    let book = sim.single::<Cookbook>();
     let caps = capabilities(sim, actor);
     for &r in cook.known.iter() {
         let Some(rec) = recipe::recipe(sim, r) else {

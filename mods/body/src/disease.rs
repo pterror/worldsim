@@ -714,7 +714,7 @@ fn review(sim: &mut Sim, who: Ent) {
     } else {
         let step = if infs.list.is_empty() { 1.0 } else { next_step };
         let kind = sim.res::<Kinds>().review;
-        sim.schedule_in(crate::from_days(step), kind, who.0, 0)
+        sim.schedule_in(crate::from_days(step), kind, who, 0)
     };
     decay_units(sim, &mut infs.hands, now, 0.25);
     who.view(&sim.world).set(infs);
@@ -1324,7 +1324,7 @@ pub fn update_place(sim: &mut Sim, place: Ent) {
         if clear {
             let kind = sim.res::<Kinds>().air;
             let hours = 3.0 / v.air_changes_per_hour.max(0.01);
-            sim.schedule_in(crate::from_hours(hours), kind, place.0, 0);
+            sim.schedule_in(crate::from_hours(hours), kind, place, 0);
         }
     }
     // Newcomers' marks start at the current cumulative exposure.
@@ -1357,7 +1357,7 @@ fn puff(sim: &mut Sim, place: Ent, p: Ent, quanta: f64) {
     sim.schedule_in(
         crate::from_hours(1.0 / v.air_changes_per_hour.max(0.01)),
         kind,
-        place.0,
+        place,
         0,
     );
 }
@@ -1443,7 +1443,7 @@ fn schedule_chronic(sim: &mut Sim, who: Ent) {
         }
     }
     let kind = sim.res::<Kinds>().chronic;
-    ch.event = sim.schedule(next, kind, who.0, 0);
+    ch.event = sim.schedule(next, kind, who, 0);
     who.view(&sim.world).set(ch);
 }
 
@@ -1778,7 +1778,7 @@ pub(crate) fn schedule_community(sim: &mut Sim, who: Ent) {
     }
     let years = -crate::rng(sim).unit().max(1e-12).ln() / rate;
     let kind = sim.res::<Kinds>().community;
-    let event = sim.schedule_in(crate::from_days(years * 365.2425), kind, who.0, 0);
+    let event = sim.schedule_in(crate::from_days(years * 365.2425), kind, who, 0);
     who.view(&sim.world).set(Community { event });
 }
 
@@ -1848,25 +1848,25 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.observable::<Recovered>("body:Recovered")?;
     sim.observable::<Flare>("body:Flare")?;
     let review_kind = sim.on_event("body:infections", |sim, ev| {
-        let who = Ent(ev.subject);
+        let who = ev.subject;
         if infections(sim, who).is_some_and(|i| i.event == ev.id) && !crate::is_dead(sim, who) {
             review(sim, who);
         }
     })?;
     let chronic_kind = sim.on_event("body:chronic", |sim, ev| {
-        let who = Ent(ev.subject);
+        let who = ev.subject;
         if chronic(sim, who).is_some_and(|c| c.event == ev.id) && !crate::is_dead(sim, who) {
             chronic_event(sim, who);
         }
     })?;
     let air_kind = sim.on_event("body:air", |sim, ev| {
-        let place = Ent(ev.subject);
+        let place = ev.subject;
         if sim.is_alive(place) && air(sim, place).is_some() {
             update_place(sim, place);
         }
     })?;
     let community_kind = sim.on_event("body:community", |sim, ev| {
-        let who = Ent(ev.subject);
+        let who = ev.subject;
         if who
             .view(&sim.world)
             .try_cloned::<&Community>()

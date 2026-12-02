@@ -131,7 +131,7 @@ pub fn update(sim: &mut Sim, who: Ent) {
     };
     if let Some(t) = crossing {
         let kind = sim.res::<WarmthKind>().0;
-        w.alarm = sim.schedule(t.max(now + Duration::secs(1)), kind, who.0, 0);
+        w.alarm = sim.schedule(t.max(now + Duration::secs(1)), kind, who, 0);
     }
     who.view(&sim.world).set(w);
 }
@@ -139,7 +139,7 @@ pub fn update(sim: &mut Sim, who: Ent) {
 pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.component::<Warmth>("clothing:Warmth")?;
     let kind = sim.on_event("clothing:warmth", |sim, ev| {
-        let who = Ent(ev.subject);
+        let who = ev.subject;
         let mine = sim.is_alive(who)
             && who
                 .view(&sim.world)

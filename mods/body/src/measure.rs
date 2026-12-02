@@ -426,7 +426,7 @@ fn schedule_growth(sim: &mut Sim, who: Ent) {
             Duration::days(30)
         };
         let kind = sim.res::<GrowKind>().0;
-        sim.schedule_in(step, kind, who.0, 0)
+        sim.schedule_in(step, kind, who, 0)
     } else {
         EventId::default()
     };
@@ -459,7 +459,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.component::<Frame>("body:Frame")?;
     sim.observable::<MeasurementsChanged>("body:MeasurementsChanged")?;
     let kind = sim.on_event("body:grow", |sim, ev| {
-        let who = Ent(ev.subject);
+        let who = ev.subject;
         if frame(sim, who).is_some_and(|f| f.event == ev.id) {
             update(sim, who);
             schedule_growth(sim, who);

@@ -67,6 +67,7 @@ impl Mod for FoodMod {
         sim.component::<state::FoodState>("food:FoodState")?;
         sim.component::<state::Made>("food:Made")?;
         sim.component::<recipe::Recipe>("food:Recipe")?;
+        sim.singleton("food:Cookbook", recipe::Cookbook::default())?;
         sim.component::<recipe::Method>("food:Method")?;
         sim.component::<person::Palate>("food:Palate")?;
         sim.component::<person::Cook>("food:Cook")?;
@@ -148,7 +149,7 @@ impl Mod for FoodMod {
                 );
             }
         });
-        sim.on_ready(ready);
+        sim.on_new_world(new_world);
         Ok(())
     }
 }
@@ -245,7 +246,8 @@ fn offers(sim: &Sim, _actor: Ent, thing: Ent, out: &mut Vec<Offer>) {
     }
 }
 
-fn ready(sim: &mut Sim) -> anyhow::Result<()> {
+/// Sets up the food of a world built from data, and the people who eat it.
+fn new_world(sim: &mut Sim) -> anyhow::Result<()> {
     recipe::index(sim)?;
     let now = sim.now();
     let mut items = Vec::new();

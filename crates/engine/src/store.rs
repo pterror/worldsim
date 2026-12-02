@@ -12,6 +12,7 @@ use serde_json::Value;
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::ffi::c_void;
+use std::io::{Read, Write};
 
 /// An entity reference inside component data.
 ///
@@ -62,9 +63,20 @@ impl<'de> Deserialize<'de> for Ent {
         }
         match Raw::deserialize(d)? {
             Raw::Id(id) => Ok(Ent(id)),
-            Raw::Def(name) => resolve_def(&name).map_err(serde::de::Error::custom),
+            Raw::Def(name) => from_string(&name).map_err(serde::de::Error::custom),
         }
     }
+}
+
+/// An entity reference given as a string. Outside data files that is an id in decimal, which is how an
+/// `Ent` map key is written (JSON object keys are strings); in data files it is a def id.
+fn from_string(s: &str) -> Result<Ent, String> {
+    if RESOLVER.with(|r| r.get().is_none())
+        && let Ok(id) = s.parse()
+    {
+        return Ok(Ent(id));
+    }
+    resolve_def(s)
 }
 
 thread_local! {
@@ -139,7 +151,7 @@ impl Defs {
     }
 }
 
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Kind {
     /// Has data, with a serde form.
@@ -152,6 +164,11 @@ pub enum Kind {
 
 type GetJson = fn(&World, Entity) -> Option<Value>;
 type SetJson = fn(&World, Entity, Value) -> Result<(), String>;
+type WriteValue = fn(&World, Entity, &mut dyn Write) -> Result<(), String>;
+type ReadValue = fn(&World, Entity, &mut Input<'_>) -> Result<(), String>;
+
+/// A saved world being read: a stream of JSON values.
+pub type Input<'a> = serde_json::Deserializer<serde_json::de::IoRead<&'a mut dyn Read>>;
 
 pub struct Info {
     pub name: String,
@@ -159,6 +176,30 @@ pub struct Info {
     pub kind: Kind,
     get: Option<GetJson>,
     set: Option<SetJson>,
+    write: Option<WriteValue>,
+    read: Option<ReadValue>,
+}
+
+impl Info {
+    /// Writes the entity's own value of this component as JSON.
+    pub(crate) fn write(
+        &self,
+        world: &World,
+        e: Entity,
+        out: &mut dyn Write,
+    ) -> Result<(), String> {
+        (self.write.ok_or("not a component")?)(world, e, out)
+    }
+
+    /// Reads a value of this component from `input` and sets it on the entity.
+    pub(crate) fn read(
+        &self,
+        world: &World,
+        e: Entity,
+        input: &mut Input<'_>,
+    ) -> Result<(), String> {
+        (self.read.ok_or("not a component")?)(world, e, input)
+    }
 }
 
 /// Registry of named components, tags and relations.
@@ -179,6 +220,28 @@ where
         .flatten()
 }
 
+fn write_value<T>(world: &World, e: Entity, out: &mut dyn Write) -> Result<(), String>
+where
+    T: ComponentId + DataComponent + Serialize,
+{
+    world
+        .entity_from_id(e)
+        .try_get::<Option<&T>>(|t| {
+            t.map(|t| serde_json::to_writer(out, t).map_err(|err| err.to_string()))
+        })
+        .flatten()
+        .unwrap_or_else(|| Err("component missing".into()))
+}
+
+fn read_value<T>(world: &World, e: Entity, input: &mut Input<'_>) -> Result<(), String>
+where
+    T: ComponentId + DataComponent + ComponentType<flecs_ecs::core::Struct> + DeserializeOwned,
+{
+    let value = T::deserialize(input).map_err(|err| err.to_string())?;
+    set_owned(world.entity_from_id(e), value);
+    Ok(())
+}
+
 fn set_json<T>(world: &World, e: Entity, v: Value) -> Result<(), String>
 where
     T: ComponentId + DataComponent + ComponentType<flecs_ecs::core::Struct> + DeserializeOwned,
@@ -186,6 +249,52 @@ where
     let value: T = serde_json::from_value(v).map_err(|err| err.to_string())?;
     set_owned(world.entity_from_id(e), value);
     Ok(())
+}
+
+/// A value changed through shared access: for state in a singleton that changes where only `&Sim` or
+/// `&World` is at hand (flecs observers, reads that tidy up). Components must be `Sync`, so this is a lock
+/// rather than a `RefCell`; the simulation runs on one thread, so nothing contends for it. Saved as the
+/// value it holds.
+#[derive(Default, Debug)]
+pub struct Shared<T>(std::sync::Mutex<T>);
+
+impl<T> Shared<T> {
+    pub fn new(value: T) -> Self {
+        Shared(std::sync::Mutex::new(value))
+    }
+
+    pub fn lock(&self) -> std::sync::MutexGuard<'_, T> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+impl<T: Clone> Clone for Shared<T> {
+    fn clone(&self) -> Self {
+        Shared::new(self.lock().clone())
+    }
+}
+
+impl<T: Serialize> Serialize for Shared<T> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        self.lock().serialize(s)
+    }
+}
+
+impl<'de, T: Deserialize<'de>> Deserialize<'de> for Shared<T> {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        T::deserialize(d).map(Shared::new)
+    }
+}
+
+/// The world's value of a singleton (see [`crate::Sim::singleton`]), for code that has the world but no
+/// `Sim` (flecs observers).
+pub fn singleton_in<T: ComponentId + DataComponent>(world: &World) -> Option<&T> {
+    let id = T::entity_id(world);
+    // SAFETY: the pointer is to T's value on its own entity, the only row of its table (see
+    // `Sim::singleton`). It stays valid until a component is added to or removed from that entity, which
+    // only registration and restoring a save do, both with `&mut Sim`.
+    let p = unsafe { sys::ecs_get_id(world.ptr_mut(), id, id) } as *const T;
+    (!p.is_null()).then(|| unsafe { &*p })
 }
 
 /// Sets a component on an entity, overriding an inherited value if there is one. Plain `set` aborts in
@@ -237,6 +346,8 @@ impl Names {
             kind: Kind::Component,
             get: Some(get_json::<T>),
             set: Some(set_json::<T>),
+            write: Some(write_value::<T>),
+            read: Some(read_value::<T>),
         })
     }
 
@@ -253,6 +364,8 @@ impl Names {
             kind,
             get: None,
             set: None,
+            write: None,
+            read: None,
         })
     }
 
@@ -273,7 +386,36 @@ impl Names {
             kind,
             get: None,
             set: None,
+            write: None,
+            read: None,
         })
+    }
+
+    /// Re-enters a tag or relation declared at runtime under the id it had in a saved world.
+    pub(crate) fn restore_runtime(
+        &mut self,
+        name: &str,
+        kind: Kind,
+        id: u64,
+    ) -> Result<(), String> {
+        self.insert(Info {
+            name: name.into(),
+            id,
+            kind,
+            get: None,
+            set: None,
+            write: None,
+            read: None,
+        })
+        .map(|_| ())
+    }
+
+    pub fn len(&self) -> usize {
+        self.infos.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.infos.is_empty()
     }
 
     pub fn by_name(&self, name: &str) -> Option<&Info> {

@@ -29,7 +29,9 @@ nix develop -c cargo build --release
 
 Both read mods from `./mods` (or `--mods DIR`, repeatable). `serve` also answers plain HTTP on the same port
 with the web client from `./client` (or `--client DIR`): open `http://127.0.0.1:7878/` (`?as=town:person/maria`
-picks who to play; `?server=ws://host:port` points a client served from elsewhere at a server). With every mod, the town (20 individuals) runs
+picks who to play; `?server=ws://host:port` points a client served from elsewhere at a server). `serve` keeps
+its world in `./world.save` (or `--save FILE`) and continues from it when it starts; see
+[saving](#saving-and-loading). With every mod, the town (20 individuals) runs
 14 simulated days in about 14 s (about 4,300 events/s in release builds on a desktop) and peaks at about 81 MB resident;
 with its populations refined (50 individuals) about 31 s and 102 MB. See `docs/running.md`.
 
@@ -104,7 +106,8 @@ other area; each area tells it what its people go through.
 The engine knows nothing about people, places or any setting. Everything goes through `Sim`:
 
 - **Scheduler.** There is no tick. `sim.on_event(name, handler)` registers an event kind;
-  `sim.schedule(at, kind, subject, arg)` / `schedule_in` / `cancel`. `sim.advance(Until::Time(t))` runs every
+  `sim.schedule(at, kind, subject, arg)` / `schedule_in` / `cancel`. `subject` is the entity the event is about
+  (an `Ent`, or `Ent::NONE`); `arg` is a number for the handler and never an entity. `sim.advance(Until::Time(t))` runs every
   event up to `t`; `Until::Halt { limit }` stops early when a handler calls `sim.halt(reason, subject)`. The
   engine does not decide how time moves: drivers do (the server advances to the player's next decision, or by
   an amount). `sim.clock()` gives code without `&Sim` (flecs observers) the current time.
@@ -113,10 +116,16 @@ The engine knows nothing about people, places or any setting. Everything goes th
 - **Data store.** `sim.world` is a flecs world. Components, tags and relations get stable names:
   `sim.component::<T>("mod:Name")`, `sim.tag::<T>(…)`, `sim.relation::<T>(…)`, or `sim.runtime_id(name, kind)` for
   vocabulary with no Rust type. `sim.names` maps names to ids and serde forms; `sim.defs` maps def ids
-  (`"town:place/park"`) to entities; `sim.entity_json(e)` dumps everything named on an entity.
+  (`"town:place/park"`) to entities; `sim.entity_json(e)` dumps everything named on an entity. All simulation
+  state lives here: per-entity state in components, tags and relations, and state a mod keeps for the whole
+  world in a singleton, `sim.singleton::<T>("mod:Name", value)` (a named component kept on its own entity),
+  read with `sim.single::<T>()` / `single_mut` / `try_single`. Entity references in state are `Ent`s, never plain
+  numbers. The store saves and restores itself ([saving](#saving-and-loading)).
 - **Signals and resources.** `sim.emit(value)` / `sim.subscribe::<T>(…)` is synchronous typed pub/sub between mods.
   `sim.observable::<T>("mod:Name")` also forwards a signal type to protocol clients. `sim.insert_res` / `res` /
-  `res_mut` hold one value per type: this is how a mod exposes a registry for other mods to extend.
+  `res_mut` hold one value per type: this is how a mod exposes a registry for other mods to extend. Resources are
+  not state and are not saved: they hold what registration gives (registries, event kinds) and what is derived
+  from the store when the world is ready (catalogs read from defs, indexes).
 - **Mod host** (`modhost`). A mod is a directory with `mod.toml` and optional `data/`:
 
   ```toml
@@ -126,9 +135,12 @@ The engine knows nothing about people, places or any setting. Everything goes th
   code = true             # a code module with this id must be linked into the binary
   ```
 
-  Mods load in dependency order: code registers, then data loads; then every `on_ready` hook runs in the same
-  order. Code modules implement `modhost::Mod` (`id`, `register(&mut Sim)`) and are listed in
-  `worldsim_server::code_modules()`.
+  Mods load in dependency order: every mod's code registers, then every mod's data loads, then the hooks run
+  in the same order. `sim.on_ready(f)` hooks derive what is kept outside the store and must not change the
+  state; `sim.on_new_world(f)` hooks set up a world built from data (placing it on its timeline, setting up the
+  people in it, scheduling first events). A new world (`modhost::load`) runs both kinds; a restored one
+  (`modhost::restore`) reads no data and runs only `on_ready` hooks. Code modules implement `modhost::Mod`
+  (`id`, `register(&mut Sim)`) and are listed in `worldsim_server::code_modules()`.
 - **Resolution contract** (`resolution`). See below.
 
 ### Data files
@@ -183,6 +195,13 @@ Component values are the component's serde form. Entity fields (`Ent`) may be wr
    through what it offers as its interface. Never recognize a state by another mod's action ids: read the
    state from its owner (see [who owns what](#who-owns-what)).
 7. Deleting a container leaves its contents nowhere. Move contents first (`base::remove_person` does).
+8. Keep every bit of state in the data store (components, or a `sim.singleton` for world-wide state), never in
+   a resource, a closure or anything else outside it, or it is lost when the world is saved and loaded. Hold
+   entities as `Ent`, never as plain numbers. Give state types serde forms that round-trip exactly (a map whose
+   keys are not strings or numbers is saved as a list of entries).
+9. Set a new world up in `on_new_world`; `on_ready` only derives from the store, since a restored world is
+   already set up. Registration must not depend on data: all code registers before any data loads, and must
+   leave the world the same every time.
 
 ## The resolution contract
 
@@ -204,6 +223,47 @@ Several mods can take part in one transition: the first stage is registered by t
 stages under the same name (money carried by people being folded into a population). Refining runs stages in
 order, coarsening in reverse; if a stage refuses, the committed stages are run back.
 
+## Saving and loading
+
+Saving is the data store's job (`worldsim_engine::save`). `sim.save(writer)` / `sim.save_to(path)` write the
+whole state of a world: every entity with its components, tags, relations and kinds (`IsA`), prefab or not;
+the singletons; the def table; the tags and relations data declared; the pending events (by event kind name,
+with their ids) and the clock. `save_to` writes a new file and renames it over the old one once it is on disk.
+`modhost::restore(sim, mods, code, reader)` builds the world again from a save: code registers as always, then
+the saved state is put back as it is, without reading any mod's data and without running `on_new_world`
+hooks, and `on_ready` hooks derive what is kept outside the store. Mods' flecs observers are off while the
+state is put back, so nothing reacts to a world reappearing; what they maintain is state in the store
+(`base:Contents`), so it comes back with the rest.
+
+Every entity comes back under its own id, generation included, and the ids flecs hands out next, and the ids
+of events scheduled next, are the ones it would have handed out had the world gone on running. So every `Ent`
+and `EventId` held anywhere stays true, and so does anything derived from an id (keys, keyed randomness).
+This needs registration to leave the world exactly as it did when the save was made: a save records a
+fingerprint of what registration made (the entity index, the names, the event kinds) and the mods and their
+versions, and is restored only by the same build of the same mods; anything else is refused. Keeping saves
+across changed mods or versions is not done yet.
+
+A save is a stream of JSON values (a header, then one record per entity, component value, def and event),
+written and read one value at a time straight between the store and the file, so neither side holds a second
+copy of the world. Floats round-trip exactly (`serde_json`'s `float_roundtrip`). The town as 20 individuals
+after a day saves to about 4 MB in about 20 ms and restores in about 60 ms; as 50 individuals, about 11 MB,
+35 ms and 110 ms.
+
+What is saved is the state; how the ECS lays it out is not. Queries visit entities in the order flecs keeps
+them in its tables, which a restored world does not reproduce, so where code depends on that order (who
+draws from `base:WorldRng` first) a run continued from a save goes its own way rather than repeating, step
+for step, the run that was saved.
+
+**The server** (`worldsim_server::persist`) saves the world it serves every five minutes of wall time while it
+changes (`--autosave MINUTES`, `0` for never), and once more on SIGINT or SIGTERM before it stops; on start it
+continues from the save (`--save FILE`, default `./world.save`), or with `--new` builds a new world from the
+mods, which replaces the save the next time it saves. A save is the world as it would be with every client
+gone: what connections control is handed back to the simulation and their drafts are discarded, as on
+disconnecting, since no connection survives a restart. Saving while serving does not hold the simulation up:
+the process forks and the child writes the save from its copy of the world (pages are shared until the parent
+changes them, so the extra memory is at most what the simulation changes meanwhile), then exits; one save
+runs at a time. On shutdown it waits for one under way, then saves in-process.
+
 ## The base mod: the shared substrate
 
 Areas meet through these, not through each other.
@@ -212,7 +272,7 @@ Areas meet through these, not through each other.
 | --- | --- |
 | `life` | `Person`, `Born` (age is derived, never stored), `PersonName`, `Name` (display only), `Pronouns` (with what someone of a body plan is called young and grown: `noun`), `ADULT_AGE_YEARS`; signal `Birth { child, mother, father }`, emitted by whoever creates a newborn |
 | `body` | Data-defined `BodyPlan`s: trees of parts of a `PartKind`, each with named features (landmarks such as `areola`, `inframammary_fold`, `waist`). Parts are entities that inherit from their kind |
-| `space` | `Place`, the exclusive `(In, container)` relation (places nest: a town holds streets and buildings, a building its rooms, or flats holding rooms; things are in places, containers or people), `Exits` with walking distances between the places people stand in, routing (`route`, and `distances` to many targets from one search; a place holding places is reached at the first place within it, `arrives`); `contents` (an index kept by observers, cheap to call); room kinds (`kind_of`, `is_kind`: a room `is_a` a kind such as `base:room/kitchen`), `rooms`, `entrances`, `unit_of` (the house or flat a room keeps things for); `Belongs { rooms }` on kinds and `settle`/`room_for` to put what is loose in a building in the room it belongs in, with `add_placement` rules choosing among rooms of a kind (society: someone's things in their room). `In` does not fragment flecs tables (one table per container cost megabytes), so it is not in an entity's type: read it with `container`, not by iterating the type |
+| `space` | `Place`, the exclusive `(In, container)` relation (places nest: a town holds streets and buildings, a building its rooms, or flats holding rooms; things are in places, containers or people), `Exits` with walking distances between the places people stand in, routing (`route`, and `distances` to many targets from one search; a place holding places is reached at the first place within it, `arrives`); `contents` (an index kept by observers in the singleton `base:Contents`, in the order things went in; cheap to call); room kinds (`kind_of`, `is_kind`: a room `is_a` a kind such as `base:room/kitchen`), `rooms`, `entrances`, `unit_of` (the house or flat a room keeps things for); `Belongs { rooms }` on kinds and `settle`/`room_for` to put what is loose in a building in the room it belongs in, with `add_placement` rules choosing among rooms of a kind (society: someone's things in their room). `In` does not fragment flecs tables (one table per container cost megabytes), so it is not in an entity's type: read it with `container`, not by iterating the type |
 | `matter` | `Item`, `Material`, `(MadeOf, material)`, `Mass` (mg), `Volume` (µl), `Container`, and `Stock` to fill containers from data; `Measure` on kinds (by count, mass, volume or share of a pack; `amount_words`, `pack_words`): the amount is always the mass, said in the units people use; `Make { brand, model }`, `Wear { level }` (0 new to 1 worn out), `Specs` (what a buyer reads, for what no area models) and `Origin { how, by, at, when, of, from }` (where a thing came from: made, left over, bought; what went into it) |
 | `rooms` | Buildings at variable resolution: `Layout` (rooms by key and kind, the ways between them, the entry) and the transition `base:rooms` between a building as one place and as its rooms, conserving every thing and person inside; `WasIn` remembers each one's room while folded; refined within one exit of an external agent (`update_resolution`); a room holding state of its own beyond its kind's is not folded |
 | `closure` | Containers that open and close: `Closure { open }`, the actions `base:open` and `base:close` (a click on such a container does one), `reach_into` (an act involving something in closed containers opens and closes them, and whoever is there sees inside), `Glimpses` (what each person last saw inside each container; `look_in`, `remembered`), signal `Toggled` |
@@ -229,8 +289,8 @@ Areas meet through these, not through each other.
 | `interact` | Offers: what an actor might do with a thing, weighted, the obvious thing first (its primary interaction) |
 | `population` | `Population` (coarse people by body plan and birth year) and the `base:population` transition; refines near external agents |
 | `access` | `permitted(who, thing)`: whether someone may use an object or enter a place; mods that model ownership, tenancy or invitations add forbidding rules (`add_rule`). Normative, not physical: locks are `agency::add_constraint`s |
-| `invariant` | The minor/adult invariant |
-| `calendar`, `rng` | Dates on the timeline; deterministic, keyed randomness |
+| `invariant` | The minor/adult invariant; what it had to remove is recorded in the singleton `base:Violations` |
+| `calendar`, `rng` | Dates on the timeline; deterministic, keyed randomness, and the world's shared stream, the singleton `base:WorldRng` |
 
 ### Extension points
 
@@ -481,9 +541,10 @@ The sexual parts of the simulation never involve minors. It is enforced as state
 
 1. Create `mods/<id>/mod.toml` (`depends = ["base", …]`, `code = true`) and a crate implementing `Mod`; add it
    to the workspace and to `worldsim_server::code_modules()`.
-2. In `register`: register components, tags, relations; define actions; add proposers, appraisers, sexual
+2. In `register`: register components, tags, relations, and singletons for world-wide state; define actions; add proposers, appraisers, sexual
    classifiers, guards; subscribe to `Appeared`, `Leaving` and action signals; register transitions; insert
-   any registry other mods should extend as a resource.
+   any registry other mods should extend as a resource. Set the world up in `on_new_world` hooks, and derive
+   caches from the store in `on_ready` hooks.
 3. Put setting content in `data/`: kinds, materials, properties on base defs.
 4. Tell the mind what your people go through (`worldsim_mind::experience`), and how your actions feel to
    those who do them, have them done to them or see them (`mind:Reaction` defs in your data); declare actions
@@ -589,4 +650,8 @@ description and their generated past; Reroll makes someone else from the same ch
 - **Scale.** Routing is Dijkstra over the place graph and decisions search a few hops; hierarchical routing and
   resolution policies beyond "near an external agent" come with real variable resolution.
 - **WASM.** Mods are linked Rust crates. The boundary is kept WASM-shaped, but no ABI exists yet.
+- **Saves.** A save loads only into the build and mods that made it; carrying saves across changed mods or
+  versions is not done yet. A run continued from a save does not repeat the uninterrupted run step for step
+  where code depends on the order queries visit entities ([saving](#saving-and-loading)). Saving in the
+  background needs `fork` (Unix); elsewhere the server saves only when it stops.
 - **Targets.** Built and tested on x86-64 Linux only; aarch64 (Raspberry Pi Zero 2 W) is not yet built.

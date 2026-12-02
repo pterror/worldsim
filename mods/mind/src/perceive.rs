@@ -65,7 +65,7 @@ pub fn encode(sim: &mut Sim, who: Ent, enc: Encoding) -> Option<TraceId> {
     if !minds(sim).people.contains_key(&who) || may_hold(sim, who, enc.content).is_err() {
         return None;
     }
-    if enc.attention < 1.0 && sim.res_mut::<WorldRng>().0.unit() as f32 > enc.attention {
+    if enc.attention < 1.0 && sim.single_mut::<WorldRng>().0.unit() as f32 > enc.attention {
         return None;
     }
     let now = now_min(sim);
@@ -170,12 +170,12 @@ pub fn taste(sim: &Sim, who: Ent, thing: Ent) -> Option<f32> {
     let vals: Vec<f32> = features
         .list
         .iter()
-        .filter_map(|f| m.catalog.tastes.get(f))
+        .filter_map(|f| crate::state::catalog(sim).tastes.get(f))
         .map(|t| {
             crate::likes::innate(
                 t,
                 mind.key,
-                m.catalog.seed,
+                crate::state::catalog(sim).seed,
                 mind.personality.openness,
                 child,
             )
@@ -202,7 +202,7 @@ fn cue_nodes(sim: &mut Sim, r: Option<&Reaction>) -> Vec<NodeId> {
 }
 
 /// What an action involved when it started.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Seen {
     pub action: String,
     pub nodes: Vec<(Ent, NodeId)>,
@@ -218,10 +218,10 @@ fn trivial(action: &str) -> bool {
 
 pub(crate) fn on_started(sim: &mut Sim, s: &ActionStarted) {
     let action = s.request.action.as_str();
-    if trivial(action) || !minds(sim).loaded {
+    if trivial(action) || !crate::state::catalog_loaded(sim) {
         return;
     }
-    let catalog = minds(sim).catalog.clone();
+    let catalog = crate::state::catalog(sim).clone();
     let reaction = catalog.reaction(action);
     if reaction.is_some_and(|r| r.ignore) {
         return;
@@ -274,7 +274,7 @@ pub(crate) fn on_completed(sim: &mut Sim, s: &ActionCompleted) {
         Some((_, n)) if !sim.is_alive(e) => *n,
         _ => node_of(sim, e),
     };
-    let catalog = minds(sim).catalog.clone();
+    let catalog = crate::state::catalog(sim).clone();
     let reaction = catalog.reaction(action);
     if reaction.is_some_and(|r| r.ignore) {
         return;

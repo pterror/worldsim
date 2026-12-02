@@ -1,4 +1,4 @@
-//! The mind mod's resource and the operations every part of it shares: finding the node for an entity,
+//! The mind mod's state and the operations every part of it shares: finding the node for an entity,
 //! keeping statements within the minor/adult invariant, feeling, and publishing a person's state.
 
 use crate::affect::{EMOTIONS, Emotion, Feel};
@@ -7,6 +7,7 @@ use crate::health::Wellbeing;
 use crate::lexicon::{Cultural, NodeData, NodeId, Statement, fnv, key_of};
 use crate::memory::{Graph, Mind, Ref, minutes};
 use flecs_ecs::prelude::*;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::rc::Rc;
 use worldsim_base::population::Member;
@@ -20,15 +21,24 @@ pub struct Kinds {
     pub rem: EventKind,
 }
 
-/// The mind mod's state: the lexicon, the culture's shared associations and every individual's mind.
+/// What the mind mod has from registration and data rather than as state: its event kinds and the
+/// catalog read from its data. A resource.
+pub struct Derived {
+    pub kinds: Kinds,
+    pub catalog: Rc<Catalog>,
+    pub catalog_loaded: bool,
+}
+
+/// The mind mod's state: the lexicon, the culture's shared associations and every individual's mind. A
+/// singleton (`mind:Minds`).
+#[derive(Component, Serialize, Deserialize, Clone)]
 pub struct Minds {
     pub lex: crate::lexicon::Lexicon,
     pub shared: Graph,
     pub people: HashMap<Ent, Mind>,
     pub feelings: [NodeId; EMOTIONS],
-    pub catalog: Rc<Catalog>,
-    pub kinds: Option<Kinds>,
-    pub loaded: bool,
+    /// Whether the shared associations from data are in the lexicon and `shared`.
+    pub shared_built: bool,
     /// What each actor's current action involves, taken when it starts: an action may consume what it
     /// acts on (eating deletes the food), and it is still remembered as what it was.
     pub seen: HashMap<Ent, crate::perceive::Seen>,
@@ -43,18 +53,13 @@ impl Default for Minds {
             shared: Graph::default(),
             people: HashMap::new(),
             feelings,
-            catalog: Rc::new(Catalog::default()),
-            kinds: None,
-            loaded: false,
+            shared_built: false,
             seen: HashMap::new(),
         }
     }
 }
 
 impl Minds {
-    pub fn kinds(&self) -> &Kinds {
-        self.kinds.as_ref().expect("mind registered")
-    }
     /// Approximate heap use of everything the mind mod keeps, in bytes.
     pub fn heap_bytes(&self) -> usize {
         self.lex.heap_bytes()
@@ -68,23 +73,49 @@ impl Minds {
 }
 
 pub fn minds(sim: &Sim) -> &Minds {
-    sim.res::<Minds>()
+    sim.single::<Minds>()
 }
 
 pub fn minds_mut(sim: &mut Sim) -> &mut Minds {
-    sim.res_mut::<Minds>()
+    sim.single_mut::<Minds>()
+}
+
+pub fn kinds(sim: &Sim) -> &Kinds {
+    &sim.res::<Derived>().kinds
+}
+
+/// The catalog read from data; empty until [`load_catalog`].
+pub fn catalog(sim: &Sim) -> &Rc<Catalog> {
+    &sim.res::<Derived>().catalog
+}
+
+pub fn catalog_loaded(sim: &Sim) -> bool {
+    sim.res::<Derived>().catalog_loaded
 }
 
 pub fn now_min(sim: &Sim) -> crate::lexicon::Minutes {
     minutes(sim.now())
 }
 
-/// Reads the catalog from data and builds the shared associations. Runs once, after data has loaded.
-pub fn ensure_loaded(sim: &mut Sim) {
-    if minds(sim).loaded {
+/// Reads the catalog from data. Runs once the world is in place, new or restored.
+pub fn load_catalog(sim: &mut Sim) {
+    if catalog_loaded(sim) {
         return;
     }
     let catalog = Catalog::load(sim);
+    let d = sim.res_mut::<Derived>();
+    d.catalog = Rc::new(catalog);
+    d.catalog_loaded = true;
+}
+
+/// Reads the catalog and, in a world that does not have them yet, builds the shared associations from
+/// data. Runs once, after data has loaded, or earlier when a mind is set up before then.
+pub fn ensure_loaded(sim: &mut Sim) {
+    load_catalog(sim);
+    if minds(sim).shared_built {
+        return;
+    }
+    let catalog = catalog(sim).clone();
     let mut sexual: Vec<String> = Vec::new();
     for d in sim.res::<worldsim_base::agency::Actions>().defs() {
         if d.sexual {
@@ -103,8 +134,7 @@ pub fn ensure_loaded(sim: &mut Sim) {
     let cultural = catalog.cultural.clone();
     {
         let m = minds_mut(sim);
-        m.catalog = Rc::new(catalog);
-        m.loaded = true;
+        m.shared_built = true;
         for s in sexual {
             let c = m.lex.concept(&s);
             m.lex.mark_sexual(c);

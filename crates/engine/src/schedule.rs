@@ -3,6 +3,7 @@
 //! The world advances from one scheduled event to the next; nothing runs between events. Events at the
 //! same instant run in the order they were scheduled.
 
+use crate::store::Ent;
 use crate::time::Time;
 use std::cell::Cell;
 use std::cmp::Ordering;
@@ -44,14 +45,14 @@ pub struct EventKind(pub u32);
 #[serde(transparent)]
 pub struct EventId(pub u64);
 
-/// A scheduled event. `subject` and `arg` are opaque to the engine; by convention `subject` is an entity
-/// id or 0. Events are kept small because an infinite world schedules many of them.
+/// A scheduled event: the entity it is about (`subject`, or [`Ent::NONE`]) and a number for its handler
+/// (`arg`, never an entity id). Events are kept small because an infinite world schedules many of them.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct Event {
     pub id: EventId,
     pub at: Time,
     pub kind: EventKind,
-    pub subject: u64,
+    pub subject: Ent,
     pub arg: u64,
 }
 
@@ -83,7 +84,7 @@ impl Scheduler {
         &mut self,
         at: Time,
         kind: EventKind,
-        subject: u64,
+        subject: Ent,
         arg: u64,
     ) -> EventId {
         let at = at.max(self.now.now());
@@ -143,6 +144,26 @@ impl Scheduler {
     pub(crate) fn pending(&self) -> usize {
         self.live.len()
     }
+
+    /// The events still pending, in no particular order.
+    pub(crate) fn pending_list(&self) -> impl Iterator<Item = &Event> {
+        self.queue.iter().filter(|e| self.live.contains(&e.id))
+    }
+
+    /// The id of the last event scheduled.
+    pub(crate) fn last_id(&self) -> u64 {
+        self.next_id
+    }
+
+    /// Replaces everything pending with `events`, which keep their ids, and goes on numbering after
+    /// `last_id`.
+    pub(crate) fn restore(&mut self, now: Time, events: Vec<Event>, last_id: u64) {
+        self.now.set(now);
+        self.live = events.iter().map(|e| e.id).collect();
+        self.cancelled.clear();
+        self.queue = events.into();
+        self.next_id = last_id;
+    }
 }
 
 #[cfg(test)]
@@ -153,11 +174,11 @@ mod tests {
     fn earliest_first_then_fifo() {
         let mut s = Scheduler::default();
         let k = EventKind(0);
-        s.schedule(Time(10), k, 1, 0);
-        s.schedule(Time(5), k, 2, 0);
-        s.schedule(Time(10), k, 3, 0);
+        s.schedule(Time(10), k, Ent(1), 0);
+        s.schedule(Time(5), k, Ent(2), 0);
+        s.schedule(Time(10), k, Ent(3), 0);
         let order: Vec<u64> = std::iter::from_fn(|| s.pop_due(Time::MAX))
-            .map(|e| e.subject)
+            .map(|e| e.subject.0)
             .collect();
         assert_eq!(order, vec![2, 1, 3]);
         assert_eq!(s.now.now(), Time(10));
@@ -167,8 +188,8 @@ mod tests {
     fn cancel_only_pending() {
         let mut s = Scheduler::default();
         let k = EventKind(0);
-        let a = s.schedule(Time(1), k, 1, 0);
-        let b = s.schedule(Time(2), k, 2, 0);
+        let a = s.schedule(Time(1), k, Ent(1), 0);
+        let b = s.schedule(Time(2), k, Ent(2), 0);
         assert!(s.cancel(a));
         assert!(!s.cancel(a));
         assert_eq!(s.pending(), 1);
@@ -181,7 +202,7 @@ mod tests {
     fn never_schedules_into_the_past() {
         let mut s = Scheduler::default();
         s.now.set(Time(100));
-        s.schedule(Time(3), EventKind(0), 0, 0);
+        s.schedule(Time(3), EventKind(0), Ent::NONE, 0);
         assert_eq!(s.pop_due(Time::MAX).unwrap().at, Time(100));
     }
 }

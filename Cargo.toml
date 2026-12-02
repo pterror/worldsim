@@ -20,7 +20,7 @@ worldsim-social = { path = "mods/social" }
 worldsim-clothing = { path = "mods/clothing" }
 flecs_ecs = { version = "0.2.2", default-features = false, features = ["flecs_base", "flecs_alerts", "flecs_log", "flecs_default_to_uncached_queries"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
 toml = "0.9"
 anyhow = "1"
 tungstenite = "0.28"

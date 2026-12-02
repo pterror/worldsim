@@ -174,30 +174,30 @@ impl Mod for SocialMod {
         sim.observable::<talk::Coined>("social:Coined")?;
         sim.observable::<convo::ConversationEnded>("social:ConversationEnded")?;
 
-        sim.insert_res(talk::Seq::default());
+        sim.singleton("social:Seq", talk::Seq::default())?;
         sim.insert_res(ties::AttractionTerms::default());
-        sim.insert_res(coarse::DormantTies::default());
-        sim.insert_res(mindlink::ItemNodes::default());
+        sim.singleton("social:DormantTies", coarse::DormantTies::default())?;
+        sim.singleton("social:ItemNodes", mindlink::ItemNodes::default())?;
 
         let reply_due = sim.on_event("social:reply_due", |sim, ev| {
-            talk::on_reply_due(sim, Ent(ev.subject), ev.arg, ev.id)
+            talk::on_reply_due(sim, ev.subject, ev.arg, ev.id)
         })?;
         let conv_idle = sim.on_event("social:conv_idle", |sim, ev| {
-            convo::on_idle_check(sim, Ent(ev.subject), ev.id)
+            convo::on_idle_check(sim, ev.subject, ev.id)
         })?;
         sim.insert_res(talk::Kinds {
             reply_due,
             conv_idle,
         });
         let spread = sim.on_event("social:spread", |sim, ev| {
-            coarse::on_spread(sim, Ent(ev.subject), ev.id)
+            coarse::on_spread(sim, ev.subject, ev.id)
         })?;
         sim.insert_res(coarse::SpreadKind(spread));
-        let setup_kind = sim.on_event("social:setup", |sim, ev| setup(sim, Ent(ev.subject)))?;
+        let setup_kind = sim.on_event("social:setup", |sim, ev| setup(sim, ev.subject))?;
         sim.insert_res(SetupKind(setup_kind));
         let settle = sim.on_event("social:acquaint", |sim, _| acquaint::on_settle(sim))?;
         sim.insert_res(SettleKind(settle));
-        sim.insert_res(acquaint::Arrived::default());
+        sim.singleton("social:Arrived", acquaint::Arrived::default())?;
 
         builtin::add_speech_validator(sim, |sim, actor, req| {
             let def = req
@@ -225,7 +225,7 @@ impl Mod for SocialMod {
         sim.subscribe::<Appeared>(|sim, a| {
             if life::is_person(sim, a.who) {
                 let kind = sim.res::<SetupKind>().0;
-                sim.schedule(sim.now(), kind, a.who.0, 0);
+                sim.schedule(sim.now(), kind, a.who, 0);
                 let settle = sim.res::<SettleKind>().0;
                 acquaint::on_appeared(sim, a.who, settle);
             }
@@ -254,7 +254,7 @@ impl Mod for SocialMod {
         });
         sim.transition(TRANSITION, coarse::SocialStage)?;
 
-        sim.on_ready(|sim| {
+        sim.on_new_world(|sim| {
             check_phrasings(sim);
             settle_ties(sim);
             acquaint::from_society(sim);

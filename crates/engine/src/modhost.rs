@@ -14,13 +14,15 @@
 //! that receive `&mut Sim`. A data-only mod has `code = false`.
 //!
 //! Load order: mods are sorted so that dependencies come first (ties by id, so the order is
-//! deterministic). For each mod in order, its code registers, then its data loads. When every mod is
-//! loaded, ready hooks run in the same order.
+//! deterministic). Every mod's code registers in that order, then every mod's data loads in that order;
+//! then the ready and new-world hooks run in the same order ([`Sim::on_ready`], [`Sim::on_new_world`]). A
+//! saved world is restored instead of loading data ([`restore`]).
 
 use crate::{Sim, data};
 use anyhow::{Context, Result, anyhow, bail};
 use serde::Deserialize;
 use std::collections::{BTreeMap, HashMap};
+use std::io::Read;
 use std::path::{Path, PathBuf};
 
 pub trait Mod {
@@ -119,28 +121,59 @@ pub fn order(mods: Vec<ModSource>) -> Result<Vec<ModSource>> {
     Ok(out)
 }
 
-/// Loads the given mods into `sim` and runs ready hooks. `code` supplies the code modules by id.
+/// Builds a new world from the given mods in `sim`: their code registers, their data loads, then ready
+/// and new-world hooks run. `code` supplies the code modules by id.
 pub fn load(sim: &mut Sim, mods: Vec<ModSource>, code: &[&dyn Mod]) -> Result<Vec<Manifest>> {
-    let ordered = order(mods)?;
-    let code: HashMap<&str, &dyn Mod> = code.iter().map(|m| (m.id(), *m)).collect();
+    let ordered = register(sim, mods, code)?;
     for m in &ordered {
         let id = m.manifest.id.as_str();
-        sim.set_namespace(id);
-        if m.manifest.code {
-            let module = code
-                .get(id)
-                .ok_or_else(|| anyhow!("mod {id:?} needs a code module, and none is linked"))?;
-            module
-                .register(sim)
-                .with_context(|| format!("registering mod {id:?}"))?;
-        }
-        sim.set_namespace("");
         let data_dir = m.dir.join("data");
         if data_dir.is_dir() {
             data::load_dir(sim, id, &data_dir)
                 .with_context(|| format!("loading data of mod {id:?}"))?;
         }
     }
-    sim.run_ready()?;
+    sim.run_ready(true)?;
     Ok(ordered.into_iter().map(|m| m.manifest).collect())
+}
+
+/// Restores a saved world (see [`crate::save`]) in `sim` with the given mods: their code registers,
+/// the save is put back, and ready hooks run. No mod's data is read and no new-world hook runs.
+pub fn restore(
+    sim: &mut Sim,
+    mods: Vec<ModSource>,
+    code: &[&dyn Mod],
+    save: &mut dyn Read,
+) -> Result<Vec<Manifest>> {
+    let ordered = register(sim, mods, code)?;
+    sim.restore(save)?;
+    sim.run_ready(false)?;
+    Ok(ordered.into_iter().map(|m| m.manifest).collect())
+}
+
+/// Registers the code of every mod, in load order. All code registers before any data loads, so that
+/// registration leaves the world the same whether a new world is built or a saved one restored.
+fn register(sim: &mut Sim, mods: Vec<ModSource>, code: &[&dyn Mod]) -> Result<Vec<ModSource>> {
+    let ordered = order(mods)?;
+    let code: HashMap<&str, &dyn Mod> = code.iter().map(|m| (m.id(), *m)).collect();
+    for m in &ordered {
+        let id = m.manifest.id.as_str();
+        if m.manifest.code {
+            let module = code
+                .get(id)
+                .ok_or_else(|| anyhow!("mod {id:?} needs a code module, and none is linked"))?;
+            sim.set_namespace(id);
+            let r = module
+                .register(sim)
+                .with_context(|| format!("registering mod {id:?}"));
+            sim.set_namespace("");
+            r?;
+        }
+    }
+    sim.mods = ordered
+        .iter()
+        .map(|m| (m.manifest.id.clone(), m.manifest.version.clone()))
+        .collect();
+    sim.mark_registered();
+    Ok(ordered)
 }

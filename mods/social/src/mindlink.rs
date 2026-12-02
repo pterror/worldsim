@@ -8,8 +8,10 @@
 
 use crate::act::{Act, Frame, Prop, Term};
 use crate::culture::{self, InJoke, Work};
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use worldsim_base::life;
+use worldsim_engine::flecs_ecs::prelude::*;
 use worldsim_engine::{Ent, Sim};
 use worldsim_mind::{
     Cue, Encoding, Experience, Feel, FrameKind, NewItem, NodeData, NodeId, Source, SourceKind,
@@ -20,7 +22,8 @@ use worldsim_mind::{fnv, key_of};
 pub use worldsim_mind::Emotion;
 
 /// Lexicon nodes of cultural items made at runtime, by entity. Data-defined items are bound by the mind.
-#[derive(Default)]
+/// A singleton.
+#[derive(Component, Serialize, Deserialize, Clone, Debug, Default)]
 pub struct ItemNodes(pub HashMap<Ent, NodeId>);
 
 /// Big Five traits as standard scores; zeros for someone without a mind.
@@ -129,12 +132,12 @@ pub fn item_node(sim: &mut Sim, item: Ent) -> NodeId {
             ..Default::default()
         },
     );
-    sim.res_mut::<ItemNodes>().0.insert(item, node);
+    sim.single_mut::<ItemNodes>().0.insert(item, node);
     node
 }
 
 fn find_item(sim: &Sim, item: Ent) -> Option<NodeId> {
-    sim.res::<ItemNodes>()
+    sim.single::<ItemNodes>()
         .0
         .get(&item)
         .copied()

@@ -396,7 +396,7 @@ fn seed(sim: &Sim) -> u64 {
 fn plan_refine(sim: &Sim, scope: Ent) -> Result<RefinePlan, String> {
     let c = coarse(sim, scope).unwrap_or_default();
     let now = sim.now();
-    let pension_age = sim.res::<Economy>().pension_age;
+    let pension_age = sim.single::<Economy>().pension_age;
     let mut rng = Rng::keyed(seed(sim), &[0xc0a55e, scope.0]);
     let mut people: Vec<(Ent, Time, u64)> = member_people(sim, scope)
         .into_iter()
@@ -629,7 +629,7 @@ pub struct Ages {
 }
 
 pub fn ages(sim: &Sim, pop: &Population, t: Time) -> Ages {
-    let pension = sim.res::<Economy>().pension_age;
+    let pension = sim.single::<Economy>().pension_age;
     let mut a = Ages {
         people: 0,
         children: 0,
@@ -706,7 +706,7 @@ pub fn home_food(sim: &Sim, scope: Ent) -> Vec<Ent> {
 /// has gone off at home is thrown out.
 pub(crate) fn daily(sim: &mut Sim) {
     let now = sim.now();
-    let per_day = sim.res::<Economy>().kcal_per_person_day;
+    let per_day = sim.single::<Economy>().kcal_per_person_day;
     for (scope, pop) in coarse_populations(sim) {
         let mut need = ages(sim, &pop, now).people as f64 * per_day;
         let (off, own): (Vec<Ent>, Vec<Ent>) = home_food(sim, scope)
@@ -781,7 +781,7 @@ pub(crate) fn daily(sim: &mut Sim) {
 /// Monthly: pensions and benefits by age; the job market; households forming and folding.
 pub(crate) fn monthly(sim: &mut Sim) {
     let now = sim.now();
-    let econ = sim.res::<Economy>().clone();
+    let econ = sim.single::<Economy>().clone();
     for (scope, pop) in coarse_populations(sim) {
         let a = ages(sim, &pop, now);
         let Some(mut c) = coarse(sim, scope) else {

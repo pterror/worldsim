@@ -84,6 +84,7 @@ pub struct WorldStart {
 }
 
 /// The world's shared random stream.
+#[derive(Component, Serialize, Deserialize, Clone, Debug, Default)]
 pub struct WorldRng(pub rng::Rng);
 
 /// Something went wrong that the simulation can continue past. Observable, so clients and logs see it.
@@ -185,7 +186,7 @@ impl Mod for Base {
         sim.observable::<Problem>("base:Problem")?;
         sim.observable::<Appeared>("base:Appeared")?;
         sim.observable::<Leaving>("base:Leaving")?;
-        sim.insert_res(WorldRng(rng::Rng::new(0)));
+        sim.singleton("base:WorldRng", WorldRng(rng::Rng::new(0)))?;
 
         sim.tag::<life::Person>("base:Person")?;
         sim.component::<life::Born>("base:Born")?;
@@ -204,7 +205,7 @@ impl Mod for Base {
             .component::<space::In>()
             .add(flecs::Exclusive)
             .add(flecs::DontFragment);
-        space::register(sim);
+        space::register(sim)?;
         sim.component::<space::Exits>("base:Exits")?;
         sim.component::<space::Belongs>("base:Belongs")?;
         sim.component::<matter::Measure>("base:Measure")?;
@@ -233,10 +234,9 @@ impl Mod for Base {
         inherit::<life::Name>(sim);
         inherit::<life::Pronouns>(sim);
 
-        let violations = invariant::Violations::default();
-        let guard = invariant::Guard::new(sim, violations.clone());
+        sim.singleton("base:Violations", invariant::Violations::default())?;
+        let guard = invariant::Guard::new(sim);
         invariant::install(sim, guard.clone());
-        sim.insert_res(violations);
         sim.insert_res(guard);
 
         agency::register(sim)?;
@@ -254,15 +254,17 @@ impl Mod for Base {
         carry::register(sim)?;
         sim.observable::<life::Birth>("base:Birth")?;
 
-        sim.on_ready(ready);
+        sim.on_new_world(new_world);
         Ok(())
     }
 }
 
-fn ready(sim: &mut Sim) -> anyhow::Result<()> {
+/// Sets up a world built from data: places it on its timeline, completes what data leaves to code, and
+/// sets up the people in it.
+fn new_world(sim: &mut Sim) -> anyhow::Result<()> {
     if let Some(start) = sim.world.try_cloned::<&WorldStart>() {
         sim.set_now(start.at)?;
-        sim.insert_res(WorldRng(rng::Rng::keyed(start.seed, &[0])));
+        *sim.single_mut::<WorldRng>() = WorldRng(rng::Rng::keyed(start.seed, &[0]));
     }
     space::mirror_exits(sim);
     matter::expand_stock(sim);

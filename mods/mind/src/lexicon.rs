@@ -127,7 +127,8 @@ pub struct Cultural {
     pub content: NodeId,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum NodeData {
     Free,
     /// A world entity. `ent` is [`Ent::NONE`] while it does not exist as one (a person folded into a
@@ -153,13 +154,15 @@ pub enum NodeData {
     Statement(Statement),
 }
 
+#[derive(Clone, Serialize, Deserialize)]
 struct Slot {
     data: NodeData,
     /// Traces and archives holding this node, for statements. Other nodes are kept for good.
     refs: u32,
 }
 
-/// The lexicon. A resource of the mind mod.
+/// The lexicon, part of the mind mod's state.
+#[derive(Clone)]
 pub struct Lexicon {
     slots: Vec<Slot>,
     free: Vec<u32>,
@@ -170,6 +173,75 @@ pub struct Lexicon {
     cultural_keys: HashMap<u64, NodeId>,
     frames: HashMap<Frame, NodeId>,
     statements: HashMap<Statement, NodeId>,
+}
+
+/// How a lexicon is saved: its slots, and the entity bindings and cultural keys, which the slots do not
+/// hold. The other indexes are rebuilt from the slots.
+#[derive(Serialize)]
+struct Saved<'a> {
+    slots: &'a [Slot],
+    free: &'a [u32],
+    by_ent: Vec<(Ent, NodeId)>,
+    cultural_keys: Vec<(u64, NodeId)>,
+}
+
+#[derive(Deserialize)]
+struct Loaded {
+    slots: Vec<Slot>,
+    free: Vec<u32>,
+    by_ent: Vec<(Ent, NodeId)>,
+    cultural_keys: Vec<(u64, NodeId)>,
+}
+
+impl Serialize for Lexicon {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        Saved {
+            slots: &self.slots,
+            free: &self.free,
+            by_ent: self.by_ent.iter().map(|(e, n)| (*e, *n)).collect(),
+            cultural_keys: self.cultural_keys.iter().map(|(k, n)| (*k, *n)).collect(),
+        }
+        .serialize(s)
+    }
+}
+
+impl<'de> Deserialize<'de> for Lexicon {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let l = Loaded::deserialize(d)?;
+        let mut lex = Lexicon {
+            slots: l.slots,
+            free: l.free,
+            concepts: HashMap::new(),
+            by_key: HashMap::new(),
+            by_ent: l.by_ent.into_iter().collect(),
+            abstracts: HashMap::new(),
+            cultural_keys: l.cultural_keys.into_iter().collect(),
+            frames: HashMap::new(),
+            statements: HashMap::new(),
+        };
+        for (i, slot) in lex.slots.iter().enumerate() {
+            let id = NodeId(i as u32);
+            match &slot.data {
+                NodeData::Free | NodeData::Cultural(_) => {}
+                NodeData::Entity { key, .. } => {
+                    lex.by_key.insert(*key, id);
+                }
+                NodeData::Concept { name, .. } => {
+                    lex.concepts.insert(name.clone(), id);
+                }
+                NodeData::Abstract { key, .. } => {
+                    lex.abstracts.insert(*key, id);
+                }
+                NodeData::Frame(f) => {
+                    lex.frames.insert(*f, id);
+                }
+                NodeData::Statement(s) => {
+                    lex.statements.insert(*s, id);
+                }
+            }
+        }
+        Ok(lex)
+    }
 }
 
 impl Default for Lexicon {

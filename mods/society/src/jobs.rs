@@ -283,7 +283,7 @@ fn work_step(sim: &Sim, req: &ActionRequest) -> Duration {
 
 /// Weekly pay, run at the end of each week for every position.
 pub(crate) fn payroll(sim: &mut Sim, week_end: Time) {
-    let econ = sim.res::<Economy>().clone();
+    let econ = sim.single::<Economy>().clone();
     let week_start = Time(week_end.0 - 7 * clock::MS_PER_DAY);
     let positions = all_positions(sim);
     let mut revenue: Vec<(Ent, u64)> = Vec::new();
@@ -385,7 +385,7 @@ pub fn end_job(sim: &mut Sim, who: Ent, pos: Ent, reason: &str) {
 pub fn seeking(sim: &Sim, who: Ent) -> bool {
     let age = life::age_years(sim, who).unwrap_or(0);
     age >= life::ADULT_AGE_YEARS
-        && age < sim.res::<Economy>().pension_age
+        && age < sim.single::<Economy>().pension_age
         && jobs(sim, who).is_empty()
         && !school::is_enrolled(sim, who)
 }

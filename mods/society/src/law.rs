@@ -169,7 +169,7 @@ fn on_breach(sim: &mut Sim, b: &NormBreach) {
         });
         b.who.view(&sim.world).set(c);
         let kind = sim.res::<ChargeKind>().0;
-        sim.schedule(due, kind, b.who.0, 0);
+        sim.schedule(due, kind, b.who, 0);
         sim.emit(Reported {
             offender: b.who,
             class: class.clone(),
@@ -323,9 +323,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.component::<Debts>("society:Debts")?;
     sim.observable::<Reported>("society:Reported")?;
     sim.observable::<Charged>("society:Charged")?;
-    let kind = sim.on_event("society:charge", |sim, ev| {
-        on_charge_due(sim, Ent(ev.subject))
-    })?;
+    let kind = sim.on_event("society:charge", |sim, ev| on_charge_due(sim, ev.subject))?;
     sim.insert_res(ChargeKind(kind));
     sim.subscribe::<NormBreach>(on_breach);
     Ok(())

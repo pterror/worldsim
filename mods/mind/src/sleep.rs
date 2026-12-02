@@ -41,12 +41,12 @@ pub struct Dreamed {
 
 pub(crate) fn fell_asleep(sim: &mut Sim, who: Ent) {
     let now = now_min(sim);
-    let kind = minds(sim).kinds().rem;
+    let kind = crate::state::kinds(sim).rem;
     let Some(old) = minds(sim).people.get(&who).map(|m| m.sleep.rem) else {
         return;
     };
     sim.cancel(old);
-    let ev = sim.schedule_in(REM_CYCLE, kind, who.0, 0);
+    let ev = sim.schedule_in(REM_CYCLE, kind, who, 0);
     let m = minds_mut(sim).people.get_mut(&who).expect("mind");
     m.sleep.since = Some(now);
     m.sleep.rem = ev;
@@ -66,8 +66,8 @@ pub(crate) fn on_rem(sim: &mut Sim, who: Ent, id: EventId) {
     if woke {
         return;
     }
-    let kind = minds(sim).kinds().rem;
-    let ev = sim.schedule_in(REM_CYCLE, kind, who.0, 0);
+    let kind = crate::state::kinds(sim).rem;
+    let ev = sim.schedule_in(REM_CYCLE, kind, who, 0);
     if let Some(m) = minds_mut(sim).people.get_mut(&who) {
         m.sleep.rem = ev;
         m.sleep.cycles = m.sleep.cycles.saturating_add(1);
@@ -108,7 +108,7 @@ pub fn dream(sim: &mut Sim, who: Ent) -> bool {
     if candidates.is_empty() {
         return false;
     }
-    let mut rng = || sim.res_mut::<WorldRng>().0.unit();
+    let mut rng = || sim.single_mut::<WorldRng>().0.unit();
     let nightmare = rng() < p_nightmare as f64;
     let pick = |v: &[TraceId], u: f64| v[((u * v.len() as f64) as usize).min(v.len() - 1)];
     // A nightmare grows from what frightened or hurt: a trauma, else something painful on the mind.
@@ -123,7 +123,7 @@ pub fn dream(sim: &mut Sim, who: Ent) -> bool {
     } else {
         Vec::new()
     };
-    let mut rng = || sim.res_mut::<WorldRng>().0.unit();
+    let mut rng = || sim.single_mut::<WorldRng>().0.unit();
     let seed = if nightmare && !trauma_traces.is_empty() && rng() < 0.7 {
         pick(&trauma_traces, rng())
     } else if !painful.is_empty() {

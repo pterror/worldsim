@@ -381,7 +381,7 @@ fn start_closing(sim: &mut Sim, who: Ent, spot: &Spot) {
     };
     let at = now + Duration::from_secs_f64(h * 3600.0);
     let kind = sim.res::<Kinds>().close;
-    let event = sim.schedule(at, kind, who.0, 0);
+    let event = sim.schedule(at, kind, who, 0);
     p.closing.retain(|c| &c.spot != spot);
     p.closing.push(Closing {
         spot: spot.clone(),
@@ -566,7 +566,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         .component::<PiercingNeedle>()
         .add_trait::<(flecs::OnInstantiate, flecs::Inherit)>();
     let close = sim.on_event("clothing:piercing_close", |sim, ev| {
-        let who = Ent(ev.subject);
+        let who = ev.subject;
         if !sim.is_alive(who) {
             return;
         }

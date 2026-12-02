@@ -1578,7 +1578,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.tag::<Invented>("body:Invented")?;
     sim.subscribe::<worldsim_base::Leaving>(|sim, l| forget(sim, l.who));
     // The vocabulary's labels are what people call these things wherever they are named.
-    sim.on_ready(|sim| {
+    sim.on_new_world(|sim| {
         let mut named: Vec<(Ent, String)> = Vec::new();
         named.extend(
             catalog::<HairShade>(sim)

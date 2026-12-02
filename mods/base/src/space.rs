@@ -13,10 +13,11 @@
 
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
-use std::cell::RefCell;
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BinaryHeap, HashMap, HashSet};
 use std::rc::Rc;
+use std::sync::MutexGuard;
+use worldsim_engine::store::{Shared, singleton_in};
 use worldsim_engine::{Ent, Sim};
 
 /// Marks a place: somewhere people can be.
@@ -280,42 +281,45 @@ pub fn settle_all(sim: &Sim) {
 
 /// Everything directly in `container`.
 pub fn contents(sim: &Sim, container: Ent) -> Vec<Ent> {
-    sim.res::<Rc<ContentsIndex>>().list(sim, container)
+    list(sim, container)
 }
 
 /// Whether anything is directly in `container`.
 pub fn is_empty(sim: &Sim, container: Ent) -> bool {
-    sim.res::<Rc<ContentsIndex>>()
-        .list(sim, container)
-        .is_empty()
+    list(sim, container).is_empty()
 }
 
-/// What each container directly holds, in the order things went in. Kept by observers on `(In, *)`, so it
-/// follows moves and the deletion of things. Deleting a container takes `(In, it)` off its contents without
-/// an event (`In` does not fragment tables), so entries are checked against the relation when read and
-/// dropped if stale. Prefabs are kinds, not things, and are not indexed.
-#[derive(Default)]
-struct ContentsIndex(RefCell<HashMap<Ent, Vec<Ent>>>);
+/// What each container directly holds, in the order things went in, which nothing else records. Kept by
+/// observers on `(In, *)`, so it follows moves and the deletion of things. Deleting a container takes
+/// `(In, it)` off its contents without an event (`In` does not fragment tables), so entries are checked
+/// against the relation when read and dropped if stale. Prefabs are kinds, not things, and are not
+/// indexed. A singleton.
+#[derive(Component, Serialize, Deserialize, Clone, Debug, Default)]
+pub struct Contents(Shared<HashMap<Ent, Vec<Ent>>>);
 
-impl ContentsIndex {
-    fn list(&self, sim: &Sim, container: Ent) -> Vec<Ent> {
-        let mut map = self.0.borrow_mut();
-        let Some(list) = map.get_mut(&container) else {
-            return Vec::new();
-        };
-        list.retain(|e| sim.is_alive(*e) && self::container(sim, *e) == Some(container));
-        if list.is_empty() {
-            map.remove(&container);
-            return Vec::new();
-        }
-        list.clone()
+fn index(world: &World) -> MutexGuard<'_, HashMap<Ent, Vec<Ent>>> {
+    singleton_in::<Contents>(world)
+        .expect("base registered")
+        .0
+        .lock()
+}
+
+fn list(sim: &Sim, container: Ent) -> Vec<Ent> {
+    let mut map = index(&sim.world);
+    let Some(list) = map.get_mut(&container) else {
+        return Vec::new();
+    };
+    list.retain(|e| sim.is_alive(*e) && self::container(sim, *e) == Some(container));
+    if list.is_empty() {
+        map.remove(&container);
+        return Vec::new();
     }
+    list.clone()
 }
 
-pub(crate) fn register(sim: &mut Sim) {
+pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.insert_res(Placements::default());
-    let index = Rc::new(ContentsIndex::default());
-    let add = index.clone();
+    sim.singleton("base:Contents", Contents::default())?;
     sim.world
         .observer::<flecs::OnAdd, ()>()
         .with((In::id(), flecs::Wildcard::ID))
@@ -325,21 +329,22 @@ pub(crate) fn register(sim: &mut Sim) {
                 return;
             }
             let c = Ent(*it.pair(0).second_id().id());
-            let mut map = add.0.borrow_mut();
-            let list = map.entry(c).or_default();
             let e = Ent::from(e);
+            let world = it.world();
+            let mut map = index(&world);
+            let list = map.entry(c).or_default();
             if !list.contains(&e) {
                 list.push(e);
             }
         });
-    let remove = index.clone();
     sim.world
         .observer::<flecs::OnRemove, ()>()
         .with((In::id(), flecs::Wildcard::ID))
         .each_iter(move |it, i, _| {
             let e = Ent::from(it.entity(i));
             let c = Ent(*it.pair(0).second_id().id());
-            let mut map = remove.0.borrow_mut();
+            let world = it.world();
+            let mut map = index(&world);
             if let Some(list) = map.get_mut(&c) {
                 list.retain(|x| *x != e);
                 if list.is_empty() {
@@ -347,7 +352,7 @@ pub(crate) fn register(sim: &mut Sim) {
                 }
             }
         });
-    sim.insert_res(index);
+    Ok(())
 }
 
 /// Exits of `place`. Data declares each two-way connection once; [`mirror_exits`] adds the other side at

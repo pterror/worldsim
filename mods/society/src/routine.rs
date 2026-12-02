@@ -125,7 +125,7 @@ pub fn schedule_alarm(sim: &mut Sim, who: Ent) {
     }
     let at = next_alarm(sim, who, sim.now());
     let kind = sim.res::<AlarmKind>().0;
-    let alarm = sim.schedule(at, kind, who.0, 0);
+    let alarm = sim.schedule(at, kind, who, 0);
     who.view(&sim.world).set(Routine { alarm });
 }
 
@@ -144,7 +144,7 @@ fn on_alarm(sim: &mut Sim, who: Ent, id: EventId) {
     // A step ending at this moment (the last hour of a shift) completes before the wake, not cut short by it.
     if agency::doing(sim, who).is_some_and(|d| d.step_ends <= sim.now()) {
         let kind = sim.res::<WakeKind>().0;
-        sim.schedule(sim.now(), kind, who.0, 0);
+        sim.schedule(sim.now(), kind, who, 0);
     } else {
         wake(sim, who);
     }
@@ -237,7 +237,7 @@ pub fn household_food(sim: &Sim, h: Ent) -> f64 {
 
 /// What a household should keep in, in kcal: two days for everyone.
 fn larder_target(sim: &Sim, h: Ent) -> f64 {
-    household::members(sim, h).len() as f64 * sim.res::<Economy>().kcal_per_person_day * 2.0
+    household::members(sim, h).len() as f64 * sim.single::<Economy>().kcal_per_person_day * 2.0
 }
 
 fn free_now(sim: &Sim, who: Ent, t: Time) -> bool {
@@ -643,10 +643,10 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.component::<Routine>("society:Routine")?;
     sim.component::<Venue>("society:Venue")?;
     let kind = sim.on_event("society:routine", |sim, ev| {
-        on_alarm(sim, Ent(ev.subject), ev.id)
+        on_alarm(sim, ev.subject, ev.id)
     })?;
     sim.insert_res(AlarmKind(kind));
-    let kind = sim.on_event("society:routine_wake", |sim, ev| wake(sim, Ent(ev.subject)))?;
+    let kind = sim.on_event("society:routine_wake", |sim, ev| wake(sim, ev.subject))?;
     sim.insert_res(WakeKind(kind));
     sim.subscribe::<Appeared>(|sim, a| schedule_alarm(sim, a.who));
     sim.subscribe::<Leaving>(|sim, l| {

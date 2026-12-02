@@ -559,7 +559,7 @@ pub(crate) fn dues(sim: &mut Sim, today: Time) {
 /// Monthly income support from the wider economy, on the first of the month: pensions, jobseeker's
 /// allowance and child benefit.
 pub(crate) fn income_support(sim: &mut Sim) {
-    let econ = sim.res::<Economy>().clone();
+    let econ = sim.single::<Economy>().clone();
     let mut people = Vec::new();
     sim.world
         .query::<()>()

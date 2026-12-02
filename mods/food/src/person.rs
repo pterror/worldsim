@@ -329,7 +329,7 @@ pub fn setup(sim: &mut Sim, who: Ent) {
     if !sim.is_alive(who) || !life::is_person(sim, who) || get::<Palate>(sim, who).is_some() {
         return;
     }
-    if !sim.try_res::<Cookbook>().is_some_and(|b| b.ready) {
+    if !sim.try_single::<Cookbook>().is_some_and(|b| b.ready) {
         return;
     }
     let mut rng = Rng::keyed(world_seed(&sim.world), &[0xC00C, person_key(sim, who)]);
@@ -404,7 +404,7 @@ pub fn setup(sim: &mut Sim, who: Ent) {
         a if a < 65.0 => n(&mut rng, 0.45, 0.18).max(0.05),
         _ => n(&mut rng, 0.55, 0.18).max(0.05),
     };
-    let book = sim.res::<Cookbook>();
+    let book = sim.single::<Cookbook>();
     let difficulty = book.difficulty.clone();
     let recipes = book.recipes.clone();
     let mut candidates: Vec<(f32, Ent)> = recipes

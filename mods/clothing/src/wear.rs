@@ -490,7 +490,7 @@ pub fn refit_with(sim: &mut Sim, who: Ent, cause: Cause, fresh: &[Ent]) {
                     && t > now
                 {
                     let kind = sim.res::<DriftKind>().0;
-                    w.drift_event = sim.schedule(t, kind, p.garment.0, 0);
+                    w.drift_event = sim.schedule(t, kind, p.garment, 0);
                 }
             }
             _ => w.drift = Level::new(crept, 0.0, now, 0.0, crept.max(0.0)),
@@ -584,7 +584,7 @@ fn refresh_appearance(sim: &mut Sim, who: Ent, fig: &Figure, placed: &[Placed], 
     }
     let noticed = cause.deliberate() || {
         let top = gained.iter().map(|s| s.class).max().unwrap_or(0) as f64;
-        let rng = &mut sim.res_mut::<WorldRng>().0;
+        let rng = &mut sim.single_mut::<WorldRng>().0;
         rng.unit() < 0.35 + 0.12 * top
     };
     sim.emit(ExposureChanged {

@@ -132,7 +132,7 @@ pub(crate) fn before(t: Time, d: Duration) -> Time {
 }
 
 pub(crate) fn rng(sim: &mut Sim) -> &mut Rng {
-    &mut sim.res_mut::<WorldRng>().0
+    &mut sim.single_mut::<WorldRng>().0
 }
 
 /// Poisson-distributed count with mean `mean` (small means by inversion, large by normal approximation).
@@ -547,7 +547,7 @@ pub(crate) fn schedule_mortality(sim: &mut Sim, who: Ent) {
     }
     let due = sim.now() + from_days(years.clamp(0.0, 200.0) * 365.2425);
     let kind = sim.res::<Kinds>().mortality;
-    let event = sim.schedule(due, kind, who.0, 0);
+    let event = sim.schedule(due, kind, who, 0);
     who.view(&sim.world).set(Mortality {
         due,
         multiplier: mult,
@@ -636,7 +636,7 @@ impl Mod for BodyMod {
         sim.observable::<Soiled>("body:Soiled")?;
 
         let mortality = sim.on_event("body:mortality", |sim, ev| {
-            let who = Ent(ev.subject);
+            let who = ev.subject;
             if mortality(sim, who).is_some_and(|m| m.event == ev.id) {
                 die(sim, who, "body:natural_causes");
             }
@@ -696,7 +696,7 @@ impl Mod for BodyMod {
             }
         });
 
-        sim.on_ready(|sim| {
+        sim.on_new_world(|sim| {
             coarse::ready(sim);
             // People present from data get what a coarse representation would have given them.
             let mut people = Vec::new();

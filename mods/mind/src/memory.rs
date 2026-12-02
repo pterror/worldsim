@@ -195,12 +195,26 @@ impl Trace {
     }
 }
 
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+/// Saved as `[from, to, w]`, since a mind holds many.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(from = "(u32, u32, u16)", into = "(u32, u32, u16)")]
 struct Edge {
     from: u32,
     to: u32,
     /// Share of `from`'s outflow, in 1/65535.
     w: u16,
+}
+
+impl From<(u32, u32, u16)> for Edge {
+    fn from((from, to, w): (u32, u32, u16)) -> Self {
+        Edge { from, to, w }
+    }
+}
+
+impl From<Edge> for (u32, u32, u16) {
+    fn from(e: Edge) -> Self {
+        (e.from, e.to, e.w)
+    }
 }
 
 fn wq(w: f32) -> u16 {
@@ -211,7 +225,7 @@ fn wf(w: u16) -> f32 {
 }
 
 /// A directed association graph kept as a sorted edge list: 12 bytes an edge, no per-node allocation.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Graph {
     edges: Vec<Edge>,
 }
@@ -322,11 +336,11 @@ impl Graph {
 
 /// Generated-past people by role (`mind:role/grandparent`), each the same abstract node across the
 /// person's chapters so the grandmother who cooked is the grandmother who died.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Cast(pub Vec<(NodeId, NodeId)>);
 
 /// Sleep in progress.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct SleepState {
     pub since: Option<Minutes>,
     pub rem: EventId,
@@ -336,7 +350,7 @@ pub struct SleepState {
 }
 
 /// Feelings accumulated over a day, read by the daily update of mental health.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct DayTally {
     pub positive: f32,
     pub negative: f32,
@@ -345,6 +359,7 @@ pub struct DayTally {
 }
 
 /// Everything the mind area keeps for one individual.
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Mind {
     pub key: u64,
     /// The person's own node in the lexicon.

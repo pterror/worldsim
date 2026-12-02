@@ -10,7 +10,7 @@ use crate::interpret::{self, HEARD_LEN, Heard, Reading};
 use crate::mindlink::{self, Emotion};
 use crate::ties::{self, Nudge, TieNamer};
 use crate::word::{self, Expression, Reaction, Register, Voice};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use worldsim_base::builtin::Uttered;
 use worldsim_base::{Problem, WorldStart, agency, life, space};
 use worldsim_engine::flecs_ecs::prelude::*;
@@ -44,7 +44,8 @@ pub struct Kinds {
     pub conv_idle: EventKind,
 }
 
-#[derive(Default)]
+/// The id of the last utterance. A singleton.
+#[derive(Component, Serialize, Deserialize, Clone, Debug, Default)]
 pub struct Seq(pub u64);
 
 fn voice(sim: &Sim, who: Ent) -> Voice {
@@ -98,7 +99,7 @@ pub fn on_uttered(sim: &mut Sim, u: &Uttered) {
     let kinds = (sim.res::<Kinds>().reply_due, sim.res::<Kinds>().conv_idle);
     let c = convo::join_for(sim, act.speaker, &act.to, place);
     let id = {
-        let s = sim.res_mut::<Seq>();
+        let s = sim.single_mut::<Seq>();
         s.0 += 1;
         s.0
     };
@@ -238,7 +239,7 @@ fn expect_replies(sim: &mut Sim, c: Ent, id: u64, act: &Act, kind: EventKind) {
     };
     for to in &act.to {
         let at = sim.now() + convo::REPLY_WAIT;
-        let event = sim.schedule(at, kind, c.0, id);
+        let event = sim.schedule(at, kind, c, id);
         conv.expects.push(Expect {
             turn: id,
             from: *to,

@@ -92,11 +92,12 @@ pub fn knows(seed: u64, key: u64, born: Time, now: Time, def: &str, item: &Cultu
 }
 
 /// The data definition of a cultural item node, if it is a data-defined item.
-fn defined(m: &crate::state::Minds, item: NodeId) -> Option<&(String, Ent, CulturalItem)> {
-    m.catalog
+fn defined(sim: &Sim, item: NodeId) -> Option<&(String, Ent, CulturalItem)> {
+    let lex = &minds(sim).lex;
+    crate::state::catalog(sim)
         .cultural
         .iter()
-        .find(|(_, e, _)| m.lex.node_of_ent(*e) == Some(item))
+        .find(|(_, e, _)| lex.node_of_ent(*e) == Some(item))
 }
 
 /// The middle of a birth year, which is all a coarse population records of a member's birth.
@@ -110,10 +111,9 @@ pub fn member_knows(sim: &Sim, scope: Ent, key: u64, born_year: i32, item: NodeI
     if crate::archive::holds(sim, scope, key, item) {
         return true;
     }
-    let m = minds(sim);
-    defined(m, item).is_some_and(|(def, _, ci)| {
-        knows(m.catalog.seed, key, born_in(born_year), sim.now(), def, ci)
-    })
+    let seed = crate::state::catalog(sim).seed;
+    defined(sim, item)
+        .is_some_and(|(def, _, ci)| knows(seed, key, born_in(born_year), sim.now(), def, ci))
 }
 
 /// How many members of a coarse population hold a cultural item, and how many members there are:
@@ -125,8 +125,8 @@ pub fn prevalence(sim: &Sim, scope: Ent, item: NodeId) -> (u64, u64) {
     else {
         return (0, 0);
     };
-    let m = minds(sim);
-    let def = defined(m, item);
+    let seed = crate::state::catalog(sim).seed;
+    let def = defined(sim, item);
     let acquired = crate::archive::holders(sim, scope, item);
     let now = sim.now();
     let (mut holders, mut total) = (0u64, 0u64);
@@ -135,8 +135,7 @@ pub fn prevalence(sim: &Sim, scope: Ent, item: NodeId) -> (u64, u64) {
         for slot in 0..c.count {
             let key = crate::state::member_key(sim, scope, c.plan, c.born_year, slot);
             total += 1;
-            let generated =
-                def.is_some_and(|(d, _, ci)| knows(m.catalog.seed, key, born, now, d, ci));
+            let generated = def.is_some_and(|(d, _, ci)| knows(seed, key, born, now, d, ci));
             if generated || acquired.contains(&key) {
                 holders += 1;
             }

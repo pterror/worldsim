@@ -1,3 +1,4 @@
+use anyhow::Context;
 use flecs_ecs::prelude::*;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -9,13 +10,17 @@ use worldsim_base::builtin::Uttered;
 use worldsim_base::{agency, calendar, decide, life, population};
 use worldsim_engine::{Duration, Ent, Time, Until};
 use worldsim_server::protocol::Server;
-use worldsim_server::{load_world, memory_kib, net};
+use worldsim_server::{load_world, memory_kib, net, persist, restore_world};
 
 const USAGE: &str = "\
 usage:
-  worldsim-server serve [--addr HOST:PORT] [--mods DIR]... [--client DIR]
+  worldsim-server serve [--addr HOST:PORT] [--mods DIR]... [--client DIR] [--save FILE] [--new]
+                        [--autosave MINUTES]
       serve the world over WebSocket (default 127.0.0.1:7878), and the web client over HTTP on the same
-      port from DIR (default ./client, if it exists)
+      port from DIR (default ./client, if it exists); continue the world saved in FILE (default
+      ./world.save) if there is one, or with --new build a new world from the mods, which replaces the
+      save at the next save; save every MINUTES (default 5) while the world changes, and on SIGINT or
+      SIGTERM before stopping (--autosave 0 saves only then)
   worldsim-server run [--days N] [--individuals] [--profile] [--log FILE] [--mods DIR]...
       run headless for N days (default 3) and report; --individuals refines every population first;
       --profile reports where the time went (per event kind, signal handler and decision hook); --log
@@ -33,6 +38,9 @@ fn main() -> anyhow::Result<()> {
         ..Default::default()
     };
     let mut client: Option<PathBuf> = None;
+    let mut save = PathBuf::from("world.save");
+    let mut fresh = false;
+    let mut autosave_min: u64 = 5;
     while let Some(a) = args.next() {
         match a.as_str() {
             "--addr" => {
@@ -49,6 +57,19 @@ fn main() -> anyhow::Result<()> {
                     args.next()
                         .ok_or_else(|| anyhow::anyhow!("--client needs a value"))?,
                 ))
+            }
+            "--save" => {
+                save = PathBuf::from(
+                    args.next()
+                        .ok_or_else(|| anyhow::anyhow!("--save needs a value"))?,
+                )
+            }
+            "--new" => fresh = true,
+            "--autosave" => {
+                autosave_min = args
+                    .next()
+                    .ok_or_else(|| anyhow::anyhow!("--autosave needs a value"))?
+                    .parse()?
             }
             "--individuals" => opts.individuals = true,
             "--profile" => opts.profile = true,
@@ -84,9 +105,26 @@ fn main() -> anyhow::Result<()> {
                 ),
                 None => eprintln!("worldsim: serving on ws://{addr} (no web client)"),
             }
+            let restore = !fresh && save.exists();
+            if restore {
+                eprintln!("worldsim: continuing the world saved in {}", save.display());
+            } else {
+                eprintln!(
+                    "worldsim: building a new world, to be saved in {}",
+                    save.display()
+                );
+            }
+            persist::stop_on_signals();
+            let every =
+                (autosave_min > 0).then(|| std::time::Duration::from_secs(autosave_min * 60));
             net::serve_with_client(listener, client, move || {
-                let (sim, mods) = load_world(&roots)?;
-                Ok(Server::new(sim, mods))
+                let (sim, mods) = if restore {
+                    restore_world(&roots, &save)
+                        .context("cannot continue the saved world (--new builds a new one)")?
+                } else {
+                    load_world(&roots)?
+                };
+                Ok(Server::new(sim, mods).with_saves(persist::Saves::new(save, every)))
             })
         }
         "run" => run(&roots, &opts),
@@ -206,7 +244,7 @@ fn run(roots: &[PathBuf], opts: &RunOpts) -> anyhow::Result<()> {
         );
     }
     println!("completed actions and utterances: {:?}", tally.borrow());
-    let violations = sim.res::<worldsim_base::invariant::Violations>().count();
+    let violations = sim.single::<worldsim_base::invariant::Violations>().count();
     println!("minor/adult invariant violations removed: {violations}");
     let mut loops: Vec<(u64, Ent)> = doubled_back.borrow().iter().map(|(p, (_, n))| (*n, *p)).filter(|(n, _)| *n > 0).collect();
     loops.sort_by(|a, b| b.cmp(a));

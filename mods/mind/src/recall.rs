@@ -188,7 +188,7 @@ pub fn recall(sim: &mut Sim, who: Ent, cues: &[Cue], limit: usize) -> Vec<Recoll
         activation::rank(mind, now, &s, RECALL_THRESHOLD - 1.5)
     };
     for a in &mut found {
-        let u = sim.res_mut::<WorldRng>().0.unit();
+        let u = sim.single_mut::<WorldRng>().0.unit();
         a.activation += noise(u);
     }
     found.retain(|a| a.activation >= RECALL_THRESHOLD);
@@ -312,7 +312,7 @@ pub fn resurface(sim: &mut Sim, who: Ent, cues: &[Cue]) -> Option<TraceId> {
     };
     let mut best: Option<(f64, TraceId)> = None;
     for a in candidates {
-        let u = sim.res_mut::<WorldRng>().0.unit();
+        let u = sim.single_mut::<WorldRng>().0.unit();
         let v = a.activation + noise(u);
         if v >= INTRUSION_THRESHOLD && best.is_none_or(|(b, _)| v > b) {
             best = Some((v, a.trace));
@@ -338,11 +338,11 @@ pub fn schedule_intrusion(sim: &mut Sim, who: Ent) {
         + 4.0 * m.health.rumination(now)
         + 3.0 * m.health.anxiety(&m.personality, now);
     let old = m.intrusion;
-    let u = sim.res_mut::<WorldRng>().0.unit().max(1e-9);
+    let u = sim.single_mut::<WorldRng>().0.unit().max(1e-9);
     let days = -u.ln() / per_day as f64;
     sim.cancel(old);
-    let kind = minds(sim).kinds().intrusion;
-    let id = sim.schedule_in(Duration::from_secs_f64(days * 86_400.0), kind, who.0, 0);
+    let kind = crate::state::kinds(sim).intrusion;
+    let id = sim.schedule_in(Duration::from_secs_f64(days * 86_400.0), kind, who, 0);
     if let Some(m) = minds_mut(sim).people.get_mut(&who) {
         m.intrusion = id;
     }

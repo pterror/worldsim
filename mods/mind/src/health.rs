@@ -31,14 +31,14 @@ pub const GRIEF_HALF_LIFE_MIN: f32 = 180.0 * 1440.0;
 /// Load gained per day spent at full stress.
 const LOAD_PER_STRESS_DAY: f32 = 0.08;
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Grief {
     pub who: NodeId,
     pub level: Decay,
     pub since: Minutes,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Health {
     pub stress: Decay,
     pub load: Decay,
