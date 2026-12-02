@@ -29,7 +29,6 @@ const ADDRESSED_FRESH_MS = 2 * 3_600_000;
 /** How long a notice (a refusal) stays up. */
 const TOAST_MS = 7000;
 /** Referent sources whose things are in front of the player or on them, and so perceived. */
-const PRESENT = new Set(['base:here', 'base:carried', 'clothing:worn']);
 
 class App {
   constructor() {
@@ -291,7 +290,6 @@ class App {
     // known yet, so they show by name.
     const named = new Set();
     const addReq = (r) => r && [...(r.targets || []), ...(r.refs || [])].forEach((x) => named.add(x));
-    for (const id of this.here) addReq(w.comp(w.get(id), 'base:Doing')?.request);
     addReq(this.doing()?.request);
     for (const a of this.addressed) [a.speaker, ...(a.to || []), ...(a.about || [])].forEach((x) => named.add(x));
     for (const s of this.perceived.values()) if (s.said) [...(s.said.data.to || []), ...(s.said.data.about || [])].forEach((x) => named.add(x));
@@ -306,14 +304,13 @@ class App {
     // places they are within, and whatever they are looking at closely.
     const exits = (w.comp(w.get(this.place), 'base:Exits')?.list || []).map((x) => x.to);
     const seen = new Set([w.player, ...(this.place !== undefined ? [this.place] : []), ...exits, ...this.placeChain]);
-    for (const r of this.referents) if (r.labels.some((l) => PRESENT.has(l))) seen.add(r.id);
+    for (const r of this.referents) seen.add(r.id);
     for (const x of named) if (typeof x === 'number' && w.get(x)) seen.add(x);
     if (this.focus) seen.add(this.focus.id);
+    // Only one's own doings are known in full; others' are what one perceives of them (percepts).
     const phrased = [];
-    for (const id of [w.player, ...this.here]) {
-      const d = w.comp(w.get(id), 'base:Doing');
-      if (d) phrased.push(d.request);
-    }
+    const mine = this.doing();
+    if (mine) phrased.push(mine.request);
     if (phrased.length) {
       const ph = await this.req({ type: 'phrase', requests: phrased });
       this.phrases = new Map(phrased.map((r, i) => [JSON.stringify(r), ph.phrases[i]]).filter(([, x]) => x));

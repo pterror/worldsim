@@ -5,12 +5,12 @@
 //! so it can be regenerated wherever it is presented.
 //!
 //! Vocabulary is data: [`Predicate`]s (verbs with their forms), [`Quality`]s (adjectives), [`Noun`]s,
-//! [`ActionPhrase`]s (how to say an action), [`Pronouns`], [`Expression`]s (cultural items of kind
-//! expression, such as "lmao") and [`Phrasing`]s (templates per force).
+//! [`Pronouns`], [`Expression`]s (cultural items of kind expression, such as "lmao") and [`Phrasing`]s
+//! (templates per force). Actions are said from their own verbs ([`worldsim_base::present::verb_phrase`]).
 
 use crate::act::{Act, Force, Frame, Key, Prop, Tense, Term, Wh};
 use serde::{Deserialize, Serialize};
-use worldsim_base::life;
+use worldsim_base::{life, perceive};
 use worldsim_base::rng::Rng;
 use worldsim_engine::flecs_ecs::prelude::*;
 use worldsim_engine::{Ent, Sim};
@@ -87,13 +87,6 @@ pub struct Noun {
     /// Mass nouns take no article ("music", "coffee").
     #[serde(default)]
     pub mass: bool,
-}
-
-/// How to say an action as a verb phrase, with `{t0}`, `{t1}` for its targets.
-#[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
-pub struct ActionPhrase {
-    pub action: String,
-    pub vp: String,
 }
 
 pub use worldsim_base::life::Pronouns;
@@ -397,6 +390,8 @@ pub struct Realiser<'a> {
     pub recent: &'a [Ent],
     pub namer: &'a dyn Namer,
     pub rng: Rng,
+    /// The people named by name in what has been worded so far.
+    pub named: Vec<Ent>,
 }
 
 impl Realiser<'_> {
@@ -470,15 +465,24 @@ impl Realiser<'_> {
             || e.view(&sim.world).has(crate::culture::Character::id())
         {
             match self.namer.name_for(sim, self.act.speaker, e) {
-                Some(n) => n,
+                Some(n) => {
+                    self.named.push(e);
+                    n
+                }
                 None => {
-                    let p = pronouns(sim, e);
-                    let who = match p.subj.as_str() {
-                        "she" => "that woman",
-                        "he" => "that guy",
-                        _ => "that person",
-                    };
-                    who.to_string()
+                    let n = perceive::name(sim, self.act.speaker, e);
+                    let r = perceive::refer(sim, self.act.speaker, e).plain();
+                    if r != n.text.plain() {
+                        r
+                    } else {
+                        let p = pronouns(sim, e);
+                        match p.subj.as_str() {
+                            "she" => "that woman",
+                            "he" => "that guy",
+                            _ => "that person",
+                        }
+                        .to_string()
+                    }
                 }
             }
         } else if let Some(w) = e.view(&sim.world).try_cloned::<&crate::culture::Work>() {
@@ -486,17 +490,14 @@ impl Realiser<'_> {
         } else if let Some(x) = e.view(&sim.world).try_cloned::<&Expression>() {
             format!("\"{}\"", x.form)
         } else {
-            let n = life::display_name(sim, e);
-            if e.view(&sim.world).has(worldsim_base::space::Place::id())
-                || n.starts_with("the ")
-                || n.chars().next().is_some_and(char::is_uppercase)
-            {
-                n
+            let n = perceive::name(sim, self.act.speaker, e);
+            let r = perceive::refer(sim, self.act.speaker, e).plain();
+            if n.noun.is_empty() || r != n.text.plain() {
+                r
             } else {
-                let n = n.rsplit('/').next().unwrap_or(&n).replace('_', " ");
                 match worldsim_base::space::container(sim, e).filter(|c| life::is_person(sim, *c)) {
-                    Some(owner) => format!("{} {n}", self.np(owner, Case::Poss)),
-                    None => format!("the {n}"),
+                    Some(owner) => format!("{} {}", self.np(owner, Case::Poss), n.noun),
+                    None => format!("the {}", n.noun),
                 }
             }
         };
@@ -747,35 +748,9 @@ impl Realiser<'_> {
     }
 
     fn deed(&mut self) -> Option<String> {
-        let d = self.act.deed.clone()?;
-        let mut phrase = None;
+        let req = self.act.deed.as_ref()?.request(&self.act.refs);
         let sim = self.sim;
-        sim.world.each_entity::<&ActionPhrase>(|_, ap| {
-            if ap.action == d.kind() && phrase.is_none() {
-                phrase = Some(ap.vp.clone());
-            }
-        });
-        let mut vp = phrase.unwrap_or_else(|| {
-            d.kind()
-                .rsplit(':')
-                .next()
-                .unwrap_or("do it")
-                .replace('_', " ")
-        });
-        for (i, t) in d.targets.iter().enumerate() {
-            let e = self.act.refs.get(*t as usize).copied().unwrap_or(Ent::NONE);
-            let np = self.np(e, Case::Obj);
-            vp = vp.replace(&format!("{{t{i}}}"), &np);
-        }
-        // A part the deed leaves out goes unsaid, with the word that joins it ("put the cup [in …]").
-        if let Some(at) = vp.find("{t") {
-            let head = vp[..at].trim_end();
-            vp = head
-                .rsplit_once(' ')
-                .map_or(head, |(rest, _)| rest)
-                .to_string();
-        }
-        Some(vp)
+        worldsim_base::present::verb_phrase(sim, &req, &mut |e| Some(self.np(e, Case::Obj)))
     }
 
     fn quality_word(&self) -> Option<Quality> {
@@ -842,7 +817,9 @@ impl Realiser<'_> {
         match name {
             "to" => {
                 let e = *act.to.first()?;
-                self.namer.name_for(self.sim, act.speaker, e)
+                let n = self.namer.name_for(self.sim, act.speaker, e)?;
+                self.named.push(e);
+                Some(n)
             }
             "p" => act.prop.clone().map(|p| self.clause(&p, Mood::Decl)),
             "q" => act.prop.clone().map(|p| self.clause(&p, Mood::Question)),
@@ -878,10 +855,12 @@ impl Realiser<'_> {
                 if !act.topics().contains(&act.speaker) {
                     return None;
                 }
-                act.speaker
+                let n = act
+                    .speaker
                     .view(&self.sim.world)
-                    .try_cloned::<&life::PersonName>()
-                    .map(|n| n.given)
+                    .try_cloned::<&life::PersonName>()?;
+                self.named.push(act.speaker);
+                Some(n.given)
             }
             "laugh" => Some(self.laugh()),
             "intens" => Some(self.intensifier()),
@@ -1092,6 +1071,18 @@ pub fn word(
     namer: &dyn Namer,
     seed: u64,
 ) -> String {
+    word_naming(sim, act, voice, recent, namer, seed).0
+}
+
+/// [`word`], with the people the wording names by name (whom anyone hearing it may learn the name of).
+pub fn word_naming(
+    sim: &Sim,
+    act: &Act,
+    voice: &Voice,
+    recent: &[Ent],
+    namer: &dyn Namer,
+    seed: u64,
+) -> (String, Vec<Ent>) {
     let mut r = Realiser {
         sim,
         act,
@@ -1099,9 +1090,10 @@ pub fn word(
         recent,
         namer,
         rng: Rng::keyed(seed, &[0x0057_04D5]),
+        named: Vec::new(),
     };
     if act.force == Force::Silence {
-        return "...".into();
+        return ("...".into(), Vec::new());
     }
     let mut forms: Vec<Form> = Vec::new();
     sim.world.each_entity::<&Phrasing>(|_, ph| {
@@ -1143,10 +1135,12 @@ pub fn word(
                 continue;
             };
             let mut out = String::new();
+            let named = r.named.len();
             if expand(&nodes, &mut r, &mut out) {
                 text = Some(out);
                 break;
             }
+            r.named.truncate(named);
         }
     }
     let mut text = match text {
@@ -1159,7 +1153,8 @@ pub fn word(
     if !marked {
         text = add_key_cues(&mut r, text);
     }
-    finish(&mut r, text)
+    let text = finish(&mut r, text);
+    (text, r.named)
 }
 
 fn fallback(r: &mut Realiser) -> String {

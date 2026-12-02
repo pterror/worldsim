@@ -269,12 +269,16 @@ fn meet(sim: &mut Sim, who: Ent, item: Ent, seq: u64) {
 
 pub fn register(sim: &mut Sim) -> anyhow::Result<()> {
     for (id, media) in TAKING_IN {
+        let mut def = ActionDef::new(id)
+            .of(USE)
+            .by(&["social:Device", "social:CopyOf"]);
+        // A book is read in hand; a screen or a speaker is watched or heard where it stands.
+        if media.contains(&Medium::Book) {
+            def = def.in_hand();
+        }
         agency::define(
             sim,
-            ActionDef::new(id)
-                .of(USE)
-                .by(&["social:Device", "social:CopyOf"])
-                .when(move |sim, _, carrier| carries(sim, carrier, media))
+            def.when(move |sim, _, carrier| carries(sim, carrier, media))
                 .form(
                     worldsim_base::form::Form::new()
                         .object("copy or device", &["social:Device", "social:CopyOf"])
@@ -308,6 +312,7 @@ pub fn register(sim: &mut Sim) -> anyhow::Result<()> {
         ActionDef::new("social:browse")
             .of(USE)
             .by(&["social:Device"])
+            .in_hand()
             .when(|sim, _, d| carries(sim, d, &[Medium::Post]))
             .form(worldsim_base::form::Form::new().object("phone", &["social:Device"]))
             .wakeable()
@@ -343,6 +348,7 @@ pub fn register(sim: &mut Sim) -> anyhow::Result<()> {
         ActionDef::new("social:post")
             .of(USE)
             .by(&["social:Device"])
+            .in_hand()
             .when(|sim, _, d| carries(sim, d, &[Medium::Post]))
             .form(
                 worldsim_base::form::Form::new()

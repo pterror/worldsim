@@ -30,6 +30,7 @@ pub mod compose;
 pub mod convo;
 pub mod culture;
 pub mod effects;
+pub mod intent;
 pub mod interpret;
 pub mod media;
 pub mod mindlink;
@@ -131,7 +132,6 @@ impl Mod for SocialMod {
         sim.component::<word::Predicate>("social:Predicate")?;
         sim.component::<word::Quality>("social:Quality")?;
         sim.component::<word::Noun>("social:Noun")?;
-        sim.component::<word::ActionPhrase>("social:ActionPhrase")?;
 
         sim.component::<word::Expression>("social:Expression")?;
         sim.component::<word::Phrasing>("social:Phrasing")?;
@@ -142,6 +142,7 @@ impl Mod for SocialMod {
         sim.relation::<ties::AttractedTo>("social:AttractedTo")?;
         sim.component::<convo::Conversation>("social:Conversation")?;
         sim.component::<interpret::Heard>("social:Heard")?;
+        sim.component::<intent::Told>("social:Told")?;
         sim.component::<culture::Work>("social:Work")?;
         sim.component::<culture::Character>("social:Character")?;
         sim.component::<culture::CopyOf>("social:CopyOf")?;

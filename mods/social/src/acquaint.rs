@@ -201,7 +201,7 @@ fn apply(sim: &mut Sim, only: Option<&HashSet<Ent>>) -> Vec<Ent> {
                 t.affection = t.affection.max(aff);
                 t.trust = t.trust.max(trust);
                 if bx.is_romantic() || bx.is_family() || bx == Bond::Flatmate {
-                    t.knows_name = true;
+                    t.name_known = 1.0;
                 }
             });
             if bx.is_romantic() && ties::attraction(sim, x, y) < 0.5 {

@@ -10,11 +10,11 @@ current requirements are the Claude Doc versions; `docs/requirements.md` is out 
 | `crates/engine` | `worldsim-engine` | Zero-core engine: scheduler, data store, mod host, resolution contract |
 | `mods/base` | `worldsim-base` | Base mod: the shared world substrate every area builds on |
 | `mods/mind` | `worldsim-mind` | Minds, as generic cognition: one graph of items, statements in frames and per-person traces (ACT-R activation); emotion and mood, personality, likes, mental health, dreams and memory consolidation, perception of actions into memory, generated pasts. Depends only on base; every other area tells it what its people go through. Its crate docs are the API |
-| `mods/body` | `worldsim-body` | The body: injury and blood, disease (within-host loads, transmission through air, droplets, hands and objects, sex, blood), medicines and other substances (alcohol, caffeine, nicotine, cannabis, food toxins: intoxication, hangover, tolerance, withdrawal, habits), chronic conditions, menstrual cycle, conception, pregnancy, birth, sex as a physical thing (drive, arousal, invitations, consent as participation, acts), bladder, bowel, hygiene, hair, and body measurements in mm for clothing; looks (skin, eyes, hair shade, texture, greying, hair loss, cut, style and dye, freckles, moles, birthmarks, tattoos, teeth and gums, the scalp) that change over time, and the actions that change them; being asleep, conscious and eating as the body's state; population-level incidence, prevalence, pregnancies, births and deaths as a stage of `base:population`. `Condition` summarises a body for other areas |
+| `mods/body` | `worldsim-body` | The body: injury and blood, disease (within-host loads, transmission through air, droplets, hands and objects, sex, blood), medicines and other substances (alcohol, caffeine, nicotine, cannabis, food toxins: intoxication, hangover, tolerance, withdrawal, habits), chronic conditions, menstrual cycle, conception, pregnancy, birth, sex as a physical thing (drive, arousal, invitations, consent as participation, acts), bladder, bowel, hygiene, hair, and body measurements in mm for clothing; looks (skin, eyes, hair shade, texture, greying, hair loss, cut, style and dye, freckles, moles, birthmarks, tattoos, teeth and gums, the scalp) that change over time, and the actions that change them; being asleep, conscious and eating as the body's state; population-level incidence, prevalence, pregnancies, births and deaths as a stage of `base:population`; doing something to or with someone (`body:touch`). `Condition` summarises a body for other areas |
 | `mods/needs` | `worldsim-needs` | Seed of the needs area (hunger, fatigue and sleeping); a worked example of an area mod |
 | `mods/society` | `worldsim-society` | Society: money, ownership and access, businesses and shops, jobs, school, households and families, rent and bills, routines, norms and laws, with aggregate forms for coarse populations |
 | `mods/food` | `worldsim-food` | Food: ingredients whose state changes over time (temperature, spoilage flora, pathogens and toxins, staling), spoilage by storage, ingredient-level stocks and shopping through the economy, a library of multi-step recipes with substitutions, improvised and written recipes, cooking skill, eating with portions, satiety, nutrition and tastes; household stocks at coarse resolution (`food:larder`) |
-| `mods/clothing` | `worldsim-clothing` | Clothing and appearance: garments placed on bodies by landmark levels and girths read from `body:Measurements` (fit with no geometry: slipping, riding up, spilling, gaping, bursting, off the shoulder, tied round the waist, under a belly), what shows and what each viewer sees from where (`clothing:Seen`, `clothing:ExposureChanged`), dressing and adjusting actions, jewelry through clothing, laundry, wear and damage, warmth, dress codes and norm hooks, wardrobes drawn per person from data, and a garment library |
+| `mods/clothing` | `worldsim-clothing` | Clothing and appearance: garments placed on bodies by landmark levels and girths read from `body:Measurements` (fit with no geometry: slipping, riding up, spilling, gaping, bursting, off the shoulder, tied round the waist, under a belly), what shows and what each viewer sees from where (`clothing:Seen`, `clothing:ExposureChanged`), dressing and adjusting actions, jewelry under clothing (or through it, when put through the fabric), laundry, wear and damage, warmth, dress codes and norm hooks, wardrobes drawn per person from data, and a garment library |
 | `mods/social` | `worldsim-social` | Social: every speech act, its wording in each speaker's voice (no language model) and each listener's interpretation (cues, context, relationship, beliefs, what is on their mind), written into their minds; conversations and owed replies; what saying something does elsewhere (propositions and consent through the body, invitations into and out of homes through society); relationships with reputation and gossip; culture and media (works with authored and generated content, characters, copies and devices, posts, in-jokes); NPC social choices; coarse social networks and spread as a stage of `base:population` |
 | `mods/town` | (data only) | A small neighbourhood: places, people, objects, a coarse population |
 | `crates/server` | `worldsim-server` | Headless server binary and the client protocol |
@@ -100,23 +100,62 @@ other area; each area tells it what its people go through.
   waiting, going somewhere, taking something, putting something somewhere (down, into a container, into a
   body), using something (`base:use`), consuming something (`base:consume`) and speaking; a few mods keep
   operations of their own concepts (clothing: putting on, taking off, adjusting, getting changed, looking at
-  someone; society: buying; base's `closure`: opening and closing). Everything else people do is an
-  *affordance*, a way of using or consuming that something in the world offers, defined by the mod that knows
+  someone; society: buying; base's `closure`: opening and closing; the body: doing something to or with
+  someone, `body:touch`, the person first and anything it is done with, a bandage or a weapon, second).
+  Everything else people do is an *affordance*, a way of using, consuming or touching that something in the
+  world offers, defined by the mod that knows
   it (`ActionDef::of`, [actions](#extension-points)): a sink affords washing, a toilet relieving oneself, a bed
   sleeping, a tattoo machine tattooing, a book reading, a television watching, a phone scrolling and posting,
   a notebook writing, a kitchen cooking to whoever is in it, a workplace working to whoever holds a job there,
-  a classroom attending the lesson to its pupils, food eating, a pill taking it, another person tending or
-  hitting them; oneself crying and reminiscing. A request names the operation as `action` and the affordance
+  a classroom attending the lesson to its pupils, food eating, a pill taking it; a person being tended to,
+  hit, having their hair done or having sex (`body:touch`); oneself crying and reminiscing. An affordance may
+  be used in hand (`ActionDef::in_hand`: a book, a phone, a schoolbag's homework) and may be done only in
+  rooms of given kinds (`ActionDef::done_in`: homework in one's room, a study or at a table); one with what
+  affords it on one in a room that does not suit it is done in a room of the house or flat that does
+  (`agency::place_to_do`), for the player too. A request names the operation as `action` and the affordance
   as `how`, and what affords it is its first target (or the place the actor is in, or the actor). So what
   someone can do comes from what is with them, and an affordance's requirements come from the world: nothing
   is done without what affords it. What a request is, wherever anything matches on it (reactions, conduct
   classes, appraisals, hands needed), is its `kind()`: the affordance, or the operation.
 - **Implied steps: the area whose state is in the way.** A request refused for something an obvious step
   clears runs that step first, as part of the same action (`agency::add_preparation`, run by `agency::plan`):
-  base picks up what is to be put somewhere and puts down what fills the hands; clothing takes off what is
-  worn to put it away or wash it. A step that cannot be done refuses the request with its own reason, which
+  base picks up what is to be put somewhere or used in hand, puts down what fills the hands, and goes to a
+  room suited to what is to be done (`base:not_suited`); clothing takes off what is worn to put it away or
+  wash it, and takes out jewelry put through a garment's fabric before taking that garment off (one's own
+  only). A step that cannot be done refuses the request with its own reason, which
   says what is in the way ("You'd have to take off your dress first"). A step taking something off someone
   else, or a chain of errands, is never implied.
+- **Referring to things: base (`perceive`), from what each area knows the observer perceives.** How someone
+  names a thing on its own is a `perceive::Naming` from namers (`add_namer`): base names things by their names
+  and body parts by where they are, social names a person by the name the observer knows or as a stranger
+  looks ("a woman"), clothing a garment by colour and kind, society a job by its title. A name that refers on
+  its own ("Millbrook Park", "the High Street") has no `noun`; a common one ("hall") is its noun. Where the
+  observer would name several things around them the same way, each is referred to by the fewest features
+  that tell it apart (`perceive::refer`, `perceive_all`; features from `add_features`, each a determiner, a
+  word before the noun or a phrase after it, compared by key and value): "the woman in the red coat", "your
+  hall", "the hall at the Berg house", "Sofia and Leo's bedroom", "Sam Okafor". Base gives whose a thing is
+  (in or on whom), what place a place is part of and whether a thing stands open; body hair and apparent age;
+  clothing what shows of what someone wears; society whose room or home a place is, as far as the observer
+  knows those people by name; social family names of people the observer knows. "Around them" is everything
+  they can refer to ([referents](#extension-points)). Everything that names something to a person goes through
+  this: the client's percepts, and social's wording of speech in the speaker's terms. Room names are what the
+  rooms are ("bedroom"); whose they are comes from the knowledge of whoever refers to them.
+- **Seeing: base (`perceive::in_sight`).** Someone sees themselves and what is in the same place, as far as
+  nothing blocks it, and whatever a source opens a view of (`perceive::add_sight`, returning `Some(false)` to
+  block, `Some(true)` to open a view: a window or one-way mirror would be one). The body blocks all sight for
+  someone not aware. Every view of another person reads it (body, clothing, carrying, faces, what they are
+  doing).
+- **Knowing people: social, from what was perceived, said or shared.** A name is known as surely as it was
+  heard (`Tie.name_known`, 0..1, used from `ties::NAME_SURE`): being introduced (0.8), hearing someone called
+  by it while they are there (0.35 each time; `ties::learn_name`, from what the wording actually named,
+  `word::word_naming`), or a shared past (kin, partners, household, acquaintances from data: sure). A name
+  heard but not yet sure shows as "you've heard her called Hannah". Familiarity grows with time spent together
+  (`ties::shared_time`: each turn of a conversation counts the minutes since the last, up to five, for its
+  members, a quarter for those who overhear), not with the number of things said, and fades without contact;
+  it is how well one knows someone ("you barely know them" … "you know them very well"). What someone is doing
+  is what one sees of it (base's `base:doing` glance, naming only what is in sight: "eating the sandwich",
+  "heading for the hall"); what they said they would do (a promise, agreeing to what was asked or suggested) is
+  social's `intent::told`, shown as "going to the park, as she said" while one sees them do it.
 - **Character creation.** Each area offers and sets its own part before a person appears: the body
   (`body::chosen::offer`, `plan_offer`, `check`, `choose`), the mind (`worldsim_mind::TRAITS`,
   `ChosenTraits`, `choose_personality`) and society (`household::settle_newcomer`, `withdraw_newcomer`).
@@ -293,20 +332,20 @@ Areas meet through these, not through each other.
 | --- | --- |
 | `life` | `Person`, `Born` (age is derived, never stored), `PersonName`, `Name` (display only), `Pronouns` (with what someone of a body plan is called young and grown: `noun`), `ADULT_AGE_YEARS`; signal `Birth { child, mother, father }`, emitted by whoever creates a newborn |
 | `body` | Data-defined `BodyPlan`s: trees of parts of a `PartKind`, each with named features (landmarks such as `areola`, `inframammary_fold`, `waist`). Parts are entities that inherit from their kind |
-| `space` | `Place`, the exclusive `(In, container)` relation (places nest: a town holds streets and buildings, a building its rooms, or flats holding rooms; things are in places, containers or people), `Exits` with walking distances between the places people stand in, routing (`route`, and `distances` to many targets from one search; a place holding places is reached at the first place within it, `arrives`); `contents` (an index kept by observers in the singleton `base:Contents`, in the order things went in; cheap to call); room kinds (`kind_of`, `is_kind`: a room `is_a` a kind such as `base:room/kitchen`), `rooms`, `entrances`, `unit_of` (the house or flat a room keeps things for); `Belongs { rooms }` on kinds and `settle`/`room_for` to put what is loose in a building in the room it belongs in, with `add_placement` rules choosing among rooms of a kind (society: someone's things in their room). `In` does not fragment flecs tables (one table per container cost megabytes), so it is not in an entity's type: read it with `container`, not by iterating the type |
+| `space` | `Place`, the exclusive `(In, container)` relation (places nest: a town holds streets and buildings, a building its rooms, or flats holding rooms; things are in places, containers or people), `Exits` with walking distances between the places people stand in, routing (`route`, and `distances` to many targets from one search; a place holding places is reached at the first place within it, `arrives`); `contents` (an index kept by observers in the singleton `base:Contents`, in the order things went in; cheap to call); room kinds (`kind_of`, `is_kind`: a room `is_a` a kind such as `base:room/kitchen`), `rooms`, `entrances`, `unit_of` (the house or flat a room keeps things for); `Belongs { rooms }` on kinds and `settle`/`room_for` (`choose_room` among several) to put what is loose in a building in the room it belongs in, with `add_placement` rules choosing among rooms of a kind (society: someone's things in their room). `In` does not fragment flecs tables (one table per container cost megabytes), so it is not in an entity's type: read it with `container`, not by iterating the type |
 | `matter` | `Item`, `Material`, `(MadeOf, material)`, `Mass` (mg), `Volume` (µl), `Container`, and `Stock` to fill containers from data (a thing made of a stocked kind comes filled: a pack of pads holds its pads); vocabulary where no area models more: `base:Writable` (a notebook, a phone), `base:Bin`, `base:BodyCare` (made to go inside one's own body for its care, not sex: a tampon); `Measure` on kinds (by count, mass, volume or share of a pack; `amount_words`, `pack_words`): the amount is always the mass, said in the units people use; `Make { brand, model }`, `Wear { level }` (0 new to 1 worn out), `Specs` (what a buyer reads, for what no area models) and `Origin { how, by, at, when, of, from }` (where a thing came from: made, left over, bought; what went into it) |
 | `rooms` | Buildings at variable resolution: `Layout` (rooms by key and kind, the ways between them, the entry) and the transition `base:rooms` between a building as one place and as its rooms, conserving every thing and person inside; `WasIn` remembers each one's room while folded; refined within one exit of an external agent (`update_resolution`); a room holding state of its own beyond its kind's is not folded |
 | `closure` | Containers that open and close: `Closure { open }`, the actions `base:open` and `base:close` (a click on such a container does one), `reach_into` (an act involving something in closed containers opens and closes them, and whoever is there sees inside), `Glimpses` (what each person last saw inside each container; `look_in`, `remembered`), signal `Toggled` |
 | `carry` | How what a person has on them is held: `Dims` (mm) on kinds, `Strap { on: hand/shoulder/back }`, a container's `Opening { mm, depth_mm }`, a body part kind's `Cavity { feature, sexual }`; `Carried { how: left/right/both/shoulder/back/arms/inside, part, feature }` on everything directly in a person that no placement source claims (`add_placement`: clothing claims what is worn), kept by `settle` (a free hand by the thing's `load`, else a strap slot, else a carried bag or pocket it `fits_in`, else the arms); hands (`hands`, `free_hands`, `add_unusable_hand`), `set_hands(kind, n)` (an operation or affordance) with the `base:hands_full` constraint, `keep`/`receive` for giving someone something, `at_hand` (what one can get at: held, in bags and pockets), `base:hold` (between hands, onto a shoulder or back) |
 | `quantity` | `Level` (a number changing at a rate between events, evaluated lazily, with predicted threshold crossings), `Mag` and `compare` for order-of-magnitude judgements |
-| `agency` | `ActionDef` (an operation, or an affordance of one: `of`, `by`, `by_actor`, `by_others`, `here`, `when`) / `ActionRequest` (`action`, `how`, `kind()`) / `act` / `check` / `plan` / `interrupt` / `wake` / `rouse`; `affords`, `afforded_by`, `affording`; `add_preparation` (implied steps, run as part of the action: `Doing.then`); signals `ActionStarted`, `ActionCompleted`, `ActionFailed`, `ActionInterrupted`, one per step |
+| `agency` | `ActionDef` (an operation, or an affordance of one: `of`, `by`, `by_actor`, `by_others`, `here`, `when`, `in_hand`, `done_in`) / `ActionRequest` (`action`, `how`, `kind()`) / `act` / `check` / `plan` / `interrupt` / `wake` / `rouse`; `def`; `affords`, `afforded_by`, `affording`, `place_to_do` (where one goes to do what one has on one: `done_in`); `add_preparation` (implied steps, run as part of the action: `Doing.then`); signals `ActionStarted`, `ActionCompleted`, `ActionFailed`, `ActionInterrupted`, one per step |
 | `decide` | NPC decision hooks; external control; `AWAITING_INPUT` halts |
 | `builtin` | The general operations: `base:wait`, `base:go`, `base:take`, `base:put` (down where one is, or into a container or a body cavity; what is not in hand is taken first), `base:use` and `base:consume` (`USE`, `CONSUME`: done only in the ways things afford), `base:speak` (the carrier of an utterance; the acts are defined by the mod that reads speech, with `base:SpeechAct`); signals `Moved`, `Uttered` |
 | `form` | `Form`: the shape of an action's requests (target slots, refs slots in order, params), for clients composing them; a slot's `role` is the word joining it to the verb ("to", "for"; empty for what the verb acts on) and `hint` what fits; `implicit` params are inferred by the action (`ActionDef::infer`) and never asked; `base:Form` on a def extends the form of an action that takes that def; `Choices` sources for `pick` params; a slot marked `actor` may be filled by the actor themselves (cooking for oneself), whom referents leave out |
 | `refer` | Referents: what an agent can name in a request (here, carried, nearby, inside containers as far as they know what is in them; mods add what it knows) |
-| `perceive` | The knowledge layer: `Percept`s, what an agent perceives and knows of something (how they name it, its look, prose, facts at a glance or in detail, where on a body it sits, what it is among its neighbours (`group`), how much of what is inside it they know and what they know is inside it, `inside`), from views and access sources registered by the mods that own the state |
+| `perceive` | The knowledge layer: `Percept`s, what an agent perceives and knows of something (how they name it, its look, prose, facts at a glance or in detail, where on a body it sits, what it is among its neighbours (`group`), how much of what is inside it they know and what they know is inside it, `inside`), from views and access sources registered by the mods that own the state; naming and referring (`Naming`, `add_namer`, `Feature`, `add_features`, `name`, `refer`, `refer_words`, `perceive_all`, `surroundings`); sight (`in_sight`, `add_sight`); what someone in sight is doing (`base:doing`) |
 | `rich` | Rich text as data: strings, sequences and spans carrying references, icons, colours, tones, emphasis, glow, tooltips, felt magnitudes and the look of tags. No markup to parse |
-| `present` | Presentation data: `Look` (icon, colour, tags, prose) on kinds and things, `TagDef`s, `Verb`s (how an action or speech act reads, and its icon), `Reason`s (what a refusal code means to the person refused), and phrasers that word requests |
+| `present` | Presentation data: `Look` (icon, colour, tags, prose) on kinds and things, `TagDef`s, `Verb`s (how an action or speech act reads, its icon, and how doing it is said, `phrase`; `verb_of`, `verb_phrase`, `progressive`), `Reason`s (what a refusal code means to the person refused), and phrasers that word requests |
 | `interact` | Offers: what an actor might do with a thing (what it affords, and the operations its mods say it is for), weighted, the obvious thing first (its primary interaction); `afforded_around`: everything what is with the actor affords now |
 | `population` | `Population` (coarse people by body plan and birth year) and the `base:population` transition; refines near external agents |
 | `access` | `permitted(who, thing)`: whether someone may use an object or enter a place; mods that model ownership, tenancy or invitations add forbidding rules (`add_rule`). Normative, not physical: locks are `agency::add_constraint`s |
@@ -332,7 +371,10 @@ Areas meet through these, not through each other.
   of what affords it; `when(|sim, actor, thing| …)` narrows it further (a workplace of a job the actor holds);
   `by_actor()` lets the actor afford it with no target (crying); `by_others()` keeps the actor out (hitting
   someone); `here()` makes it the place the actor is in, which the request does not name (cooking, with the
-  ingredients as targets). The registry refuses a request whose affording thing does not afford it
+  ingredients as targets). `in_hand()` says what affords it is used on one's person (asked for with it lying
+  within reach, it is picked up first); `done_in(&[room kinds])` the kinds of room it is done in, the
+  likeliest first (done with what affords it on one elsewhere, one goes to such a room of the house or flat
+  first, if it has one). The registry refuses a request whose affording thing does not afford it
   (`base:not_afforded`, `base:not_here`) or, for a thing, is out of the actor's reach; everything else is the
   affordance's own validation. A mod defines an operation of its own (no `of`) only for a concept it owns that
   many things share (clothing's putting on). An action runs in steps; each step has a duration and its effects
@@ -368,7 +410,9 @@ Areas meet through these, not through each other.
   asked. A mod that gives acts structured content checks it with
   `builtin::add_speech_validator`; a request it cannot read is refused. Social reads every `Uttered` as an act
   (`social::act`): wording (`social:Said`) in the speaker's voice, from forms in `social:Phrasing` (which may
-  name the act defs they are written for, `acts`); each listener's reading, with the feelings, beliefs and
+  name the act defs they are written for, `acts`), naming everyone and everything as the speaker would refer
+  to them (`perceive::refer`), and saying an act's deed from that action's own verb (`present::verb_phrase`:
+  its `base:Verb.phrase`, or its label and form); each listener's reading, with the feelings, beliefs and
   relationship changes it brings; the moment itself and each reading written into everyone's mind
   (`social::mindlink`); and what the act does elsewhere (`social::effects`: a proposition invites through the
   body, an answer to one consents or declines, an act with `social:HouseholdAct` drives society's households).
@@ -407,9 +451,9 @@ Areas meet through these, not through each other.
   (`"clothing:own"`), body the parts of the agent's own body (`"body:own"`), food the recipes they know by heart
   (`"food:known_recipe"`), society the jobs they hold (`"society:job"`).
 - **Perception and knowledge.** What a person perceives and knows of anything is a `perceive::Percept`, built by
-  views: `perceive::add_view(sim, |sim, observer, seen, p| …)`. A view sets or adds to `p.name` (how the observer
-  names it: social names a person by the name the observer knows them by, or as a stranger looks, "a woman"),
-  `p.icon`, `p.color`, `p.tags`, `p.say(paragraph)` (prose), facts (`p.glance(key, label, value)` for what one
+  views: `perceive::add_view(sim, |sim, observer, seen, p| …)`. Its `name` is how the observer names it on its
+  own, from namers ([referring to things](#who-owns-what)); `perceive_all` names each among what is around the
+  observer. A view sets or adds to `p.icon`, `p.color`, `p.tags`, `p.say(paragraph)` (prose), facts (`p.glance(key, label, value)` for what one
   takes in at once, `p.detail(…)` for what one sees on looking closer, `p.on_body(…, OnBody)` for a mark or
   sensation in one place on the body; `p.on_body_as` gives it a weight) and `p.on_body` (where a worn thing sits:
   part, feature, layer), and `p.group` (what the thing is among its neighbours, for listing things the way people
@@ -422,8 +466,11 @@ Areas meet through these, not through each other.
   clothing (warm or cold, what is uncomfortable), mind (mood, and their generated past as they would recount it,
   `mind:past`, from `worldsim_mind::recount`). For others: body (age as it looks, build, hair,
   wounds, signs), clothing (what is worn and what shows from the observer's vantage, as far as
-  `body::appear::add_cover` sources leave each part in view), mind (recognition, feelings), social (bond,
-  closeness, whom they are talking with). For things: base (look, weight as an estimate, the places a place is
+  `body::appear::add_cover` sources leave each part in view), base (what they are doing, as far as it is in
+  sight; what they carry), mind (feelings, and how they visibly feel), social (bond, how well one knows them, a
+  name one is not sure of, what they said they would do, whom they are talking with). Views of another person
+  say nothing unless the observer can see them (`perceive::in_sight`), apart from what the observer knows
+  (a bond, how well they know them). For things: base (look, weight as an estimate, the places a place is
   part of), clothing (colour, role icon and tag, state, fabric), food (amount, condition, temperature, category
   icon and tag), society (a price, whose a place is, whether a shop is open, a job by its title and where it is). **Access:** `perceive::add_access(sim,
   |sim, observer, container| -> Option<Access>)` says how much of what is inside something an observer knows
@@ -440,8 +487,11 @@ Areas meet through these, not through each other.
   `components."base:Look" = { icon = "mdi:pot", color = "#…", tags = ["food:tag/cookware"], prose = [...] }` (kinds
   inherit it); tags are defs with `base:TagDef { label, icon, color }`; mods with many kinds present them by a
   property instead (`clothing:Presentation` by garment role, jewelry kind and colour name; `food:Presentation` by
-  category). Verbs are presented with `base:Verb { action, with?, label, icon }` defs (`with` names a
-  speech act or other def the verb fixes). A phraser (`present::add_phraser(sim, |sim, actor, req| -> Option<Rich>)`) words requests whose
+  category). Verbs are presented with `base:Verb { action, with?, label, icon, phrase? }` defs (`with` names a
+  speech act or other def the verb fixes; `phrase` is how doing it is said, "get some sleep", "watch something
+  on {t0}", when the label and form do not read right), by the mod that owns the action: whatever words an
+  action (social's speech, what one sees someone doing) reads it from there, never from a list of other mods'
+  action ids. A phraser (`present::add_phraser(sim, |sim, actor, req| -> Option<Rich>)`) words requests whose
   content a mod understands: social words speech acts as the speaker would say them. **Icons** are Iconify icons
   bundled per mod: `node docs/tools/icons.mjs <iconify-json-dir>` writes each mod's `icons.json` with the icons
   its data and code name (and `client/icons.json` for the client's own); the server serves them by name, so
@@ -494,7 +544,8 @@ Areas meet through these, not through each other.
   `base:put`, a thing at a time, walking to where each is kept (`business::put_away`). A workplace affords
   working, quitting and applying for a job (`society:work`, `quit`, `apply`, to whoever holds or could take a
   job there); a pupil's classroom attending the lesson (`society:attend`); a pupil's schoolbag
-  (`society:Schoolwork`, given on enrolment as `society:item/schoolbag`) homework (`society:study`); a home
+  (`society:Schoolwork`, given on enrolment as `society:item/schoolbag`) homework (`society:study`, done with the bag on one, in one's room, a study or at a table; a
+  bag left elsewhere is fetched first); a home
   renting it and moving in (`society:rent_home`, `move_in`); a locked place next to one breaking in
   (`society:force_entry`). Coarse populations eat
   `coarse::home_food` (in the places of `coarse::population_home`) and buy the rest (`society:Consumed`).
@@ -535,7 +586,9 @@ Areas meet through these, not through each other.
   writing a recipe (`food:write_recipe`). Food put in a bin (`base:Bin`) is thrown away (`food:Discarded`).
   `food:cook` takes a dish (a recipe, or a dish under way) and, optionally, whom it is for, the cook
   among them; with nobody named a meal is for the cook and those of the household who would eat now
-  (`decide::eaters`), and a loaf or a stock is made as its recipe makes it. Food words its requests
+  (`decide::eaters`), as much as their hunger asks for (`decide::meal_servings`, a serving each at least), and
+  a loaf or a stock is made as its recipe makes it. A mealtime calls someone to a meal only until they have
+  eaten in it. Food words its requests
   (`present::add_phraser`: "cook goulash for you and Leo"). What tools are matters: a hob's ring power
   (`food:Tool.power_w`) paces work on the hob, what a pan is made of (`food:Cookware` on materials, worse as a
   coating wears) how readily food catches, and a knife's kind and wear how well it chops and how often it slips.
@@ -552,7 +605,11 @@ Areas meet through these, not through each other.
   `body:HairAccessory`, worn in the hair as `body:InHair`. Jewelry is worn at a spot (part and feature) as
   `clothing:WornJewelry`: through a piercing (`clothing:Piercings`, which heal and close), round a finger, the
   neck, a wrist or an ankle (fit from `body:Measurements`). Putting any of these on or taking it off is
-  `clothing:put_on` / `clothing:take_off`, the same verbs as garments.
+  `clothing:put_on` / `clothing:take_off`, the same verbs as garments. Jewelry in a piercing sits under
+  whatever is worn over it: garments go on and come off over it. It passes through a garment only when put
+  through the fabric on purpose (`clothing:put_on` with `through`), and is then in `WornJewelry.through`; that
+  garment cannot come off until it is taken out (an implied step for one's own), and a garment that comes off
+  is in no `through`.
 - **Body hooks** (`worldsim-body`). Substances (medicines, alcohol, caffeine, nicotine, cannabis, food toxins)
   are `body:Drug` defs: absorption, first-order or saturated clearance, a breakdown product, effects by
   dose addition, tolerance and withdrawal. Anything taken in goes through `pharma::absorb` (or
@@ -560,7 +617,8 @@ Areas meet through these, not through each other.
   `base:consume`). A toilet affords relieving oneself, and so does oneself where one stands (`body:pee`,
   `poop`); a washer (a sink, a shower) washing; razors, clippers and scissors shaving and cutting hair; hair dye
   dyeing it; a toothbrush brushing teeth; a tattoo machine tattooing; a person (oneself included) having
-  their hair done and being tended to, another person being hit or made a move on. Menstrual products are
+  their hair done and being tended to, another person being hit or made a move on (affordances of the body's
+  `body:touch`, afforded by the person). Menstrual products are
   single pads and tampons (`body:MenstrualProduct { hours, inside }`, sold in packs that hold them): a tampon
   is put into the vagina with `base:put` (it is `base:BodyCare`, so that is not sexual), a pad is put on in
   one's underwear through clothing (`repro::check_pad`, `wear_pad`, `remove_pad`); either is in place
@@ -626,7 +684,7 @@ pushes it caused.
 | `{"type":"control","entity":e}` | `controlling`. The agent becomes externally driven and is watched. Released on `release` or disconnect, when the simulation takes it back |
 | `{"type":"options"}` | `options`: proposed requests for the controlled agent (suggestions only) |
 | `{"type":"referents"}` | `referents`: `[{"source", "labels", "entity"}]`, what the controlled agent can refer to, in `get` form; `source` is the first of `labels`, every source's label for it (base: where it is; other mods: what it is to the agent, such as `clothing:worn`) |
-| `{"type":"perceive","entities":[…]}` | `perceived`: a `Percept` for each: `{"id","name","icon"?,"color"?,"tags"?,"prose"?,"facts"?:[{"key","label"?,"value","weight","on_body"?}],"access","inside"?,"on_body"?,"group"?:{"key","label","icon"?,"order"}}`, what the controlled agent perceives and knows of it, in rich text (empty fields are left out) |
+| `{"type":"perceive","entities":[…]}` | `perceived`: a `Percept` for each: `{"id","name","icon"?,"color"?,"tags"?,"prose"?,"facts"?:[{"key","label"?,"value","weight","on_body"?}],"access","inside"?,"on_body"?,"group"?:{"key","label","icon"?,"order"}}`, what the controlled agent perceives and knows of it, in rich text (empty fields are left out); `name` is how they would refer to it among everything around them (`perceive::perceive_all`) |
 | `{"type":"offers","entity":e}` | `offers`: `[{"request","at"?,"weight","ok","primary"}]`, what the controlled agent might do with it, the obvious thing first |
 | `{"type":"afforded"}` | `afforded`: `requests`, every way of doing something that what is with the controlled agent affords now, each a request naming what affords it (none for what they or the place they are in affords) |
 | `{"type":"phrase","requests":[…]}` | `phrased`: `phrases`, each request in words as the controlled agent would put it (rich text), or `null` |
@@ -653,8 +711,8 @@ person perceives and knows, from percepts, in their terms; raw components are re
 and which slots they fit, and appear only in the inspector. Everything updates in place from `changes` and
 `signals`; nothing is a log. A section with nothing in it is not shown.
 
-Every thing reads the same way wherever it appears: its icon in its colour and its name as the player names
-it, then what one takes in at a glance (its unlabelled glance facts) as a quiet line, and labelled glance facts
+Every thing reads the same way wherever it appears: its icon in its colour and its name as the player would
+refer to it (everything the player can refer to is perceived, so nothing shows by a name they do not know), then what one takes in at a glance (its unlabelled glance facts) as a quiet line, and labelled glance facts
 ("wearing …") a line each. Identical things side by side are one entry with a count; things whose percepts give
 a group are listed under the group's heading. Hovering shows what one sees on looking closer (prose and detail
 facts). Clicking a thing does its primary interaction; right-click or `⋯` opens a closer look at it.
@@ -672,7 +730,8 @@ The screen has one structure:
 - **Here** (middle): the places this one is within, its name and glance facts (a shop open), its description,
   and the ways out as buttons (with the walk when it is a minute or more) beside Somewhere else…, which starts
   `go`. Then what was said to the player by someone no longer here; the people here as cards (who they are to
-  the player and what one notices of them, what they are doing, what they last said in words, an Answer button
+  the player, how they look, what one notices of them, what they are doing as far as the player sees it and
+  what they said they would do, what they last said in words, an Answer button
   when it was to the player, and Talk); what is around, with containers whose contents the player knows as boxes
   with their open or close button: what the player sees into shows whole, what they only remember is one line
   naming it until opened out; and who left just now.
@@ -703,7 +762,10 @@ description and their generated past; Reroll makes someone else from the same ch
   first-person views to percepts and referents, and the omniscient inspector apart. The `signals` feed itself
   is not yet filtered by what a player may know, which would also bound its size in a large world. What one
   knows is in a container is what one last saw there (`closure::Glimpses`); the mind could hold it as memory
-  that fades, which it does not yet.
+  that fades, which it does not yet. What others are doing is known from what one sees and what they said
+  they would do; inferring it (her shift starts at nine, she always walks the children to nursery) is not done
+  yet. A name once known is not yet forgotten. Nothing yet opens or blocks sight
+  beyond the place one is in (`perceive::add_sight` is where mirrors, windows and walls would go).
 - **Rooms.** The town's homes and buildings are authored room by room and stay fine; buildings with a
   `base:Layout` (the flats of Elm Estates) are coarse until someone external comes near. Authored rooms could
   fold too once whatever references them (assigned bedrooms, privacy) is kept on the building.

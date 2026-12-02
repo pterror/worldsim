@@ -238,7 +238,7 @@ components."base:Reason" = { code = "clothing:machine_running", say = "The machi
 
 [[def]]
 id = "reason/pinned"
-components."base:Reason" = { code = "clothing:pinned", say = "Something you're wearing over it is in the way." }
+components."base:Reason" = { code = "clothing:pinned", say = "Something is pinned through it." }
 
 [[def]]
 id = "reason/too_thick"

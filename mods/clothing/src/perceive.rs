@@ -297,6 +297,36 @@ pub fn describe(sim: &Sim, g: Ent) -> String {
     }
 }
 
+/// A garment or piece of jewelry by its colour and kind ("red coat").
+fn namer(sim: &Sim, _observer: Ent, seen: Ent, n: &mut perceive::Naming) {
+    if wear::garment(sim, seen).is_none() && !seen.view(&sim.world).has(Jewelry::id()) {
+        return;
+    }
+    let d = describe(sim, seen);
+    n.text = Rich::text(d.clone());
+    n.noun = d;
+}
+
+/// People are told apart by what they have on that shows, outermost first: "in the red coat".
+fn features(sim: &Sim, observer: Ent, seen: Ent, out: &mut Vec<perceive::Feature>) {
+    if seen == observer || !life::is_person(sim, seen) || !appear::in_view(sim, observer, seen) {
+        return;
+    }
+    let Some(app) = wear::appearance(sim, seen) else {
+        return;
+    };
+    for (i, g) in app.outer.iter().take(4).enumerate() {
+        let d = describe(sim, *g);
+        out.push(perceive::Feature {
+            key: "clothing:wearing".into(),
+            value: d.clone(),
+            words: format!("in the {d}"),
+            attach: perceive::Attach::Post,
+            rank: 10 + i as u8,
+        });
+    }
+}
+
 /// Where a garment sits on its wearer, by what it hangs from.
 fn anchor(g: &Garment) -> &'static str {
     match g.role {
@@ -328,11 +358,9 @@ fn thing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     let pres = presentation(sim).unwrap_or_default();
     if let Some(l) = seen.view(&sim.world).try_cloned::<&Look>()
         && !l.color.is_empty()
+        && let Some(c) = pres.colors.iter().find(|c| c.name == l.color)
     {
-        p.name = Rich::text(describe(sim, seen));
-        if let Some(c) = pres.colors.iter().find(|c| c.name == l.color) {
-            p.color = c.css.clone();
-        }
+        p.color = c.css.clone();
     }
     if let Some(g) = &garment {
         if let Some(r) = pres.roles.iter().find(|r| r.role == g.role) {
@@ -710,6 +738,8 @@ fn offers(sim: &Sim, actor: Ent, thing: Ent, out: &mut Vec<Offer>) {
 
 pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     sim.component::<Presentation>("clothing:Presentation")?;
+    perceive::add_namer(sim, namer);
+    perceive::add_features(sim, features);
     perceive::add_view(sim, view);
     interact::add_offers(sim, offers);
     worldsim_body::appear::add_cover(sim, cover);

@@ -529,15 +529,8 @@ fn piercings(sim: &mut Sim, who: Ent, age: f32, adult: bool) {
         };
         let j: Ent = sim.world.entity().is_a(k.0).into();
         j.view(&sim.world).set(Owner { who }).add(Generated::id());
-        space::put_in(sim, j, who);
-        let through = act::covering_hole(sim, who, &hole);
-        j.view(&sim.world).set(WornJewelry {
-            by: who,
-            at: hole,
-            through,
-        });
+        jewelry::put_on(sim, who, who, j, hole, false);
     }
-    wear::refit(sim, who, wear::Cause::Themselves);
 }
 
 /// A person folded back into a population takes their invented clothes with them.
@@ -664,7 +657,7 @@ fn adornments(sim: &mut Sim, who: Ent, age: f32) {
             });
         }
         if jewelry::check_on(sim, who, who, j, Some(&spot), false).is_ok() {
-            jewelry::put_on(sim, who, who, j, spot);
+            jewelry::put_on(sim, who, who, j, spot, false);
         } else {
             sim.delete(j);
         }

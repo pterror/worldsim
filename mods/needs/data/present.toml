@@ -2,7 +2,7 @@
 
 [[def]]
 id = "verb/sleep"
-components."base:Verb" = { action = "needs:sleep", label = "sleep", icon = "mdi:sleep" }
+components."base:Verb" = { action = "needs:sleep", label = "sleep", icon = "mdi:sleep", phrase = "get some sleep" }
 
 [[def]]
 id = "reason/no_bed"

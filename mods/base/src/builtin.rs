@@ -344,14 +344,32 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 Step::Done
             }),
     )?;
-    // Something within reach that one has not got on them is picked up to be put somewhere.
+    // Something within reach that one has not got on them is picked up to be put somewhere, or to be used
+    // in hand.
     crate::agency::add_preparation(sim, |sim, actor, req, why| {
-        if req.kind() != "base:put" || why.code != "base:not_held" {
+        if why.code != "base:not_held" {
+            return None;
+        }
+        let in_hand = || {
+            sim.res::<crate::agency::Actions>()
+                .for_request(req)
+                .is_some_and(|d| d.afforded.as_ref().is_some_and(|a| a.in_hand))
+        };
+        if req.kind() != "base:put" && !in_hand() {
             return None;
         }
         let item = *req.targets.first()?;
         (space::container(sim, item) != Some(actor) && carry::within_reach(sim, actor, item))
             .then(|| ActionRequest::new("base:take").target(item))
+    });
+    // What is done with something one has on one, somewhere that does not suit it, is done in a room that
+    // does.
+    crate::agency::add_preparation(sim, |sim, actor, req, why| {
+        if why.code != "base:not_suited" {
+            return None;
+        }
+        crate::agency::place_to_do(sim, actor, req)
+            .map(|to| ActionRequest::new("base:go").target(to))
     });
 
     // Using and consuming are done in the ways things afford; the affordances are defined by the mods that

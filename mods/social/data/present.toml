@@ -2,7 +2,7 @@
 
 [[def]]
 id = "verb/browse"
-components."base:Verb" = { action = "social:browse", label = "scroll", icon = "mdi:cellphone" }
+components."base:Verb" = { action = "social:browse", label = "scroll", icon = "mdi:cellphone", phrase = "look at {t0}" }
 
 [[def]]
 id = "verb/read"
@@ -10,11 +10,11 @@ components."base:Verb" = { action = "social:read", label = "read", icon = "mdi:b
 
 [[def]]
 id = "verb/watch"
-components."base:Verb" = { action = "social:watch", label = "watch", icon = "mdi:television" }
+components."base:Verb" = { action = "social:watch", label = "watch", icon = "mdi:television", phrase = "watch something on {t0}" }
 
 [[def]]
 id = "verb/listen"
-components."base:Verb" = { action = "social:listen", label = "put on a song", icon = "mdi:music" }
+components."base:Verb" = { action = "social:listen", label = "put on a song", icon = "mdi:music", phrase = "put some music on" }
 
 [[def]]
 id = "verb/play"

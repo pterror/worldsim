@@ -517,7 +517,7 @@ fn initiatives(
     if !in_conv {
         return;
     }
-    if fam < 0.1 && tie.as_ref().is_none_or(|t| !t.knows_name) {
+    if fam < 0.1 && tie.as_ref().is_none_or(|t| !t.knows_name()) {
         out.push((
             Compose::new("social:act/greet").to(other).about(me),
             "social:introduce",

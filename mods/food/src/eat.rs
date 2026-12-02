@@ -67,6 +67,20 @@ pub struct Ate {
     pub at: Time,
 }
 
+/// Grams of a food that sates as much as `sating_100` kcal per 100 g (its kcal times its satiety) that
+/// `who`'s hunger asks for now, before any limit on a sitting.
+pub fn appetite_g(sim: &Sim, who: Ent, sating_100: f32) -> f32 {
+    let want_kcal = worldsim_needs::kcal_to_sate(sim, who)
+        .map(|k| (k as f32 * 0.9).clamp(120.0, 1100.0))
+        .unwrap_or(500.0);
+    want_kcal / sating_100.max(5.0) * 100.0
+}
+
+/// What a food with profile `p` sates per 100 g, as kcal of an average food.
+pub fn sating_100(p: &state::Profile) -> f32 {
+    p.nutrition.kcal * p.satiety
+}
+
 /// Grams `who` would eat of `food` now: a served portion whole, else what their hunger asks for.
 pub fn portion(sim: &Sim, who: Ent, food: Ent) -> f32 {
     let have = state::mass_g(&sim.world, food);
@@ -75,14 +89,10 @@ pub fn portion(sim: &Sim, who: Ent, food: Ent) -> f32 {
     {
         return have;
     }
-    let kcal_100 = state::profile(sim, food)
-        .map(|p| p.nutrition.kcal)
-        .unwrap_or(150.0)
-        .max(5.0);
-    let want_kcal = worldsim_needs::kcal_to_sate(sim, who)
-        .map(|k| (k as f32 * 0.9).clamp(120.0, 1100.0))
-        .unwrap_or(500.0);
-    let g = want_kcal / kcal_100 * 100.0;
+    let sating = state::profile(sim, food)
+        .map(|p| sating_100(&p))
+        .unwrap_or(150.0);
+    let g = appetite_g(sim, who, sating);
     // Food not made into a dish is eaten as a snack: a piece or two, a modest helping.
     let g = match state::food_of(&sim.world, food) {
         Some(f) if state::made(sim, food).is_none() && f.piece_g > 0.0 => {

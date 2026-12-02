@@ -841,6 +841,9 @@ pub fn on_body(sim: &Sim, owner: Ent, c: &Carried) -> Option<OnBody> {
 
 fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     if life::is_person(sim, seen) {
+        if !perceive::in_sight(sim, observer, seen) {
+            return;
+        }
         let mut shown = Vec::new();
         let mut within = Vec::new();
         for (e, c) in held(sim, seen) {

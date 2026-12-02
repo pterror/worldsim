@@ -21,24 +21,96 @@ pub fn price_words(cents: i64) -> String {
     }
 }
 
-/// Who someone is to `observer`, in a possessive: "your", "Maria's", "the Ortizes'".
+/// Who someone is to `observer`, in a possessive: "your", "Maria's"; `None` when the observer does not
+/// know them by name.
 fn whose(sim: &Sim, observer: Ent, owner: Ent) -> Option<Rich> {
     if property::acts_for(sim, observer, owner) {
         return Some(Rich::text("your"));
     }
-    if life::is_person(sim, owner) {
-        return Some(Rich::ent(
-            owner,
-            format!("{}'s", life::display_name(sim, owner)),
-        ));
+    if !life::is_person(sim, owner) {
+        return None;
     }
-    None
+    let n = perceive::name(sim, observer, owner);
+    n.noun
+        .is_empty()
+        .then(|| Rich::ent(owner, possessive(&n.text.plain())))
+}
+
+fn possessive(name: &str) -> String {
+    if name.ends_with('s') {
+        format!("{name}'")
+    } else {
+        format!("{name}'s")
+    }
+}
+
+/// Whose a place is, as the observer knows it: a room by whom it is kept for ("your bedroom", "Sofia and
+/// Leo's room"), any other room by whose home it is in ("your hall", "Sam's hall"). People the observer
+/// does not know by name say nothing.
+fn features(sim: &Sim, observer: Ent, seen: Ent, out: &mut Vec<perceive::Feature>) {
+    if !space::is_place(sim, seen) {
+        return;
+    }
+    let assigned = property::assigned_to(sim, seen);
+    if !assigned.is_empty() {
+        let words = if assigned.contains(&observer) {
+            Some("your".to_string())
+        } else {
+            let names: Option<Vec<String>> = assigned
+                .iter()
+                .map(|a| {
+                    let n = perceive::name(sim, observer, *a);
+                    n.noun.is_empty().then(|| n.text.plain())
+                })
+                .collect();
+            names.map(|ns| {
+                let all = Rich::list(ns.into_iter().map(Rich::text)).plain();
+                possessive(&all)
+            })
+        };
+        if let Some(words) = words {
+            let mut ids: Vec<String> = assigned.iter().map(|a| a.0.to_string()).collect();
+            ids.sort();
+            out.push(perceive::Feature {
+                key: "society:kept_for".into(),
+                value: ids.join(","),
+                words,
+                attach: perceive::Attach::Det,
+                rank: 3,
+            });
+        }
+    }
+    if let Some(d) = property::dwelling_of(sim, seen) {
+        let words = if household::home_of(sim, observer) == Some(d) {
+            Some("your".to_string())
+        } else {
+            property::possessor(sim, seen)
+                .and_then(|o| whose(sim, observer, o))
+                .map(|w| w.plain())
+        };
+        if let Some(words) = words {
+            out.push(perceive::Feature {
+                key: "society:home".into(),
+                value: d.0.to_string(),
+                words,
+                attach: perceive::Attach::Det,
+                rank: 10,
+            });
+        }
+    }
+}
+
+/// A job by its title.
+fn namer(sim: &Sim, _observer: Ent, seen: Ent, n: &mut perceive::Naming) {
+    if let Some(job) = seen.view(&sim.world).try_cloned::<&jobs::Position>() {
+        n.text = Rich::text(job.title.clone());
+        n.noun = job.title;
+    }
 }
 
 fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     let v = seen.view(&sim.world);
     if let Some(job) = v.try_cloned::<&jobs::Position>() {
-        p.name = Rich::text(job.title);
         p.icon = "mdi:briefcase".into();
         if sim.is_alive(job.workplace) {
             p.glance(
@@ -46,7 +118,7 @@ fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
                 "",
                 Rich::seq([
                     Rich::text("at "),
-                    Rich::ent(job.workplace, life::display_name(sim, job.workplace)),
+                    perceive::reference(sim, observer, job.workplace),
                 ]),
             );
         }
@@ -99,12 +171,10 @@ fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
         && o != observer
         && life::is_person(sim, o)
         && !property::acts_for(sim, observer, o)
+        && let n = perceive::name(sim, observer, o)
+        && n.noun.is_empty()
     {
-        p.detail(
-            "society:owner",
-            "belongs to",
-            Rich::ent(o, life::display_name(sim, o)),
-        );
+        p.detail("society:owner", "belongs to", Rich::ent(o, n.text));
     }
 }
 
@@ -174,6 +244,8 @@ fn offers(sim: &Sim, _actor: Ent, thing: Ent, out: &mut Vec<Offer>) {
 }
 
 pub(crate) fn register(sim: &mut Sim) {
+    perceive::add_namer(sim, namer);
+    perceive::add_features(sim, features);
     perceive::add_view(sim, view);
     perceive::add_access(sim, access);
     space::add_placement(sim, placement);

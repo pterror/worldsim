@@ -113,14 +113,12 @@ id = "place/ortiz_bedroom"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
 relations = [["base:In", "place/ortiz_house"]]
-components."base:Name" = { text = "Maria and David's bedroom" }
 
 [[def]]
 id = "place/ortiz_kids_room"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
 relations = [["base:In", "place/ortiz_house"]]
-components."base:Name" = { text = "Sofia and Leo's room" }
 
 [[def]]
 id = "place/ortiz_bathroom"
@@ -149,7 +147,7 @@ id = "place/flat_4b"
 is_a = "base:place/flat"
 tags = ["base:Place"]
 relations = [["base:In", "place/maple_court"]]
-components."base:Name" = { text = "flat 4B" }
+components."base:Name" = { text = "Flat 4B" }
 
 [[def]]
 id = "place/flat_4b_hall"
@@ -181,14 +179,12 @@ id = "place/flat_4b_room_wei"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
 relations = [["base:In", "place/flat_4b"]]
-components."base:Name" = { text = "Wei's room" }
 
 [[def]]
 id = "place/flat_4b_room_priya"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
 relations = [["base:In", "place/flat_4b"]]
-components."base:Name" = { text = "Priya's room" }
 
 # ----- the Berg house: Hannah Berg and her son ------------------------------------------------------------
 
@@ -247,14 +243,12 @@ id = "place/berg_bedroom"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
 relations = [["base:In", "place/berg_house"]]
-components."base:Name" = { text = "Hannah's bedroom" }
 
 [[def]]
 id = "place/jordan_room"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
 relations = [["base:In", "place/berg_house"]]
-components."base:Name" = { text = "Jordan's room" }
 
 [[def]]
 id = "place/berg_bathroom"

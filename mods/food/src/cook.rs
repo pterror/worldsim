@@ -1683,6 +1683,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         ActionDef::new("food:write_recipe")
             .of(USE)
             .by(&["base:Writable"])
+            .in_hand()
             .form(crate::forms::write_recipe())
             .validate(validate_write)
             .duration(|_, _, req, _| {
@@ -1710,7 +1711,8 @@ pub fn load_of(sim: &Sim, item: Ent, microbe: Ent) -> Option<Load> {
 
 /// Who a dish is for and so how much of it to make. Named people are who it is for; with nobody named it is
 /// for whoever would eat it now: the cook and those of the household at home who could eat
-/// ([`crate::decide::eaters`]). A serving each, unless the request already says how much.
+/// ([`crate::decide::eaters`]). A meal is as much as they are hungry for ([`crate::decide::meal_servings`]),
+/// anything else a serving each, unless the request already says how much.
 fn infer_eaters(sim: &Sim, actor: Ent, req: &mut ActionRequest) {
     if requested_batch(sim, req).is_some() || req.refs.is_empty() {
         return;
@@ -1727,14 +1729,18 @@ fn infer_eaters(sim: &Sim, actor: Ent, req: &mut ActionRequest) {
             .extend(crate::decide::eaters(sim, actor, kitchen, here));
     }
     if req.params.get("servings").is_none() {
-        let eaters = req
+        let eaters: Vec<Ent> = req
             .refs
             .iter()
             .skip(1)
-            .filter(|e| life::is_person(sim, **e))
-            .count()
-            .max(1);
-        *req = std::mem::take(req).param("servings", eaters as f64);
+            .copied()
+            .filter(|e| life::is_person(sim, *e))
+            .collect();
+        let servings = match recipe::recipe(sim, req.refs[0]) {
+            Some(r) if meal => crate::decide::meal_servings(sim, &eaters, &r),
+            _ => eaters.len().max(1) as f32,
+        };
+        *req = std::mem::take(req).param("servings", servings as f64);
     }
 }
 

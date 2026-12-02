@@ -405,6 +405,20 @@ pub struct Deed {
 }
 
 impl Deed {
+    /// The deed as a request, its targets taken from the act's `refs`.
+    pub fn request(&self, refs: &[Ent]) -> worldsim_base::agency::ActionRequest {
+        worldsim_base::agency::ActionRequest {
+            action: self.action.clone(),
+            how: self.how.clone(),
+            targets: self
+                .targets
+                .iter()
+                .filter_map(|t| refs.get(*t as usize).copied())
+                .collect(),
+            refs: Vec::new(),
+            params: self.params.clone(),
+        }
+    }
     /// What it is, as requests are matched on ([`worldsim_base::agency::ActionRequest::kind`]).
     pub fn kind(&self) -> &str {
         self.how.as_deref().unwrap_or(&self.action)

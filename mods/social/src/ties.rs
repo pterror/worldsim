@@ -73,8 +73,10 @@ pub struct Tie {
     /// 0..1: how much playful teasing is the norm between the two.
     #[serde(default)]
     pub banter: f32,
+    /// 0..1: how sure this person is of the other's name, from being introduced, hearing them called
+    /// by it, or a shared past. They use it from [`NAME_SURE`].
     #[serde(default)]
-    pub knows_name: bool,
+    pub name_known: f32,
     /// What this person calls the other, if not their given name.
     #[serde(default)]
     pub nick: Option<String>,
@@ -88,6 +90,9 @@ pub struct Tie {
     #[serde(default)]
     pub contacts: u32,
 }
+
+/// How sure someone must be of a name to use it.
+pub const NAME_SURE: f32 = 0.5;
 
 fn half() -> f32 {
     0.5
@@ -103,13 +108,18 @@ impl Tie {
             respect: 0.0,
             attraction: 0.0,
             banter: 0.0,
-            knows_name: false,
+            name_known: 0.0,
             nick: None,
             bonds: Vec::new(),
             met: now,
             last: now,
             contacts: 0,
         }
+    }
+
+    /// Whether they know the other's name well enough to use it.
+    pub fn knows_name(&self) -> bool {
+        self.name_known >= NAME_SURE
     }
 
     /// Familiarity at `now`: it fades without contact, more slowly the deeper it is.
@@ -398,20 +408,42 @@ pub fn meet(sim: &mut Sim, a: Ent, b: Ent) {
     }
 }
 
+/// Minutes of time spent together that take a tie from no familiarity to about two thirds of full: some
+/// fifty hours of talk.
+const FAMILIARITY_MINUTES: f32 = 3000.0;
+
+/// `a` spent `minutes` with `b` (in conversation): familiarity grows with time shared, not with how
+/// many things were said.
+pub fn shared_time(sim: &mut Sim, a: Ent, b: Ent, minutes: f32) {
+    let now = sim.now();
+    with_tie(sim, a, b, |t| {
+        t.familiarity += (1.0 - t.familiarity) * (1.0 - (-minutes / FAMILIARITY_MINUTES).exp());
+        t.last = now;
+    });
+}
+
+/// `a` heard `b`'s name with this sureness (0..1): being told it by them, hearing them called by it.
+/// Each hearing adds to how sure they are.
+pub fn learn_name(sim: &mut Sim, a: Ent, b: Ent, sureness: f32) {
+    with_tie(sim, a, b, |t| {
+        t.name_known = 1.0 - (1.0 - t.name_known) * (1.0 - sureness.clamp(0.0, 1.0));
+    });
+}
+
 /// Adds a bond both ways (`b` is `a`'s `bond`; `a` is `b`'s converse).
 pub fn bond(sim: &mut Sim, a: Ent, b: Ent, bond: Bond) {
     with_tie(sim, a, b, |t| {
         if !t.bonds.contains(&bond) {
             t.bonds.push(bond);
         }
-        t.knows_name = true;
+        t.name_known = 1.0;
     });
     with_tie(sim, b, a, |t| {
         let c = bond.converse();
         if !t.bonds.contains(&c) {
             t.bonds.push(c);
         }
-        t.knows_name = true;
+        t.name_known = 1.0;
     });
 }
 
@@ -427,7 +459,7 @@ pub fn name_for(sim: &Sim, speaker: Ent, e: Ent) -> Option<String> {
     if let Some(n) = t.as_ref().and_then(|t| t.nick.clone()) {
         return Some(n);
     }
-    let known = t.as_ref().is_some_and(|t| t.knows_name);
+    let known = t.as_ref().is_some_and(Tie::knows_name);
     if !known {
         return None;
     }

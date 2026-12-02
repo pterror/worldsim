@@ -319,7 +319,6 @@ function waysOut(app) {
 
 function personCard(app, id) {
   const w = app.world;
-  const d = w.comp(w.get(id), 'base:Doing');
   const pc = app.percept(id);
   const facts = pc ? pc.facts.filter((f) => !f.on_body) : [];
   const seen = app.perceived.get(id) || {};
@@ -337,8 +336,8 @@ function personCard(app, id) {
     : '';
   return `<article class="person ${toMe.length ? 'addressed' : ''}" data-key="p${id}">
     <header>${ref(app, id, 'who')}<a class="dots" data-card="${id}" href="#" title="Look closer">⋯</a></header>
+    ${pc && pc.prose.length ? `<p class="plook">${rich(pc.prose[0])}</p>` : ''}
     <div class="psub">${glanceLine(facts)}${arrived}</div>
-    ${d ? `<div class="pdoing">${doingView(app, d)}</div>` : ''}
     ${labelledLines(facts)}
     ${saidHtml}
     <footer><button class="btn small" data-talk="${id}">${icon('mdi:chat')}Talk</button></footer>

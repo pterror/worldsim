@@ -14,7 +14,7 @@ use worldsim_base::agency::ActionRequest;
 use worldsim_base::interact::Offer;
 use worldsim_base::perceive::{self, OnBody, Percept};
 use worldsim_base::rich::{Rich, Span, Tone};
-use worldsim_base::{agency, body as bbody, life, space};
+use worldsim_base::{agency, body as bbody, life};
 use worldsim_engine::{Ent, Sim};
 
 /// What of a body an observer can see past what covers it, from where they are.
@@ -94,12 +94,10 @@ pub fn can_perceive(sim: &Sim, observer: Ent) -> bool {
     crate::sleep::aware(sim, observer)
 }
 
-/// Whether `observer` can see `seen` from where they are: themselves, or someone in the same place.
+/// Whether `observer` can see `seen` from where they are ([`perceive::in_sight`]): nobody unaware sees
+/// anything but themselves.
 pub fn in_view(sim: &Sim, observer: Ent, seen: Ent) -> bool {
-    observer == seen
-        || (can_perceive(sim, observer)
-            && space::place_of(sim, observer)
-                .is_some_and(|p| space::place_of(sim, seen) == Some(p)))
+    perceive::in_sight(sim, observer, seen)
 }
 
 fn words(key: &str) -> String {
@@ -690,7 +688,7 @@ pub fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     let c = crate::condition(sim, seen).unwrap_or_default();
     if !self_view {
         let years = apparent_age(crate::age(sim, seen).unwrap_or(30.0));
-        p.glance(
+        p.detail(
             "body:age",
             "",
             if years.is_empty() {
@@ -716,6 +714,49 @@ pub fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     wounds(sim, seen, &cover, self_view, p);
     condition(sim, seen, &c, &cover, self_view, p);
     p.say(distinguishing(sim, seen, self_view, p));
+}
+
+/// People are told apart by how they look: their hair, and how old they look.
+fn features(sim: &Sim, observer: Ent, seen: Ent, out: &mut Vec<perceive::Feature>) {
+    if seen == observer
+        || !life::is_person(sim, seen)
+        || !seen.view(&sim.world).has(bbody::Body::id())
+        || !in_view(sim, observer, seen)
+    {
+        return;
+    }
+    let cover = cover(sim, observer, seen);
+    let visible = |part: &str, feature: Option<&str>| cover.visible(part, feature);
+    let mut scratch = Percept::default();
+    let opening = crate::looks::view(sim, seen, false, cover.near, &visible, &mut scratch);
+    if scratch.has("body:hair")
+        && let Some(hair) = opening.first()
+    {
+        out.push(perceive::Feature {
+            key: "body:hair".into(),
+            value: hair.clone(),
+            words: format!("with {hair}"),
+            attach: perceive::Attach::Post,
+            rank: 20,
+        });
+    }
+    let age = crate::age(sim, seen).unwrap_or(30.0);
+    let band = match age {
+        a if a < 18.0 => None,
+        a if a < 30.0 => Some("young"),
+        a if a < 50.0 => None,
+        a if a < 70.0 => Some("older"),
+        _ => Some("elderly"),
+    };
+    if let Some(b) = band {
+        out.push(perceive::Feature {
+            key: "body:age".into(),
+            value: b.into(),
+            words: b.into(),
+            attach: perceive::Attach::Pre,
+            rank: 30,
+        });
+    }
 }
 
 /// What marks the body, in a sentence: tattoos, birthmarks, scars, a beauty mark.
@@ -798,6 +839,10 @@ fn offers(sim: &Sim, actor: Ent, thing: Ent, out: &mut Vec<Offer>) {
 
 pub(crate) fn register(sim: &mut Sim) {
     sim.insert_res(CoverSources::default());
+    perceive::add_features(sim, features);
+    perceive::add_sight(sim, |sim, observer, seen| {
+        (observer != seen && !can_perceive(sim, observer)).then_some(false)
+    });
     perceive::add_view(sim, view);
     worldsim_base::interact::add_offers(sim, offers);
     // An agent can refer to the parts of their own body (what hurts, what a remark is about).

@@ -622,7 +622,7 @@ fn upkeep(sim: &Sim, who: Ent, out: &mut Vec<ActionRequest>) {
         );
     }
     if let Some((style, st)) = style_due {
-        let mut req = ActionRequest::using("body:do_hair")
+        let mut req = crate::touching("body:do_hair")
             .target(who)
             .param("style", sim.defs.name_of(style).unwrap_or_default());
         let held = looks::accessories(sim, who).iter().any(|a| holds(sim, *a));
@@ -779,7 +779,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:do_hair")
-            .of(USE)
+            .of(crate::TOUCH)
             .by(&["base:Person"])
             .form(
                 Form::new()

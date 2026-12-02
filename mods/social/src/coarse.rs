@@ -74,7 +74,7 @@ pub struct Dormant {
     pub banter: i32,
     pub bonds: u32,
     pub contacts: u32,
-    pub knows_name: bool,
+    pub name_known: f32,
     pub nick: Option<String>,
     pub met: Time,
     pub last: Time,
@@ -135,7 +135,7 @@ impl Dormant {
             banter: q(t.banter),
             bonds: bond_bits(&t.bonds),
             contacts: t.contacts,
-            knows_name: t.knows_name,
+            name_known: t.name_known,
             nick: t.nick.clone(),
             met: t.met,
             last: t.last,
@@ -150,7 +150,7 @@ impl Dormant {
             respect: uq(self.respect),
             attraction: 0.0,
             banter: uq(self.banter),
-            knows_name: self.knows_name,
+            name_known: self.name_known,
             nick: self.nick.clone(),
             bonds: bits_bonds(self.bonds),
             met: self.met,
@@ -611,7 +611,7 @@ impl Plan for RefinePlan {
             t.trust = 0.5 + c * 0.4;
             t.respect = c * 0.5;
             t.banter = c * rng.unit() as f32 * 0.8;
-            t.knows_name = *band > 0;
+            t.name_known = if *band > 0 { 1.0 } else { 0.0 };
             t.contacts = (c * 40.0) as u32;
             t.met = now;
             t.last = now;

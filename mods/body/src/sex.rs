@@ -30,7 +30,6 @@ use serde::{Deserialize, Serialize};
 use worldsim_base::agency::{
     self, ActionCompleted, ActionDef, ActionFailed, ActionInterrupted, ActionRequest, Step,
 };
-use worldsim_base::builtin::USE;
 use worldsim_base::form::{Form, ParamKind};
 use worldsim_base::quantity::Level;
 use worldsim_base::{Refusal, calendar, decide, invariant, life, space};
@@ -615,7 +614,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:engage")
-            .of(USE)
+            .of(crate::TOUCH)
             .by(&["base:Person"])
             .by_others()
             .form(Form::new().target("with", &["base:Person"]))
@@ -658,7 +657,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:sex")
-            .of(USE)
+            .of(crate::TOUCH)
             .by(&["base:Person"])
             .by_others()
             .by_actor()
@@ -735,7 +734,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             && present.contains(&inv.from)
         {
             out.push(
-                ActionRequest::using("body:engage")
+                crate::touching("body:engage")
                     .target(inv.from)
                     .param("acts", serde_json::json!(inv.acts)),
             );
@@ -755,7 +754,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         for &p in &partners {
             for (id, a) in acts.iter().filter(|(_, a)| !a.solo) {
                 for r in ["insertive", "receptive"] {
-                    let base = ActionRequest::using("body:sex")
+                    let base = crate::touching("body:sex")
                         .target(p)
                         .param("act", id.as_str())
                         .param("role", r);
@@ -773,7 +772,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         }
         if present.is_empty() && drive(sim, who) >= 0.6 {
             for (id, _) in acts.iter().filter(|(_, a)| a.solo) {
-                out.push(ActionRequest::using("body:sex").param("act", id.as_str()));
+                out.push(crate::touching("body:sex").param("act", id.as_str()));
             }
         }
     });

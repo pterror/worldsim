@@ -561,7 +561,6 @@ id = "place/novak_bedroom"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
 relations = [["base:In", "place/novak_house"]]
-components."base:Name" = { text = "Anna and Josef's bedroom" }
 components."society:Setting" = { privacy = "intimate" }
 
 [[def]]
@@ -634,7 +633,6 @@ id = "place/adeyemi_bedroom"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
 relations = [["base:In", "place/adeyemi_house"]]
-components."base:Name" = { text = "Kemi and Daniel's bedroom" }
 components."society:Setting" = { privacy = "intimate" }
 
 [[def]]
@@ -642,7 +640,6 @@ id = "place/adeyemi_kids_room"
 is_a = "base:room/bedroom"
 tags = ["base:Place"]
 relations = [["base:In", "place/adeyemi_house"]]
-components."base:Name" = { text = "Ayo and Tobi's room" }
 components."society:Setting" = { privacy = "intimate" }
 
 [[def]]
@@ -777,7 +774,7 @@ id = "place/flat_1a"
 is_a = "base:place/flat"
 tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/high_street_block"]]
-components."base:Name" = { text = "flat 1A" }
+components."base:Name" = { text = "Flat 1A" }
 
 [[def]]
 id = "place/flat_1a_hall"
@@ -820,7 +817,7 @@ id = "place/flat_2a"
 is_a = "base:place/flat"
 tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/high_street_block"]]
-components."base:Name" = { text = "flat 2A" }
+components."base:Name" = { text = "Flat 2A" }
 
 [[def]]
 id = "place/flat_2a_hall"
@@ -863,7 +860,7 @@ id = "place/flat_2b"
 is_a = "base:place/flat"
 tags = ["base:Place", "society:Lockable"]
 relations = [["base:In", "place/high_street_block"]]
-components."base:Name" = { text = "flat 2B" }
+components."base:Name" = { text = "Flat 2B" }
 
 [[def]]
 id = "place/flat_2b_hall"

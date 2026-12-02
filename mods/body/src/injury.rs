@@ -20,7 +20,7 @@ use crate::{Condition, getter, people_in, reachable};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use worldsim_base::agency::{self, ActionDef, ActionRequest, Step};
-use worldsim_base::builtin::{Moved, USE};
+use worldsim_base::builtin::Moved;
 use worldsim_base::form::{Form, ParamKind, Slot};
 use worldsim_base::{Refusal, body, calendar, decide, life, space};
 use worldsim_engine::{Duration, Ent, EventId, EventKind, Sim, Time};
@@ -1010,7 +1010,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:tend")
-            .of(USE)
+            .of(crate::TOUCH)
             .by(&["base:Person"])
             .form(
                 Form::new()
@@ -1050,7 +1050,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
     agency::define(
         sim,
         ActionDef::new("body:strike")
-            .of(USE)
+            .of(crate::TOUCH)
             .by(&["base:Person"])
             .by_others()
             .form(
@@ -1118,14 +1118,14 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 .any(|w| !w.internal && bleed_rate(w, now) > 0.3)
             {
                 out.push(
-                    ActionRequest::using("body:tend")
+                    crate::touching("body:tend")
                         .target(p)
                         .param("how", "pressure"),
                 );
             }
             for how in ["clean", "dress", "splint", "suture"] {
                 for s in &supplies {
-                    let req = ActionRequest::using("body:tend")
+                    let req = crate::touching("body:tend")
                         .target(p)
                         .target(*s)
                         .param("how", how);

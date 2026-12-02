@@ -221,14 +221,15 @@ fn check_fit(sim: &Sim, who: Ent, j: Ent, kind: &Jewelry, spot: &Spot) -> Result
     Ok(())
 }
 
-/// Whether `actor` can put jewelry `j` on `who` at `spot`.
+/// Whether `actor` can put jewelry `j` on `who` at `spot`: through the fabric of whatever covers a
+/// piercing if `through`, otherwise in under it.
 pub fn check_on(
     sim: &Sim,
     actor: Ent,
     who: Ent,
     j: Ent,
     spot: Option<&Spot>,
-    through_ok: bool,
+    through: bool,
 ) -> Result<(), Refusal> {
     let kind = jewelry(sim, j).ok_or_else(|| refuse("clothing:not_jewelry", name(sim, j)))?;
     if worn_jewelry(sim, j).is_some() {
@@ -260,15 +261,14 @@ pub fn check_on(
         ));
     }
     check_fit(sim, who, j, &kind, spot)?;
-    let through = through_for(sim, who, &kind, spot);
-    if !through.is_empty() && (!through_ok || !kind.kind.pierces()) {
-        return Err(refuse("clothing:covered", name(sim, through[0])));
+    if let Some(g) = gloves_over(sim, who, &kind, spot).first() {
+        return Err(refuse("clothing:covered", name(sim, *g)));
     }
     let mut thickness = 0.0;
-    for g in &through {
-        let f = wear::fabric(sim, *g).unwrap_or_default();
+    for g in pierced_through(sim, who, &kind, spot, through) {
+        let f = wear::fabric(sim, g).unwrap_or_default();
         if f.gsm > 350.0 || f.opacity == Opacity::Dense {
-            return Err(refuse("clothing:too_thick", name(sim, *g)));
+            return Err(refuse("clothing:too_thick", name(sim, g)));
         }
         thickness += (f.gsm / 150.0).max(0.5);
     }
@@ -281,23 +281,52 @@ pub fn check_on(
     Ok(())
 }
 
-/// What a piece would have to go through to reach its spot: garments over a piercing; for a ring, gloves.
-fn through_for(sim: &Sim, who: Ent, kind: &Jewelry, spot: &Spot) -> Vec<Ent> {
-    if kind.kind.pierces() {
-        return covering_hole(sim, who, spot);
+/// Handwear in the way of jewelry going on at a hand.
+fn gloves_over(sim: &Sim, who: Ent, kind: &Jewelry, spot: &Spot) -> Vec<Ent> {
+    if kind.kind.pierces() || !spot.part.ends_with("_hand") {
+        return Vec::new();
     }
-    if spot.part.ends_with("_hand") {
-        return wear::worn(sim, who)
-            .into_iter()
-            .filter(|g| wear::garment(sim, *g).is_some_and(|k| k.role == Role::Handwear))
-            .collect();
-    }
-    Vec::new()
+    wear::worn(sim, who)
+        .into_iter()
+        .filter(|g| wear::garment(sim, *g).is_some_and(|k| k.role == Role::Handwear))
+        .collect()
 }
 
-pub fn put_on(sim: &mut Sim, actor: Ent, who: Ent, j: Ent, spot: Spot) {
+/// The garments a piece in a piercing goes through: what covers the piercing if put `through` its fabric,
+/// else none (it sits under them).
+fn pierced_through(sim: &Sim, who: Ent, kind: &Jewelry, spot: &Spot, through: bool) -> Vec<Ent> {
+    if !through || !kind.kind.pierces() {
+        return Vec::new();
+    }
+    covering_hole(sim, who, spot)
+}
+
+/// The jewelry through `g`'s fabric, which holds it on its wearer.
+pub fn pinning(sim: &Sim, g: Ent) -> Vec<Ent> {
+    let Some(w) = wear::worn_by(sim, g) else {
+        return Vec::new();
+    };
+    wear::jewelry_worn(sim, w.by)
+        .into_iter()
+        .filter(|(_, p)| p.through.contains(&g))
+        .map(|(j, _)| j)
+        .collect()
+}
+
+/// Drops `g` from what `who`'s jewelry goes through, for a garment coming off.
+pub fn unpin(sim: &mut Sim, who: Ent, g: Ent) {
+    for (j, mut p) in wear::jewelry_worn(sim, who) {
+        if p.through.contains(&g) {
+            p.through.retain(|e| *e != g);
+            j.view(&sim.world).set(p);
+        }
+    }
+}
+
+/// Puts `j` on `who` at `spot`; in a piercing, through the fabric over it if `through`, else under it.
+pub fn put_on(sim: &mut Sim, actor: Ent, who: Ent, j: Ent, spot: Spot, through: bool) {
     let Some(kind) = jewelry(sim, j) else { return };
-    let through = through_for(sim, who, &kind, &spot);
+    let through = pierced_through(sim, who, &kind, &spot, through);
     for g in &through {
         let mut c = crate::care::care(sim, *g);
         c.damage.push(Damage {
@@ -522,7 +551,7 @@ fn pierce(sim: &mut Sim, actor: Ent, req: &ActionRequest) {
             ..Default::default()
         },
     );
-    put_on(sim, actor, who, j, spot);
+    put_on(sim, actor, who, j, spot, false);
 }
 
 /// Whether a request involving jewelry is sexual: anything at the genitals, a nipple piercing, or jewelry

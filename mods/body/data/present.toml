@@ -1,6 +1,10 @@
 # How body's verbs read and look, its fixtures and medicines, and what its refusals mean.
 
 [[def]]
+id = "verb/touch"
+components."base:Verb" = { action = "body:touch", label = "touch", icon = "mdi:hand-back-left" }
+
+[[def]]
 id = "verb/pee"
 components."base:Verb" = { action = "body:pee", label = "pee", icon = "mdi:toilet" }
 

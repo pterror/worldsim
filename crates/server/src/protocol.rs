@@ -481,11 +481,11 @@ impl Server {
             }
             Request::Perceive { entities } => {
                 let e = self.controlled(conn)?;
-                let mut list = Vec::new();
-                for a in &entities {
-                    let seen = self.ent(a)?;
-                    list.push(perceive::perceive(&self.sim, e, seen));
-                }
+                let seen = entities
+                    .iter()
+                    .map(|a| self.ent(a))
+                    .collect::<Result<Vec<_>, _>>()?;
+                let list = perceive::perceive_all(&self.sim, e, &seen);
                 Ok(json!({"type": "perceived", "actor": e.0, "entities": list}))
             }
             Request::Offers { entity } => {

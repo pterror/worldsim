@@ -1,6 +1,6 @@
 //! What a mind adds to what its person perceives and can name: the people and places they know of, as
-//! referents, and for someone or something in front of them whether they recognise it, how they feel
-//! about it, and how a person they look at visibly feels.
+//! referents, and for someone or something in front of them how they feel about it, and how a person
+//! they look at visibly feels. How well one knows someone is the relationship's (social).
 
 use crate::state::{find_node, minds};
 use worldsim_base::perceive::{self, Percept};
@@ -38,15 +38,6 @@ fn known(sim: &Sim, actor: Ent, out: &mut Vec<(Ent, String)>) {
             "mind:known_place"
         };
         out.push((e, label.to_string()));
-    }
-}
-
-fn recognition(exposure: u8) -> &'static str {
-    match exposure {
-        0 => "a stranger",
-        1..=2 => "someone you have seen before",
-        3..=5 => "a familiar face",
-        _ => "someone you know well",
     }
 }
 
@@ -92,21 +83,15 @@ fn view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
         own_past(sim, seen, p);
         return;
     }
-    let m = minds(sim);
-    let Some(mind) = m.people.get(&observer) else {
+    if !minds(sim).people.contains_key(&observer) {
         return;
-    };
+    }
     let person = life::is_person(sim, seen);
-    let attitude = find_node(sim, seen).and_then(|n| mind.attitudes.get(n));
-    if person {
-        p.detail(
-            "mind:recognised",
-            "",
-            recognition(attitude.map(|a| a.exposure).unwrap_or(0)),
-        );
-        if let Some(l) = looks(sim, seen) {
-            p.glance("mind:looks", "looks", l);
-        }
+    if person
+        && perceive::in_sight(sim, observer, seen)
+        && let Some(l) = looks(sim, seen)
+    {
+        p.glance("mind:looks", "looks", l);
     }
     if let Some(w) = feeling_word(crate::liking(sim, observer, seen), person) {
         p.glance("mind:feeling", "", Span::new().text(w).em());

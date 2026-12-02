@@ -174,6 +174,22 @@ pub fn add_placement(sim: &mut Sim, f: impl Fn(&Sim, Ent, &[Ent]) -> Option<Ent>
     sim.res_mut::<Placements>().0.push(Rc::new(f));
 }
 
+/// Which of the candidate rooms `thing` (or a person) goes in: the only one, else as placement rules
+/// choose, else the first. `None` when there are none.
+pub fn choose_room(sim: &Sim, thing: Ent, cands: &[Ent]) -> Option<Ent> {
+    match cands {
+        [] => None,
+        [one] => Some(*one),
+        _ => sim
+            .res::<Placements>()
+            .0
+            .clone()
+            .iter()
+            .find_map(|r| r(sim, thing, cands).filter(|c| cands.contains(c)))
+            .or(Some(cands[0])),
+    }
+}
+
 /// The room of `building` where `thing` belongs: a room of the kinds its kind [`Belongs`] in, the likeliest
 /// kind first, chosen among rooms of that kind by placement rules; else, for a person, the room placement
 /// rules give them; else the first entrance. `None` when the building has no rooms.
@@ -183,16 +199,7 @@ pub fn room_for(sim: &Sim, building: Ent, thing: Ent) -> Option<Ent> {
         return None;
     }
     let rules = sim.res::<Placements>().0.clone();
-    let choose = |cands: &[Ent]| -> Option<Ent> {
-        match cands {
-            [] => None,
-            [one] => Some(*one),
-            _ => rules
-                .iter()
-                .find_map(|r| r(sim, thing, cands).filter(|c| cands.contains(c)))
-                .or(Some(cands[0])),
-        }
-    };
+    let choose = |cands: &[Ent]| choose_room(sim, thing, cands);
     if let Some(b) = thing.view(&sim.world).try_cloned::<&Belongs>() {
         for kind in b.rooms {
             let fit: Vec<Ent> = rooms

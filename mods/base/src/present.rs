@@ -49,6 +49,11 @@ pub struct Verb {
     pub label: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub icon: String,
+    /// How doing it is said, as a verb phrase in the infinitive with `{t0}`, `{t1}` … for its targets
+    /// ("get some sleep", "watch something on {t0}"); empty when the label followed by the form's slots,
+    /// each with its role, reads right ("go to the park").
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub phrase: String,
 }
 
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
@@ -84,6 +89,141 @@ pub fn verbs(sim: &Sim) -> Vec<Verb> {
     let mut out = Vec::new();
     sim.world.each_entity::<&Verb>(|_, v| out.push(v.clone()));
     out
+}
+
+/// The verb presenting what `req` is: its affordance or operation, and for an action taking a def param
+/// (a speech act) the verb fixing the def it names.
+pub fn verb_of(sim: &Sim, req: &ActionRequest) -> Option<Verb> {
+    let kind = req.kind();
+    let mut plain = None;
+    let mut fixed = None;
+    sim.world.each_entity::<&Verb>(|_, v| {
+        if v.action != kind {
+            return;
+        }
+        match v.with {
+            None if plain.is_none() => plain = Some(v.clone()),
+            Some(d) if fixed.is_none() => {
+                let named = sim.defs.name_of(d);
+                let given = req.params.as_object().is_some_and(|m| {
+                    m.values()
+                        .any(|x| x.as_str().is_some_and(|s| Some(s) == named))
+                });
+                if given {
+                    fixed = Some(v.clone());
+                }
+            }
+            _ => {}
+        }
+    });
+    fixed.or(plain)
+}
+
+/// `req` as a verb phrase in the infinitive ("go to the park", "get some sleep"), from its verb's
+/// presentation and its action's form, naming each entity with `name`. An entity `name` gives no words
+/// for, and a slot left empty, go unsaid with the word joining them. `None` when no verb presents it.
+pub fn verb_phrase(
+    sim: &Sim,
+    req: &ActionRequest,
+    name: &mut dyn FnMut(Ent) -> Option<String>,
+) -> Option<String> {
+    let verb = verb_of(sim, req)?;
+    if !verb.phrase.is_empty() {
+        let mut words: Vec<String> = Vec::new();
+        for w in verb.phrase.split(' ') {
+            let slot = w
+                .strip_prefix("{t")
+                .and_then(|r| r.strip_suffix('}'))
+                .and_then(|i| i.parse::<usize>().ok());
+            match slot {
+                None => words.push(w.to_string()),
+                Some(i) => match req.targets.get(i).copied().and_then(&mut *name) {
+                    Some(n) => words.push(n),
+                    None => {
+                        if words.len() > 1 {
+                            words.pop();
+                        }
+                    }
+                },
+            }
+        }
+        return Some(words.join(" "));
+    }
+    let mut parts = vec![verb.label.clone()];
+    let form = crate::agency::def(sim, req.kind()).and_then(|d| d.form.clone());
+    let mut targets = req.targets.iter().copied();
+    let mut refs = req.refs.iter().copied();
+    let mut slot = |parts: &mut Vec<String>, role: &str, ents: Vec<Ent>| {
+        let names: Vec<String> = ents.into_iter().filter_map(&mut *name).collect();
+        if names.is_empty() {
+            return;
+        }
+        let list = crate::rich::Rich::list(names.into_iter().map(crate::rich::Rich::text));
+        let words = list.plain();
+        parts.push(if role.is_empty() {
+            words
+        } else {
+            format!("{role} {words}")
+        });
+    };
+    match form {
+        Some(f) => {
+            for s in &f.targets {
+                let ents: Vec<Ent> = if s.many {
+                    targets.by_ref().collect()
+                } else {
+                    targets.next().into_iter().collect()
+                };
+                slot(&mut parts, &s.role, ents);
+            }
+            for s in &f.refs {
+                let ents: Vec<Ent> = if s.many {
+                    refs.by_ref().collect()
+                } else {
+                    refs.next().into_iter().collect()
+                };
+                slot(&mut parts, &s.role, ents);
+            }
+        }
+        None => slot(&mut parts, "", targets.collect()),
+    }
+    Some(parts.join(" "))
+}
+
+/// A verb phrase in the progressive ("going to the park" from "go to the park"): its first word in its
+/// -ing form.
+pub fn progressive(vp: &str) -> String {
+    let (head, rest) = vp.split_once(' ').unwrap_or((vp, ""));
+    let ing = ing_form(head);
+    if rest.is_empty() {
+        ing
+    } else {
+        format!("{ing} {rest}")
+    }
+}
+
+fn ing_form(verb: &str) -> String {
+    const DOUBLED: &[&str] = &[
+        "put", "get", "sit", "cut", "hit", "run", "shop", "chop", "stop", "set", "let", "swim",
+        "dig", "jog", "nap", "rub", "grab", "plan", "drop", "skip", "tip", "wrap", "mop", "pat",
+        "hug", "nod", "beg", "trim", "slip", "stir", "spit",
+    ];
+    if DOUBLED.contains(&verb) {
+        let last = verb.chars().last().unwrap_or_default();
+        return format!("{verb}{last}ing");
+    }
+    if let Some(stem) = verb.strip_suffix("ie") {
+        return format!("{stem}ying");
+    }
+    if verb.len() > 2
+        && verb.ends_with('e')
+        && !verb.ends_with("ee")
+        && !verb.ends_with("ye")
+        && !verb.ends_with("oe")
+    {
+        return format!("{}ing", &verb[..verb.len() - 1]);
+    }
+    format!("{verb}ing")
 }
 
 /// What a refusal means to the person refused, if any mod says.

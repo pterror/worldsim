@@ -679,6 +679,16 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
         ActionDef::new("society:study")
             .of(USE)
             .by(&["society:Schoolwork"])
+            .in_hand()
+            .done_in(&[
+                "base:room/bedroom",
+                "base:room/study",
+                "base:room/dining_room",
+                "base:room/kitchen",
+                "base:room/living_room",
+                "base:room/classroom",
+                "base:room/reading_room",
+            ])
             .when(|sim, actor, bag| {
                 bag.view(&sim.world)
                     .try_cloned::<&Schoolwork>()

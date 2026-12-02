@@ -66,13 +66,18 @@ fn seed(sim: &Sim) -> u64 {
 
 /// Wording of an act as `speaker` would put it, in a conversation (for pronouns).
 pub fn wording(sim: &Sim, act: &Act, conv: Option<Ent>, id: u64) -> String {
+    wording_naming(sim, act, conv, id).0
+}
+
+/// [`wording`], with the people it names by name.
+fn wording_naming(sim: &Sim, act: &Act, conv: Option<Ent>, id: u64) -> (String, Vec<Ent>) {
     let recent = conv
         .and_then(|c| convo::conversation(sim, c))
         .map(|c| c.recent_mentions())
         .unwrap_or_default();
     let v = voice(sim, act.speaker);
     let s = worldsim_base::rng::Rng::keyed(seed(sim), &[0x7E47, id]).next_u64();
-    word::word(sim, act, &v, &recent, &TieNamer, s)
+    word::word_naming(sim, act, &v, &recent, &TieNamer, s)
 }
 
 /// People who can hear something said in `place`, other than the speaker. Someone asleep hears it only
@@ -98,12 +103,13 @@ pub fn on_uttered(sim: &mut Sim, u: &Uttered) {
     let Some(place) = u.place else { return };
     let kinds = (sim.res::<Kinds>().reply_due, sim.res::<Kinds>().conv_idle);
     let c = convo::join_for(sim, act.speaker, &act.to, place);
+    let since = convo::conversation(sim, c).and_then(|cv| cv.last_turn().map(|t| t.at));
     let id = {
         let s = sim.single_mut::<Seq>();
         s.0 += 1;
         s.0
     };
-    let text = wording(sim, &act, Some(c), id);
+    let (text, named) = wording_naming(sim, &act, Some(c), id);
     let stakes = interpret::stakes(sim, &act);
     let mut listeners = hearers(sim, place, act.speaker, &act.to);
     // As with memory, nobody under 18 takes in anything sexual, even overheard.
@@ -155,16 +161,9 @@ pub fn on_uttered(sim: &mut Sim, u: &Uttered) {
     });
     for to in &act.to {
         ties::meet(sim, act.speaker, *to);
-        ties::nudge(
-            sim,
-            act.speaker,
-            *to,
-            Nudge {
-                familiarity: 0.02,
-                ..Default::default()
-            },
-        );
     }
+    share_time(sim, &act, &readings, c, since);
+    learn_names(sim, &act, &readings, &named, place);
     if act.deceive
         && let Some(p) = &act.prop
     {
@@ -199,6 +198,7 @@ pub fn on_uttered(sim: &mut Sim, u: &Uttered) {
         .and_then(|re| convo::conversation(sim, c).and_then(|cv| cv.turn(re).cloned()))
         .filter(|t| t.to.contains(&act.speaker));
     crate::effects::apply(sim, &act, &readings, answered_turn.as_ref());
+    crate::intent::heard(sim, &act, &readings, answered_turn.as_ref());
     if act.force == Force::Accept
         && let Some(turn) = &answered_turn
     {
@@ -393,6 +393,7 @@ fn coin(sim: &mut Sim, act: &Act, readings: &[Reading], place: Ent) {
             recent: &[],
             namer: &TieNamer,
             rng: worldsim_base::rng::Rng::new(0),
+            named: Vec::new(),
         };
         let np = r.np(focus, word::Case::Obj);
         if np.starts_with("the ") || np.starts_with('"') {
@@ -452,7 +453,6 @@ fn coin(sim: &mut Sim, act: &Act, readings: &[Reading], place: Ent) {
                     Nudge {
                         affection: 0.05,
                         banter: 0.08,
-                        familiarity: 0.03,
                         ..Default::default()
                     },
                 );
@@ -460,6 +460,52 @@ fn coin(sim: &mut Sim, act: &Act, readings: &[Reading], place: Ent) {
         }
     }
     sim.emit(Coined { item, form, group });
+}
+
+/// The most time between two turns of a conversation that counts as time spent together, in minutes.
+const TURN_GAP_MIN: f32 = 5.0;
+/// What a remark made into silence counts for, in minutes.
+const REMARK_MIN: f32 = 0.25;
+
+/// A conversation is time spent together: the time since its last turn, up to a few minutes, between the
+/// speaker and each member who heard; someone who only overheard it shares a quarter of it.
+fn share_time(sim: &mut Sim, act: &Act, readings: &[Reading], c: Ent, since: Option<Time>) {
+    let minutes = since
+        .map(|t| ((act.at.0 - t.0) as f32 / 60_000.0).clamp(REMARK_MIN, TURN_GAP_MIN))
+        .unwrap_or(REMARK_MIN);
+    let members = convo::conversation(sim, c)
+        .map(|cv| cv.members)
+        .unwrap_or_default();
+    for r in readings.iter().filter(|r| !r.missed) {
+        let m = if members.contains(&r.listener) {
+            minutes
+        } else {
+            minutes * 0.25
+        };
+        ties::shared_time(sim, r.listener, act.speaker, m);
+        ties::shared_time(sim, act.speaker, r.listener, m);
+    }
+}
+
+/// How sure one is of a name on hearing someone give it as their own.
+const OWN_NAME: f32 = 0.8;
+/// How sure one is of a name on hearing someone called by it once.
+const CALLED: f32 = 0.35;
+
+/// Everyone who heard a name said learns it, for whoever it names that they can see there.
+fn learn_names(sim: &mut Sim, act: &Act, readings: &[Reading], named: &[Ent], place: Ent) {
+    for r in readings.iter().filter(|r| !r.missed) {
+        for &e in named {
+            if e == r.listener
+                || !life::is_person(sim, e)
+                || space::place_of(sim, e) != Some(place)
+            {
+                continue;
+            }
+            let sure = if e == act.speaker { OWN_NAME } else { CALLED };
+            ties::learn_name(sim, r.listener, e, sure);
+        }
+    }
 }
 
 /// Someone left a place: they leave its conversations.

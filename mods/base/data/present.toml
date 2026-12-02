@@ -62,6 +62,10 @@ id = "reason/not_held"
 components."base:Reason" = { code = "base:not_held", say = "You aren't holding that." }
 
 [[def]]
+id = "reason/not_suited"
+components."base:Reason" = { code = "base:not_suited", say = "This isn't the place for that." }
+
+[[def]]
 id = "reason/no_such_entity"
 components."base:Reason" = { code = "base:no_such_entity", say = "That isn't there any more." }
 

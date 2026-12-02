@@ -119,6 +119,14 @@ fn mode_of(req: &ActionRequest) -> Mode {
     }
 }
 
+/// Whether jewelry is to go through the fabric over its piercing; otherwise it goes in under it.
+fn through_of(req: &ActionRequest) -> bool {
+    req.params
+        .get("through")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false)
+}
+
 /// The largest circumference a loop of the garment reaches, mm, at full stretch.
 fn loop_max(s: &Spec, circ: f32, band: Option<Stretch>) -> f32 {
     circ * s.sized.girth
@@ -362,16 +370,7 @@ pub fn put_on_now(
 pub fn check_take_off(sim: &Sim, actor: Ent, g: Ent) -> Result<(), Refusal> {
     let w = wear::worn_by(sim, g).ok_or_else(|| refuse("clothing:not_worn", name(sim, g)))?;
     present(sim, actor, w.by)?;
-    if let Some((j, _)) = wear::jewelry_worn(sim, w.by)
-        .into_iter()
-        .find(|(_, p)| p.through.contains(&g))
-    {
-        let whose = if w.by == actor { "your" } else { "their" };
-        return Err(refuse("clothing:pinned", name(sim, g)).say(format!(
-            "You'd have to take out {whose} {} first: it goes through it.",
-            name(sim, j)
-        )));
-    }
+    check_pinned(sim, actor, g)?;
     if w.mode != Mode::Normal {
         return Ok(());
     }
@@ -407,12 +406,29 @@ pub fn check_take_off(sim: &Sim, actor: Ent, g: Ent) -> Result<(), Refusal> {
     Ok(())
 }
 
+/// Refuses taking `g` off while jewelry goes through it.
+fn check_pinned(sim: &Sim, actor: Ent, g: Ent) -> Result<(), Refusal> {
+    let Some(j) = jewelry::pinning(sim, g).first().copied() else {
+        return Ok(());
+    };
+    let whose = if wear::worn_by(sim, g).is_some_and(|w| w.by == actor) {
+        "your"
+    } else {
+        "their"
+    };
+    Err(refuse("clothing:pinned", name(sim, g)).say(format!(
+        "You'd have to take out {whose} {} first: it goes through it.",
+        name(sim, j)
+    )))
+}
+
 /// Takes `g` off its wearer now and puts it in `into` (or the actor's hands, or the floor).
 pub fn take_off_now(sim: &mut Sim, actor: Ent, g: Ent, into: Option<Ent>) {
     let Some(w) = wear::worn_by(sim, g) else {
         return;
     };
     sim.cancel(w.drift_event);
+    jewelry::unpin(sim, w.by, g);
     g.view(&sim.world).remove(Worn::id());
     let dest = into
         .or_else(|| (actor != w.by).then_some(actor))
@@ -795,6 +811,26 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
             .find(|t| worn_by_whom(sim, *t) == Some(actor))?;
         Some(ActionRequest::new("clothing:take_off").target(worn))
     });
+    // Taking off one's own garment takes out the jewelry through it first.
+    agency::add_preparation(sim, |sim, actor, req, why| {
+        if why.code != "clothing:pinned" {
+            return None;
+        }
+        let off: Vec<Ent> = match req.kind() {
+            "clothing:take_off" => req.targets.first().copied().into_iter().collect(),
+            "clothing:change" => change_steps(sim, actor, req)
+                .into_iter()
+                .filter(|(_, on)| !on)
+                .map(|(g, _)| g)
+                .collect(),
+            _ => return None,
+        };
+        let j = off
+            .into_iter()
+            .filter(|g| wear::worn_by(sim, *g).is_some_and(|w| w.by == actor))
+            .find_map(|g| jewelry::pinning(sim, g).first().copied())?;
+        Some(ActionRequest::new("clothing:take_off").target(j))
+    });
 
     // Sexual: erotic garments, baring someone else's breasts, and jewelry at someone's genitals or in another
     // person's nipples.
@@ -873,21 +909,14 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 present(sim, actor, who)?;
                 match Wearable::of(sim, g) {
                     Wearable::Garment => check_put_on(sim, actor, who, g, mode_of(req)),
-                    Wearable::Jewelry => {
-                        let through = req
-                            .params
-                            .get("through")
-                            .and_then(|v| v.as_bool())
-                            .unwrap_or(true);
-                        jewelry::check_on(
-                            sim,
-                            actor,
-                            who,
-                            g,
-                            jewelry::spot_param(req).as_ref(),
-                            through,
-                        )
-                    }
+                    Wearable::Jewelry => jewelry::check_on(
+                        sim,
+                        actor,
+                        who,
+                        g,
+                        jewelry::spot_param(req).as_ref(),
+                        through_of(req),
+                    ),
                     Wearable::Hair => worldsim_body::styling::check_in_hair(sim, actor, who, g),
                     Wearable::Pad => check_pad(sim, actor, who, g),
                     Wearable::Not => Err(refuse("clothing:not_garment", name(sim, g))),
@@ -925,7 +954,7 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                     }
                     Wearable::Jewelry => {
                         if let Some(spot) = jewelry::spot_param(req) {
-                            jewelry::put_on(sim, actor, who, g, spot);
+                            jewelry::put_on(sim, actor, who, g, spot, through_of(req));
                         }
                     }
                     Wearable::Hair => worldsim_body::styling::put_in_hair(sim, who, g),
@@ -1039,6 +1068,9 @@ pub(crate) fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 let Some((g, on)) = steps.first().copied() else {
                     return Err(refuse("base:bad_request", "expects garments"));
                 };
+                for (off, _) in steps.iter().filter(|(_, on)| !on) {
+                    check_pinned(sim, actor, *off)?;
+                }
                 if next_change(sim, actor, req).is_some() {
                     return Ok(());
                 }

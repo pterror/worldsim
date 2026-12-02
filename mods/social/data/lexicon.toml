@@ -401,48 +401,6 @@ components."social:Noun" = { word = "war" }
 id = "noun/heart"
 components."social:Noun" = { word = "heart" }
 
-# ----- how actions are said -------------------------------------------------------------------------------
-
-[[def]]
-id = "say/go"
-components."social:ActionPhrase" = { action = "base:go", vp = "go to {t0}" }
-
-[[def]]
-id = "say/take"
-components."social:ActionPhrase" = { action = "base:take", vp = "grab {t0}" }
-
-[[def]]
-id = "say/put"
-components."social:ActionPhrase" = { action = "base:put", vp = "put {t0} in {t1}" }
-
-[[def]]
-id = "say/wait"
-components."social:ActionPhrase" = { action = "base:wait", vp = "wait a bit" }
-
-[[def]]
-id = "say/sleep"
-components."social:ActionPhrase" = { action = "needs:sleep", vp = "get some sleep" }
-
-[[def]]
-id = "say/read"
-components."social:ActionPhrase" = { action = "social:read", vp = "read {t0}" }
-
-[[def]]
-id = "say/watch"
-components."social:ActionPhrase" = { action = "social:watch", vp = "watch something on {t0}" }
-
-[[def]]
-id = "say/listen"
-components."social:ActionPhrase" = { action = "social:listen", vp = "put some music on" }
-
-[[def]]
-id = "say/play"
-components."social:ActionPhrase" = { action = "social:play", vp = "play {t0}" }
-
-[[def]]
-id = "say/browse"
-components."social:ActionPhrase" = { action = "social:browse", vp = "look at your phone" }
-
 [[def]]
 id = "pred/compliment"
 components."social:Predicate" = { verb = "compliment", valence = 0.2, stakes = 0.1, action = "social:act/compliment" }

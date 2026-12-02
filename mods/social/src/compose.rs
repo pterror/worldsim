@@ -127,7 +127,7 @@ pub fn register(sim: &mut Sim) -> anyhow::Result<()> {
                 value: json!(t.id),
                 label: format!(
                     "{}: {}",
-                    worldsim_base::life::display_name(sim, t.speaker),
+                    worldsim_base::perceive::refer(sim, actor, t.speaker).plain(),
                     t.text
                 ),
                 group: String::new(),

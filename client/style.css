@@ -240,8 +240,7 @@ a.exit:hover > span { text-decoration: none; }
 .person .who { font-weight: 650; font-size: 15px; }
 .psub .glance { margin-left: 0; }
 .arrived { font-size: 11.5px; color: #cfd77a; margin-left: 8px; }
-.pdoing { font-size: 13px; }
-.pdoing .progress { width: 60px; height: 4px; }
+.plook { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.35; }
 .person .fline { padding-left: 0; }
 .person footer { display: flex; gap: 6px; margin-top: 4px; }
 .said { display: flex; align-items: flex-start; gap: 8px; justify-content: space-between; padding: 6px 8px; border-radius: 6px; background: var(--panel2); }

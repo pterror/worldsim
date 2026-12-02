@@ -51,6 +51,7 @@ pub mod styling;
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use worldsim_base::agency::{self, ActionRequest};
+use worldsim_base::form::{Form, Slot};
 use worldsim_base::rng::Rng;
 use worldsim_base::{Appeared, Leaving, Refusal, WorldRng, decide, life, population, space};
 use worldsim_engine::modhost::Mod;
@@ -616,6 +617,16 @@ fn appeared(sim: &mut Sim, who: Ent) {
     refresh(sim, who);
 }
 
+/// The operation of doing something to or with a person (tending, hitting, doing their hair, sex), in the
+/// ways a person affords. The person is the first target; what it is done with (a bandage, a weapon) the
+/// second.
+pub const TOUCH: &str = "body:touch";
+
+/// A request to do something to or with someone the way affordance `how` does it.
+pub fn touching(how: &str) -> ActionRequest {
+    ActionRequest::afforded(TOUCH, how)
+}
+
 pub struct BodyMod;
 
 impl Mod for BodyMod {
@@ -643,6 +654,14 @@ impl Mod for BodyMod {
         })?;
         sim.insert_res(Kinds { mortality });
 
+        agency::define(
+            sim,
+            agency::ActionDef::new(TOUCH).form(
+                Form::new()
+                    .object("someone", &["base:Person"])
+                    .slot(Slot::new("with", &[]).optional()),
+            ),
+        )?;
         sleep::register(sim)?;
         ingest::register(sim)?;
         felt::register(sim);

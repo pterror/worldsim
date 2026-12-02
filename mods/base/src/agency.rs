@@ -165,6 +165,10 @@ pub struct Afforded {
     pub here: bool,
     /// A further condition on an entity having one of the names: `(sim, actor, thing)`.
     pub when: Option<Afforder>,
+    /// What affords it is used on one's person (in hand, or in a bag one has on one).
+    pub in_hand: bool,
+    /// Def ids of the kinds of room it is done in, the likeliest first; empty when it is done anywhere.
+    pub done_in: Vec<String>,
 }
 
 impl std::fmt::Debug for Afforded {
@@ -175,6 +179,8 @@ impl std::fmt::Debug for Afforded {
             .field("actor", &self.actor)
             .field("others", &self.others)
             .field("here", &self.here)
+            .field("in_hand", &self.in_hand)
+            .field("done_in", &self.done_in)
             .finish()
     }
 }
@@ -261,6 +267,21 @@ impl ActionDef {
     /// The place the actor is in affords it, without the request naming it.
     pub fn here(mut self) -> Self {
         self.afforded_mut().here = true;
+        self
+    }
+    /// What affords it is used on one's person: a book is read, a phone scrolled, in hand. Requested with it
+    /// lying within reach, it is picked up first ([`add_preparation`]).
+    pub fn in_hand(mut self) -> Self {
+        self.afforded_mut().in_hand = true;
+        self
+    }
+    /// The kinds of room (def ids) it is done in, the likeliest first: homework in one's room, at a desk in
+    /// a study, at a table. Done with something one has on one somewhere else, it is done in a room of these
+    /// kinds in the house or flat one is in, if it has one ([`place_to_do`]): one goes there first.
+    pub fn done_in(mut self, kinds: &[&str]) -> Self {
+        self.afforded_mut()
+            .done_in
+            .extend(kinds.iter().map(|s| s.to_string()));
         self
     }
     /// A further condition on what affords it, beyond its names: `(sim, actor, thing)`. Keep it cheap: it
@@ -388,6 +409,11 @@ impl Actions {
     }
 }
 
+/// The definition of an operation or affordance.
+pub fn def(sim: &Sim, id: &str) -> Option<Rc<ActionDef>> {
+    sim.res::<Actions>().get(id)
+}
+
 /// Registers an operation, or an affordance of one ([`ActionDef::of`]). Its id must be in the registering
 /// mod's namespace; an affordance's operation must be defined first.
 pub fn define(sim: &mut Sim, def: ActionDef) -> anyhow::Result<()> {
@@ -492,6 +518,37 @@ pub fn affording(sim: &Sim, actor: Ent, def: &ActionDef, req: &ActionRequest) ->
         Some(&t) => Some(t),
         None => a.actor.then_some(actor),
     }
+}
+
+/// Where `actor` would go to do `req` because where they are does not suit it ([`ActionDef::done_in`]): a
+/// room of the house or flat they are in ([`space::unit_of`]) of the kinds it is done in, the likeliest kind
+/// first, among those they may enter, as placement rules choose for them (their own room). `None` when
+/// where they are suits it, when it is done anywhere, when what affords it is not on them, or when no room
+/// there suits it.
+pub fn place_to_do(sim: &Sim, actor: Ent, req: &ActionRequest) -> Option<Ent> {
+    let def = sim.res::<Actions>().for_request(req)?;
+    let thing = affording(sim, actor, &def, req)?;
+    suited_elsewhere(sim, actor, def.afforded.as_ref()?, thing)
+}
+
+fn suited_elsewhere(sim: &Sim, actor: Ent, a: &Afforded, thing: Ent) -> Option<Ent> {
+    if a.done_in.is_empty() || !space::is_within(sim, thing, actor) {
+        return None;
+    }
+    let here = space::place_of(sim, actor)?;
+    let kinds: Vec<Ent> = a.done_in.iter().filter_map(|k| sim.def(k)).collect();
+    if kinds.iter().any(|k| space::is_kind(sim, here, *k)) {
+        return None;
+    }
+    let rooms = space::rooms(sim, space::unit_of(sim, here));
+    kinds.iter().find_map(|k| {
+        let fit: Vec<Ent> = rooms
+            .iter()
+            .copied()
+            .filter(|r| space::is_kind(sim, *r, *k) && crate::access::permitted(sim, actor, *r))
+            .collect();
+        space::choose_room(sim, actor, &fit)
+    })
 }
 
 /// Adds a classifier that can mark a request as sexual, for actions whose sexual nature depends on their
@@ -644,6 +701,18 @@ fn check_afforded(
         return Err(Refusal::new(
             "base:out_of_reach",
             crate::life::display_name(sim, thing),
+        ));
+    }
+    if a.in_hand && !space::is_within(sim, thing, actor) {
+        return Err(Refusal::new(
+            "base:not_held",
+            crate::life::display_name(sim, thing),
+        ));
+    }
+    if let Some(to) = suited_elsewhere(sim, actor, a, thing) {
+        return Err(Refusal::new(
+            "base:not_suited",
+            format!("{} in {}", def.id, crate::life::display_name(sim, to)),
         ));
     }
     Ok(())

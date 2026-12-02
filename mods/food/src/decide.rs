@@ -36,6 +36,19 @@ pub fn mealtime(t: Time) -> f64 {
     peak(7.5, 1.5).max(peak(12.75, 1.25)).max(peak(18.75, 1.5))
 }
 
+/// How long eating answers a mealtime: as wide as a mealtime's pull, so someone who has eaten has had the
+/// meal it calls for.
+const MEAL_ANSWERED: Duration = Duration::hours(3);
+
+/// How much the hour calls `who` to a meal, 0..1: as [`mealtime`], unless they have already eaten in it.
+fn meal_due(sim: &Sim, who: Ent) -> f64 {
+    if eaten_within(sim, who, MEAL_ANSWERED) > 0 {
+        0.0
+    } else {
+        mealtime(sim.now())
+    }
+}
+
 fn age(sim: &Sim, who: Ent) -> i64 {
     life::age_years(sim, who).unwrap_or(30)
 }
@@ -108,7 +121,7 @@ pub(crate) fn eaters(sim: &Sim, cook: Ent, kitchen: Ent, here: Ent) -> Vec<Ent> 
             if e != cook
                 && life::is_person(sim, e)
                 && home_kitchen(sim, e) == Some(kitchen)
-                && (hunger(sim, e) >= 0.25 || mealtime(sim.now()) > 0.3)
+                && (hunger(sim, e) >= 0.25 || meal_due(sim, e) > 0.3)
                 && !out.contains(&e)
             {
                 out.push(e);
@@ -116,6 +129,23 @@ pub(crate) fn eaters(sim: &Sim, cook: Ent, kitchen: Ent, here: Ent) -> Vec<Ent> 
         }
     }
     out
+}
+
+/// Servings of `rec` that make a meal for `eaters`: as much as each one's hunger asks for, within a
+/// sitting, and a serving at least.
+pub(crate) fn meal_servings(sim: &Sim, eaters: &[Ent], rec: &recipe::Recipe) -> f32 {
+    let (profile, made_g) = recipe::nominal(sim, rec, &mut Default::default());
+    let serving_g = made_g / rec.serves;
+    if eaters.is_empty() || serving_g <= 0.0 {
+        return 1.0;
+    }
+    eaters
+        .iter()
+        .map(|e| {
+            let g = eat::appetite_g(sim, *e, eat::sating_100(&profile)).min(eat::MEAL_MAX_G);
+            (g / serving_g).max(1.0)
+        })
+        .sum()
 }
 
 /// A dish others in the household will eat already waiting here.
@@ -183,7 +213,7 @@ fn propose_cooking(
     }
     let st = cook::stuff(sim, pool);
     let eaters = eaters(sim, actor, kitchen, here);
-    let servings = eaters.len().max(1) as f32;
+    let at_least = eaters.len().max(1) as f32;
     let now = sim.now();
     let book = sim.single::<Cookbook>();
     let mut scored: Vec<(f32, Ent, f32)> = Vec::new();
@@ -194,8 +224,15 @@ fn propose_cooking(
         if !is_meal(&rec.course) {
             continue;
         }
-        let scale = servings / rec.serves;
-        let (missing, fit) = feasibility_with(sim, &caps, &st, &rec, scale, &[], None, &[]);
+        let wanted = meal_servings(sim, &eaters, &rec);
+        let feasible =
+            |s: f32| feasibility_with(sim, &caps, &st, &rec, s / rec.serves, &[], None, &[]);
+        // As much as is wanted if there is enough for it, else a serving each.
+        let (mut servings, (mut missing, mut fit)) = (wanted, feasible(wanted));
+        if !missing.is_empty() && wanted > at_least {
+            servings = at_least;
+            (missing, fit) = feasible(at_least);
+        }
         // One missing ingredient that a feasible recipe makes (cooked rice, a sauce, stock) is made first.
         let mut plan = (r, servings);
         if let [cook::Missing::Ingredient { input, grams }] = missing.as_slice() {
@@ -253,7 +290,7 @@ fn propose_cooking(
         out.push(req);
     }
     if out.iter().all(|r| r.kind() != "food:cook")
-        && let Some(req) = improvisation(sim, actor, &caps, pool, servings)
+        && let Some(req) = improvisation(sim, actor, &caps, pool, at_least)
     {
         out.push(req);
     }
@@ -386,12 +423,13 @@ fn propose_prep(sim: &Sim, actor: Ent, pool: &[Ent], out: &mut Vec<ActionRequest
                 .iter()
                 .filter(|i| i.stale_min > 0.0 && !i.kind.is_none())
             {
-                let ready = pool.iter().any(|f| {
-                    stock::is_kind(sim, *f, i.kind)
-                        && state::state(sim, *f).is_some_and(|st| st.stale >= i.stale_min * 0.6)
-                        && !state::looks_spoiled(sim, *f)
-                });
-                if ready {
+                // What is already made goes stale with time, however fresh it is now.
+                let have_g: f32 = pool
+                    .iter()
+                    .filter(|f| stock::is_kind(sim, **f, i.kind) && !state::looks_spoiled(sim, **f))
+                    .map(|f| state::mass_g(&sim.world, *f))
+                    .sum();
+                if have_g >= i.g {
                     continue;
                 }
                 let Some(makers) = book.making.get(&i.kind) else {
@@ -664,7 +702,7 @@ fn proposer(sim: &Sim, actor: Ent, out: &mut Vec<ActionRequest>) {
         let kitchen = here;
         if cook_age
             && !meal_underway
-            && (h >= 0.3 || mealtime(sim.now()) > 0.4)
+            && (h >= 0.3 || meal_due(sim, actor) > 0.4)
             && !meal_waiting(sim, actor, &pool)
         {
             propose_cooking(sim, actor, here, kitchen, &pool, out);
@@ -734,7 +772,7 @@ fn eaten_within(sim: &Sim, who: Ent, d: Duration) -> usize {
 fn appraiser(sim: &Sim, actor: Ent, req: &ActionRequest) -> f64 {
     let p = purpose(req);
     let h = hunger(sim, actor);
-    let meal = mealtime(sim.now());
+    let meal = meal_due(sim, actor);
     match (req.kind(), p) {
         ("food:eat", _) => {
             let Some(&food) = req.targets.first() else {

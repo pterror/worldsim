@@ -560,9 +560,7 @@ pub fn apply(sim: &mut Sim, act: &Act, r: &Reading) {
         mindlink::feel(sim, listener, Emotion::Disgust, 0.15 + 0.25 * intensity);
     }
 
-    let fam = if r.addressed { 0.04 } else { 0.015 };
     let mut n = Nudge {
-        familiarity: fam,
         affection: 0.12 * r.warmth * (0.5 + intensity) + 0.08 * r.amusement,
         ..Default::default()
     };
@@ -588,12 +586,6 @@ pub fn apply(sim: &mut Sim, act: &Act, r: &Reading) {
         n.respect = 0.02;
     }
     ties::nudge(sim, listener, speaker, n);
-    let introduced = act.force == Force::Greet && act.topics().contains(&speaker);
-    if r.addressed {
-        ties::with_tie(sim, listener, speaker, |t| {
-            t.knows_name |= introduced || t.familiarity > 0.1;
-        });
-    }
 
     // Overhearers judge the speaker by how they treat people the overhearer cares about.
     if !r.addressed

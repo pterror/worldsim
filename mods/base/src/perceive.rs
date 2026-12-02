@@ -17,6 +17,7 @@ use crate::rich::{Rich, Span, Tone};
 use crate::{life, matter, space};
 use flecs_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use worldsim_engine::{Ent, Sim};
 
@@ -174,6 +175,7 @@ pub type AccessSource = Rc<dyn Fn(&Sim, Ent, Ent) -> Option<Access>>;
 pub struct Views {
     views: Vec<View>,
     access: Vec<AccessSource>,
+    sight: Vec<Sight>,
 }
 
 pub fn add_view(sim: &mut Sim, f: impl Fn(&Sim, Ent, Ent, &mut Percept) + 'static) {
@@ -194,6 +196,7 @@ pub fn perceive(sim: &Sim, observer: Ent, seen: Ent) -> Percept {
     if !sim.is_alive(seen) {
         return p;
     }
+    p.name = name(sim, observer, seen).text;
     p.access = access(sim, observer, seen);
     p.inside = known_contents(sim, observer, seen);
     let views = sim.res::<Views>().views.clone();
@@ -255,6 +258,36 @@ fn base_access(sim: &Sim, observer: Ent, container: Ent) -> Option<Access> {
         return Some(if here { Access::Seen } else { Access::Hidden });
     }
     None
+}
+
+
+// ----- sight ---------------------------------------------------------------------------------------------
+
+/// Whether `observer` can see `seen` now, if this source has a say: `Some(false)` to block it (eyes shut,
+/// a wall), `Some(true)` to open a view the place alone would not give (a window, a one-way mirror).
+pub type Sight = Rc<dyn Fn(&Sim, Ent, Ent) -> Option<bool>>;
+
+/// Adds something that changes what people can see. Blocking wins over opening a view.
+pub fn add_sight(sim: &mut Sim, f: impl Fn(&Sim, Ent, Ent) -> Option<bool> + 'static) {
+    sim.res_mut::<Views>().sight.push(Rc::new(f));
+}
+
+/// Whether `observer` can see `seen` from where they are: themselves always; otherwise whatever is in the
+/// same place, as far as no source blocks it, and whatever a source opens a view of.
+pub fn in_sight(sim: &Sim, observer: Ent, seen: Ent) -> bool {
+    if observer == seen {
+        return true;
+    }
+    let mut opened = false;
+    for s in sim.res::<Views>().sight.clone() {
+        match s(sim, observer, seen) {
+            Some(false) => return false,
+            Some(true) => opened = true,
+            None => {}
+        }
+    }
+    opened
+        || space::place_of(sim, observer).is_some_and(|p| space::place_of(sim, seen) == Some(p))
 }
 
 /// Mass as a person would put it: rounded the way one estimates by hand.
@@ -345,21 +378,18 @@ fn origin_view(sim: &Sim, observer: Ent, o: &matter::Origin, p: &mut Percept) {
         "{head} {}",
         crate::calendar::spoken_day(o.when, sim.now())
     )));
-    if sim.is_alive(o.by) {
-        let who = if o.by == observer {
-            Rich::text("by you")
-        } else {
-            Rich::seq([
-                Rich::text("by "),
-                Rich::ent(o.by, life::display_name(sim, o.by)),
-            ])
-        };
-        parts.push(who);
+    if o.by == observer {
+        parts.push(Rich::text("by you"));
+    } else if sim.is_alive(o.by)
+        && let n = name(sim, observer, o.by)
+        && n.noun.is_empty()
+    {
+        parts.push(Rich::seq([Rich::text("by "), Rich::ent(o.by, n.text)]));
     }
     if sim.is_alive(o.at) && space::is_place(sim, o.at) {
         parts.push(Rich::seq([
             Rich::text("at "),
-            Rich::ent(o.at, life::display_name(sim, o.at)),
+            reference(sim, observer, o.at),
         ]));
     }
     p.detail("base:origin", "", Rich::join(parts, " "));
@@ -374,8 +404,159 @@ fn origin_view(sim: &Sim, observer: Ent, o: &matter::Origin, p: &mut Percept) {
     }
 }
 
+/// Whether a name already refers on its own, taking no article ("Millbrook Park", "the High Street").
+fn is_proper(text: &str) -> bool {
+    text.starts_with("the ") || text.chars().next().is_some_and(char::is_uppercase)
+}
+
+/// Things by their names, body parts by where they are on the body.
+fn base_namer(sim: &Sim, _observer: Ent, seen: Ent, n: &mut Naming) {
+    let text = match crate::body::part_key(sim, seen) {
+        Some(key) => key.replace('_', " "),
+        None => life::display_name(sim, seen),
+    };
+    n.noun = if is_proper(&text) {
+        String::new()
+    } else {
+        text.clone()
+    };
+    n.text = Rich::text(text);
+}
+
+/// Whose something is, as the observer would say it ("your", "the woman's"), when it is on or in a person
+/// or is part of their body.
+fn holder_words(sim: &Sim, observer: Ent, seen: Ent) -> Option<(Ent, String)> {
+    let mut at = match seen.view(&sim.world).try_cloned::<&crate::body::BodyPart>() {
+        Some(bp) => bp.owner,
+        None => space::container(sim, seen)?,
+    };
+    for _ in 0..8 {
+        if at == observer {
+            return Some((at, "your".into()));
+        }
+        if life::is_person(sim, at) {
+            let n = name(sim, observer, at);
+            let who = if n.noun.is_empty() {
+                n.text.plain()
+            } else {
+                format!("the {}", n.noun)
+            };
+            let poss = if who.ends_with('s') {
+                format!("{who}'")
+            } else {
+                format!("{who}'s")
+            };
+            return Some((at, poss));
+        }
+        if space::is_place(sim, at) {
+            return None;
+        }
+        at = space::container(sim, at)?;
+    }
+    None
+}
+
+/// What tells things apart as base knows them: whose they are, what place a place is part of, and
+/// whether a thing stands open.
+fn base_features(sim: &Sim, observer: Ent, seen: Ent, out: &mut Vec<Feature>) {
+    if space::is_place(sim, seen) {
+        if let Some(parent) = space::container(sim, seen)
+            && space::container(sim, parent).is_some()
+        {
+            let n = name(sim, observer, parent);
+            out.push(Feature {
+                key: "base:within".into(),
+                value: parent.0.to_string(),
+                words: if n.noun.is_empty() {
+                    format!("at {}", n.text.plain())
+                } else {
+                    format!("in the {}", n.noun)
+                },
+                attach: Attach::Post,
+                rank: 30,
+            });
+        }
+        return;
+    }
+    if life::is_person(sim, seen) {
+        return;
+    }
+    if let Some((holder, words)) = holder_words(sim, observer, seen) {
+        out.push(Feature {
+            key: "base:whose".into(),
+            value: holder.0.to_string(),
+            words,
+            attach: Attach::Det,
+            rank: 5,
+        });
+    }
+    if let Some(c) = crate::closure::closure(sim, seen) {
+        let w = if c.open { "open" } else { "closed" };
+        out.push(Feature {
+            key: "base:closure".into(),
+            value: w.into(),
+            words: w.into(),
+            attach: Attach::Pre,
+            rank: 40,
+        });
+    }
+}
+
+/// [`refer`] as words to go in a sentence: a thing named by what it is takes "the" ("the sandwich").
+pub fn refer_words(sim: &Sim, observer: Ent, seen: Ent) -> String {
+    if seen == observer {
+        return "you".into();
+    }
+    let n = name(sim, observer, seen);
+    let r = refer(sim, observer, seen).plain();
+    if !n.noun.is_empty() && r == n.noun {
+        format!("the {r}")
+    } else {
+        r
+    }
+}
+
+/// What `observer` sees someone in the same place doing, naming only what of it is in view: "eating the
+/// sandwich", "heading for the hall" (where they are going beyond that is not something one sees).
+/// Speaking is social's to show.
+fn doing_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
+    if seen == observer || !life::is_person(sim, seen) {
+        return;
+    }
+    if !in_sight(sim, observer, seen) {
+        return;
+    }
+    let here = space::place_of(sim, observer);
+    let Some(d) = crate::agency::doing(sim, seen) else {
+        return;
+    };
+    let req = &d.request;
+    if req.action == "base:speak" {
+        return;
+    }
+    let in_view = |e: Ent| in_sight(sim, observer, e) || space::is_within(sim, e, seen);
+    let words = if req.kind() == "base:go" {
+        let next = req
+            .targets
+            .first()
+            .and_then(|to| space::route(sim, here?, *to))
+            .and_then(|legs| legs.first().map(|l| l.0));
+        match next {
+            Some(n) => format!("heading for {}", refer_words(sim, observer, n)),
+            None => "walking".into(),
+        }
+    } else {
+        let Some(vp) = present::verb_phrase(sim, req, &mut |e| {
+            in_view(e).then(|| refer_words(sim, observer, e))
+        }) else {
+            return;
+        };
+        present::progressive(&vp)
+    };
+    p.glance("base:doing", "", Span::new().text(words).tone(Tone::Dim));
+}
+
 fn base_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
-    p.name = Rich::text(life::display_name(sim, seen));
     if let Some(l) = present::look(sim, seen) {
         p.icon = l.icon;
         p.color = l.color;
@@ -393,6 +574,207 @@ fn base_view(sim: &Sim, observer: Ent, seen: Ent, p: &mut Percept) {
     }
 }
 
+
+// ----- naming and referring ------------------------------------------------------------------------------
+
+/// How an observer names something on its own, before telling it apart from anything around it: by a name
+/// they know ("Hannah", "Millbrook Park") or by what it is ("a woman", "hall").
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Naming {
+    pub text: Rich,
+    /// What it is, as a singular common noun with no article ("woman", "hall"), when `text` is not a
+    /// name of its own; empty when it is.
+    pub noun: String,
+}
+
+/// Where a [`Feature`]'s words go in a description.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Attach {
+    /// In place of the article: "your", "Sam's".
+    Det,
+    /// Before the noun: "upstairs", "open".
+    Pre,
+    /// After the noun: "in the red coat", "with grey hair".
+    Post,
+}
+
+/// Something about a thing, as the observer perceives or knows it, that can tell it apart from others of
+/// its kind. Two things share a feature when its `key` and `value` match.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Feature {
+    pub key: String,
+    pub value: String,
+    pub words: String,
+    pub attach: Attach,
+    /// How readily people reach for it: lower first ("in the red coat" before "in her forties").
+    pub rank: u8,
+}
+
+pub type Namer = Rc<dyn Fn(&Sim, Ent, Ent, &mut Naming)>;
+pub type FeatureSource = Rc<dyn Fn(&Sim, Ent, Ent, &mut Vec<Feature>)>;
+
+#[derive(Default)]
+pub struct Namers {
+    namers: Vec<Namer>,
+    features: Vec<FeatureSource>,
+}
+
+/// Adds a way of naming things: a later namer may rename what an earlier one named.
+pub fn add_namer(sim: &mut Sim, f: impl Fn(&Sim, Ent, Ent, &mut Naming) + 'static) {
+    sim.res_mut::<Namers>().namers.push(Rc::new(f));
+}
+
+/// Adds a source of features that tell things apart, from what the mod knows the observer perceives or
+/// knows of them.
+pub fn add_features(sim: &mut Sim, f: impl Fn(&Sim, Ent, Ent, &mut Vec<Feature>) + 'static) {
+    sim.res_mut::<Namers>().features.push(Rc::new(f));
+}
+
+/// How `observer` names `seen` on its own.
+pub fn name(sim: &Sim, observer: Ent, seen: Ent) -> Naming {
+    let mut n = Naming::default();
+    if !sim.is_alive(seen) {
+        return n;
+    }
+    for f in sim.res::<Namers>().namers.clone() {
+        f(sim, observer, seen, &mut n);
+    }
+    n
+}
+
+/// What tells `seen` apart, to `observer`, the most telling first.
+pub fn features(sim: &Sim, observer: Ent, seen: Ent) -> Vec<Feature> {
+    let mut out = Vec::new();
+    if !sim.is_alive(seen) {
+        return out;
+    }
+    for f in sim.res::<Namers>().features.clone() {
+        f(sim, observer, seen, &mut out);
+    }
+    out.sort_by_key(|f| f.rank);
+    out
+}
+
+/// What `observer` perceives or knows of around them, which a reference must tell things apart from:
+/// everything they can refer to, and where they are.
+pub fn surroundings(sim: &Sim, observer: Ent) -> Vec<Ent> {
+    let mut out: Vec<Ent> = crate::refer::referents(sim, observer)
+        .into_iter()
+        .map(|(e, _)| e)
+        .collect();
+    if let Some(here) = space::place_of(sim, observer) {
+        out.push(here);
+    }
+    out
+}
+
+/// A description of `seen` that tells it apart from `others` (things the observer would name the same
+/// way), with as few features as do it ("the woman in the red coat", "the upstairs hall", "Sam Okafor"):
+/// each feature is used if it rules out something not yet ruled out. `None` when nothing tells them
+/// apart.
+pub fn describe_among(
+    sim: &Sim,
+    observer: Ent,
+    seen: Ent,
+    naming: &Naming,
+    others: &[Ent],
+) -> Option<String> {
+    let mine = features(sim, observer, seen);
+    if mine.is_empty() {
+        return None;
+    }
+    let mut left: Vec<Vec<Feature>> = others
+        .iter()
+        .filter(|o| **o != seen)
+        .map(|o| features(sim, observer, *o))
+        .collect();
+    let shares = |fs: &[Feature], f: &Feature| fs.iter().any(|g| g.key == f.key && g.value == f.value);
+    let mut chosen: Vec<&Feature> = Vec::new();
+    for f in &mine {
+        if left.is_empty() {
+            break;
+        }
+        if f.attach == Attach::Det && chosen.iter().any(|c| c.attach == Attach::Det) {
+            continue;
+        }
+        if left.iter().any(|o| !shares(o, f)) {
+            left.retain(|o| shares(o, f));
+            chosen.push(f);
+        }
+    }
+    if chosen.is_empty() {
+        return None;
+    }
+    let words = |a: Attach| -> Vec<&str> {
+        chosen
+            .iter()
+            .filter(|f| f.attach == a)
+            .map(|f| f.words.as_str())
+            .collect()
+    };
+    let mut parts: Vec<&str> = Vec::new();
+    if naming.noun.is_empty() {
+        let text = naming.text.plain();
+        let mut out = vec![text.as_str()];
+        out.extend(words(Attach::Post));
+        return Some(out.join(" "));
+    }
+    let det = words(Attach::Det);
+    parts.push(det.first().copied().unwrap_or("the"));
+    parts.extend(words(Attach::Pre));
+    parts.push(&naming.noun);
+    parts.extend(words(Attach::Post));
+    Some(parts.join(" "))
+}
+
+/// How `observer` refers to `seen` here and now: its name, or a description telling it apart from what
+/// else around them they would name the same way.
+pub fn refer(sim: &Sim, observer: Ent, seen: Ent) -> Rich {
+    let n = name(sim, observer, seen);
+    let key = n.text.plain();
+    let others: Vec<Ent> = surroundings(sim, observer)
+        .into_iter()
+        .filter(|e| *e != seen && name(sim, observer, *e).text.plain() == key)
+        .collect();
+    if others.is_empty() {
+        return n.text;
+    }
+    describe_among(sim, observer, seen, &n, &others)
+        .map(Rich::text)
+        .unwrap_or(n.text)
+}
+
+/// Percepts of `seen`, each named as `observer` would refer to it among everything around them and the
+/// others asked about ([`refer`]).
+pub fn perceive_all(sim: &Sim, observer: Ent, seen: &[Ent]) -> Vec<Percept> {
+    let mut by_name: HashMap<String, Vec<Ent>> = HashMap::new();
+    let mut all: Vec<Ent> = surroundings(sim, observer);
+    all.extend_from_slice(seen);
+    let mut done = HashSet::new();
+    for e in all {
+        if done.insert(e) && sim.is_alive(e) {
+            by_name
+                .entry(name(sim, observer, e).text.plain())
+                .or_default()
+                .push(e);
+        }
+    }
+    seen.iter()
+        .map(|&e| {
+            let mut p = perceive(sim, observer, e);
+            let n = name(sim, observer, e);
+            if let Some(others) = by_name.get(&n.text.plain())
+                && others.len() > 1
+                && let Some(d) = describe_among(sim, observer, e, &n, others)
+            {
+                p.name = Rich::text(d);
+            }
+            p
+        })
+        .collect()
+}
+
+
 /// `seen` as a reference: its name, look and tags as one rich value naming it.
 pub fn reference(sim: &Sim, observer: Ent, seen: Ent) -> Rich {
     let p = perceive(sim, observer, seen);
@@ -406,7 +788,11 @@ pub fn reference(sim: &Sim, observer: Ent, seen: Ent) -> Rich {
 
 pub(crate) fn register(sim: &mut Sim) {
     sim.insert_res(Views::default());
+    sim.insert_res(Namers::default());
+    add_namer(sim, base_namer);
+    add_features(sim, base_features);
     add_view(sim, base_view);
+    add_view(sim, doing_view);
     add_access(sim, base_access);
     add_access(sim, crate::closure::access);
 }
